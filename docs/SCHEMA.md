@@ -192,7 +192,7 @@ Objek yang memiliki `loose` di `data/props.json` dapat terpental: `mass` (kilogr
 
 Berkas lain: `data/weapons/*.tres` (senjata), `data/combat.json` (tabrakan, respawn, ledakan), `data/practice.json` (mobil sasaran), `data/combat_sounds.json` (suara dan kerasnya).
 
-Arena uji disusun oleh `tools/maps/make_test_arena.py`. Skrip itu berhenti dengan pesan kesalahan jika lorong lebih sempit dari 7 meter atau ada objek yang bertumpuk. Ubah skrip itu, bukan berkas JSON-nya.
+Arena uji disusun oleh `tools/maps/make_test_arena.py`. Setelah arena berubah, jalankan juga `tools/maps/bake_shadows.py test_arena` untuk melukis ulang bayangannya. Skrip itu berhenti dengan pesan kesalahan jika lorong lebih sempit dari 7 meter atau ada objek yang bertumpuk. Ubah skrip itu, bukan berkas JSON-nya.
 
 ### 2.9 ModeData
 

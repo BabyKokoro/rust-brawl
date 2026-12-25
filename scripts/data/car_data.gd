@@ -25,11 +25,18 @@ extends Resource
 @export var turbo_acceleration: float = 24.0
 @export var brake_deceleration: float = 26.0
 @export var coast_deceleration: float = 4.0
+## The handbrake, straight ahead and while turning into a drift.
+@export var handbrake_deceleration: float = 15.0
+@export var drift_deceleration: float = 7.0
+## Gas during a drift keeps more of the speed, but never adds any.
+@export var drift_gas_deceleration: float = 3.5
 ## Turning speed in radians per second.
 @export var turn_rate: float = 1.9
 ## How quickly sideways sliding stops. Higher means more grip.
 @export var grip: float = 7.0
 @export var drift_grip: float = 1.7
+## How much of a slide turns into forward speed while the gas is held, 0 to 1.
+@export var drift_carry: float = 0.8
 @export var drift_turn_multiplier: float = 1.45
 
 @export_group("Turbo in seconds")

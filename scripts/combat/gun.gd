@@ -10,6 +10,8 @@ signal overheated
 const HIT_LAYERS := 13
 const BARREL := Vector3(0.106, 0.30, -1.62)
 const BUMPER_HEIGHT := 0.9
+## The crosshair limit is measured at 25 m. Closer things need a slightly wider turn.
+const CLOSE_EXTRA := 6.0
 
 var car: Car
 var data: WeaponData
@@ -18,8 +20,7 @@ var cooling: bool = false  ## Overheated and unable to fire.
 var firing: bool = false
 var yaw: float = 0.0  ## Radians from the front of the car, positive to the left.
 var pitch: float = 0.0
-var shows_aim: bool = false  ## Only the player's crosshair needs the two values below.
-var aim_point := Vector3.ZERO  ## Where the next shot would land.
+var shows_aim: bool = false  ## Only the player's crosshair needs the value below.
 var on_target: bool = false  ## The next shot would hit a car.
 
 var _wait: float = 0.0
@@ -53,7 +54,6 @@ func update(delta: float) -> void:
 	var direction := car.global_transform.basis * (Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3.FORWARD)
 	if shows_aim:
 		var ahead := cast(car, from, direction, data.max_range)
-		aim_point = ahead.position if not ahead.is_empty() else from + direction * data.max_range
 		on_target = not ahead.is_empty() and ahead.collider is Car
 	_update_trigger(delta, car.input.fire, from, direction)
 
@@ -68,7 +68,7 @@ func _point_ahead() -> Vector3:
 
 func _turn_towards(offset: Vector3, delta: float) -> void:
 	var local := car.global_transform.basis.inverse() * offset
-	var limit := deg_to_rad(data.aim_limit)
+	var limit := deg_to_rad(data.aim_limit + CLOSE_EXTRA)
 	var tilt := deg_to_rad(data.pitch_limit)
 	var step := deg_to_rad(data.turn_speed) * delta
 	yaw = move_toward(yaw, clampf(atan2(-local.x, -local.z), -limit, limit), step)

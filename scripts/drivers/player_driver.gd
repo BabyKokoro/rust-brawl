@@ -15,6 +15,7 @@ var _trigger_ready: bool = false  ## The click that started the game must not fi
 
 func drive(car: Car, input: DriverInput, delta: float) -> void:
 	input.throttle = Input.get_axis(&"brake", &"accelerate")
+	input.brake = Input.is_action_pressed(&"brake") and Input.is_action_pressed(&"accelerate")
 	var wanted := Input.get_axis(&"steer_left", &"steer_right")
 	var rate := STEER_RETURN_SPEED if is_zero_approx(wanted) else STEER_SPEED
 	_steer = move_toward(_steer, wanted, rate * delta)
@@ -47,12 +48,12 @@ func _aim(car: Car, input: DriverInput) -> void:
 	input.fire = key or (click and _trigger_ready)
 	input.aiming = _mouse_aim
 	if _mouse_aim:
-		input.aim_point = _point_under_mouse(car, mouse)
+		var camera := car.get_viewport().get_camera_3d()
+		input.aim_point = _point_under(car, camera, AimView.mouse_spot(car, car.global_transform, camera, mouse))
 
 
-func _point_under_mouse(car: Car, mouse: Vector2) -> Vector3:
-	var camera := car.get_viewport().get_camera_3d()
-	var direction := camera.project_ray_normal(mouse)
+func _point_under(car: Car, camera: Camera3D, spot: Vector2) -> Vector3:
+	var direction := camera.project_ray_normal(spot)
 	# Start beyond the player's own car, so nothing beside the camera is in the way.
 	var start := camera.global_position + direction * (camera.global_position.distance_to(car.global_position) + 2.0)
 	var hit := Gun.cast(car, start, direction, MOUSE_REACH)

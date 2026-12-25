@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.2.1**
+Versi aktif: **v0.2.2**
 
 ## Selesai di v0.1.0
 
@@ -54,10 +54,16 @@ Versi aktif: **v0.2.1**
 - [x] Meringankan tembakan dan ledakan
 - [x] Grafis High kembali mendekati 60 FPS dengan 4 mobil
 
+## Selesai di v0.2.2
+
+- [x] Bidikan tepat di posisi mouse
+- [x] Rem menang atas gas
+- [x] High tidak perlu menyiapkan bayangan
+
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.2.1 dan menjalankan FPS TEST
-- [ ] Menyiapkan grafis High di awal supaya tidak berhenti saat dipilih
+- [ ] Pemilik mencoba v0.2.2 dan menjalankan FPS TEST
+- [ ] Pratinjau kemampuan khusus dan pilihan pemilik
 - [ ] v0.3.0: tiga mobil lengkap dengan class dan kemampuan khusus
 
 ## Perapian sebelum v1.0.0

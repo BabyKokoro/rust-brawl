@@ -62,7 +62,8 @@ func update(delta: float) -> void:
 		_move_to(_safe_spot)
 		return
 	_remember_safe_spot(delta)
-	var pushing := absf(car.input.throttle) > 0.5 and car.linear_velocity.length() < 0.8
+	var braking := car.input.drift or car.input.brake
+	var pushing := not braking and absf(car.input.throttle) > 0.5 and car.linear_velocity.length() < 0.8
 	stuck_time = stuck_time + delta if pushing else 0.0
 
 	_flipped_time = _flipped_time + delta if is_flipped() else 0.0

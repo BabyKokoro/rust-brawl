@@ -6,6 +6,9 @@ render_mode diffuse_lambert, specular_disabled, ambient_light_disabled;
 uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D wetness : filter_linear_mipmap, repeat_disable;
 uniform float tile_size = 28.8;
+uniform sampler2D shadow : filter_linear_mipmap, repeat_disable, hint_default_black;
+uniform float half_size = 60.0;
+uniform float shade = 0.0;
 
 const vec3 FILL = vec3(0.95, 0.74, 1.02);
 
@@ -28,7 +31,8 @@ void fragment() {
 	float wet = 1.0 - smoothstep(0.10, 0.45, texture(wetness, uv).r);
 	vec3 view = normalize(world_position - CAMERA_POSITION_WORLD);
 	float fresnel = pow(1.0 - clamp(-view.y, 0.0, 1.0), 3.0);
-	ALBEDO = color * (1.0 - wet * 0.6);
-	EMISSION = color * FILL + sky(abs(view.y)) * wet * (0.10 + 0.55 * fresnel);
+	float dark = texture(shadow, world_position.xz / (half_size * 2.0) + 0.5).r * shade;
+	ALBEDO = color * (1.0 - wet * 0.6) * (1.0 - dark);
+	EMISSION = color * FILL * mix(vec3(1.0), vec3(0.66, 0.66, 0.80), dark) + sky(abs(view.y)) * wet * (0.10 + 0.55 * fresnel);
 	ROUGHNESS = 1.0;
 }

@@ -2,6 +2,19 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.2.2: Straight aim, real brakes
+
+Diperbaiki:
+
+- Bidikan tidak lagi tertarik ke mobil atau benda di dekatnya. Bidikan selalu tepat di posisi mouse dan hanya berhenti di batas kiri dan kanan.
+- Rem selalu menang atas gas. Space ditambah gas kini menghentikan mobil. S ditambah W menahan mobil di tempat.
+- Memilih High tidak lagi menghentikan game untuk menyiapkan bayangan.
+
+Diubah:
+
+- Drift dengan gas mempertahankan sebagian kecepatan, tetapi tidak pernah menambahnya.
+- Bayangan kontainer dan derek dilukis langsung di lantai, sehingga kini juga tampil di Medium.
+
 ## v0.2.1: Your aim
 
 Diubah:

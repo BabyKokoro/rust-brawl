@@ -15,7 +15,7 @@ var spawns: Array[Transform3D] = []
 var loop_path := PackedVector3Array()
 var half_size: float = 60.0
 
-var _sun: DirectionalLight3D
+var _ground: ShaderMaterial
 var _backdrop: MeshInstance3D
 var _props: Dictionary = {}
 var _loose: Array[LooseProps] = []
@@ -40,7 +40,7 @@ func load_map(file: String) -> void:
 	_add_edge(placed)
 	for kind: String in placed:
 		_add_props(kind, placed[kind])
-	_add_ground()
+	_add_ground(load("res://assets/textures/%s_shadow.png" % map["id"]))
 	_add_light()
 	_add_backdrop()
 	Graphics.changed.connect(_apply_graphics)
@@ -54,7 +54,7 @@ func _process(_delta: float) -> void:
 
 
 func _apply_graphics() -> void:
-	_sun.shadow_enabled = Graphics.shadows
+	_ground.set_shader_parameter(&"shade", 1.0 if Graphics.shadows else 0.0)
 
 
 func _add_edge(placed: Dictionary) -> void:
@@ -176,8 +176,12 @@ func _add_multimesh(mesh: Mesh, material: Material, places: Array) -> MultiMesh:
 	return multi
 
 
-func _add_ground() -> void:
-	var material := ShaderMaterial.new()
+## The shadows are painted by tools/maps/bake_shadows.py.
+func _add_ground(shadow: Texture2D) -> void:
+	_ground = ShaderMaterial.new()
+	var material := _ground
+	material.set_shader_parameter(&"shadow", shadow)
+	material.set_shader_parameter(&"half_size", half_size)
 	material.shader = preload("res://shaders/ground.gdshader")
 	material.set_shader_parameter(&"paint", load("res://assets/textures/ground.png"))
 	material.set_shader_parameter(&"wetness", load("res://assets/textures/ground_roughness.png"))
@@ -217,13 +221,11 @@ func _add_box(body: StaticBody3D, center: Vector3, size: Vector3) -> void:
 
 
 func _add_light() -> void:
-	_sun = DirectionalLight3D.new()
-	_sun.light_color = Color(1.0, 0.72, 0.48)
-	_sun.light_energy = 0.62
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	_sun.directional_shadow_max_distance = 55.0
-	add_child(_sun)
-	_sun.look_at_from_position(Vector3(12.0, 26.0, -34.0), Vector3.ZERO)
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color(1.0, 0.72, 0.48)
+	sun.light_energy = 0.62
+	add_child(sun)
+	sun.look_at_from_position(Vector3(12.0, 26.0, -34.0), Vector3.ZERO)
 
 
 func _add_backdrop() -> void:

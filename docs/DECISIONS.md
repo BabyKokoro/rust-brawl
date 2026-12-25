@@ -20,3 +20,5 @@
 | 16 | 2026-12-25 | Semua percikan, api, dan asap memakai satu kumpulan berisi 360 titik | Menjaga beban laptop acuan stabil walau banyak ledakan |
 | 17 | 2026-12-25 | Tidak ada bantuan bidik | Pilihan pemilik setelah mencoba v0.2.0 |
 | 18 | 2026-12-25 | Kerusakan semua senjata bawaan diturunkan menjadi 62,5% | Pemilik merasa mobil terlalu cepat hancur. Perbandingan antarsenjata tetap |
+| 19 | 2026-12-25 | Bayangan benda diam dilukis sekali ke lantai, bukan dihitung langsung | Di laptop pemilik, memilih High menghentikan game 13,3 detik karena browser menyusun ulang shader |
+| 20 | 2026-12-25 | Bullet Storm diturunkan dari 54 menjadi 36 kerusakan | Disetujui pemilik, mengikuti penurunan senjata bawaan |

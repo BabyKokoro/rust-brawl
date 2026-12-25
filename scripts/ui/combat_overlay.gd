@@ -86,10 +86,8 @@ func _draw_tag(camera: Camera3D, other: Car) -> void:
 
 
 func _draw_crosshair(camera: Camera3D) -> void:
-	var aim := car.gun.aim_point
-	if camera.is_position_behind(aim):
-		return
-	var spot := camera.unproject_position(aim)
+	var at := car.get_global_transform_interpolated()
+	var spot := AimView.mouse_spot(car, at, camera, get_viewport().get_mouse_position()) if car.input.aiming else AimView.forward_spot(car, at, camera)
 	var locked := car.gun.on_target
 	var color := UiStyle.MUTED if car.gun.cooling else (UiStyle.PINK if locked else UiStyle.CYAN)
 	var radius := 10.0 if locked else 13.0

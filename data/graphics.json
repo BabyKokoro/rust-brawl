@@ -10,7 +10,7 @@
   "medium": {
     "resolution_scale": 0.85,
     "antialiasing": false,
-    "shadows": false,
+    "shadows": true,
     "outlines": true,
     "effects": true,
     "props_detail": true
