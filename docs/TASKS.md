@@ -25,6 +25,7 @@ Versi aktif: **v0.1.1**
 - [ ] Pemilik menguji FPS v0.1.1
 - [ ] Mengganti suara buatan dengan rekaman CC0 dari pemilik
 - [ ] v0.2.0: senjata bawaan, HP, armor, tabrakan, ledakan
+- [ ] v0.2.0: drum, peti, dan ban terpental saat ditabrak (disetujui pemilik 2026-12-25). Ukur FPS sebelum dan sesudahnya
 
 ## Perapian sebelum v1.0.0
 
@@ -34,5 +35,3 @@ Versi aktif: **v0.1.1**
 ## Ide
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
-
-- Drum, peti, dan ban terpental saat ditabrak. Diusulkan untuk v0.2.0 dan menunggu persetujuan pemilik.
