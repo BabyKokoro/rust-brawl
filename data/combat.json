@@ -1,0 +1,14 @@
+{
+  "ram_min_speed_kmh": 40.0,
+  "ram_factor": 0.25,
+  "ram_max_damage": 30.0,
+  "ram_repeat_delay": 0.6,
+  "recent_attack": 3.0,
+  "respawn_delay": 3.0,
+  "spawn_protection": 2.0,
+  "smoke_below": 0.6,
+  "fire_below": 0.3,
+  "wreck_jump": 7.0,
+  "blast_radius": 9.0,
+  "blast_push": 9.0
+}

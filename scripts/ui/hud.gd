@@ -1,100 +1,233 @@
 class_name Hud
 extends CanvasLayer
-## Driving HUD: speed, turbo and FPS.
+## Driving and fighting HUD. Car on the left, weapon on the right, messages at the top.
 
-const MARGIN := 32.0
+const MARGIN := 32
+const LOW_HP := 0.3
+const MESSAGE_TIME := 2200
 
 var car: Car
+var practice: Practice
+var _hp: Meter
+var _hp_text: Label
 var _speed: Label
 var _turbo: Meter
+var _heat: Meter
+var _heat_text: Label
 var _fps: Label
-var _hint: Label
-var _version: String = ProjectSettings.get_setting("application/config/version")
-var _freed_until: int = 0
+var _score: Label
+var _message: Label
+var _message_until: int = 0
 var _help: VBoxContainer
 var _help_text: Label
 var _help_meter: Meter
+var _freed_until: int = 0
+var _danger: TextureRect
+var _hurt: float = 0.0
+var _root: Control
+var _version: String = ProjectSettings.get_setting("application/config/version")
 
 
-func _init(owner_car: Car) -> void:
+func _init(owner_car: Car, target_practice: Practice) -> void:
 	car = owner_car
+	practice = target_practice
 	layer = 2
 
 
 func _ready() -> void:
-	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(root)
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	_make_danger()
+	_root.add_child(CombatOverlay.new(car))
+	_make_car_panel()
+	_make_weapon_panel()
+	_make_messages()
+	car.recovery.freed.connect(func() -> void: _freed_until = Time.get_ticks_msec() + 1500)
+	car.health.damaged.connect(func(amount: float, _attacker: Car) -> void: _hurt = minf(_hurt + amount * 0.05, 1.0))
+	practice.target_destroyed.connect(func(target: Car) -> void: _say("%s DESTROYED" % target.title, UiStyle.YELLOW))
 
+
+func _corner_panel(preset: Control.LayoutPreset, direction: Control.GrowDirection) -> VBoxContainer:
 	var panel := UiStyle.panel(16)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, int(MARGIN))
+	panel.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, MARGIN)
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	root.add_child(panel)
+	panel.grow_horizontal = direction
+	_root.add_child(panel)
 	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 8)
 	panel.add_child(column)
+	return column
+
+
+func _row(parent: Control, separation: int) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 10)
-	column.add_child(row)
-	_speed = UiStyle.label("0", 52)
-	_speed.custom_minimum_size.x = 104
+	row.add_theme_constant_override(&"separation", separation)
+	parent.add_child(row)
+	return row
+
+
+func _make_car_panel() -> void:
+	var column := _corner_panel(Control.PRESET_BOTTOM_LEFT, Control.GROW_DIRECTION_END)
+	var top := _row(column, 10)
+	_speed = UiStyle.label("0", 46)
+	_speed.custom_minimum_size.x = 92
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(_speed)
+	top.add_child(_speed)
 	var unit := UiStyle.label("KM/H", 20, UiStyle.MUTED, false)
 	unit.size_flags_vertical = Control.SIZE_SHRINK_END
-	row.add_child(unit)
-	var turbo_row := HBoxContainer.new()
-	turbo_row.add_theme_constant_override(&"separation", 10)
-	column.add_child(turbo_row)
-	turbo_row.add_child(UiStyle.label("TURBO", 20, UiStyle.CYAN))
-	_turbo = Meter.new(UiStyle.CYAN, Vector2(220, 16))
+	unit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(unit)
+	var hp_row := _row(column, 10)
+	hp_row.add_child(_tag("HP", UiStyle.GREEN))
+	_hp = Meter.new(UiStyle.GREEN, Vector2(200, 20))
+	_hp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hp_row.add_child(_hp)
+	_hp_text = UiStyle.label("100", 22)
+	_hp_text.custom_minimum_size.x = 42
+	_hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hp_row.add_child(_hp_text)
+	var turbo_row := _row(column, 10)
+	turbo_row.add_child(_tag("TURBO", UiStyle.CYAN))
+	_turbo = Meter.new(UiStyle.CYAN, Vector2(252, 14))
 	_turbo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	turbo_row.add_child(_turbo)
 
-	_fps = UiStyle.label("", 22)
-	_fps.position = Vector2(MARGIN, 24)
-	root.add_child(_fps)
-	_hint = UiStyle.label("P: menu    Hold R: get unstuck    C: look back", 20, Color.WHITE, false)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, int(MARGIN))
-	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	root.add_child(_hint)
+
+func _tag(text: String, color: Color) -> Label:
+	var tag := UiStyle.label(text, 20, color)
+	tag.custom_minimum_size.x = 66
+	return tag
+
+
+func _make_weapon_panel() -> void:
+	var column := _corner_panel(Control.PRESET_BOTTOM_RIGHT, Control.GROW_DIRECTION_BEGIN)
+	var row := _row(column, 24)
+	var name := UiStyle.label(car.data.weapon.display_name, 24)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name)
+	_heat_text = UiStyle.label("READY", 20, UiStyle.GREEN)
+	_heat_text.custom_minimum_size.x = 118
+	_heat_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(_heat_text)
+	_heat = Meter.new(UiStyle.YELLOW, Vector2(300, 14))
+	column.add_child(_heat)
+
+
+func _make_messages() -> void:
+	_fps = UiStyle.label("", 20)
+	_fps.position = Vector2(MARGIN, 22)
+	_root.add_child(_fps)
+	var side := VBoxContainer.new()
+	side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 22)
+	side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_root.add_child(side)
+	_score = UiStyle.label("", 24)
+	_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	side.add_child(_score)
+	var hint := UiStyle.label("P: menu    Hold R: get unstuck    C: look back", 18, Color.WHITE, false)
+	side.add_child(hint)
 
 	_help = VBoxContainer.new()
 	_help.add_theme_constant_override(&"separation", 8)
-	_help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 96)
+	_help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 92)
 	_help.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	root.add_child(_help)
-	_help_text = UiStyle.label("", 28, UiStyle.YELLOW)
+	_root.add_child(_help)
+	_message = UiStyle.label("", 36, UiStyle.YELLOW)
+	_message.add_theme_constant_override(&"outline_size", 10)
+	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_help.add_child(_message)
+	_help_text = UiStyle.label("", 26, UiStyle.YELLOW)
+	_help_text.add_theme_constant_override(&"outline_size", 8)
 	_help_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_help.add_child(_help_text)
 	_help_meter = Meter.new(UiStyle.YELLOW, Vector2(260, 12))
 	_help_meter.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_help.add_child(_help_meter)
-	car.recovery.freed.connect(func() -> void: _freed_until = Time.get_ticks_msec() + 1500)
 
 
-func _process(_delta: float) -> void:
+## Red screen edges when the car is hit or almost destroyed.
+func _make_danger() -> void:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.1, 0.12, 0.0))
+	gradient.set_color(1, Color(1.0, 0.05, 0.10, 0.62))
+	gradient.add_point(0.70, Color(1.0, 0.1, 0.12, 0.0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 128
+	texture.height = 128
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 1.0)
+	_danger = TextureRect.new()
+	_danger.texture = texture
+	_danger.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_danger.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_danger.stretch_mode = TextureRect.STRETCH_SCALE
+	_danger.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_danger.visible = false
+	_root.add_child(_danger)
+
+
+func _say(text: String, color: Color) -> void:
+	_message.text = text
+	_message.add_theme_color_override(&"font_color", color)
+	_message_until = Time.get_ticks_msec() + MESSAGE_TIME
+
+
+func _process(delta: float) -> void:
 	if not visible:
 		return
+	var ratio := car.health.ratio()
 	_speed.text = str(roundi(absf(car.speed_kmh())))
+	_hp.value = ratio
+	_hp.fill_color = UiStyle.PINK if ratio < LOW_HP else (UiStyle.YELLOW if ratio < 0.6 else UiStyle.GREEN)
+	_hp_text.text = str(ceili(car.health.hp))
 	_turbo.value = car.turbo.charge
 	_turbo.fill_color = UiStyle.YELLOW if car.turbo.active else UiStyle.CYAN
+	_update_weapon()
 	_fps.text = "%d FPS   %s   v%s" % [Engine.get_frames_per_second(), Graphics.level.to_upper(), _version]
+	_score.text = "TARGETS DESTROYED  %d" % practice.destroyed
+	_hurt = move_toward(_hurt, 0.0, delta * 1.6)
+	var danger := maxf(_hurt, 0.55 + 0.2 * sin(Time.get_ticks_msec() * 0.006) if ratio < LOW_HP and car.health.alive else 0.0)
+	_danger.visible = danger > 0.01
+	_danger.modulate.a = danger
 	_update_help()
+
+
+func _update_weapon() -> void:
+	var gun := car.gun
+	_heat.value = gun.heat
+	_heat.fill_color = UiStyle.PINK if gun.cooling else (UiStyle.YELLOW if gun.heat > 0.6 else UiStyle.CYAN)
+	_heat_text.text = "OVERHEATED" if gun.cooling else ("HOT" if gun.heat > 0.6 else "READY")
+	_heat_text.add_theme_color_override(&"font_color", _heat.fill_color if gun.heat > 0.6 or gun.cooling else UiStyle.GREEN)
 
 
 func _update_help() -> void:
 	var recovery := car.recovery
 	var holding := car.input.unstick
-	_help.visible = holding or recovery.needs_help()
+	if not car.health.alive:
+		_say("WRECKED", Color.WHITE)
+	_message.visible = Time.get_ticks_msec() < _message_until
+	var show := holding or recovery.needs_help()
 	_help_meter.value = recovery.progress
-	if Time.get_ticks_msec() < _freed_until:
+	_help_meter.visible = show
+	if not car.health.alive:
+		_help_text.text = "BACK IN %d" % ceili(practice.player_respawn)
+		show = true
+		_help_meter.visible = false
+	elif Time.get_ticks_msec() < _freed_until:
 		_help_text.text = "CAR IS FREE"
-		_help.visible = true
+		show = true
+	elif recovery.is_locked() and holding:
+		_help_text.text = "UNDER ATTACK. READY IN %d" % ceili(Rules.combat("recent_attack") - car.health.since_attack)
 	elif recovery.cooldown > 0.0:
 		_help_text.text = "READY IN %d" % ceili(recovery.cooldown)
-		_help.visible = holding
+		show = holding
+		_help_meter.visible = holding
 	elif holding and not recovery.is_slow():
 		_help_text.text = "STOP FIRST TO GET UNSTUCK"
 	else:
 		_help_text.text = "HOLD R TO GET UNSTUCK"
+	_help_text.visible = show

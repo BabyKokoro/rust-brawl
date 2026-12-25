@@ -47,6 +47,11 @@ func is_slow() -> bool:
 	return car.linear_velocity.length() * Car.KMH < _rules["max_speed_kmh"]
 
 
+## A car under fire cannot use this to get away.
+func is_locked() -> bool:
+	return car.health.recently_attacked()
+
+
 func needs_help() -> bool:
 	return is_flipped() or stuck_time > _rules["stuck_hint_delay"]
 
@@ -65,7 +70,7 @@ func update(delta: float) -> void:
 		_move_to(_find_free_spot())
 		return
 	_released = _released or not car.input.unstick
-	if car.input.unstick and _released and cooldown == 0.0 and is_slow():
+	if car.input.unstick and _released and cooldown == 0.0 and is_slow() and not is_locked():
 		progress += delta / float(_rules["hold_time"])
 		if progress >= 1.0:
 			_move_to(_find_free_spot())

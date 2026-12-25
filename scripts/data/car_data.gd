@@ -10,6 +10,7 @@ extends Resource
 @export_range(1, 500) var max_hp: int = 100
 @export_range(0.0, 0.5) var armor: float = 0.0
 @export var ram_multiplier: float = 1.0
+@export var weapon: WeaponData
 
 @export_group("Speed in km/h")
 @export var top_speed: float = 110.0
@@ -41,10 +42,16 @@ extends Resource
 @export var wheel_base_half: float = 1.28
 @export var track_half: float = 0.98
 @export var collision_size: Vector3 = Vector3(1.9, 0.8, 4.1)
+## The box that bullets hit, standing on the ground.
+@export var hit_size: Vector3 = Vector3(2.4, 1.75, 4.6)
 @export var body_scene: PackedScene
 @export var wheel_scene: PackedScene
 @export var body_texture: Texture2D
 @export var wheel_texture: Texture2D
+## The gun turns around this point on the roof.
+@export var gun_pivot: Vector3 = Vector3(0.0, 1.6, 0.0)
+@export var gun_scene: PackedScene
+@export var gun_texture: Texture2D
 
 
 ## Returns a list of problems. An empty list means the data is valid.
@@ -66,4 +73,6 @@ func validate() -> PackedStringArray:
 		problems.append("turbo times must be positive")
 	if body_scene == null or wheel_scene == null:
 		problems.append("models are missing")
+	if weapon == null or gun_scene == null:
+		problems.append("weapon is missing")
 	return problems

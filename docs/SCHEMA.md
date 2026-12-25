@@ -89,14 +89,16 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 | `heat_limit`, `cooldown` | float | Senjata bawaan: 4 dan 2 |
 | `ammo_per_pickup`, `max_ammo` | int | Khusus senjata item |
 | `splash_radius`, `splash_damage` | float | Heavy Rocket: 5 dan 16 |
+| `aim_limit`, `pitch_limit`, `turn_speed` | float | Senjata bawaan, dalam derajat: 30, 20, 260 |
+| `spread_degrees` | float | Sebaran peluru |
 | `lock_time` | float | Homing Missile: 1 |
 | `arm_time`, `lifetime` | float | Mine: 1 dan 25 |
 
 | `id` | `damage` | `fire_rate` | `max_range` | Amunisi (ambil / maksimal) |
 |---|---|---|---|---|
-| `machine_gun` | 2 | 8 | 60 | |
-| `scattergun` | 2.5 x 8 | 0.9 | 35 | |
-| `pulse_blaster` | 1.2 | 12 | 45 | |
+| `machine_gun` | 1.25 | 8 | 60 | |
+| `scattergun` | 1.6 x 8 | 0.9 | 35 | |
+| `pulse_blaster` | 0.75 | 12 | 45 | |
 | `homing_missile` | 18 | | 70 | 2 / 4 |
 | `mine` | 22 | | | 3 / 6 |
 | `heavy_rocket` | 32 | | | 1 / 2 |
@@ -185,6 +187,10 @@ Berkas: `data/maps/<id>.json` untuk letak objek, dan `data/props.json` untuk ben
 Setiap jenis objek di `data/props.json` memiliki `surface` (bahan). `data/impact_sounds.json` berisi daftar berkas suara untuk setiap bahan. Rekaman baru cukup ditambahkan ke daftar itu.
 
 `lanes` berisi rute di antara kontainer yang dikemudikan tes otomatis untuk membuktikan mobil muat. Aturan tombol R ada di `data/recovery.json`.
+
+Objek yang memiliki `loose` di `data/props.json` dapat terpental: `mass` (kilogram), `round` (tabung atau kotak), dan `bounce`.
+
+Berkas lain: `data/weapons/*.tres` (senjata), `data/combat.json` (tabrakan, respawn, ledakan), `data/practice.json` (mobil sasaran), `data/combat_sounds.json` (suara dan kerasnya).
 
 Arena uji disusun oleh `tools/maps/make_test_arena.py`. Skrip itu berhenti dengan pesan kesalahan jika lorong lebih sempit dari 7 meter atau ada objek yang bertumpuk. Ubah skrip itu, bukan berkas JSON-nya.
 

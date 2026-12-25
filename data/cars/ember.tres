@@ -1,10 +1,13 @@
-[gd_resource type="Resource" script_class="CarData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CarData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/car_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/ember_body.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/models/ember_wheel.glb" id="3"]
 [ext_resource type="Texture2D" path="res://assets/textures/ember_body.png" id="4"]
 [ext_resource type="Texture2D" path="res://assets/textures/ember_wheel.png" id="5"]
+[ext_resource type="Resource" path="res://data/weapons/machine_gun.tres" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/ember_gun.glb" id="7"]
+[ext_resource type="Texture2D" path="res://assets/textures/ember_gun.png" id="8"]
 
 [resource]
 script = ExtResource("1")
@@ -14,6 +17,7 @@ class_id = "brawler"
 max_hp = 100
 armor = 0.0
 ram_multiplier = 1.0
+weapon = ExtResource("6")
 top_speed = 110.0
 turbo_speed = 145.0
 handling = 3
@@ -21,3 +25,6 @@ body_scene = ExtResource("2")
 wheel_scene = ExtResource("3")
 body_texture = ExtResource("4")
 wheel_texture = ExtResource("5")
+gun_pivot = Vector3(0, 1.613, 0.264)
+gun_scene = ExtResource("7")
+gun_texture = ExtResource("8")

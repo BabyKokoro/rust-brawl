@@ -1,5 +1,5 @@
 extends Node3D
-## v0.1.x: drive EMBER in a test arena and measure FPS.
+## v0.2.x: drive EMBER, shoot at practice targets and measure FPS.
 
 const MAP := "res://data/maps/test_arena.json"
 const PLAYER_CAR := preload("res://data/cars/ember.tres")
@@ -8,7 +8,9 @@ var arena: Arena
 var player: Car
 var camera: ChaseCamera
 var cars: Array[Car] = []
+var practice: Practice
 
+var _view: CombatView
 var _menu: MainMenu
 var _hud: Hud
 var _fps_test: FpsTest
@@ -21,11 +23,19 @@ func _ready() -> void:
 	arena.load_map(MAP)
 	camera = ChaseCamera.new()
 	add_child(camera)
-	player = add_car(0, null)
+	player = make_car(arena.spawns[0], null, "PLAYER", 0.0, false)
 	camera.follow(player)
+	_view = CombatView.new(arena, camera, player)
+	add_child(_view)
+	_view.watch(player)
+	cars.append(player)
+	practice = Practice.new(self)
+	add_child(practice)
+	practice.watch_player(player)
+	practice.start()
 	add_child(CarAudio.new(player))
 
-	_hud = Hud.new(player)
+	_hud = Hud.new(player, practice)
 	add_child(_hud)
 	_menu = MainMenu.new()
 	_menu.drive_pressed.connect(_start_driving)
@@ -51,31 +61,44 @@ func _notification(what: int) -> void:
 		_show_menu()
 
 
-func add_car(spawn: int, driver: Driver) -> Car:
+func make_car(at: Transform3D, driver: Driver, title: String, hue: float, watched := true) -> Car:
 	var car := Car.new()
 	car.data = PLAYER_CAR
 	car.driver = driver
+	car.title = title
+	car.paint_hue = hue
 	add_child(car)
-	car.place(arena.spawns[spawn % arena.spawns.size()])
+	car.place(at)
 	add_child(CarVisual.new(car))
-	cars.append(car)
+	if watched:
+		_view.watch(car)
 	return car
 
 
-## Changes how many cars exist. The first car is always the player's.
+func remove_car(car: Car) -> void:
+	for child in get_children():
+		if child is CarVisual and child.car == car:
+			child.queue_free()
+	car.remove_from_group(&"cars")
+	car.queue_free()
+
+
+## Changes how many cars the FPS test drives. The first car is always the player's.
 func set_car_count(count: int) -> void:
 	while cars.size() > count:
-		var car: Car = cars.pop_back()
-		for child in get_children():
-			if child is CarVisual and child.car == car:
-				child.queue_free()
-		car.queue_free()
+		remove_car(cars.pop_back())
 	while cars.size() < count:
-		add_car(cars.size(), null)
+		cars.append(make_car(arena.spawns[cars.size() % arena.spawns.size()], null, "CAR %d" % (cars.size() + 1), fmod(cars.size() * 0.17, 1.0)))
+
+
+func show_blast(car: Car) -> void:
+	_view.explode(car)
 
 
 func _start_driving() -> void:
-	player.driver = PlayerDriver.new()
+	if not player.driver is PlayerDriver:
+		player.driver = PlayerDriver.new()
+	(player.driver as PlayerDriver).wake()
 	_menu.hide_menu()
 	_hud.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
@@ -94,13 +117,16 @@ func _start_test() -> void:
 	_hud.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
+	practice.stop()
 	_fps_test.start()
 
 
 func _on_test_finished(report: String) -> void:
 	set_car_count(1)
 	player.driver = null
-	player.place(arena.spawns[0])
+	player.health.immortal = false
+	player.revive(arena.spawns[0])
 	camera.follow(player)
+	practice.start()
 	_show_menu()
-	_menu.show_report(report)
+	_menu.show_report(report, _fps_test.pauses())

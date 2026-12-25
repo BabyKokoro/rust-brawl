@@ -6,6 +6,9 @@ render_mode diffuse_lambert, specular_disabled, ambient_light_disabled;
 uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bumps : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform bool use_bumps = false;
+// Other paint colors for the same model, and the look of a wreck.
+uniform mat3 repaint = mat3(1.0);
+uniform float burnt = 0.0;
 
 const vec3 SKY = vec3(0.98, 0.84, 1.10);
 const vec3 GROUND = vec3(0.56, 0.38, 0.62);
@@ -20,7 +23,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 color = texture(paint, UV).rgb;
+	vec3 color = clamp(repaint * texture(paint, UV).rgb, 0.0, 1.0);
+	color = mix(color, vec3(dot(color, vec3(0.3, 0.6, 0.1))) * vec3(0.20, 0.15, 0.19) + 0.008, burnt);
 	vec3 n = normalize(world_normal);
 	if (use_bumps) {
 		vec3 tangent_normal = texture(bumps, UV).rgb;
