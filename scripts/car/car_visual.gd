@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 		puff.emitting = car.drifting and Graphics.effects
 	for flame in _flames:
 		flame.emitting = car.turbo.active
-	_blob.visible = not Graphics.shadows and transform_now.origin.y < 3.0
+	_blob.visible = transform_now.origin.y < 3.0
 	_blob.global_position = Vector3(transform_now.origin.x, transform_now.origin.y + 0.03, transform_now.origin.z)
 
 

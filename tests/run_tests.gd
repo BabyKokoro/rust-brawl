@@ -37,6 +37,7 @@ func _run() -> void:
 	await _test_gun()
 	await _test_gun_limits()
 	await _test_ram()
+	await _test_car_shadow()
 	await _test_wreck()
 	await _test_loose_props()
 	await _test_traffic()
@@ -563,6 +564,23 @@ func _test_ram() -> void:
 	_check("the parked car deals no damage back", car.health.hp > 98.0, "%.1f HP" % car.health.hp)
 	car.free()
 	parked.free()
+
+
+## Real shadows are gone, so every car needs its painted patch at every graphics level.
+func _test_car_shadow() -> void:
+	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(5750.0, 0.2, 0.0)), Script_.new())
+	var visual := CarVisual.new(car)
+	add_child(visual)
+	var missing := PackedStringArray()
+	for level: String in ["low", "medium", "high"]:
+		Graphics.apply(level)
+		await _wait(0.1)
+		if not visual._blob.visible:
+			missing.append(level)
+	_check("every car has a shadow at every graphics level", missing.is_empty(), ", ".join(missing))
+	Graphics.apply("medium")
+	visual.free()
+	car.free()
 
 
 func _test_wreck() -> void:

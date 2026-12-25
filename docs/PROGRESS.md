@@ -86,7 +86,7 @@ Jeda: Low 1,0 detik dan High 13,3 detik. Sendatan saat ledakan berkurang jelas d
 
 ## Hasil tes v0.2.2
 
-- 66 tes otomatis lulus, termasuk kerusakan per detik, panas, batas 30 derajat, tidak adanya bantuan bidik, armor, tabrakan, respawn, kunci tombol R, dan objek yang terpental.
+- 67 tes otomatis lulus, termasuk kerusakan per detik, panas, batas 30 derajat, tidak adanya bantuan bidik, armor, tabrakan, respawn, kunci tombol R, dan objek yang terpental.
 - Dimainkan di Chrome dengan mouse dan tombol J. FPS TEST berjalan sampai selesai tanpa error.
 - FPS dan jeda High v0.2.2 **belum diuji** di laptop acuan.
 - Suara v0.2.0 sudah disetujui pemilik.
