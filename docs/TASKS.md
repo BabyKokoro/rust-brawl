@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.2.2**
+Versi aktif: **v0.2.3**
 
 ## Selesai di v0.1.0
 
@@ -60,10 +60,17 @@ Versi aktif: **v0.2.2**
 - [x] Rem menang atas gas
 - [x] High tidak perlu menyiapkan bayangan
 
+## Selesai di v0.2.3
+
+- [x] Pemilik mencoba v0.2.2 dan menjalankan FPS TEST
+- [x] Bot memutari rintangan, mundur, dan berbelok
+- [x] Lampu jalan rubuh saat ditabrak
+
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.2.2 dan menjalankan FPS TEST
-- [ ] Pratinjau kemampuan khusus dan pilihan pemilik
+- [ ] Pemilik mencoba v0.2.3
+- [ ] Gaya Bullet Storm yang baru (Stampede dan Shock Sting sudah dipilih: gaya B)
+- [ ] Loading screen dengan gambar satu layar penuh
 - [ ] v0.3.0: tiga mobil lengkap dengan class dan kemampuan khusus
 
 ## Perapian sebelum v1.0.0
@@ -74,3 +81,5 @@ Versi aktif: **v0.2.2**
 ## Ide
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
+
+- Musik di lobby, dikerjakan bersama lobby di v0.7.0. Musik memadukan rock/metal dengan synthwave.

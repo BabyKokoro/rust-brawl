@@ -42,8 +42,8 @@ rust-brawl/
   scripts/
     core/          Game, Events, SaveStore, SettingsStore, Registry
     car/           Car, Suspension, Health, Turbo, AbilityMeter, WeaponSlots
-    drivers/       DriverInput, PlayerDriver, BotDriver
-    ai/            Perception, Memory, UtilityBrain, Steering, actions
+    drivers/       DriverInput, PlayerDriver, BotDriver, Pilot
+    ai/            Perception, Memory, UtilityBrain, actions
     combat/        DamageInfo, DamageSystem, Projectile, Mine
     match/         MatchDirector, rules, Spawner, ItemSpawner, MatchStats
     ui/  audio/
@@ -116,7 +116,7 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | `Perception` | Mendata mobil dan item yang benar-benar terlihat atau terdengar | 5 kali per detik |
 | `Memory` | Posisi terakhir lawan, dendam, siapa mengambil item | Saat ada kejadian |
 | `UtilityBrain` | Memberi nilai setiap aksi sesuai kepribadian, lalu memilih | 4 kali per detik |
-| `Steering` | Mengubah tujuan menjadi `DriverInput`, menghindari rintangan | Setiap langkah fisika |
+| `Pilot` | Mengubah tujuan menjadi `DriverInput`, mencari jalan memutar lewat `RouteMap`, mundur saat buntu | Setiap langkah fisika |
 
 - Giliran berpikir setiap bot dibuat bergantian agar beban tidak menumpuk di satu frame.
 - Waktu reaksi dan akurasi diterapkan sebelum `DriverInput` dikirim.

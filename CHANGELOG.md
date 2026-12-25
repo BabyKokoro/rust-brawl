@@ -2,6 +2,16 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.2.3: Smarter bots, falling lamps
+
+Diperbaiki:
+
+- Mobil yang dikemudikan komputer tidak lagi terus mendorong rintangan. Bot mencari jalan memutar, melambat sebelum tikungan sempit, lalu mundur dan berbelok bila buntu.
+
+Baru:
+
+- Lampu jalan rubuh jika ditabrak dengan kecepatan di atas 25 km/jam atau terkena ledakan dari dekat. Lampunya berkedip, lalu padam. Di bawah 25 km/jam, tiang tetap menahan mobil.
+
 ## v0.2.2: Straight aim, real brakes
 
 Diperbaiki:

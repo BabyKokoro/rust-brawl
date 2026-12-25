@@ -30,8 +30,8 @@ func start() -> void:
 		var driver := Driver.new()
 		if info["drive"] == "patrol":
 			var path: PackedVector3Array = _main.arena.loop_path
-			driver = LoopDriver.new(path, _nearest(path, at.origin))
-			(driver as LoopDriver).speed_limit = rules["patrol_speed_kmh"]
+			driver = LoopDriver.new(path, _nearest(path, at.origin), _main.arena.routes)
+			(driver as LoopDriver).pilot.speed_limit = rules["patrol_speed_kmh"]
 		var car: Car = _main.make_car(at, driver, info["name"], 0.55 + 0.12 * index)
 		_places[car] = at
 		_targets.append(car)

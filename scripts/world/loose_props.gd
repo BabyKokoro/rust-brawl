@@ -7,13 +7,24 @@ var _drawn: Array[MultiMesh] = []
 var _shadows: MultiMesh
 var _shadow_size := Vector3.ONE
 var _awake: Dictionary = {}
+var _glow: MultiMesh  ## Flickers and goes out when the prop falls.
+var _dying: Dictionary = {}
+var _pools: MultiMesh
+var _sun_shadows: MultiMesh
+var _topple_blast: float = INF
+
+const FLICKER_TIME := 0.7
+
+signal toppled(at: Vector3, speed: float)
 
 
 func _init(info: Dictionary, places: Array) -> void:
 	var box: Array = info["box"][0]
 	_shadow_size = Vector3(box[3] * 1.35 + 0.5, 1.0, box[5] * 1.35 + 0.5)
+	_topple_blast = info["loose"].get("topple_blast", INF)
 	for at: Transform3D in places:
 		var body := LooseBody.new(info, at)
+		body.toppled.connect(_on_toppled.bind(_bodies.size()))
 		body.sleeping_state_changed.connect(_on_sleep_changed.bind(_bodies.size()))
 		_bodies.append(body)
 		add_child(body)
@@ -28,6 +39,27 @@ func draw_shadows_with(multi: MultiMesh) -> void:
 	_shadows = multi
 
 
+## Glowing parts and the light on the ground. Both go out when the prop falls.
+func draw_lights_with(glow: MultiMesh, pools: MultiMesh) -> void:
+	_drawn.erase(glow)
+	_glow = glow
+	_pools = pools
+
+
+## The same mesh pressed flat on the ground along the sunlight.
+func draw_sun_shadows_with(multi: MultiMesh) -> void:
+	_sun_shadows = multi
+
+
+func _on_toppled(speed: float, index: int) -> void:
+	_awake[index] = true
+	_dying[index] = FLICKER_TIME
+	toppled.emit(_bodies[index].global_position, speed)
+	var gone := Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), Vector3.ZERO)
+	if _pools:
+		_pools.set_instance_transform(index, gone)
+
+
 func _on_sleep_changed(index: int) -> void:
 	# A body that fell asleep is drawn one last time at its resting place.
 	if _bodies[index].sleeping:
@@ -37,7 +69,11 @@ func _on_sleep_changed(index: int) -> void:
 		_awake[index] = true
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	for index: int in _dying.keys():
+		_dying[index] -= delta
+		if _dying[index] <= 0.0:
+			_dying.erase(index)
 	for index: int in _awake:
 		show_at(index, _bodies[index].get_global_transform_interpolated())
 
@@ -45,9 +81,17 @@ func _process(_delta: float) -> void:
 func show_at(index: int, at: Transform3D) -> void:
 	for multi in _drawn:
 		multi.set_instance_transform(index, at)
+	if _glow:
+		_glow.set_instance_transform(index, at if is_lit(index) else Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), at.origin))
+	if _sun_shadows:
+		_sun_shadows.set_instance_transform(index, Arena.SUN_FLATTEN * at)
 	if _shadows:
 		var spot := Transform3D(Basis.IDENTITY.scaled(_shadow_size * clampf(1.4 - at.origin.y * 0.35, 0.0, 1.0)), Vector3(at.origin.x, 0.02, at.origin.z))
 		_shadows.set_instance_transform(index, spot)
+
+
+func is_lit(index: int) -> bool:
+	return _bodies[index].standing or (_dying.has(index) and fmod(_dying[index], 0.16) > 0.07)
 
 
 ## Pushes everything near an explosion.
@@ -58,5 +102,9 @@ func blast(at: Vector3, radius: float, push: float) -> void:
 		if distance > radius:
 			continue
 		var power := push * (1.0 - distance / radius)
+		if body.standing:
+			if power / push >= _topple_blast:
+				body.topple(offset.normalized() * power)
+			continue
 		body.linear_velocity += offset.normalized() * power + Vector3.UP * power * 0.6
 		body.angular_velocity += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * power

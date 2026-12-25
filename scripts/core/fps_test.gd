@@ -95,7 +95,7 @@ func _begin_run() -> void:
 	for i in _main.cars.size():
 		var car: Car = _main.cars[i]
 		car.place(_start_on_path(path, i, _main.cars.size()))
-		var driver := LoopDriver.new(path, int(float(i) / _main.cars.size() * path.size()))
+		var driver := LoopDriver.new(path, int(float(i) / _main.cars.size() * path.size()), _main.arena.routes)
 		driver.fire = info[2]
 		car.driver = driver
 		car.health.immortal = true
