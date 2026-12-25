@@ -1,0 +1,378 @@
+# Design: RUST BRAWL
+
+- **Versi dokumen:** 0.9
+- **Acuan scope:** PRD.md v1.0
+- **Pratinjau:** [`detail-mobil.jpg`](images/detail-mobil.jpg), [`detail-match.jpg`](images/detail-match.jpg), [`detail-obstacle.jpg`](images/detail-obstacle.jpg), dan [`map-sunset-docks.jpg`](images/map-sunset-docks.jpg)
+
+Keterangan: bagian bertanda **[Usulan]** masih perlu didiskusikan. Semua angka adalah nilai awal dan disetel ulang setelah game dapat dimainkan.
+
+Bahasa: semua nama dan teks di dalam game memakai bahasa Inggris. Dokumen kerja memakai bahasa Indonesia.
+
+## 1. Inti permainan
+
+Mobil-mobil bertarung di arena. Pemain terus memilih di antara tiga hal: **menyerang**, **mengambil item**, atau **menyelamatkan diri**.
+
+1. **Mudah dimainkan, sulit dikuasai.** Pemain baru langsung bisa menembak. Pemain mahir memanfaatkan drift, turbo, dan posisi.
+2. **Setiap mobil terasa berbeda.** Perbedaannya pada cara bermain, bukan hanya angka.
+3. **Serangan selalu bisa dihindari.** Setiap senjata punya tanda peringatan dan cara menghindar.
+4. **Bot bermain dengan aturan yang sama.** Tidak ada penglihatan tembus dinding atau amunisi gratis.
+
+## 2. Mode Casual
+
+| | Last Car Standing | Deathmatch | Team Deathmatch |
+|---|---|---|---|
+| Versi | Pertama | Pertama | Setelah versi pertama |
+| Peserta | Semua lawan semua | Semua lawan semua | 2 tim, sampai 4v4 |
+| Nyawa | Satu | Respawn | Respawn |
+| Menang | Terakhir bertahan | Kill terbanyak | Total kill tim terbanyak |
+| Waktu habis | Persentase HP tertinggi menang | Kill terbanyak menang | Kill tim terbanyak menang |
+| Jika seri | Hasil seri | Jumlah hancur paling sedikit, lalu seri | Seri |
+
+Aturan umum (nilai awal):
+
+- Durasi: 3, 5, atau 10 menit. Bawaannya 5 menit.
+- Respawn setelah 3 detik di titik yang jauh dari lawan, dengan perlindungan 2 detik. Perlindungan hilang jika menembak.
+- Kill diberikan kepada penyerang terakhir dalam 5 detik sebelum mobil hancur.
+- Team Deathmatch: serangan tidak melukai teman satu tim. [Usulan]
+- Jatuh ke laut: HP berkurang 15, lalu kembali ke titik aman terdekat.
+- Mobil terbalik: pulih otomatis setelah 2 detik.
+
+## 3. Pra-match
+
+Isi yang disepakati: mode, map, jumlah mobil, difficulty, mobil, pengemudi, dan durasi. Semuanya berada dalam satu layar. [Disepakati]
+
+- **Player:** kita mengemudi sendiri.
+- **AI:** kita memilih satu karakter bot untuk mengemudikan mobil kita, lalu menonton. Kamera dapat dipindah antarmobil.
+- Pilihan jumlah mobil mengikuti batas maksimal ukuran map.
+- Panel map hanya menampilkan map, tanpa penanda posisi mobil. [Disepakati]
+- Posisi awal setiap mobil diacak saat match dimulai, sehingga tidak dapat diketahui di pra-match. [Disepakati]
+- Bot lawan dipilih acak, dan setiap bot dapat diganti sebelum match dimulai. [Disepakati]
+- Satu karakter bot tidak muncul dua kali dalam satu match.
+
+### 3.1 Posisi awal
+
+- Setiap map memiliki lebih banyak titik awal daripada jumlah mobil. Sunset Docks memiliki 8 titik.
+- Titik diundi untuk setiap match. Jarak antarmobil minimal 60 m di map S, dan mobil tidak saling berhadapan langsung.
+- Posisi awal tidak boleh berada di dekat celah tepi atau tepat di atas titik item.
+
+### 3.2 Loading screen [Disepakati]
+
+Susunan dari atas ke bawah: gambar map utuh beserta nama map, bar kemajuan, lalu satu tips singkat.
+
+- Bar mengikuti proses yang sebenarnya, bukan animasi palsu.
+- Tips berganti setiap 5 detik dan tidak mengulang tips yang baru saja tampil.
+- Layar tampil minimal 2 detik agar tips sempat dibaca.
+- Tips diutamakan sesuai situasi: mobil yang dipakai, bot yang dilawan, dan map yang dipilih.
+
+## 4. Class dan mobil
+
+| | Bulwark | Brawler | Striker | Marksman (nanti) |
+|---|---|---|---|---|
+| Mobil pertama | IRONHORN | EMBER | STINGER | Didiskusikan nanti |
+| HP | 120 | 100 | 75 | 80 |
+| Armor | 15% | 0% | 0% | 0% |
+| HP setara | 141 | 100 | 75 | 80 |
+| Kecepatan maksimal | 90 km/jam | 110 km/jam | 130 km/jam | Didiskusikan nanti |
+| Kecepatan turbo | 115 km/jam | 145 km/jam | 170 km/jam | Didiskusikan nanti |
+| Pengali tabrakan | 1,4 | 1,0 | 0,7 | Didiskusikan nanti |
+| Senjata bawaan | Scattergun | Machine Gun | Pulse Blaster | Didiskusikan nanti |
+| Keunggulan class | Tahan serangan, tabrakan kuat | Meteran kemampuan terisi 20% lebih cepat | Kerusakan +25% dari belakang | Jarak tembak terjauh |
+| Kelemahan | Sulit menikung | Tidak menonjol di satu hal | Cepat hancur | Lemah dari dekat |
+
+Armor memotong kerusakan yang masuk. Contoh: serangan 20 terhadap IRONHORN menjadi 17.
+
+### 4.1 Kemampuan khusus
+
+| Mobil | Kemampuan | Efek | Cara menghindar |
+|---|---|---|---|
+| EMBER | **Bullet Storm** | Meriam atap menembak 12 kali per detik selama 3 detik, 1,5 kerusakan per peluru | Berlindung di balik dinding |
+| IRONHORN | **Stampede** | Melaju lurus selama 1,5 detik, 35 kerusakan dan lawan terpental. Kerusakan dari depan berkurang setengah | Berbelok ke samping |
+| STINGER | **Shock Sting** | Sambaran sejauh 25 m, 12 kerusakan. Turbo dan senjata lawan mati selama 2,5 detik | Menjaga jarak saat ekornya menyala |
+
+Cara kerja meteran kemampuan:
+
+1. Terisi sendiri 4% per detik, sehingga penuh dalam 25 detik.
+2. Terisi tambahan 0,6% per kerusakan yang diberikan dan 0,4% per kerusakan yang diterima.
+3. Saat penuh, tekan **F**. Ada tanda peringatan 0,4 detik, lalu kemampuan aktif dan meteran kosong.
+4. Saat mobil hancur di mode respawn, isi meteran berkurang setengah. [Usulan]
+
+## 5. HP, turbo, dan kondisi mobil
+
+- HP tidak pulih sendiri. Pemulihan hanya dari Repair Kit.
+- HP di bawah 60%: mobil berasap. Di bawah 30%: mobil terbakar dan tepi layar memerah.
+- Saat hancur, mobil meledak dan menjatuhkan satu item acak yang bertahan 15 detik.
+- Turbo: tahan **Shift**, habis dalam 3 detik, terisi penuh dalam 8 detik. Drift mempercepat pengisian dua kali.
+
+## 6. Senjata dan item
+
+### 6.1 Senjata bawaan
+
+Setiap mobil memiliki senjata bawaan sendiri. Semuanya tanpa batas peluru, tetapi panas berlebih setelah 4 detik menembak terus dan mendingin selama 2 detik.
+
+| Mobil | Senjata | Kerusakan | Kerusakan per detik | Jarak |
+|---|---|---|---|---|
+| EMBER | **Machine Gun** | 2 per peluru, 8 peluru per detik | 16 | 60 m |
+| IRONHORN | **Scattergun** | 8 butir x 2,5 per tembakan, 0,9 tembakan per detik | 18 | Penuh sampai 20 m, turun menjadi 40% pada 35 m |
+| STINGER | **Pulse Blaster** | 1,2 per tembakan, 12 tembakan per detik | 14,4 (18 dari belakang) | 45 m |
+
+### 6.2 Item di map
+
+Item muncul di titik tetap, tetapi isinya diundi setiap kali muncul.
+
+| Item | Peluang | Efek | Jumlah |
+|---|---|---|---|
+| **Homing Missile** | 30% | 18 kerusakan, mengunci 1 detik, jangkauan 70 m. Lolos dengan belokan tajam atau berlindung | +2, maksimal 4 |
+| **Mine** | 25% | 22 kerusakan, aktif setelah 1 detik, hilang setelah 25 detik, berkedip | +3, maksimal 6 |
+| **Repair Kit** | 20% | Menambah 30 HP | Langsung dipakai |
+| **Turbo Cell** | 15% | Mengisi penuh turbo | Langsung dipakai |
+| **Heavy Rocket** | 10% | 32 kerusakan langsung, 16 di radius 5 m, melaju lurus | +1, maksimal 2 |
+
+Slot senjata: [Disepakati]
+
+- Setiap mobil memiliki 2 slot. Satu slot berisi satu jenis senjata.
+- Mengambil jenis yang sama menambah amunisi di slot tersebut.
+- Jika kedua slot penuh, tekan **E** di dekat item untuk menukar slot yang aktif.
+- Repair Kit dan Turbo Cell langsung terpakai dan tidak memakan slot.
+
+Aturan kemunculan:
+
+- Titik item terisi lagi 25 detik setelah diambil.
+- Selalu ada minimal 1 Repair Kit di map.
+- Maksimal 1 Heavy Rocket di map pada saat yang sama.
+- Item tampil sebagai model 3D yang berputar di atas alas bercahaya, tanpa bingkai sudut di sekitarnya. [Disepakati]
+
+### 6.3 Tabrakan
+
+`kerusakan = (kecepatan relatif km/jam - 40) x 0,25 x pengali tabrakan penyerang`
+
+Nilai minimal 0 dan maksimal 30, sebelum dipotong armor. Contoh: IRONHORN menabrak dengan kecepatan relatif 100 km/jam menghasilkan (100 - 40) x 0,25 x 1,4 = 21 kerusakan.
+
+### 6.4 Perkiraan waktu menghancurkan lawan
+
+Sebagai patokan, dihitung dengan Machine Gun EMBER, tanpa jeda panas berlebih, dan sudah termasuk armor.
+
+| Target | Semua peluru kena | 40% peluru kena |
+|---|---|---|
+| STINGER | 4,7 detik | 11,7 detik |
+| EMBER | 6,3 detik | 15,6 detik |
+| IRONHORN | 8,8 detik | 22,1 detik |
+
+## 7. Bot
+
+Jumlah karakter bot mengikuti jumlah mobil maksimal, bukan jumlah mobil dikurangi satu, karena mobil pemain juga dapat dikemudikan AI. Target akhirnya 8 karakter, sedangkan versi pertama membutuhkan 4.
+
+Setiap karakter wajib memiliki kelebihan dan kekurangan yang sepadan. Pemain yang mengenali sifat lawan harus bisa memanfaatkan kelemahannya.
+
+### 7.1 Empat karakter versi pertama
+
+| | RAZE | SLICK | WARDEN | MAGPIE |
+|---|---|---|---|---|
+| Kepribadian | Agresif | Licik | Hati-hati | Pengumpul |
+| Mobil bawaan | IRONHORN | STINGER | EMBER | EMBER (warna lain) |
+| **Kelebihan** | Reaksi tercepat, tekanan dari dekat sulit dilawan | Serangan dari belakang dan jebakan yang tidak terduga | Akurasi tertinggi, jarang hancur di awal | Kedua slotnya hampir selalu terisi penuh, kuat di akhir match |
+| **Kekurangan** | Akurasi rendah, mudah dipancing ke Mine | Lemah dalam duel terbuka | Reaksi paling lambat, lemah saat didekati | Lemah di awal match, jalurnya mudah ditebak |
+| Cara melawannya | Jaga jarak dan pasang Mine | Ajak duel berhadapan | Dekati lewat jalur tertutup | Serang lebih awal atau tunggu di titik item |
+| Memilih target | Terdekat atau yang terakhir menyerangnya | HP paling rendah | Paling mengancam dirinya | Siapa pun yang merebut itemnya |
+| Jarak bertarung | 0 sampai 20 m | 10 sampai 35 m, dari belakang | 35 sampai 65 m | 20 sampai 50 m |
+| Mulai mundur | HP di bawah 15% | HP di bawah 35% | HP di bawah 50% | HP di bawah 40% |
+| Senjata favorit | Tabrakan, Heavy Rocket | Mine, serangan belakang | Homing Missile | Semua item |
+| Waktu reaksi | 0,25 detik | 0,35 detik | 0,45 detik | 0,40 detik |
+| Akurasi | 35% | 45% | 55% | 45% |
+| Lama dendam | 30 detik | 10 detik | 15 detik | 5 detik, 20 detik jika itemnya direbut |
+
+### 7.2 Empat karakter berikutnya [Usulan, belum didiskusikan]
+
+| Nama | Sifat | Kelebihan | Kekurangan |
+|---|---|---|---|
+| BOUNTY | Pemburu pemegang kill terbanyak | Menekan pemimpin skor tanpa henti | Mengabaikan ancaman lain di sekitarnya |
+| JINX | Kacau, gaya berubah-ubah | Sulit ditebak | Sering mengambil keputusan buruk |
+| DASH | Tabrak lari | Sulit dikenai | Kehabisan turbo membuatnya rentan |
+| ANVIL | Penjaga wilayah | Sangat kuat di zonanya | Jarang keluar, mudah diserang dari jauh |
+
+### 7.3 Cara bot memutuskan
+
+Beberapa kali per detik, bot memberi nilai pada setiap pilihan: kejar, serang, ambil item, perbaiki, kabur, atau pasang jebakan. Nilai dipengaruhi oleh HP, jarak, amunisi, dendam, dan kepribadian. Pilihan dengan nilai tertinggi dijalankan.
+
+Pilihan saat ini mendapat sedikit nilai tambahan agar bot tidak bolak-balik berubah pikiran. Kepribadian disimpan sebagai data, sehingga karakter baru tidak memerlukan AI baru dari nol.
+
+### 7.4 Tanda bahwa bot "hidup"
+
+- **Dendam:** setelah diserang beruntun, RAZE meninggalkan target lamanya dan mengejar penyerangnya.
+- **Oportunis:** SLICK masuk ketika dua mobil lain sedang bertarung.
+- **Ragu:** WARDEN mengintip dari balik kontainer sebelum menyeberangi area terbuka.
+- **Salah:** bot dapat meleset, terlambat mengerem, atau terpancing.
+- **Ekspresi:** klakson, lampu berkedip, dan teks pendek seperti "You again!" saat melihat musuh yang diingatnya.
+
+### 7.5 Difficulty
+
+| | Easy | Normal | Hard | Insane |
+|---|---|---|---|---|
+| Waktu reaksi | 2 kali lebih lambat | Sesuai karakter | 20% lebih cepat | 40% lebih cepat |
+| Akurasi | -15 poin | Sesuai karakter | +10 poin | +20 poin |
+| Menghindari rudal | Jarang | Kadang | Sering | Hampir selalu |
+| Taktik | Dasar | Sesuai sifat | Mengincar item dan memakai map | Merencanakan beberapa langkah |
+
+HP dan kerusakan bot tidak pernah ditambah pada difficulty mana pun.
+
+## 8. Map
+
+### 8.1 Kategori ukuran
+
+| Ukuran | Mobil maksimal | Luas acuan | Titik item | STINGER menyeberang | IRONHORN menyeberang |
+|---|---|---|---|---|---|
+| **S** | 4 | 240 x 240 m | 14 | 6,6 detik | 9,6 detik |
+| **M** | 6 | 290 x 290 m | 20 | 8,0 detik | 11,6 detik |
+| **L** | 8 | 340 x 340 m | 28 | 9,4 detik | 13,6 detik |
+| **XL** | 8 | 420 x 420 m | 36 | 11,6 detik | 16,8 detik |
+
+Luas tiap map boleh berbeda dari acuan sesuai kebutuhan. S, M, dan L memiliki kepadatan mobil yang hampir sama. XL sekitar 1,5 kali lebih luas dari L, sehingga cocok untuk pengejaran dan mobil cepat. Batas 6 dan 8 mobil dipastikan setelah uji performa.
+
+### 8.2 Map pertama: Sunset Docks (S)
+
+Dermaga kontainer 240 x 240 m saat matahari terbenam, dikelilingi laut.
+
+| Zona | Letak | Fungsi | Cocok untuk |
+|---|---|---|---|
+| Crane Deck | Tengah | Tempat tinggi dengan 2 titik item, terbuka dari semua arah | Semua, berisiko tinggi |
+| Container Alley | Barat laut | Jalur sempit untuk penyergapan dan Mine | STINGER, SLICK |
+| Warehouse | Timur laut | Ruang tertutup dengan 4 pintu | IRONHORN, RAZE |
+| Fuel Depot | Barat daya | Tangki sebagai pelindung, drum merah dapat meledak (20 kerusakan) | EMBER, WARDEN |
+| Jump Yard | Tenggara | Ramp untuk lompatan, satu item di tengah udara | STINGER |
+
+Dinding tepi memiliki celah. Mobil dapat jatuh atau didorong ke laut lewat celah tersebut.
+
+## 9. Kontrol laptop
+
+| Aksi | Tombol |
+|---|---|
+| Gas, rem/mundur, belok | W, S, A, D atau tombol panah |
+| Drift | Spasi |
+| Turbo | Shift |
+| Senjata bawaan | Klik kiri |
+| Senjata di slot aktif | Klik kanan |
+| Pindah slot | Q atau roda mouse |
+| Tukar item saat slot penuh | E |
+| Kemampuan khusus | F |
+| Lihat ke belakang | C |
+| Jeda | P, atau Esc di luar layar penuh |
+
+Senjata mengarah ke depan dengan bantuan bidik ringan. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
+
+## 10. Tampilan yang akan dibahas satu per satu
+
+| Urutan | Tampilan | Status |
+|---|---|---|
+| 1 | Lobby (menu utama) | Selesai: Showroom gaya Neon |
+| 2 | Casual: pra-match | Selesai: tata letak Map, acuan [`prematch-3-map.jpg`](images/prematch-3-map.jpg) |
+| 2b | Loading screen | Selesai: acuan [`loading.jpg`](images/loading.jpg) |
+| 3 | Garage (mobil dan class) | Selesai: gaya Blueprint, acuan [`garage-3-blueprint.jpg`](images/garage-3-blueprint.jpg) |
+| 4 | HUD | Tata letak Corners disepakati, versi rapi: [`hud-1-corners.jpg`](images/hud-1-corners.jpg) |
+| 4b | Mode menonton | Isi disepakati, pratinjau: [`spectate.jpg`](images/spectate.jpg) |
+| 5 | Pause dan layar hasil | Isi disepakati, pratinjau: [`pause.jpg`](images/pause.jpg) dan [`result.jpg`](images/result.jpg) |
+| 6 | Settings | Selesai: acuan [`settings-graphics.jpg`](images/settings-graphics.jpg) dan [`settings-controls.jpg`](images/settings-controls.jpg) |
+| - | Pop-up update dan riwayat patch | Selesai: acuan [`update-popup.jpg`](images/update-popup.jpg) dan [`update-history.jpg`](images/update-history.jpg) |
+| 7 | Tournament, Campaign, Shop | Setelah versi pertama |
+
+### 10.1 Lobby
+
+- Konsep: Showroom gaya Neon. Mobil pilihan tampil besar di panggung putar. Acuan: [`lobby-2-neon.jpg`](images/lobby-2-neon.jpg). [Disepakati]
+- Menu aktif: PLAY, GARAGE, SETTINGS.
+- CAMPAIGN, TOURNAMENT, dan SHOP tampil terkunci dengan tulisan "Coming Soon". [Disepakati]
+- Pemain membuat nama sendiri. Nama tampil di kiri atas lobby, dapat diubah, dan tampil saat match. [Disepakati]
+- Judul game: RUST BRAWL. [Disepakati, cek merek dagang belum dilakukan]
+
+### 10.2 Garage
+
+- Menampilkan statistik, senjata bawaan, kemampuan, dan class setiap mobil.
+- Versi pertama tidak memiliki kustomisasi. Aksesori menyusul bersama Shop. [Disepakati]
+- Mobil tidak dapat di-upgrade agar pertarungan tetap adil. [Disepakati]
+
+### 10.3 Catatan update
+
+- Pop-up "What's New" muncul saat game dibuka setelah ada versi baru, dan hanya sekali untuk setiap versi. [Disepakati]
+- Isinya nomor versi, lalu daftar NEW, IMPROVED, dan FIXED.
+- Semua catatan lama dapat dibuka dari ikon secarik kertas di lobby. [Disepakati]
+- Pemain yang baru pertama kali membuka game tidak melihat pop-up, tetapi diminta mengisi nama. [Usulan]
+- Versi terakhir yang dilihat disimpan di perangkat, karena game tidak memakai akun.
+
+### 10.4 Settings [Isi disepakati]
+
+| Bagian | Pengaturan |
+|---|---|
+| Graphics | Kualitas (Low, Medium, High), skala resolusi, bayangan, efek, batas FPS, tampilkan FPS, layar penuh |
+| Controls | Ubah tombol untuk setiap aksi, sensitivitas mouse, kembalikan ke bawaan |
+| Sound | Volume Master, Music, Engine, Weapons, dan Interface, serta bisukan saat tab tidak aktif |
+| Gameplay | Jarak kamera, guncangan kamera, bantuan bidik, ukuran HUD, mode buta warna |
+| Data | Ubah nama, hapus data tersimpan |
+
+Semua pengaturan tersimpan di perangkat dan dapat dibuka juga saat jeda. Perubahan tombol yang bentrok diberi peringatan.
+
+### 10.5 HUD, pause, hasil, dan mode menonton [Isi disepakati]
+
+Susunan HUD: kondisi mobil di kiri bawah, semua senjata dan kemampuan di kanan bawah, peta mini di kiri atas, waktu dan peringatan di tengah atas, kabar match di kanan atas.
+
+- Kondisi mobil: HP, turbo, meteran kemampuan, kecepatan.
+- Senjata: panas senjata bawaan, isi 2 slot, dan slot yang aktif.
+- Match: sisa waktu, mobil yang tersisa atau skor kill, peta mini, kabar mobil yang hancur.
+- Lawan: nama dan HP di atas mobil, serta teks reaksi bot seperti "You again!".
+- Peringatan: dikunci rudal dan HP rendah.
+- Pause: Resume, Settings, Restart Match, Quit to Lobby.
+- Hasil: peringkat, kill, kerusakan, waktu bertahan, dan Rival (bot yang paling banyak melukai pemain). Tombol: Play Again, Change Setup, Lobby.
+- Mode menonton: pindah mobil dengan tombol 1 sampai 4, kamera bebas dengan V, kecepatan 1x dan 2x, serta teks niat setiap bot.
+
+## 11. Hadiah dan progres (setelah versi pertama)
+
+| Situasi | Koin | Membuka mobil dan map di Campaign |
+|---|---|---|
+| Dikemudikan Player | 100% | Ya |
+| Dikemudikan AI | 40% | Tidak |
+
+Aksesori di Shop hanya mengubah tampilan dan tidak menambah kekuatan.
+
+## 12. Arah visual
+
+- Menu memakai gaya Neon: latar malam, panel gelap, aksen biru muda dan merah muda. [Disepakati]
+- Gaya stylized dengan detail padat: proporsi dilebihkan, garis tepi gelap, dan permukaan kaya karat, goresan, baut, serta tulisan. Rinciannya ada di ART_BIBLE.md, dengan acuan [`detail-match.jpg`](images/detail-match.jpg) dan [`detail-obstacle.jpg`](images/detail-obstacle.jpg).
+- Sunset Docks: langit magenta ke jingga, tanah ungu tua, lampu biru muda.
+- Setiap mobil memiliki warna dan siluet sendiri: EMBER merah-kuning, IRONHORN biru-jingga, STINGER hijau-ungu.
+- Warna di HUD selalu disertai ikon agar terbaca oleh pemain buta warna.
+
+## 13. Suara [Usulan rincian]
+
+Target: suara terasa nyata dan bertenaga, sedangkan visualnya tetap stylized.
+
+| Kelompok | Isi |
+|---|---|
+| Musik | Lobby, match, 30 detik terakhir yang lebih tegang, menang, kalah |
+| Mobil | Mesin berbeda tiap mobil dan mengikuti kecepatan, turbo, drift, rem, tabrakan ringan dan keras, mobil terbakar |
+| Senjata | Tembakan setiap senjata, peluru mengenai logam, peringatan rudal, ledakan, panas berlebih |
+| Kemampuan | Tanda peringatan dan suara khas Bullet Storm, Stampede, dan Shock Sting |
+| Item | Bunyi berbeda untuk setiap jenis item, item muncul, slot penuh |
+| Lingkungan | Laut, angin, logam berderit, burung camar |
+| Antarmuka | Pilih, kembali, mulai match, pop-up |
+
+Aturan:
+
+- Setiap suara yang sering terdengar memiliki 3 sampai 5 variasi agar tidak monoton.
+- Suara penting (peringatan rudal, HP rendah) selalu terdengar di atas suara lain.
+- Suara lawan terdengar dari arah dan jarak yang benar.
+- Musik memadukan rock/metal dengan synthwave. [Disepakati]
+- Hanya memakai suara buatan sendiri atau berlisensi bebas, dan sumbernya dicatat.
+- Efek ruang dan gema dimasukkan langsung ke berkas suara, karena efek suara langsung di versi web terbatas.
+
+## 14. Proses desain konten baru
+
+Untuk mobil, map, bot, dan tampilan:
+
+1. Diskusi konsep.
+2. Dua sampai tiga sketsa pilihan.
+3. Pemilik proyek memilih.
+4. Model atau tampilan akhir dibuat dengan tingkat detail minimal setara ART_BIBLE.md. [Disepakati]
+
+## 15. Yang akan diuji lebih dulu
+
+1. Apakah mengemudi saja sudah terasa enak, sebelum ada senjata.
+2. Apakah pertandingan 4 mobil di 240 x 240 m terasa ramai, bukan sepi.
+3. Apakah setiap kepribadian bot dapat ditebak tanpa melihat namanya.
+4. Apakah tidak ada mobil atau bot yang menang lebih dari 50% dalam 100 simulasi.
+5. FPS dengan 4, 6, 8, dan 10 mobil.

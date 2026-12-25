@@ -1,0 +1,13 @@
+# DECISIONS: RUST BRAWL
+
+| No | Tanggal | Keputusan | Alasan |
+|---|---|---|---|
+| 1 | 2026-12-25 | Godot 4, bukan Unity, Unreal, atau Three.js | Ringan, file berbasis teks, dan sudah lengkap untuk game |
+| 2 | 2026-12-25 | PWA di browser untuk PC, ponsel menyusul | Mudah dibagikan tanpa pemasangan |
+| 3 | 2026-12-25 | GDScript | Proyek C# di Godot 4 belum dapat diekspor ke web |
+| 4 | 2026-12-25 | Ekspor web satu thread | Dapat dipasang di hosting sederhana seperti GitHub Pages |
+| 5 | 2026-12-25 | Visual stylized dengan detail padat | Berkarakter dan lebih realistis dijalankan di browser daripada gaya fotorealistis |
+| 6 | 2026-12-25 | Pemain dan bot memakai jalur kontrol yang sama | Pilihan Player atau AI menjadi mudah, dan bot tidak dapat curang |
+| 7 | 2026-12-25 | Mobil tidak dapat di-upgrade | Pertarungan ditentukan kemampuan, bukan lama bermain |
+| 8 | 2026-12-25 | Judul RUST BRAWL | Pilihan pemilik. Ada game serupa bernama Road Brawl, sehingga judul dan merek dagang perlu ditinjau sebelum rilis luas |
+| 9 | 2026-12-25 | Target performa diturunkan | Laptop acuan memakai Ryzen 3 3250U dengan 2 inti |
