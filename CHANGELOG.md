@@ -2,6 +2,17 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.1.3: Room to fight
+
+Diubah:
+
+- Arena disusun ulang. Setiap sudut kini berbeda: gudang berbaris, halaman dengan dinding miring, lapangan drift, dan gang dengan gerbang kontainer.
+- Lorong antar kontainer minimal 7 meter. Jumlah kontainer turun dari 227 menjadi 104.
+- Tombol R tidak lagi memindahkan mobil ke titik awal. Tahan R selama 1 detik saat mobil hampir berhenti untuk melepaskan mobil di dekat posisinya. Jeda pemakaian 5 detik.
+- Mobil yang jatuh dari arena kembali ke titik aman terakhir, bukan ke titik awal.
+- Suara drum lebih pelan dan tidak nyaring.
+- Kursor disembunyikan saat mengemudi dan muncul lagi di menu.
+
 ## v0.1.2: Real sounds
 
 Baru:

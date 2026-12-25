@@ -7,6 +7,7 @@ var throttle: float = 0.0  ## -1 is full reverse or brake, 1 is full gas.
 var steer: float = 0.0  ## -1 is left, 1 is right.
 var drift: bool = false
 var turbo: bool = false
+var unstick: bool = false  ## Held to free a stuck car.
 
 
 func clear() -> void:
@@ -14,3 +15,4 @@ func clear() -> void:
 	steer = 0.0
 	drift = false
 	turbo = false
+	unstick = false

@@ -10,7 +10,7 @@ const CONTROLS := [
 	["Shift", "Turbo"],
 	["Space", "Drift (refills turbo twice as fast)"],
 	["C", "Look back"],
-	["R", "Reset car"],
+	["Hold R", "Get unstuck (when almost stopped)"],
 	["P", "Menu"],
 ]
 

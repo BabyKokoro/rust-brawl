@@ -9,6 +9,9 @@ var _speed: Label
 var _turbo: Meter
 var _fps: Label
 var _hint: Label
+var _help: VBoxContainer
+var _help_text: Label
+var _help_meter: Meter
 
 
 func _init(owner_car: Car) -> void:
@@ -49,10 +52,22 @@ func _ready() -> void:
 	_fps = UiStyle.label("", 22)
 	_fps.position = Vector2(MARGIN, 24)
 	root.add_child(_fps)
-	_hint = UiStyle.label("P: menu    R: reset car    C: look back", 20, Color.WHITE, false)
+	_hint = UiStyle.label("P: menu    Hold R: get unstuck    C: look back", 20, Color.WHITE, false)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, int(MARGIN))
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	root.add_child(_hint)
+
+	_help = VBoxContainer.new()
+	_help.add_theme_constant_override(&"separation", 8)
+	_help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 96)
+	_help.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	root.add_child(_help)
+	_help_text = UiStyle.label("", 28, UiStyle.YELLOW)
+	_help_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_help.add_child(_help_text)
+	_help_meter = Meter.new(UiStyle.YELLOW, Vector2(260, 12))
+	_help_meter.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_help.add_child(_help_meter)
 
 
 func _process(_delta: float) -> void:
@@ -62,3 +77,18 @@ func _process(_delta: float) -> void:
 	_turbo.value = car.turbo.charge
 	_turbo.fill_color = UiStyle.YELLOW if car.turbo.active else UiStyle.CYAN
 	_fps.text = "%d FPS   %s" % [Engine.get_frames_per_second(), Graphics.level.to_upper()]
+	_update_help()
+
+
+func _update_help() -> void:
+	var recovery := car.recovery
+	var holding := car.input.unstick
+	_help.visible = holding or recovery.needs_help()
+	_help_meter.value = recovery.progress
+	if recovery.cooldown > 0.0:
+		_help_text.text = "READY IN %d" % ceili(recovery.cooldown)
+		_help.visible = holding
+	elif holding and not recovery.is_slow():
+		_help_text.text = "STOP FIRST TO GET UNSTUCK"
+	else:
+		_help_text.text = "HOLD R TO GET UNSTUCK"

@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.1.2 siap dicoba pemilik. Arena uji bersuasana pelabuhan, dan suara mesin, ban, serta benturan memakai rekaman asli. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
+v0.1.3 siap dicoba pemilik. Arena uji bersuasana pelabuhan, dan suara mesin, ban, serta benturan memakai rekaman asli. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
 
 ## Selesai
 
@@ -34,11 +34,25 @@ v0.1.2 siap dicoba pemilik. Arena uji bersuasana pelabuhan, dan suara mesin, ban
 
 Angka 60 adalah batas layar, jadi sisa tenaga sebenarnya belum diketahui. Medium dengan 4 mobil kemungkinan besar berhenti beberapa detik karena hal di luar game, sebab Medium dengan 8 mobil lancar. Penyebab pastinya belum dipastikan.
 
-## Hasil tes v0.1.2
+### FPS di laptop acuan (diuji pemilik, v0.1.2, arena 227 kontainer, Chrome, 1309 x 644)
 
-- 29 tes otomatis lulus, termasuk jarak titik muncul, jalur uji, dan suara benturan per bahan.
-- Build web terbuka dan dapat dikemudikan di Chrome tanpa error.
-- FPS dengan arena yang lebih padat **belum diuji** di laptop acuan.
+| Grafis | Mobil | Rata-rata | Paling lambat |
+|---|---|---|---|
+| Low | 4 | 60 | 54 |
+| Low | 8 | 60 | 50 |
+| Medium | 4 | 60 | 46 |
+| Medium | 8 | 60 | 45 |
+| High | 4 | 45 | 26 |
+| High | 8 | 44 | 27 |
+| High | 12 | 44 | 24 |
+
+Di High, jumlah mobil hampir tidak berpengaruh. Bebannya kemungkinan ada pada gambar dunia (bayangan, resolusi penuh, dan garis tepi). Medium tetap menjadi bawaan.
+
+## Hasil tes v0.1.3
+
+- 34 tes otomatis lulus, termasuk tombol R, jatuh dari arena, dan mobil yang melewati lima rute lorong.
+- Kursor hilang saat mengemudi dan muncul lagi di menu, diperiksa di Chrome.
+- FPS dengan arena 104 kontainer **belum diuji** di laptop acuan.
 - Suara diperiksa lewat pengukuran (keras, durasi, pengulangan) dan belum dinilai lewat pendengaran manusia. Pemilik perlu menilainya.
 
 ## Diketahui belum sempurna
@@ -49,6 +63,5 @@ Angka 60 adalah batas layar, jadi sisa tenaga sebenarnya belum diketahui. Medium
 
 ## Menunggu pemilik
 
-- Pendapat tentang suara v0.1.2.
-- Hasil uji FPS v0.1.2 di laptop acuan.
+- Pendapat tentang arena, suara drum, dan tombol R v0.1.3.
 - Merge PR #1, lalu PR #2.

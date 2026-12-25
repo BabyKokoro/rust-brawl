@@ -10,7 +10,7 @@ const KEYS := {
 	&"drift": [KEY_SPACE],
 	&"turbo": [KEY_SHIFT],
 	&"look_back": [KEY_C],
-	&"respawn": [KEY_R],
+	&"unstick": [KEY_R],
 	&"pause": [KEY_P, KEY_ESCAPE],
 }
 

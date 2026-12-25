@@ -27,6 +27,8 @@ func _run() -> void:
 	await _test_drift()
 	await _test_ramp()
 	await _test_flip()
+	await _test_recovery()
+	await _test_lanes()
 	await _test_wall()
 	await _test_hit_surfaces()
 	await _test_traffic()
@@ -130,12 +132,14 @@ class Script_ extends Driver:
 	var steer := 0.0
 	var drift := false
 	var turbo := false
+	var unstick := false
 
 	func drive(_car: Car, input: DriverInput, _delta: float) -> void:
 		input.throttle = throttle
 		input.steer = steer
 		input.drift = drift
 		input.turbo = turbo
+		input.unstick = unstick
 
 
 func _build_world() -> void:
@@ -259,10 +263,84 @@ func _test_flip() -> void:
 	var car := _make_car(Transform3D(Basis(Vector3.BACK, PI), Vector3(0.0, 2.0, 45.0)), Script_.new())
 	await _wait(5.0)
 	_check("flipped car recovers", car.global_transform.basis.y.y > 0.95 and car.grounded_wheels == 4)
-	car.global_position.y = -20.0
-	await _wait(0.2)
-	_check("fallen car returns", car.global_position.y > -1.0)
 	car.free()
+
+
+## A stuck car is helped where it is. It must never travel back to its spawn.
+func _test_recovery() -> void:
+	var driver := Script_.new()
+	driver.throttle = 1.0
+	var start := Transform3D(Basis.IDENTITY, Vector3(5200.0, 0.2, 0.0))
+	var car := _make_car(start, driver)
+	await _wait(3.0)
+	driver.unstick = true
+	var before := car.linear_velocity.length()
+	await _wait(1.5)
+	_check("unstick does nothing at speed", car.linear_velocity.length() > before, "%.0f km/h" % car.speed_kmh())
+	car.global_position.y = -20.0
+	var fell_at := car.global_position
+	await _wait(0.2)
+	fell_at.y = car.global_position.y
+	_check("fallen car returns near where it fell", car.global_position.y > -1.0 and car.global_position.distance_to(fell_at) < 25.0 and car.global_position.distance_to(start.origin) > 40.0,
+		"%.0f m from the fall, %.0f m from the spawn" % [car.global_position.distance_to(fell_at), car.global_position.distance_to(start.origin)])
+	car.free()
+
+	# Wedged at an angle inside a pile of crates.
+	_arena._add_props("crate", [Transform3D(Basis.IDENTITY, Vector3(5300.0, 0.0, -1.0)), Transform3D(Basis.IDENTITY, Vector3(5301.6, 0.0, 0.6)), Transform3D(Basis.IDENTITY, Vector3(5298.4, 0.0, 0.6))])
+	driver = Script_.new()
+	car = _make_car(Transform3D(Basis.IDENTITY, Vector3(5300.0, 0.2, 30.0)), driver)
+	await _wait(0.5)
+	car.global_transform = Transform3D(Basis(Vector3.RIGHT, 0.6), Vector3(5300.0, 0.7, 1.5))
+	await _wait(1.0)
+	var stuck_at := car.global_position
+	driver.unstick = true
+	await _wait(0.5)
+	_check("unstick needs a full hold", car.recovery.progress > 0.3 and car.recovery.cooldown == 0.0)
+	await _wait(0.8)
+	var moved := car.global_position.distance_to(stuck_at)
+	_check("unstick frees the car nearby", car.recovery.cooldown > 0.0 and moved < 8.0 and car.global_transform.basis.y.y > 0.98, "moved %.1f m" % moved)
+	driver.unstick = false
+	await _wait(0.2)
+	driver.unstick = true
+	await _wait(1.5)
+	_check("unstick has a cooldown", car.recovery.progress == 0.0 and car.recovery.cooldown > 0.0, "%.1f s left" % car.recovery.cooldown)
+	car.free()
+
+
+## A slow driver follows every marked route between the containers.
+class LaneDriver extends Driver:
+	var path: PackedVector3Array
+	var index := 0
+	var passed := 0
+
+	func drive(car: Car, input: DriverInput, _delta: float) -> void:
+		var local := car.global_transform.affine_inverse() * path[index]
+		if Vector2(local.x, local.z).length() < 3.8:
+			index = (index + 1) % path.size()
+			passed += 1
+			local = car.global_transform.affine_inverse() * path[index]
+		input.steer = clampf(atan2(local.x, -local.z) * 2.5, -1.0, 1.0)
+		input.throttle = 0.7 if car.speed_kmh() < 28.0 else 0.0
+
+
+func _test_lanes() -> void:
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+	var blocked := PackedStringArray()
+	var crashes := 0
+	for lane: String in map["lanes"]:
+		var driver := LaneDriver.new()
+		for point: Array in map["lanes"][lane]:
+			driver.path.append(Vector3(point[0], 0.0, point[1]))
+		var start := Transform3D(Basis.IDENTITY, driver.path[0] + Vector3.UP * 0.3).looking_at(driver.path[1] + Vector3.UP * 0.3)
+		var car := _make_car(start, driver)
+		var hits: Array[float] = []
+		car.hit.connect(func(strength: float, _surface: String) -> void: hits.append(strength))
+		await _wait(30.0)
+		if driver.passed < driver.path.size() * 2:
+			blocked.append("%s passed %d at %s" % [lane, driver.passed, car.global_position.round()])
+		crashes += hits.size()
+		car.free()
+	_check("a car can drive through every container lane", blocked.is_empty(), ", ".join(blocked) if blocked else "%d crashes" % crashes)
 
 
 func _test_wall() -> void:

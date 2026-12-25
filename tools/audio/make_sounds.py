@@ -124,6 +124,9 @@ def mix(*layers):
     return out
 
 
+# The owner found the drum too loud next to the others.
+LOUDNESS = {"barrel": .5}
+
 # Heavy things are played slower than recorded, which makes them sound bigger.
 IMPACTS = {
     "metal": lambda i: mix((pitch(kenney("impactPlate_heavy", i), .62), 1, 0), (pitch(kenney("impactBell_heavy", i), .55), .55, .004),
@@ -134,10 +137,16 @@ IMPACTS = {
                               (pitch(kenney("impactGeneric_light", i), .7), .4, .02), (scrap(i, .4), .1, .03)),
     "wood": lambda i: mix((pitch(kenney("impactPlank_medium", i), .75), 1, 0), (pitch(kenney("impactWood_heavy", i), .8), .9, 0),
                           (pitch(kenney("impactPlank_medium", i + 1), 1.0), .5, .07), (pitch(kenney("impactPlank_medium", i + 2), 1.2), .25, .16)),
-    "barrel": lambda i: mix((pitch(kenney("impactTin_medium", i), .5), 1, 0), (pitch(kenney("impactPlate_light", i), .62), .7, 0),
-                            (pitch(kenney("impactMetal_heavy", i), .6), .8, 0), (pitch(kenney("impactTin_medium", i + 1), .6), .4, .11)),
+    "barrel": lambda i: soften(mix((pitch(kenney("impactTin_medium", i), .42), .8, 0), (pitch(kenney("impactPlate_light", i), .5), .3, 0),
+                                   (pitch(kenney("impactMetal_heavy", i), .5), 1, 0), (pitch(kenney("impactTin_medium", i + 1), .5), .25, .11)), 1100),
     "rubber": lambda i: mix((kenney("impactSoft_heavy", i), 1, 0), (pitch(kenney("impactPunch_medium", i), .8), .5, 0)),
 }
+
+
+def soften(x, limit):
+    """Fades out everything above a frequency."""
+    f = np.fft.rfftfreq(len(x), 1 / R)
+    return np.fft.irfft(np.fft.rfft(x) / (1 + (f / limit) ** 4), len(x))
 
 
 def punch(x):
@@ -154,7 +163,7 @@ def impacts():
     for name, recipe in IMPACTS.items():
         for i in range(VARIATIONS):
             x = yard_echo(recipe(i), .06 if name == "rubber" else .16)
-            x = punch(x)
+            x = punch(x) * LOUDNESS.get(name, 1)
             loud = np.nonzero(np.abs(x) > .004)[0][-1]
             x = x[:loud + 1]
             tail = min(len(x), int(.04 * R))

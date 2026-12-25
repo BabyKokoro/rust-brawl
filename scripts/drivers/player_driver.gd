@@ -16,3 +16,4 @@ func drive(_car: Car, input: DriverInput, delta: float) -> void:
 	input.steer = _steer
 	input.drift = Input.is_action_pressed(&"drift")
 	input.turbo = Input.is_action_pressed(&"turbo")
+	input.unstick = Input.is_action_pressed(&"unstick")

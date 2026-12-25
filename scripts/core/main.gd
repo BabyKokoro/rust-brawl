@@ -38,9 +38,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"respawn") and player.driver is PlayerDriver:
-		player.respawn()
-	elif event.is_action_pressed(&"pause") and not _fps_test.running:
+	if event.is_action_pressed(&"pause") and not _fps_test.running:
 		if get_tree().paused:
 			_start_driving()
 		else:
@@ -80,11 +78,13 @@ func _start_driving() -> void:
 	player.driver = PlayerDriver.new()
 	_menu.hide_menu()
 	_hud.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
 
 
 func _show_menu() -> void:
 	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_hud.visible = false
 	_menu.show_menu()
 
@@ -92,6 +92,7 @@ func _show_menu() -> void:
 func _start_test() -> void:
 	_menu.hide_menu()
 	_hud.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
 	_fps_test.start()
 

@@ -184,7 +184,9 @@ Berkas: `data/maps/<id>.json` untuk letak objek, dan `data/props.json` untuk ben
 
 Setiap jenis objek di `data/props.json` memiliki `surface` (bahan). `data/impact_sounds.json` berisi daftar berkas suara untuk setiap bahan. Rekaman baru cukup ditambahkan ke daftar itu.
 
-Arena uji disusun oleh `tools/maps/make_test_arena.py`. Ubah skrip itu, bukan berkas JSON-nya.
+`lanes` berisi rute di antara kontainer yang dikemudikan tes otomatis untuk membuktikan mobil muat. Aturan tombol R ada di `data/recovery.json`.
+
+Arena uji disusun oleh `tools/maps/make_test_arena.py`. Skrip itu berhenti dengan pesan kesalahan jika lorong lebih sempit dari 7 meter atau ada objek yang bertumpuk. Ubah skrip itu, bukan berkas JSON-nya.
 
 ### 2.9 ModeData
 

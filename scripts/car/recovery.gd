@@ -1,0 +1,132 @@
+class_name Recovery
+extends RefCounted
+## Gets a stuck, flipped or fallen car going again, close to where it already is.
+## It never sends a car back to its spawn, so it cannot be used to escape a fight.
+
+const RULES_FILE := "res://data/recovery.json"
+const UPRIGHT_LIMIT := 0.35
+const FALL_HEIGHT := -8.0
+const SAFE_SPOT_INTERVAL := 0.5
+const DIRECTIONS := 12
+const CLEARANCE := 0.75
+
+static var _rules: Dictionary = {}
+
+var car: Car
+var progress: float = 0.0  ## 0 to 1 while the button is held.
+var cooldown: float = 0.0
+var stuck_time: float = 0.0  ## How long the car has pushed without moving.
+
+var _flipped_time: float = 0.0
+var _safe_timer: float = 0.0
+var _safe_spot := Transform3D.IDENTITY
+var _released: bool = true
+
+
+func _init(owner_car: Car) -> void:
+	car = owner_car
+	if _rules.is_empty():
+		_rules = JSON.parse_string(FileAccess.get_file_as_string(RULES_FILE))
+
+
+func reset(at: Transform3D) -> void:
+	_safe_spot = at
+	progress = 0.0
+	cooldown = 0.0
+	stuck_time = 0.0
+	_flipped_time = 0.0
+
+
+func is_flipped() -> bool:
+	return car.global_transform.basis.y.y < UPRIGHT_LIMIT
+
+
+func is_slow() -> bool:
+	return car.linear_velocity.length() * Car.KMH < _rules["max_speed_kmh"]
+
+
+func needs_help() -> bool:
+	return is_flipped() or stuck_time > _rules["stuck_hint_delay"]
+
+
+func update(delta: float) -> void:
+	cooldown = maxf(cooldown - delta, 0.0)
+	if car.global_position.y < FALL_HEIGHT:
+		_move_to(_safe_spot)
+		return
+	_remember_safe_spot(delta)
+	var pushing := absf(car.input.throttle) > 0.5 and car.linear_velocity.length() < 0.8
+	stuck_time = stuck_time + delta if pushing else 0.0
+
+	_flipped_time = _flipped_time + delta if is_flipped() else 0.0
+	if _flipped_time > _rules["flipped_delay"]:
+		_move_to(_find_free_spot())
+		return
+	_released = _released or not car.input.unstick
+	if car.input.unstick and _released and cooldown == 0.0 and is_slow():
+		progress += delta / float(_rules["hold_time"])
+		if progress >= 1.0:
+			_move_to(_find_free_spot())
+			cooldown = _rules["cooldown"]
+			_released = false
+	else:
+		progress = 0.0
+
+
+func _remember_safe_spot(delta: float) -> void:
+	_safe_timer += delta
+	if _safe_timer < SAFE_SPOT_INTERVAL:
+		return
+	_safe_timer = 0.0
+	if car.grounded_wheels == 4 and car.global_transform.basis.y.y > 0.97:
+		_safe_spot = Transform3D(_level_heading(), car.global_position + Vector3.UP * 0.3)
+
+
+func _level_heading() -> Basis:
+	var heading := -car.global_transform.basis.z
+	heading.y = 0.0
+	return Basis.looking_at(heading.normalized() if heading.length_squared() > 0.01 else Vector3.FORWARD)
+
+
+## Looks for room in growing circles around the car and never behind a wall.
+func _find_free_spot() -> Transform3D:
+	var facing := _level_heading()
+	var radius := 0.0
+	while radius <= _rules["search_radius"]:
+		for i in (DIRECTIONS if radius > 0.0 else 1):
+			var offset := Vector3.BACK.rotated(Vector3.UP, TAU * i / DIRECTIONS) * radius
+			var spot: Variant = _check_spot(car.global_position + facing * offset, facing)
+			if spot != null:
+				return spot
+		radius += 1.0
+	return _safe_spot
+
+
+func _check_spot(at: Vector3, facing: Basis) -> Variant:
+	var space := car.get_world_3d().direct_space_state
+	var skip: Array[RID] = [car.get_rid()]
+	var eye := car.global_position + Vector3.UP
+	var path := PhysicsRayQueryParameters3D.create(eye, at + Vector3.UP, 1, skip)
+	if at.distance_to(car.global_position) > 0.1 and not space.intersect_ray(path).is_empty():
+		return null
+	var down := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.5, at + Vector3.DOWN * 4.0, 1, skip)
+	var ground := space.intersect_ray(down)
+	if ground.is_empty() or ground.normal.y < 0.9:
+		return null
+	var shape := BoxShape3D.new()
+	shape.size = car.data.collision_size + Vector3(0.5, 0.0, 0.5)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = Transform3D(facing, ground.position + Vector3.UP * (CLEARANCE + shape.size.y * 0.5))
+	query.collision_mask = 3
+	query.exclude = skip
+	if not space.intersect_shape(query, 1).is_empty():
+		return null
+	return Transform3D(facing, ground.position + Vector3.UP * 0.3)
+
+
+func _move_to(at: Transform3D) -> void:
+	car.teleport(at)
+	progress = 0.0
+	stuck_time = 0.0
+	_flipped_time = 0.0

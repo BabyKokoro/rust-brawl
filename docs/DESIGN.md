@@ -35,7 +35,10 @@ Aturan umum (nilai awal):
 - Kill diberikan kepada penyerang terakhir dalam 5 detik sebelum mobil hancur.
 - Team Deathmatch: serangan tidak melukai teman satu tim. [Usulan]
 - Jatuh ke laut: HP berkurang 15, lalu kembali ke titik aman terdekat.
-- Mobil terbalik: pulih otomatis setelah 2 detik.
+- Mobil terbalik: pulih otomatis setelah 2 detik di tempatnya.
+- Mobil tersangkut: tahan R selama 1 detik. Hanya bisa saat hampir berhenti (di bawah 12 km/jam), dengan jeda 5 detik. Mobil ditegakkan di tempat kosong terdekat, paling jauh 7 meter dan tidak menembus dinding. HP, turbo, dan item tidak berubah. Mobil tidak pernah kembali ke titik awal.
+- Tombol R tidak bisa dipakai dalam 3 detik setelah terkena serangan. Dikerjakan bersama HP di v0.2.0. [Usulan]
+- Bot memakai aturan yang sama.
 
 ## 3. Pra-match
 
@@ -254,7 +257,10 @@ Dinding tepi memiliki celah. Mobil dapat jatuh atau didorong ke laut lewat celah
 | Tukar item saat slot penuh | E |
 | Kemampuan khusus | F |
 | Lihat ke belakang | C |
+| Lepas dari tersangkut | Tahan R |
 | Jeda | P, atau Esc di luar layar penuh |
+
+Kursor disembunyikan saat mengemudi dan hanya muncul di menu.
 
 Senjata mengarah ke depan dengan bantuan bidik ringan. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
 

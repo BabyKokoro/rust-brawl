@@ -10,9 +10,6 @@ const SUSPENSION_LENGTH := 0.42
 const SUSPENSION_FREQUENCY := 2.3
 const SUSPENSION_DAMPING := 0.62
 const RAY_START := 0.9
-const UPRIGHT_LIMIT := 0.35
-const UPRIGHT_DELAY := 2.0
-const FALL_HEIGHT := -8.0
 const MIN_HIT_SPEED := 3.0
 
 @export var data: CarData
@@ -20,12 +17,11 @@ const MIN_HIT_SPEED := 3.0
 var driver: Driver
 var input := DriverInput.new()
 var turbo := Turbo.new()
+var recovery: Recovery
 var grounded_wheels: int = 0
 var drifting: bool = false
 var wheel_drop := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 
-var _spawn := Transform3D.IDENTITY
-var _flipped_time: float = 0.0
 var _last_velocity := Vector3.ZERO
 var _touched_surface: String = ""
 var _wheel_offsets: PackedVector3Array
@@ -34,6 +30,7 @@ var _damping: float = 0.0
 
 
 func _ready() -> void:
+	recovery = Recovery.new(self)
 	mass = data.mass
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0.0, 0.42, 0.0)
@@ -71,16 +68,15 @@ func _ready() -> void:
 
 
 func place(at: Transform3D) -> void:
-	_spawn = at
-	respawn()
+	recovery.reset(at)
+	teleport(at)
 
 
-func respawn() -> void:
-	global_transform = _spawn
+func teleport(at: Transform3D) -> void:
+	global_transform = at
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_last_velocity = Vector3.ZERO
-	_flipped_time = 0.0
 	reset_physics_interpolation()
 
 
@@ -106,7 +102,7 @@ func _physics_process(delta: float) -> void:
 		_apply_steering(delta)
 	else:
 		_apply_air_control(delta)
-	_recover(delta)
+	recovery.update(delta)
 	_last_velocity = linear_velocity
 
 
@@ -183,26 +179,6 @@ func _apply_air_control(delta: float) -> void:
 	# Gently level the car so jumps land on the wheels.
 	var correction := axes.y.cross(Vector3.UP)
 	angular_velocity += correction * 3.5 * delta
-
-
-func _recover(delta: float) -> void:
-	if global_position.y < FALL_HEIGHT:
-		respawn()
-		return
-	var upside_down := global_transform.basis.y.y < UPRIGHT_LIMIT
-	_flipped_time = _flipped_time + delta if upside_down else 0.0
-	if _flipped_time < UPRIGHT_DELAY:
-		return
-	var heading := -global_transform.basis.z
-	heading.y = 0.0
-	if heading.length_squared() < 0.01:
-		heading = Vector3.FORWARD
-	var place_at := global_position + Vector3.UP * 0.8
-	global_transform = Transform3D(Basis.looking_at(heading.normalized()), place_at)
-	linear_velocity = Vector3.ZERO
-	angular_velocity = Vector3.ZERO
-	_flipped_time = 0.0
-	reset_physics_interpolation()
 
 
 func _detect_hits() -> void:

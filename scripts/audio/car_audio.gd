@@ -7,6 +7,7 @@ const SKID := preload("res://assets/audio/skid_loop.wav")
 const TURBO := preload("res://assets/audio/turbo_loop.wav")
 const IMPACTS_FILE := "res://data/impact_sounds.json"
 const SILENT := -60.0
+const DEBRIS_SURFACES := ["metal", "car", "concrete"]
 
 var car: Car
 var _engine: AudioStreamPlayer
@@ -67,7 +68,7 @@ func _on_hit(strength: float, surface: String) -> void:
 		return
 	var power := clampf(strength / 24.0, 0.0, 1.0)
 	_play_clip(_impact, surface, lerpf(-15.0, -1.0, power), lerpf(1.12, 0.9, power))
-	if power > 0.4 and surface != "rubber":
+	if power > 0.4 and surface in DEBRIS_SURFACES:
 		_play_clip(_debris, "debris", lerpf(-20.0, -7.0, power), 1.0)
 
 
