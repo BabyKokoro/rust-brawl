@@ -124,13 +124,13 @@ def mix(*layers):
     return out
 
 
-# The owner found the drum too loud next to the others.
-LOUDNESS = {"barrel": .5}
+# The owner found the drum and the containers too loud and too sharp.
+LOUDNESS = {"barrel": .5, "metal": .55}
 
 # Heavy things are played slower than recorded, which makes them sound bigger.
 IMPACTS = {
-    "metal": lambda i: mix((pitch(kenney("impactPlate_heavy", i), .62), 1, 0), (pitch(kenney("impactBell_heavy", i), .55), .55, .004),
-                           (pitch(kenney("impactPunch_heavy", i), .7), .8, 0), (scrap(i, .7), .18, .05)),
+    "metal": lambda i: soften(mix((pitch(kenney("impactPlate_heavy", i), .5), .7, 0), (pitch(kenney("impactBell_heavy", i), .45), .18, .004),
+                                  (pitch(kenney("impactPunch_heavy", i), .6), 1, 0), (scrap(i, .5), .08, .05)), 1700),
     "car": lambda i: mix((pitch(load("car_crash_qubodup.wav"), .84 + .09 * i), 1, 0), (pitch(kenney("impactPlate_medium", i), .8), .6, .01),
                          (scrap(i + 2, .8), .32, .06)),
     "concrete": lambda i: mix((pitch(kenney("impactMining", i), .8), 1, 0), (pitch(kenney("impactPunch_heavy", i), .75), .8, 0),
@@ -164,13 +164,15 @@ def impacts():
         for i in range(VARIATIONS):
             x = yard_echo(recipe(i), .06 if name == "rubber" else .16)
             x = punch(x) * LOUDNESS.get(name, 1)
+            x = x[:int(1.4 * R)]
+            x = x * np.clip((len(x) - np.arange(len(x))) / (.5 * R), 0, 1)
             loud = np.nonzero(np.abs(x) > .004)[0][-1]
             x = x[:loud + 1]
             tail = min(len(x), int(.04 * R))
             x[-tail:] *= np.linspace(1, 0, tail)
             save(f"impact_{name}_{i + 1}.wav", x)
     for i in range(6):
-        x = yard_echo(scrap(i, 1.25), .1)
+        x = soften(yard_echo(scrap(i, 1.25), .1), 2200)
         save(f"impact_debris_{i + 1}.wav", x / np.abs(x).max() * .9 * np.linspace(1, 0, len(x)) ** .3)
 
 

@@ -2,6 +2,18 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.1.4: Always up to date
+
+Diperbaiki:
+
+- Browser kadang tetap menampilkan versi lama walau sudah dimuat ulang. Game kini memeriksa versi terbaru setiap dibuka dan memperbarui diri sendiri.
+- Suara menabrak kontainer lebih pelan dan lebih berat, tidak lagi nyaring. Bunyi serpihan logam jauh lebih halus.
+
+Baru:
+
+- Nomor versi tampil di pojok kiri atas saat mengemudi.
+- Tulisan CAR IS FREE muncul setelah tombol R berhasil.
+
 ## v0.1.3: Room to fight
 
 Diubah:

@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.1.3 siap dicoba pemilik. Arena uji bersuasana pelabuhan, dan suara mesin, ban, serta benturan memakai rekaman asli. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
+v0.1.4 siap dicoba pemilik. Arena uji bersuasana pelabuhan, dan suara mesin, ban, serta benturan memakai rekaman asli. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
 
 ## Selesai
 
@@ -48,10 +48,11 @@ Angka 60 adalah batas layar, jadi sisa tenaga sebenarnya belum diketahui. Medium
 
 Di High, jumlah mobil hampir tidak berpengaruh. Bebannya kemungkinan ada pada gambar dunia (bayangan, resolusi penuh, dan garis tepi). Medium tetap menjadi bawaan.
 
-## Hasil tes v0.1.3
+## Hasil tes v0.1.4
 
 - 34 tes otomatis lulus, termasuk tombol R, jatuh dari arena, dan mobil yang melewati lima rute lorong.
 - Kursor hilang saat mengemudi dan muncul lagi di menu, diperiksa di Chrome.
+- Pembaruan versi diuji di Chrome dari v0.1.2 ke v0.1.4 dan dari v0.1.4 ke versi berikutnya. Keduanya berganti dalam satu kali buka.
 - FPS dengan arena 104 kontainer **belum diuji** di laptop acuan.
 - Suara diperiksa lewat pengukuran (keras, durasi, pengulangan) dan belum dinilai lewat pendengaran manusia. Pemilik perlu menilainya.
 
@@ -63,5 +64,5 @@ Di High, jumlah mobil hampir tidak berpengaruh. Bebannya kemungkinan ada pada ga
 
 ## Menunggu pemilik
 
-- Pendapat tentang arena, suara drum, dan tombol R v0.1.3.
+- Pendapat tentang arena, suara kontainer, kursor, dan tombol R v0.1.4.
 - Merge PR #1, lalu PR #2.

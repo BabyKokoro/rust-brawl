@@ -68,8 +68,8 @@ func _on_hit(strength: float, surface: String) -> void:
 		return
 	var power := clampf(strength / 24.0, 0.0, 1.0)
 	_play_clip(_impact, surface, lerpf(-15.0, -1.0, power), lerpf(1.12, 0.9, power))
-	if power > 0.4 and surface in DEBRIS_SURFACES:
-		_play_clip(_debris, "debris", lerpf(-20.0, -7.0, power), 1.0)
+	if power > 0.55 and surface in DEBRIS_SURFACES:
+		_play_clip(_debris, "debris", lerpf(-26.0, -15.0, power), 1.0)
 
 
 func _play_clip(player: AudioStreamPlayer, surface: String, volume: float, pitch: float) -> void:

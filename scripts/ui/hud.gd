@@ -9,6 +9,8 @@ var _speed: Label
 var _turbo: Meter
 var _fps: Label
 var _hint: Label
+var _version: String = ProjectSettings.get_setting("application/config/version")
+var _freed_until: int = 0
 var _help: VBoxContainer
 var _help_text: Label
 var _help_meter: Meter
@@ -68,6 +70,7 @@ func _ready() -> void:
 	_help_meter = Meter.new(UiStyle.YELLOW, Vector2(260, 12))
 	_help_meter.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_help.add_child(_help_meter)
+	car.recovery.freed.connect(func() -> void: _freed_until = Time.get_ticks_msec() + 1500)
 
 
 func _process(_delta: float) -> void:
@@ -76,7 +79,7 @@ func _process(_delta: float) -> void:
 	_speed.text = str(roundi(absf(car.speed_kmh())))
 	_turbo.value = car.turbo.charge
 	_turbo.fill_color = UiStyle.YELLOW if car.turbo.active else UiStyle.CYAN
-	_fps.text = "%d FPS   %s" % [Engine.get_frames_per_second(), Graphics.level.to_upper()]
+	_fps.text = "%d FPS   %s   v%s" % [Engine.get_frames_per_second(), Graphics.level.to_upper(), _version]
 	_update_help()
 
 
@@ -85,7 +88,10 @@ func _update_help() -> void:
 	var holding := car.input.unstick
 	_help.visible = holding or recovery.needs_help()
 	_help_meter.value = recovery.progress
-	if recovery.cooldown > 0.0:
+	if Time.get_ticks_msec() < _freed_until:
+		_help_text.text = "CAR IS FREE"
+		_help.visible = true
+	elif recovery.cooldown > 0.0:
 		_help_text.text = "READY IN %d" % ceili(recovery.cooldown)
 		_help.visible = holding
 	elif holding and not recovery.is_slow():

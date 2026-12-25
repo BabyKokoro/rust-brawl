@@ -12,6 +12,8 @@ const CLEARANCE := 0.75
 
 static var _rules: Dictionary = {}
 
+signal freed
+
 var car: Car
 var progress: float = 0.0  ## 0 to 1 while the button is held.
 var cooldown: float = 0.0
@@ -69,6 +71,7 @@ func update(delta: float) -> void:
 			_move_to(_find_free_spot())
 			cooldown = _rules["cooldown"]
 			_released = false
+			freed.emit()
 	else:
 		progress = 0.0
 

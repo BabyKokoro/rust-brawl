@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.1.3**
+Versi aktif: **v0.1.4**
 
 ## Selesai di v0.1.0
 
@@ -32,11 +32,17 @@ Versi aktif: **v0.1.3**
 - [x] Suara drum lebih lembut
 - [x] Kursor disembunyikan saat mengemudi
 
+## Selesai di v0.1.4
+
+- [x] Game memperbarui diri sendiri di browser
+- [x] Suara menabrak kontainer lebih lembut
+
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.1.3
+- [ ] Pemilik mencoba v0.1.4
 - [ ] Meringankan grafis High (45 FPS di laptop acuan)
 - [ ] v0.2.0: senjata bawaan, HP, armor, tabrakan, ledakan
+- [ ] v0.2.0: tombol R terkunci 3 detik setelah terkena serangan (disetujui pemilik 2026-12-25)
 - [ ] v0.2.0: drum, peti, dan ban terpental saat ditabrak (disetujui pemilik 2026-12-25). Ukur FPS sebelum dan sesudahnya
 
 ## Perapian sebelum v1.0.0

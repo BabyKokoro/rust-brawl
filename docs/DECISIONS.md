@@ -14,3 +14,4 @@
 | 10 | 2026-12-25 | Target performa dinaikkan ke 60 FPS di Low dan Medium dengan 4 mobil | Uji v0.1.0 di laptop acuan mencapai batas 60 FPS sampai 8 mobil. Menggantikan keputusan 9 |
 | 11 | 2026-12-25 | Reset mobil hanya melepaskan mobil di dekat posisinya | Kembali ke titik awal dapat dipakai untuk kabur dari pertarungan |
 | 12 | 2026-12-25 | Sudut map tidak boleh kembar, lorong minimal 7 meter | Masukan pemilik: mobil harus bisa bermanuver di antara kontainer. Berlaku juga untuk Sunset Docks |
+| 13 | 2026-12-25 | Halaman memeriksa `version.json` sendiri lewat `tools/web/patch_web_build.py` | Penyimpanan bawaan Godot untuk PWA terus menampilkan versi lama, bahkan setelah Ctrl+F5 |
