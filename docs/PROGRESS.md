@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.3.0 siap dicoba pemilik. Tiga mobil dapat dipilih, masing-masing dengan senjata dan kemampuan khusus. Tiga mobil sasaran tersedia untuk latihan, tetapi belum menembak balik. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
+v0.3.1 siap dicoba pemilik. Tiga mobil dapat dipilih, masing-masing dengan senjata dan kemampuan khusus. Tiga mobil sasaran tersedia untuk latihan, tetapi belum menembak balik. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
 
 ## Selesai
 
@@ -115,8 +115,26 @@ Jeda: tidak ada. Semua tingkat grafis mencapai 60 FPS dan jeda High sudah hilang
 
 - 98 tes otomatis lulus, termasuk angka setiap kemampuan, efek pada mobil di sekitarnya, dan pergantian mobil di menu.
 - Dimainkan di Chrome dengan STINGER. FPS TEST berjalan sampai selesai tanpa error.
-- FPS v0.3.0 **belum diuji** di laptop acuan. FPS TEST kini lebih berat karena memuat kemampuan khusus, sehingga angkanya tidak dapat dibandingkan langsung dengan v0.2.x.
-- Suara Scattergun, Pulse Blaster, dan pusaran buatan komputer dan **belum dinilai** pemilik.
+- Suara Scattergun, Pulse Blaster, dan pusaran disetujui pemilik.
+
+### FPS di laptop acuan (diuji pemilik, v0.3.0, Chrome, 1309 x 644)
+
+| Grafis | Mobil | Rata-rata | Paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 60 | 46 |
+| Low | 8 menembak | 60 | 41 |
+| Medium | 4 | 60 | 54 |
+| Medium | 4 menembak | 60 | 43 |
+| Medium | 8 menembak | 59 | 27 |
+| High | 4 | 60 | 51 |
+| High | 4 menembak | 60 | 40 |
+
+Jeda: High 0,8 detik dan 1,4 detik. FPS TEST kini memuat kemampuan khusus.
+
+## Hasil tes v0.3.1
+
+- 99 tes otomatis lulus, termasuk letak dan arah api turbo di setiap knalpot.
+- Jeda High ditangani dengan menyiapkannya di balik loading screen. Hasilnya **belum diukur** di laptop acuan.
 
 ## Diketahui belum sempurna
 
@@ -127,5 +145,5 @@ Jeda: tidak ada. Semua tingkat grafis mencapai 60 FPS dan jeda High sudah hilang
 
 ## Menunggu pemilik
 
-- Pendapat tentang ketiga mobil, kemampuan khusus, dan suara baru v0.3.0.
-- Hasil FPS TEST v0.3.0 di laptop acuan.
+- Pendapat tentang knalpot v0.3.1.
+- Pilihan sketsa Sunset Docks, tampilan item, dan musik lobby.

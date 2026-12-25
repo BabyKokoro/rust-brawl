@@ -177,8 +177,14 @@ def mgun(x, y, z, g=1):
     seen = set(bpy.data.objects); _mgun(x, y, z, g); GUN.update(set(bpy.data.objects) - seen); GUN_BASE.append(Vector((x, y, z)))
 
 def bake_car(name, part):
-    """part is body, wheel, front_wheel, gun or tail. Blender +X is the front of a car, Godot uses -Z."""
+    """part is body, wheel, front_wheel, gun, tail or exhaust. Blender +X is the front of a car, Godot uses -Z."""
     turn = Matrix.Rotation(math.pi / 2, 4, "Z")
+    if part == "exhaust":
+        seen = set(bpy.data.objects); exhaust(name); bpy.context.view_layer.update()
+        parts = flatten(meshes(None, seen), part)
+        for ob in parts.values(): ob.data.transform(turn)
+        export_asset(parts, f"{name}_{part}", SIZE)
+        return
     car = {"ember": ember, "ironhorn": ironhorn, "stinger": stinger}[name](); bpy.context.view_layer.update()
     gun, base = (TURRET, TURRET_BASE) if name == "ember" else (GUN, GUN_BASE[0])
     tail = TAIL_PARTS if name == "stinger" else set()

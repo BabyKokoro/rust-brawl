@@ -251,6 +251,10 @@ Dermaga kontainer 240 x 240 m saat matahari terbenam, dikelilingi laut.
 
 Dinding tepi memiliki celah. Mobil dapat jatuh atau didorong ke laut lewat celah tersebut.
 
+### 8.3 Map Training [Disepakati]
+
+Arena uji sekarang tetap ada di game sebagai map Training. Di sini pemain dapat mencoba semua mobil, termasuk mobil yang belum terbuka, melawan mobil sasaran dan nanti bot latihan. Bermain di Training tidak memberi hadiah.
+
 ## 9. Kontrol laptop
 
 | Aksi | Tombol |

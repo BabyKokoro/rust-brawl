@@ -113,3 +113,52 @@ def stinger():
     for o in list(bpy.data.objects):
         if o not in b0 and o.parent is CAR: o.parent=p
     return p
+
+
+def exhaust(name):
+    """The pipes that breathe the turbo flames. Returns every opening: place, direction and radius."""
+    chrome = paint('exC', '8d97bd', 'eef3ff'); burnt = paint('exB', '5a55b4', 'a7b6ff'); gold = paint('exG', 'c98a3c', 'ffe0a0')
+    openings = []
+    def tip(at, way, r, length=.34):
+        """An open pipe end: flared, burnt blue and gold by the heat, with a dark throat."""
+        at, way = Vector(at), Vector(way).normalized()
+        L = length
+        lathe([(-.02, r), (L * .30, r * 1.03)], at, way, gold, 30, 0, None, .008)
+        lathe([(L * .28, r * 1.03), (L * .62, r * 1.12)], at, way, burnt, 30, 0, None, .008)
+        lathe([(L * .60, r * 1.12), (L * .94, r * 1.28), (L, r * 1.30), (L, r * 1.10), (L * .45, r * .86), (L * .45, r * .80), (L * .58, r * 1.0)], at, way, chrome, 30, 0, None, .012, True)
+        lathe([(L * .40, r * .98), (L * .985, r * 1.12)], at, way, BLK, 30, 0, None, 0)
+        lathe([(L * .986, r * .62), (L * .990, r * .60)], at, way, HOT, 26, 0, None, 0)
+        end = at + way * L
+        openings.append(([round(-end.y, 3), round(end.z, 3), round(-end.x, 3)], [round(-way.y, 3), round(way.z, 3), round(-way.x, 3)], round(r * 1.1, 3)))
+    def clamp(at, way, r): lathe([(-.022, r), (-.022, r + .022), (.022, r + .022), (.022, r)], at, way, DARK, 26, 0, None, .006, True)
+    if name == 'ember':
+        # Muscle car: one wide muffler and four fat tips below the bumper.
+        lathe([(-.62, .06), (-.60, .13), (.60, .13), (.62, .06)], (-2.10, 0, .47), (0, 1, 0), chrome, 34, .01, None, .012)
+        for y in (-.44, 0, .44): clamp((-2.10, y, .47), (0, 1, 0), .13)
+        for s in (1, -1):
+            tube([(-1.45, s * .52, .46), (-2.05, s * .52, .47)], .07, METAL, None)
+            for y in (.24, .50):
+                tube([(-2.14, s * y, .47), (-2.34, s * y, .47), (-2.46, s * y, .49)], .088, chrome, None); clamp((-2.30, s * y, .47), (1, 0, 0), .088)
+                tip((-2.46, s * y, .49), (-1, 0, .07), .098)
+    elif name == 'ironhorn':
+        # Truck: tall stacks with heat shields, and two heavy pipes between the mud flaps.
+        for s in (1, -1):
+            lathe([(0, .118), (.02, .128), (.78, .128), (.80, .118), (.80, .100), (0, .100)], (.02, s * 1.088, 1.86), (0, s * .012, 1), chrome, 30, 0, None, .010, True)
+            for i in range(5):
+                for q in range(-1, 2):
+                    a = q * .62; n = Vector((math.sin(a), s * math.cos(a), 0)); c = Vector((.02, s * 1.088, 1.98 + i * .135)) + n * .127
+                    c_(None, c, c + n * .006, .028, BLK, n=12, ol=0)
+            tip((-.10, s * 1.13, 2.92), (-.80, s * .12, .62), .108, .30)
+            tube([(-1.30, s * .40, .56), (-2.20, s * .40, .52), (-2.42, s * .40, .52)], .105, METAL, None)
+            lathe([(-.34, .10), (-.32, .17), (.32, .17), (.34, .10)], (-1.98, s * .40, .54), (1, 0, 0), chrome, 30, .01, None, .012)
+            for x in (-1.80, -2.16): clamp((x, s * .40, .535), (1, 0, 0), .17)
+            tip((-2.42, s * .40, .52), (-1, 0, .10), .125, .38)
+    else:
+        # Buggy: two long megaphones that sweep up beside the tail.
+        for s in (1, -1):
+            path = [(-1.30, s * .24, .64), (-1.68, s * .30, .64), (-1.98, s * .38, .76), (-2.12, s * .42, .86)]
+            tube(path, .078, chrome, None)
+            clamp((-1.50, s * .27, .64), (1, -s * .16, 0), .078); clamp((-1.84, s * .345, .705), (1, -s * .25, -.4), .078)
+            for i in range(4): c_(None, (-1.36 + i * .07, s * (.24 + i * .012), .66), (-1.36 + i * .07, s * .30, .92), .030, BONE, n=12, ol=.004)
+            tip((-2.12, s * .42, .86), (-1, s * .16, .52), .092, .46)
+    print(name, 'exhaust openings in Godot axes', openings)

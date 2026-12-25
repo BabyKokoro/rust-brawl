@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.3.0**
+Versi aktif: **v0.3.1**
 
 ## Selesai di v0.1.0
 
@@ -73,9 +73,14 @@ Versi aktif: **v0.3.0**
 - [x] Setiap kemampuan khusus memiliki efek pada mobil di sekitarnya
 - [x] Loading screen dengan gambar satu layar penuh
 
+## Selesai di v0.3.1
+
+- [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
+- [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
+
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.3.0, menilai suara baru, dan menjalankan FPS TEST
+- [ ] Pemilik memilih sketsa Sunset Docks, tampilan item, dan musik lobby
 - [ ] v0.4.0: map Sunset Docks dan item. Didiskusikan dulu dengan pemilik
 
 ## Perapian sebelum v1.0.0
@@ -87,4 +92,5 @@ Versi aktif: **v0.3.0**
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
+- Arena uji menjadi map Training untuk mencoba semua mobil, termasuk yang belum terbuka, dengan bot latihan. Bot dipasang setelah v0.5.0.
 - Musik di lobby, dikerjakan bersama lobby di v0.7.0. Musik memadukan rock/metal dengan synthwave.

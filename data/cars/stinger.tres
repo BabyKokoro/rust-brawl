@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CarData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="CarData" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/car_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/stinger_body.glb" id="2"]
@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://assets/textures/stinger_front_wheel.png" id="10"]
 [ext_resource type="PackedScene" path="res://assets/models/stinger_tail.glb" id="11"]
 [ext_resource type="Texture2D" path="res://assets/textures/stinger_tail.png" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/stinger_exhaust.glb" id="90"]
+[ext_resource type="Texture2D" path="res://assets/textures/stinger_exhaust.png" id="91"]
 
 [resource]
 script = ExtResource("1")
@@ -51,3 +53,8 @@ front_wheel_texture = ExtResource("10")
 tail_scene = ExtResource("11")
 tail_texture = ExtResource("12")
 tail_pivot = Vector3(0, 1.05, 1.35)
+exhaust_scene = ExtResource("90")
+exhaust_texture = ExtResource("91")
+exhaust_tips = PackedVector3Array(-0.485, 1.070, 2.524, 0.485, 1.070, 2.524)
+exhaust_aims = PackedVector3Array(-0.141, 0.457, 0.878, 0.141, 0.457, 0.878)
+exhaust_radius = 0.101
