@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.2.3**
+Versi aktif: **v0.3.0**
 
 ## Selesai di v0.1.0
 
@@ -66,12 +66,17 @@ Versi aktif: **v0.2.3**
 - [x] Bot memutari rintangan, mundur, dan berbelok
 - [x] Lampu jalan rubuh saat ditabrak
 
+## Selesai di v0.3.0
+
+- [x] Pemilik mencoba v0.2.3
+- [x] Tiga mobil dapat dipilih, dengan senjata dan kemampuan sendiri
+- [x] Setiap kemampuan khusus memiliki efek pada mobil di sekitarnya
+- [x] Loading screen dengan gambar satu layar penuh
+
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.2.3
-- [ ] Gaya Bullet Storm yang baru (Stampede dan Shock Sting sudah dipilih: gaya B)
-- [ ] Loading screen dengan gambar satu layar penuh
-- [ ] v0.3.0: tiga mobil lengkap dengan class dan kemampuan khusus
+- [ ] Pemilik mencoba v0.3.0, menilai suara baru, dan menjalankan FPS TEST
+- [ ] v0.4.0: map Sunset Docks dan item. Didiskusikan dulu dengan pemilik
 
 ## Perapian sebelum v1.0.0
 

@@ -1,6 +1,6 @@
 class_name Poison
 extends RefCounted
-## Damage over time on one car. A new sting starts the time again but never adds up.
+## Damage over time on one car. New poison starts the time again but never adds up.
 
 const STEP := 0.5  ## Seconds between two bites.
 
@@ -17,10 +17,11 @@ func _init(owner_car: Car) -> void:
 
 
 func start(per_second: float, duration: float, attacker: Car) -> void:
+	if time <= 0.0:
+		_wait = STEP
 	_per_second = per_second
 	time = duration
 	_attacker = attacker
-	_wait = STEP
 
 
 func clear() -> void:

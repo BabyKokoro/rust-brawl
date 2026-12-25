@@ -46,6 +46,7 @@ func _run() -> void:
 	await _test_pilot_feelers()
 	await _test_pilot()
 	await _test_traffic()
+	await _test_game()
 	print("\n%d passed, %d failed" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
 
@@ -654,8 +655,16 @@ func _test_abilities() -> void:
 	driver.ability = true
 	await _wait(0.3)
 	_check("an ability warns before it starts", car.ability.state == Ability.State.WARNING and target.health.hp == 100.0)
-	await _wait(3.4)
+	var near := _make_car(Transform3D(Basis.IDENTITY, Vector3(6304.5, 0.2, 1.0)), Script_.new())
+	await _wait(0.4)
+	var before := car.health.hp
+	var hit := {"collider": car, "position": car.global_position}
+	near.gun._strike(hit, near.global_position, Vector3.LEFT, 10.0)
+	var guarded := before - car.health.hp
+	await _wait(3.0)
 	var dealt := 100.0 - target.health.hp
+	_check("the whirlwind only cuts cars within 6 metres and stops half of the bullets", is_equal_approx(guarded, 5.0) and near.health.hp < 90.0 and near.health.hp > 80.0, "%.1f HP left nearby" % near.health.hp)
+	near.free()
 	_check("Bullet Storm deals at most 36 damage", dealt > 31.0 and dealt <= 36.5 and car.gun.heat == 0.0, "%.0f damage" % dealt)
 	_check("the meter starts again after the ability", car.ability.state == Ability.State.CHARGING and car.ability.charge < 0.4, "%.2f" % car.ability.charge)
 	car.free()
@@ -666,6 +675,7 @@ func _test_abilities() -> void:
 	driver.throttle = 1.0
 	car = _make_car(Transform3D(Basis.IDENTITY, Vector3(6400.0, 0.2, 0.0)), driver, "ironhorn")
 	target = _make_car(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(6400.0, 0.2, -30.0)), Script_.new())
+	var bystander := _make_car(Transform3D(Basis.IDENTITY, Vector3(6406.0, 0.2, -31.0)), Script_.new())
 	await _wait(0.3)
 	car.ability.charge = 1.0
 	driver.ability = true
@@ -680,35 +690,53 @@ func _test_abilities() -> void:
 	await _wait(0.5)
 	_check("Stampede deals 35 damage", absf(target.health.hp - 65.0) < 0.5, "%.0f HP left" % target.health.hp)
 	_check("Stampede throws the other car", highest > 1.0 and target.global_position.distance_to(Vector3(6400.0, 0.0, -30.0)) > 12.0, "%.1f m high, %.0f m away" % [highest, target.global_position.distance_to(Vector3(6400.0, 0.0, -30.0))])
+	_check("the shock wave throws cars beside the crash", is_equal_approx(bystander.health.hp, 92.0) and bystander.global_position.distance_to(Vector3(6406.0, 0.0, -31.0)) > 4.0, "%.0f HP, %.0f m away" % [bystander.health.hp, bystander.global_position.distance_to(Vector3(6406.0, 0.0, -31.0))])
+	bystander.free()
 	_check("IRONHORN stays on its wheels", car.global_transform.basis.y.y > 0.9)
 	car.free()
 	target.free()
 
-	# STINGER: 12 damage, turbo and weapons off for 2.5 seconds, only within 25 metres.
+	# STINGER: turbo and weapons off for 2.5 seconds, and a cloud that poisons everyone else.
 	driver = Script_.new()
 	car = _make_car(Transform3D(Basis.IDENTITY, Vector3(6500.0, 0.2, 0.0)), driver, "stinger")
 	var enemy := Script_.new()
 	enemy.fire = true
 	target = _make_car(Transform3D(Basis(Vector3.UP, 0.4), Vector3(6500.0, 0.2, -18.0)), enemy)
+	bystander = _make_car(Transform3D(Basis.IDENTITY, Vector3(6503.8, 0.2, -18.0)), Script_.new())
 	driver.aim = Vector3(6500.0, 1.0, -18.0)
 	await _wait(0.5)
 	car.ability.charge = 1.0
 	driver.ability = true
 	await _wait(0.6)
-	_check("Shock Sting switches weapons off and starts poison", target.health.hp > 93.0 and target.health.hp < 97.0 and target.shocked > 2.0 and not target.gun.firing, "%.0f HP, %.1f s" % [target.health.hp, target.shocked])
+	_check("Venom Sting switches weapons off", target.health.hp > 93.0 and target.health.hp < 97.0 and target.shocked > 2.0 and not target.gun.firing, "%.0f HP, %.1f s" % [target.health.hp, target.shocked])
+	_check("the cloud also poisons the car beside it", bystander.poison.time > 3.0 and bystander.shocked == 0.0)
+	bystander.global_position.x += 40.0
 	await _wait(2.6)
 	_check("weapons work again after 2.5 seconds", target.shocked == 0.0 and target.gun.firing)
-	await _wait(2.5)
-	_check("the poison deals 3 damage per second for 4 seconds", absf(target.health.hp - 84.0) < 0.2 and target.poison.time == 0.0, "%.1f HP" % target.health.hp)
-	target.place(Transform3D(Basis.IDENTITY, Vector3(6500.0, 0.2, -32.0)))
+	await _wait(2.0)
+	_check("leaving the cloud costs 12 HP in 4 seconds", absf(bystander.health.hp - 88.0) < 1.6 and bystander.poison.time == 0.0, "%.1f HP" % bystander.health.hp)
+	await _wait(3.5)
+	_check("staying in the cloud costs more", target.health.hp < 76.0 and target.health.hp > 70.0 and target.poison.time == 0.0, "%.1f HP" % target.health.hp)
+	_check("the poison never hurts STINGER itself", car.poison.time == 0.0)
+	bystander.free()
+	target.place(Transform3D(Basis.IDENTITY, Vector3(6500.0, 0.2, -34.0)))
 	target.health.reset()
-	driver.aim = Vector3(6500.0, 1.0, -32.0)
+	driver.aim = Vector3(6500.0, 1.0, -34.0)
 	driver.ability = false
 	car.ability.charge = 1.0
 	await _wait(0.3)
 	driver.ability = true
 	await _wait(0.8)
-	_check("Shock Sting does not reach beyond 25 metres", target.health.hp == 100.0)
+	_check("Venom Sting does not reach beyond 25 metres", target.health.hp == 100.0)
+	await _wait(4.0)
+	target.health.reset()
+	target.poison.clear()
+	target.place(Transform3D(Basis.IDENTITY, Vector3(6500.0, 0.2, -10.0)))
+	await _wait(0.1)
+	_check("STINGER deals 25 percent more from behind", is_equal_approx(car.deal_damage(target, 8.0), 10.0))
+	target.place(Transform3D(Basis(Vector3.UP, PI), Vector3(6500.0, 0.2, -10.0)))
+	await _wait(0.1)
+	_check("but not from the front", is_equal_approx(car.deal_damage(target, 8.0), 8.0))
 	car.free()
 	target.free()
 
@@ -810,6 +838,38 @@ func _test_pilot() -> void:
 	_check("bots get out from behind every wall", arrived.size() == list.size() and longest < 4.0, "%d of %d, slowest %.0f s, longest stop %.1f s" % [arrived.size(), list.size(), slowest, longest])
 	for car in list:
 		car.free()
+
+
+## Loads the real game, changes the car in the menu and fights with every special move.
+func _test_game() -> void:
+	_world.free()
+	var game: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(game)
+	await game.loaded
+	_check("the game loads and waits in the menu", get_tree().paused and game._menu.visible and game.practice._targets.size() == 3)
+	var wrong := PackedStringArray()
+	for data: CarData in game.CARS:
+		game._menu._car_card._pick(data)
+		await get_tree().process_frame
+		var driver := Script_.new()
+		driver.throttle = 1.0
+		driver.fire = true
+		game._start_driving()
+		game.player.driver = driver
+		if game.player.data != data or game._hud.car != game.player or game.camera.target != game.player or game.cars[0] != game.player:
+			wrong.append(data.id + " is not connected")
+		game.player.ability.charge = 1.0
+		await _wait(0.5)
+		driver.ability = true
+		await _wait(0.8)
+		if data.id != "stinger" and not game.player.ability.is_active():
+			wrong.append(data.id + " did not use its move")
+		game._show_menu()
+	_check("every car can be chosen and uses its special move", wrong.is_empty(), ", ".join(wrong))
+	get_tree().paused = false
+	var car_count := get_tree().get_nodes_in_group(&"cars").size()
+	_check("no old cars stay behind", car_count == 4, "%d cars" % car_count)
+	game.queue_free()
 
 
 func _test_traffic() -> void:

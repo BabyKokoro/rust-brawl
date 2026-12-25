@@ -31,10 +31,10 @@ void vertex() {
 		place.y -= 0.5 * GRAVITY * rules.z * time * time;
 		place.y = max(place.y, 0.04);
 		float size = mix(sizes.x, sizes.y, 1.0 - (1.0 - part) * (1.0 - part));
-		if (info.x < 3.5 || info.x > 6.5) {
+		if (info.x < 3.5) {
 			vec3 center = (VIEW_MATRIX * vec4(place, 1.0)).xyz;
 			vec2 up = vec2(sin(info.z * 6.283), cos(info.z * 6.283));
-			if (info.x < 0.5 || info.x > 6.5) {
+			if (info.x < 0.5) {
 				vec3 moving = velocity * slowed - vec3(0.0, GRAVITY * rules.z * time, 0.0);
 				vec2 along = (VIEW_MATRIX * vec4(normalize(moving + vec3(0.0, 0.0001, 0.0)), 0.0)).xy;
 				// Things that fly towards the camera look shorter.
@@ -100,14 +100,6 @@ void fragment() {
 		color = mix(vec3(1.0, 0.98, 0.86), color, smoothstep(0.0, 0.6, r / spikes));
 		cover *= 1.0 - smoothstep(0.5, 1.0, age);
 		glow = 0.7;
-	} else if (info.x > 6.5) {
-		// Brass bullet: flat bands, a pointed tip and a dark edge.
-		float tip = clamp((at.y - 0.35) / 0.65, 0.0, 1.0);
-		float side = abs(at.x) / sqrt(max(1.0 - tip * tip, 0.0001));
-		cover = step(side, 1.0) * step(abs(at.y), 1.0);
-		vec3 metal = at.x < -0.15 ? color * 1.25 : (at.x < 0.45 ? color : color * 0.62);
-		metal = at.y > 0.35 ? metal * vec3(1.0, 0.62, 0.42) : metal;
-		color = side > 0.74 || at.y < -0.88 || abs(at.y - 0.35) < 0.06 ? vec3(0.20, 0.07, 0.10) : metal;
 	} else if (info.x < 4.5 || info.x > 5.5) {
 		// Shock ring on the ground, or a hoop in the air.
 		float width = mix(0.30, 0.05, age);

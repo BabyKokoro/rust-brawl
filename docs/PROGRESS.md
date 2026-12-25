@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.2.3 siap dicoba pemilik. EMBER dapat menembak, terluka, menabrak, dan meledak. Tiga mobil sasaran tersedia untuk latihan. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
+v0.3.0 siap dicoba pemilik. Tiga mobil dapat dipilih, masing-masing dengan senjata dan kemampuan khusus. Tiga mobil sasaran tersedia untuk latihan, tetapi belum menembak balik. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
 
 ## Selesai
 
@@ -111,6 +111,13 @@ Jeda: tidak ada. Semua tingkat grafis mencapai 60 FPS dan jeda High sudah hilang
 - Lampu jalan: mobil pelan tertahan, mobil cepat merobohkannya dan hanya melambat dari 97 ke 89 km/jam.
 - FPS v0.2.3 **belum diuji** di laptop acuan.
 
+## Hasil tes v0.3.0
+
+- 98 tes otomatis lulus, termasuk angka setiap kemampuan, efek pada mobil di sekitarnya, dan pergantian mobil di menu.
+- Dimainkan di Chrome dengan STINGER. FPS TEST berjalan sampai selesai tanpa error.
+- FPS v0.3.0 **belum diuji** di laptop acuan. FPS TEST kini lebih berat karena memuat kemampuan khusus, sehingga angkanya tidak dapat dibandingkan langsung dengan v0.2.x.
+- Suara Scattergun, Pulse Blaster, dan pusaran buatan komputer dan **belum dinilai** pemilik.
+
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
@@ -120,6 +127,5 @@ Jeda: tidak ada. Semua tingkat grafis mencapai 60 FPS dan jeda High sudah hilang
 
 ## Menunggu pemilik
 
-- Pendapat tentang bot dan lampu jalan v0.2.3.
-- Pilihan gaya Bullet Storm.
-- Pilihan loading screen.
+- Pendapat tentang ketiga mobil, kemampuan khusus, dan suara baru v0.3.0.
+- Hasil FPS TEST v0.3.0 di laptop acuan.

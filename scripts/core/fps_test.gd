@@ -68,6 +68,7 @@ func _process(_delta: float) -> void:
 	if RUNS[_run][2] and _blast_wait <= 0.0:
 		_blast_wait = BLAST_EVERY
 		_main.show_blast(_main.cars[randi() % _main.cars.size()])
+		_use_ability(_main.cars[randi() % _main.cars.size()])
 	if _time > WARM_UP:
 		_frames.append(delta)
 	var info: Array = RUNS[_run]
@@ -85,6 +86,13 @@ func _process(_delta: float) -> void:
 	visible = false
 	Graphics.apply(_level_before)
 	finished.emit("\n".join(_rows))
+
+
+## The special moves are the heaviest effects, so the test includes them.
+func _use_ability(chosen: Car) -> void:
+	for car: Car in _main.cars:
+		(car.driver as LoopDriver).use_ability = car == chosen
+	chosen.ability.charge = 1.0
 
 
 func _begin_run() -> void:

@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://y6uhj26jeqh5"
-path="res://.godot/imported/shock.wav-d26a71e1415a59c3e2bc19a12cd2dc4f.sample"
+uid="uid://bti2ljh6xp7se"
+path="res://.godot/imported/pulse_3.wav-94418a9e8a721befa9f02a2018d76e93.sample"
 
 [deps]
 
-source_file="res://assets/audio/shock.wav"
-dest_files=["res://.godot/imported/shock.wav-d26a71e1415a59c3e2bc19a12cd2dc4f.sample"]
+source_file="res://assets/audio/pulse_3.wav"
+dest_files=["res://.godot/imported/pulse_3.wav-94418a9e8a721befa9f02a2018d76e93.sample"]
 
 [params]
 

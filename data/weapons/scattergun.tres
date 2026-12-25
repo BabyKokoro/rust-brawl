@@ -13,3 +13,7 @@ max_range = 35.0
 falloff_start = 20.0
 falloff_min = 0.4
 spread_degrees = 4.5
+sound = "scattergun"
+shot_color = Color(1, 0.55, 0.16, 1)
+tracer_width = 0.035
+flash_size = 1.9

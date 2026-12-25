@@ -13,6 +13,7 @@ var protection: float = 0.0  ## Seconds without damage after a respawn.
 var since_attack: float = INF
 var immortal: bool = false
 var front_guard: float = 1.0  ## Share of the damage from the front that still counts.
+var bullet_guard: float = 1.0  ## Share of the bullet damage that still gets through.
 var car: Car
 
 
@@ -27,6 +28,7 @@ func reset(protected_for: float = 0.0) -> void:
 	alive = true
 	since_attack = INF
 	front_guard = 1.0
+	bullet_guard = 1.0
 	protection = protected_for
 
 

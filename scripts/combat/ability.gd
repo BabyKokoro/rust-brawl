@@ -23,7 +23,7 @@ static func create(id: String, owner_car: Car) -> Ability:
 	match id:
 		"bullet_storm": made = BulletStorm.new()
 		"stampede": made = Stampede.new()
-		"shock_sting": made = ShockSting.new()
+		"venom_sting": made = VenomSting.new()
 		_: return null
 	made.car = owner_car
 	made._shared = Rules.read("abilities")
@@ -91,6 +91,15 @@ func _finish() -> void:
 	if was_active:
 		_stop()
 		ended.emit()
+
+
+## Every other living car within reach of a place.
+func _cars_near(at: Vector3, radius: float) -> Array[Car]:
+	var near: Array[Car] = []
+	for other: Car in car.get_tree().get_nodes_in_group(&"cars"):
+		if other != car and other.health.alive and other.global_position.distance_to(at) <= radius:
+			near.append(other)
+	return near
 
 
 func _begin() -> void:

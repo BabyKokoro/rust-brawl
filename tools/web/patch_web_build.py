@@ -8,12 +8,21 @@ Usage: python3 tools/web/patch_web_build.py build/web
 import json
 import os
 import re
+import shutil
 import sys
 
 FOLDER = sys.argv[1]
 FILES = ["index.html", "index.js", "index.pck", "index.wasm", "index.audio.worklet.js", "index.audio.position.worklet.js"]
+HERE = os.path.dirname(os.path.abspath(__file__))
+FONTS = os.path.join(HERE, "..", "..", "assets", "fonts")
+# Pictures and letters of the loading screen, shell.html.
+LOADING = [os.path.join(HERE, "loading_start.jpg"), os.path.join(HERE, "loading_map.jpg"),
+           os.path.join(FONTS, "chakra_petch_bold.woff2"), os.path.join(FONTS, "chakra_petch_medium.woff2")]
+LOADING_NAMES = [os.path.basename(path) for path in LOADING]
 
 WORKER_CHANGES = [
+    # The loading screen also works without a connection.
+    ('const CACHED_FILES = ["index.html",', 'const CACHED_FILES = ["index.html",' + "".join(json.dumps(name) + "," for name in LOADING_NAMES)),
     # Each folder of the site (play, preview/pr-2) keeps its own cache.
     ("const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;",
      "const CACHE_SCOPE = CACHE_PREFIX + new URL(self.registration.scope).pathname + '-';\n"
@@ -78,8 +87,10 @@ def patch(name, changes):
 
 with open(os.path.join(FOLDER, "index.service.worker.js")) as f:
     build = re.search(r"const CACHE_VERSION = '([^']+)'", f.read()).group(1)
+for path in LOADING:
+    shutil.copy(path, FOLDER)
 patch("index.service.worker.js", WORKER_CHANGES)
-patch("index.html", [("</head>", PAGE_CHECK % {"build": json.dumps(build), "files": json.dumps(FILES)} + "</head>")])
+patch("index.html", [("</head>", PAGE_CHECK % {"build": json.dumps(build), "files": json.dumps(FILES + LOADING_NAMES)} + "</head>")])
 with open(os.path.join(FOLDER, "version.json"), "w") as f:
     json.dump({"build": build}, f)
 print("Web build patched, build", build)

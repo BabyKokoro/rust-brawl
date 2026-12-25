@@ -39,7 +39,7 @@ erDiagram
 | `id` | String | `bulwark`, `brawler`, `striker`, `marksman` |
 | `display_name` | String | Nama tampil |
 | `ability_charge_multiplier` | float | Brawler 1.2, lainnya 1.0 |
-| `rear_damage_multiplier` | float | Striker 1.25, lainnya 1.0 |
+| `rear_bonus` | float | Striker 0.25, lainnya 0. Tambahan kerusakan dari belakang |
 | `perk_text` | String | Penjelasan singkat di Garage |
 
 ### 2.2 CarData
@@ -55,7 +55,7 @@ erDiagram
 | `handling` | int | 1 sampai 5 | 3 | 2 | 5 |
 | `ram_multiplier` | float | 0 sampai 3 | 1.0 | 1.4 | 0.7 |
 | `basic_weapon_id` | String | ada di WeaponData | `machine_gun` | `scattergun` | `pulse_blaster` |
-| `ability_id` | String | ada di AbilityData | `bullet_storm` | `stampede` | `shock_sting` |
+| `ability_id` | String | ada di AbilityData | `bullet_storm` | `stampede` | `venom_sting` |
 | `scene` | PackedScene | wajib | | | |
 | `color_variants` | Array | minimal 2 | | | |
 
@@ -105,16 +105,17 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 
 ### 2.4 AbilityData
 
-| Kolom | Tipe | Bullet Storm | Stampede | Shock Sting |
-|---|---|---|---|---|
-| `id` | String | `bullet_storm` | `stampede` | `shock_sting` |
-| `windup` | float | 0.4 | 0.4 | 0.4 |
-| `duration` | float | 3 | 1.5 | 0 |
-| `damage` | float | 1.5 per peluru | 35 | 12 |
-| `fire_rate` | float | 12 | | |
-| `max_range` | float | 60 | | 25 |
-| `disable_time` | float | | | 2.5 |
-| `front_damage_taken` | float | 1.0 | 0.5 | 1.0 |
+Berkas: `data/abilities.json`. `title` dan `effect` adalah teks yang tampil di menu.
+
+| Kolom | Bullet Storm (`bullet_storm`) | Stampede (`stampede`) | Venom Sting (`venom_sting`) |
+|---|---|---|---|
+| `duration` | 3 | 1.5 | 0.45 |
+| `damage` | 1 per peluru | 35 | 4 |
+| Jangkauan | jarak senjata | | `range` 25 |
+| Lain | `fire_rate` 12 | `speed_kmh` 150, `front_damage` 0.5 | `disable` 2.5 |
+| Efek sekitar | `whirl_radius` 6, `whirl_per_second` 6, `bullet_guard` 0.5 | `wave_radius` 8, `wave_damage` 8, `wave_push` 11, `wave_lift` 5.5 | `cloud_radius` 5, `cloud_time` 4, `poison_per_second` 3, `poison_time` 4 |
+
+Tanda peringatan (`warning`) semua kemampuan adalah 0.4 detik.
 
 Pengisian meteran berlaku untuk semua mobil: 0.04 per detik, 0.006 per kerusakan yang diberikan, dan 0.004 per kerusakan yang diterima.
 

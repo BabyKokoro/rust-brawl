@@ -14,6 +14,10 @@ var _speed: Label
 var _turbo: Meter
 var _heat: Meter
 var _heat_text: Label
+var _move: Meter
+var _move_text: Label
+var _move_key: Label
+var _status: Label
 var _fps: Label
 var _score: Label
 var _message: Label
@@ -43,6 +47,7 @@ func _ready() -> void:
 	_root.add_child(CombatOverlay.new(car))
 	_make_car_panel()
 	_make_weapon_panel()
+	_make_move_panel()
 	_make_messages()
 	car.recovery.freed.connect(func() -> void: _freed_until = Time.get_ticks_msec() + 1500)
 	car.health.damaged.connect(func(amount: float, _attacker: Car) -> void: _hurt = minf(_hurt + amount * 0.05, 1.0))
@@ -113,6 +118,41 @@ func _make_weapon_panel() -> void:
 	row.add_child(_heat_text)
 	_heat = Meter.new(UiStyle.YELLOW, Vector2(300, 14))
 	column.add_child(_heat)
+
+
+## The special move in the middle, below the crosshair. Bad news about the car stands above it.
+func _make_move_panel() -> void:
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override(&"separation", 8)
+	stack.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, MARGIN)
+	stack.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	stack.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_root.add_child(stack)
+	_status = UiStyle.label("", 24, UiStyle.GREEN)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.add_theme_constant_override(&"outline_size", 8)
+	stack.add_child(_status)
+	var panel := UiStyle.panel(12)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 14)
+	panel.add_child(row)
+	_move_key = UiStyle.label("F", 34, UiStyle.MUTED)
+	row.add_child(_move_key)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 6)
+	row.add_child(column)
+	var top := _row(column, 20)
+	var title := UiStyle.label(car.ability.rules["title"], 21)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	_move_text = UiStyle.label("", 19, UiStyle.MUTED)
+	_move_text.custom_minimum_size.x = 76
+	_move_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.add_child(_move_text)
+	_move = Meter.new(UiStyle.CYAN, Vector2(270, 12))
+	column.add_child(_move)
 
 
 func _make_messages() -> void:
@@ -187,6 +227,7 @@ func _process(delta: float) -> void:
 	_turbo.value = car.turbo.charge
 	_turbo.fill_color = UiStyle.YELLOW if car.turbo.active else UiStyle.CYAN
 	_update_weapon()
+	_update_move()
 	_fps.text = "%d FPS   %s   v%s" % [Engine.get_frames_per_second(), Graphics.level.to_upper(), _version]
 	_score.text = "TARGETS DESTROYED  %d" % practice.destroyed
 	_hurt = move_toward(_hurt, 0.0, delta * 1.6)
@@ -202,6 +243,32 @@ func _update_weapon() -> void:
 	_heat.fill_color = UiStyle.PINK if gun.cooling else (UiStyle.YELLOW if gun.heat > 0.6 else UiStyle.CYAN)
 	_heat_text.text = "OVERHEATED" if gun.cooling else ("HOT" if gun.heat > 0.6 else "READY")
 	_heat_text.add_theme_color_override(&"font_color", _heat.fill_color if gun.heat > 0.6 or gun.cooling else UiStyle.GREEN)
+
+
+func _update_move() -> void:
+	var move := car.ability
+	var color := UiStyle.CYAN
+	if move.state == Ability.State.CHARGING:
+		_move.value = move.charge
+		_move_text.text = "PRESS F" if move.is_ready() else "%d%%" % floori(move.charge * 100.0)
+		if move.is_ready():
+			color = UiStyle.YELLOW.lerp(Color.WHITE, 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.009))
+	else:
+		_move.value = 1.0 - move.time / float(move.rules["duration"]) if move.is_active() else 1.0
+		_move_text.text = "ACTIVE"
+		color = UiStyle.PINK
+	_move.fill_color = color
+	var waiting := move.state == Ability.State.CHARGING and not move.is_ready()
+	_move_key.add_theme_color_override(&"font_color", UiStyle.MUTED if waiting else color)
+	_move_text.add_theme_color_override(&"font_color", UiStyle.MUTED if waiting else color)
+	var news := PackedStringArray()
+	if car.shocked > 0.0:
+		news.append("WEAPON AND TURBO OFF  %.1f" % car.shocked)
+	if car.poison.time > 0.0:
+		news.append("POISONED  %.1f" % car.poison.time)
+	_status.text = "   ".join(news)
+	_status.visible = not news.is_empty() and car.health.alive
+	_status.add_theme_color_override(&"font_color", UiStyle.PINK if car.shocked > 0.0 else UiStyle.GREEN)
 
 
 func _update_help() -> void:

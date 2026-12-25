@@ -25,6 +25,8 @@ func _init(owner_car: Car) -> void:
 
 
 func _ready() -> void:
+	# Also placed while the menu is open, so the chosen car can be seen there.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var data := car.data
 	_body = ModelTools.build(data.body_scene, data.body_texture, null, true, car.paint_hue)
 	add_child(_body)
@@ -66,7 +68,7 @@ func _process(delta: float) -> void:
 		_blob.global_position = Vector3(transform_now.origin.x, 0.03, transform_now.origin.z)
 		return
 	# Blink while protected after a respawn.
-	visible = car.health.protection <= 0.0 or fmod(car.health.protection, 0.24) > 0.09
+	visible = get_tree().paused or car.health.protection <= 0.0 or fmod(car.health.protection, 0.24) > 0.09
 	_kick = move_toward(_kick, 0.0, delta * 14.0)
 	_gun.basis = Basis(Vector3.UP, car.gun.yaw) * Basis(Vector3.RIGHT, car.gun.pitch)
 	_gun.position = car.data.gun_pivot + _gun.basis.z * _kick * 0.10

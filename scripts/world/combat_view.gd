@@ -12,10 +12,9 @@ var _smoke_wait: Dictionary = {}
 var _moves: Dictionary = {}
 
 
-func _init(world: Arena, view: ChaseCamera, own_car: Car) -> void:
+func _init(world: Arena, view: ChaseCamera) -> void:
 	arena = world
 	camera = view
-	player = own_car
 
 
 func _ready() -> void:
@@ -40,6 +39,8 @@ func watch(car: Car) -> void:
 
 
 func _forget(car: Car) -> void:
+	if _moves.has(car):
+		(_moves[car] as AbilityView).close()
 	_smoke_wait.erase(car)
 	_moves.erase(car)
 
@@ -65,9 +66,10 @@ func _on_fired(from: Vector3, to: Vector3, hit: Dictionary, car: Car) -> void:
 	if storm:
 		(_moves[car] as AbilityView).storm_shot(from, to)
 	else:
-		effects.muzzle(from, (to - from).normalized())
-		effects.tracer(from, to)
-	audio.play("shot", from)
+		var weapon := car.data.weapon
+		effects.muzzle(from, (to - from).normalized(), weapon.shot_color, weapon.flash_size)
+		effects.tracer(from, to, weapon.shot_color, weapon.tracer_width)
+	audio.play("shot" if storm else car.data.weapon.sound, from)
 	if car == player:
 		camera.shake(0.05)
 	if hit.is_empty():
@@ -75,8 +77,9 @@ func _on_fired(from: Vector3, to: Vector3, hit: Dictionary, car: Car) -> void:
 	var target: Object = hit.collider
 	var surface: String = "car" if target is Car else target.get_meta(&"surface", "concrete")
 	effects.sparks(to, hit.normal, surface)
-	if storm:
-		(_moves[car] as AbilityView).storm_impact(to, hit.normal)
+	if target is Car and (target as Car).health.bullet_guard < 1.0:
+		# The spinning brass knocks bullets away before they arrive.
+		effects.sparks(to + (from - to).normalized() * 1.4, (from - to).normalized(), "metal")
 	audio.play("bullet_metal" if surface in ["car", "metal", "barrel"] else "bullet_hard", to)
 	if car == player and target is Car:
 		audio.play("hit_marker")

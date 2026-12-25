@@ -2,6 +2,24 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.3.0: Three cars
+
+Baru:
+
+- IRONHORN dan STINGER dapat dipilih di menu, lengkap dengan statistik, senjata, dan kemampuannya. Mobil yang dipilih terlihat di tengah menu.
+- Kemampuan khusus dengan tombol **F** saat meterannya penuh:
+  - **Bullet Storm** (EMBER): 36 kerusakan. Selongsong kuningan berputar di sekeliling mobil, melukai mobil yang dekat, dan menahan setengah kerusakan peluru.
+  - **Stampede** (IRONHORN): 35 kerusakan dan gelombang yang melempar mobil di sekitar tabrakan.
+  - **Venom Sting** (STINGER): mematikan turbo dan senjata lawan, dan meninggalkan awan racun.
+- Scattergun untuk IRONHORN dan Pulse Blaster untuk STINGER. STINGER memberi 25% kerusakan tambahan dari belakang.
+- Loading screen dengan gambar satu layar penuh, tips, dan kemajuan yang sebenarnya.
+- Mobil sasaran kini terdiri dari tiga mobil yang berbeda.
+
+Diubah:
+
+- FPS TEST memakai ketiga mobil dan kemampuan khususnya.
+- Semua efek disiapkan di balik loading screen agar tidak tersendat saat pertama kali muncul.
+
 ## v0.2.3: Smarter bots, falling lamps
 
 Diperbaiki:

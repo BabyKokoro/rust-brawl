@@ -10,6 +10,8 @@ extends Resource
 @export_range(1, 500) var max_hp: int = 100
 @export_range(0.0, 0.5) var armor: float = 0.0
 @export var ram_multiplier: float = 1.0
+## Extra damage against the back of another car. 0.25 means 25 percent.
+@export var rear_bonus: float = 0.0
 @export var weapon: WeaponData
 @export var ability_id: String = ""
 @export var ability_charge_multiplier: float = 1.0

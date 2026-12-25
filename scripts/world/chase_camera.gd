@@ -38,8 +38,9 @@ func orbit(delta: float) -> void:
 	_orbit_angle += delta * 0.18
 	var center := target.global_position + Vector3.UP * 1.1
 	var side := Vector3(sin(_orbit_angle), 0.0, cos(_orbit_angle))
-	global_position = center + side * 7.4 + Vector3.UP * 1.2
+	global_position = center + side * 10.0 + Vector3.UP * 1.5
 	fov = 52.0
+	h_offset = 0.45  # The car stands between the two menu columns.
 	look_at(center)
 
 
@@ -49,6 +50,7 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		orbit(delta)
 		return
+	h_offset = 0.0
 	_place(delta)
 
 

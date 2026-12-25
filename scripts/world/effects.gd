@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## A fixed pool of sparks, flames, smoke and rings. The oldest one is reused when the pool is full.
 ## See shaders/effects.gdshader for their movement.
 
-enum Kind { SPARK, FIRE, SMOKE, FLASH, RING, SCORCH, HOOP, CASE }
+enum Kind { SPARK, FIRE, SMOKE, FLASH, RING, SCORCH, HOOP }
 
 const CAPACITY := 520
 
@@ -53,18 +53,18 @@ func _scatter(amount: float) -> Vector3:
 
 # Ready-made effects.
 
-func muzzle(at: Vector3, direction: Vector3) -> void:
-	add(Kind.FLASH, at + direction * 0.25, direction * 4.0, 0.06, Vector2(0.55, 0.75), Color(1.0, 0.62, 0.15), 1.0)
+func muzzle(at: Vector3, direction: Vector3, color: Color, size: float) -> void:
+	add(Kind.FLASH, at + direction * 0.25, direction * 4.0, 0.06, Vector2(0.55, 0.75) * size, color, 1.0)
 
 
-func tracer(from: Vector3, to: Vector3) -> void:
+func tracer(from: Vector3, to: Vector3, color: Color, width: float) -> void:
 	var path := to - from
 	var length := path.length()
 	if length < 4.0:
 		return
 	var speed := 190.0
-	var stretch := minf(length * 0.22, 3.2) / 0.05
-	add(Kind.SPARK, from + path * 0.06, path / length * speed, length * 0.86 / speed, Vector2(0.05, 0.05), Color(1.0, 0.70, 0.18), stretch)
+	var stretch := minf(length * 0.22, 3.2) / width
+	add(Kind.SPARK, from + path * 0.06, path / length * speed, length * 0.86 / speed, Vector2(width, width), color, stretch)
 
 
 func sparks(at: Vector3, normal: Vector3, surface: String) -> void:

@@ -118,7 +118,9 @@ func _shoot(from: Vector3, direction: Vector3, damage: float) -> void:
 func _strike(hit: Dictionary, from: Vector3, direction: Vector3, damage: float) -> void:
 	var target: Object = hit.collider
 	if target is Car:
-		car.deal_damage(target as Car, damage if damage > 0.0 else data.damage_at(from.distance_to(hit.position)))
+		var victim := target as Car
+		var amount := damage if damage > 0.0 else data.damage_at(from.distance_to(hit.position))
+		car.deal_damage(victim, amount * victim.health.bullet_guard)
 	elif target is RigidBody3D:
 		var body := target as RigidBody3D
 		body.apply_impulse(direction * 60.0 + Vector3.UP * 14.0, hit.position - body.global_position)

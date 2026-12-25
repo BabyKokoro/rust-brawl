@@ -284,10 +284,18 @@ func _charge_from(amount: float) -> void:
 
 
 func deal_damage(victim: Car, amount: float) -> float:
+	if data.rear_bonus > 0.0 and is_behind(victim):
+		amount *= 1.0 + data.rear_bonus
 	var dealt := victim.health.take(amount, self)
 	if ability:
 		ability.on_damage_dealt(dealt)
 	return dealt
+
+
+## True when this car sits in the back quarter of the other one.
+func is_behind(other: Car) -> bool:
+	var offset := (global_position - other.global_position).normalized()
+	return offset.dot(other.global_transform.basis.z) > 0.7
 
 
 func _on_destroyed(_attacker: Car) -> void:
