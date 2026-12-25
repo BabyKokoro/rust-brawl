@@ -112,6 +112,10 @@ def export_asset(parts, name, size, source=None, ao=.62, margin=.0015):
     c = bake(ob, "DIFFUSE", size, source, **kw); a = bake(ob, "AO", size, source, **kw)
     # A light blur hides the grain of a quick bake without softening the paint.
     a = np.asarray(Image.fromarray((np.clip(a[:, :, 0], 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)), dtype=np.float32)[:, :, None] / 255
+    if source:
+        # Lettering floats just above the wall, so its own shading is noise. Give it one even tone.
+        letters = np.clip(1.4 - np.abs(srgb(c) - np.array([.953, .925, .863])).max(axis=2, keepdims=True) * 5, 0, 1)
+        a = a * (1 - letters) + .72 * letters
     c = srgb(c) * (1 - ao + ao * np.clip(a, 0, 1) ** .9)
     Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)).save(f"{tdir}/{name}.png")
     if source:
@@ -132,6 +136,39 @@ def export_asset(parts, name, size, source=None, ao=.62, margin=.0015):
 def meshes(root=None, before=()):
     pool = root.children_recursive if root else [o for o in bpy.data.objects if o not in before]
     return [o for o in pool if o.type in ("MESH", "FONT") and not o.hide_render]
+
+def bollard():
+    lathe([(0, .42), (.06, .42), (.12, .24), (.52, .22), (.60, .40), (.74, .40), (.80, .28)], (0, 0, 0), (0, 0, 1), STEEL, 30, 0, None, 0)
+    for i in range(4): t = i * math.pi / 2 + .4; cyl((math.cos(t) * .33, math.sin(t) * .33, .05), (math.cos(t) * .33, math.sin(t) * .33, .1), .05, CRN, parent=None, n=14, ol=0)
+    lathe([(.24, .235), (.40, .232)], (0, 0, 0), (0, 0, 1), YEL, 30, 0, None, 0)
+
+def gantry_crane():
+    """A ship-to-shore crane. Cars can drive between its legs."""
+    cr = E_((0, 0, 0))
+    for sx in (-7, 7):
+        for sy in (-5.5, 5.5):
+            b_(cr, (sx, sy, 9.5), (.95, .95, 17), CRN); b_(cr, (sx, sy, .8), (1.7, 2.4, 1.0), STEEL)
+            for q in (-.75, .75): c_(cr, (sx - .95, sy + q, .42), (sx + .95, sy + q, .42), .42, BLK, n=24)
+            for j in range(6): b_(cr, (sx, sy, 1.6 + j * .46), (1.0, 1.0, .23), BLK if j % 2 else YEL, bev=0)
+            for z_ in (6, 12): b_(cr, (sx, sy, z_), (1.2, 1.2, .3), STEEL)
+        for z0_, z1_ in ((4.6, 9.4), (9.4, 14.4)):
+            c_(cr, (sx, -5.1, z0_), (sx, 5.1, z1_), .17, CRN, n=12); c_(cr, (sx, 5.1, z0_), (sx, -5.1, z1_), .17, CRN, n=12); b_(cr, (sx, 0, z1_), (.5, 10.2, .5), CRN)
+    for sy in (-5.5, 5.5):
+        b_(cr, (0, sy, 17.6), (26, .9, 1.2), CRN)
+        for i in range(17): u = -12 + i * 1.42; c_(cr, (u, sy - .48, 17.15), (u + .71, sy - .48, 18.1), .06, STEEL, n=8); c_(cr, (u + .71, sy - .48, 18.1), (u + 1.42, sy - .48, 17.15), .06, STEEL, n=8)
+        for i in range(14): c_(cr, (-12.6 + i * 1.94, sy, 18.2), (-12.6 + i * 1.94, sy, 19.1), .04, STEEL, n=6)
+        c_(cr, (-12.7, sy, 19.1), (12.7, sy, 19.1), .05, STEEL, n=6)
+    for x_ in (-12.5, 12.5): b_(cr, (x_, 0, 17.6), (.6, 10.6, .8), CRN)
+    for z_ in range(26): b_(cr, (-7.65, -5.5, 3 + z_ * .5), (.06, .5, .05), STEEL, bev=0)
+    for q in (-.27, .27): c_(cr, (-7.65, -5.5 + q, 2.6), (-7.65, -5.5 + q, 16.5), .035, STEEL, n=6)
+    b_(cr, (3.4, -5.0, 15.5), (2.8, 2.4, 2.3), CRN); b_(cr, (3.4, -6.22, 15.7), (2.3, .06, 1.3), GLASS); b_(cr, (3.4, -6.27, 15.7), (.09, .05, 1.3), STEEL)
+    b_(cr, (-2, 0, 18.6), (3.6, 8, 1.4), STEEL); b_(cr, (-2, 0, 11.2), (5.6, 2.2, .35), YEL)
+    for q in (-1, 1):
+        for r_ in (-.8, .8): c_(cr, (-2 + q * 1.6, r_, 11.3), (-2 + q * .8, r_ * .6, 17.9), .04, BLK, n=6)
+    for s in (1, -1): text("DOCK 7", (0, -s * 5.97, 17.6), .95, INK, (math.pi / 2, 0, 0 if s > 0 else math.pi), cr)
+    for sx in (-12.4, 12.4):
+        for sy in (-5.5, 5.5): lathe([(0, .22), (.36, .22), (.46, .1)], (sx, sy, 18.2), (0, 0, 1), REDL, 16, 0, None, 0)
+    for sx in (-4, 4): b_(cr, (sx, -5.9, 16.9), (.9, .35, .3), DARK); b_(cr, (sx, -5.9, 16.73), (.75, .28, .04), LAMP, bev=0)
 
 before = set(bpy.data.objects)
 if ASSET in ("ember", "ember_wheel"):
@@ -164,5 +201,6 @@ else:
         export_asset({False: low}, ASSET, SIZE, hi_ob, ao=.6, margin=.004)
     else:
         {"barrier": lambda: barrier2(0, 0, 0), "barrel": lambda: barrel2(0, 0, paint("br", "cf2f4e", "ff9fb4", rust=.6)), "tyre": lambda: tyres(0, 0, 1), "crate": lambda: crate(0, 0, 0, 0, 1.2),
-         "ramp": lambda: ramp2(0, 0, -math.pi / 2, 9, 6, 2.4)}[ASSET]()
+         "ramp": lambda: ramp2(0, 0, -math.pi / 2, 9, 6, 2.4), "lamp": lambda: lamp(0, 0, 0, 7.5), "pallet": lambda: pallet(0, 0, 0),
+         "bollard": bollard, "crane": gantry_crane}[ASSET]()
         export_asset(flatten(meshes(None, before), ASSET), ASSET, SIZE)

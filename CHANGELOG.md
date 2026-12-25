@@ -2,6 +2,18 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.1.1: Harbor
+
+Baru:
+
+- Arena uji menjadi pelabuhan: 227 kontainer, empat lapangan kontainer dengan lorong, derek besar yang dapat dilewati, lampu, palet, dan tiang tambat.
+- Suara benturan berbeda untuk logam, beton, kayu, drum, ban, dan mobil. Setiap bahan punya beberapa variasi.
+
+Diperbaiki:
+
+- Huruf di sisi kontainer kini berwarna rata.
+- Uji FPS mengulang sendiri jika game sempat berhenti lama, dan kini memakai sampai 12 mobil.
+
 ## v0.1.0: First drive
 
 Baru:

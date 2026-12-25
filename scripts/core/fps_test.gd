@@ -6,7 +6,10 @@ signal finished(report: String)
 
 const WARM_UP := 2.0
 const DURATION := 8.0
-const RUNS := [["low", 1], ["low", 4], ["low", 8], ["medium", 1], ["medium", 4], ["medium", 8], ["high", 4]]
+## A frame this long means the tab was hidden or the computer froze, so the run repeats.
+const BREAK_TIME := 0.7
+const MAX_RETRIES := 2
+const RUNS := [["low", 4], ["low", 8], ["medium", 4], ["medium", 8], ["high", 4], ["high", 8], ["high", 12]]
 
 var running: bool = false
 
@@ -16,6 +19,7 @@ var _time: float = 0.0
 var _last_tick: int = 0
 var _frames := PackedFloat32Array()
 var _rows := PackedStringArray()
+var _retries: int = 0
 var _level_before: String = ""
 var _label: Label
 
@@ -48,6 +52,10 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var delta := (now - _last_tick) / 1_000_000.0
 	_last_tick = now
+	if delta > BREAK_TIME and _time > WARM_UP and _retries < MAX_RETRIES:
+		_retries += 1
+		_begin_run()
+		return
 	_time += delta
 	if _time > WARM_UP:
 		_frames.append(delta)
@@ -58,6 +66,7 @@ func _process(_delta: float) -> void:
 		return
 	_rows.append(_make_row(info))
 	_run += 1
+	_retries = 0
 	if _run < RUNS.size():
 		_begin_run()
 		return

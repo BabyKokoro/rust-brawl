@@ -90,6 +90,17 @@ static func blob_mesh(size: Vector2) -> Mesh:
 	gradient.set_color(0, Color(0.02, 0.0, 0.06, 0.85))
 	gradient.set_color(1, Color(0.02, 0.0, 0.06, 0.0))
 	gradient.add_point(0.45, Color(0.02, 0.0, 0.06, 0.72))
+	return _decal_mesh(gradient, size, BaseMaterial3D.BLEND_MODE_MIX)
+
+
+static func light_pool_mesh(radius: float) -> Mesh:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.72, 0.34, 0.5))
+	gradient.set_color(1, Color(1.0, 0.5, 0.2, 0.0))
+	return _decal_mesh(gradient, Vector2.ONE * radius * 2.0, BaseMaterial3D.BLEND_MODE_ADD)
+
+
+static func _decal_mesh(gradient: Gradient, size: Vector2, blend: BaseMaterial3D.BlendMode) -> Mesh:
 	var texture := GradientTexture2D.new()
 	texture.gradient = gradient
 	texture.width = 64
@@ -100,6 +111,7 @@ static func blob_mesh(size: Vector2) -> Mesh:
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = texture
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = blend
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var plane := PlaneMesh.new()
 	plane.size = size

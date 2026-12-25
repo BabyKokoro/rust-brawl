@@ -28,6 +28,7 @@ func _run() -> void:
 	await _test_ramp()
 	await _test_flip()
 	await _test_wall()
+	await _test_hit_surfaces()
 	await _test_traffic()
 	print("\n%d passed, %d failed" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
@@ -57,8 +58,36 @@ func _test_data() -> void:
 		outside += 1 if maxf(absf(prop[1]), absf(prop[3])) > map["half_size"] else 0
 	_check("arena uses known props inside the map", unknown == 0 and outside == 0, "%d props" % map["props"].size())
 	_check("arena has at least 8 spawns", map["spawns"].size() >= 8)
+	var spawn_gap := _closest(map["spawns"], map["props"])
+	_check("spawns are clear of obstacles", spawn_gap > 3.0, "%.1f m" % spawn_gap)
+	var road_gap := _closest(map["loop_path"], map["props"])
+	_check("test road is clear of obstacles", road_gap > 3.0, "%.1f m" % road_gap)
+	var sounds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/impact_sounds.json"))
+	var missing := PackedStringArray()
+	for surface: String in sounds:
+		for file: String in sounds[surface]:
+			if not ResourceLoader.exists("res://assets/audio/" + file):
+				missing.append(file)
+	for kind: String in props:
+		if not sounds.has(props[kind]["surface"]):
+			missing.append(kind)
+	_check("every surface has a sound", missing.is_empty() and sounds.has("car"), ", ".join(missing))
 	var levels: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/graphics.json"))
 	_check("three graphics levels", levels.has_all(["low", "medium", "high"]))
+
+
+## Distance from a list of points to the nearest solid prop, in metres.
+func _closest(points: Array, placed: Array) -> float:
+	var props: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/props.json"))
+	var best := INF
+	for prop: Array in placed:
+		var turn := Transform3D(Basis(Vector3.UP, deg_to_rad(prop[4])), Vector3(prop[1], 0.0, prop[3])).affine_inverse()
+		for box: Array in props[prop[0]].get("box", []):
+			for point: Array in points:
+				var local := turn * Vector3(point[0], 0.0, point[1]) - Vector3(box[0], 0.0, box[2])
+				var gap := Vector2(maxf(absf(local.x) - box[3] * 0.5, 0.0), maxf(absf(local.z) - box[5] * 0.5, 0.0))
+				best = minf(best, gap.length())
+	return best
 
 
 func _test_turbo() -> void:
@@ -244,6 +273,30 @@ func _test_wall() -> void:
 	await _wait(5.0)
 	_check("car cannot leave the arena", absf(car.global_position.x) < 61.0 and car.global_position.y > -0.5, str(car.global_position.round()))
 	car.free()
+
+
+## Rams one prop of each surface, far from the arena, and listens to the hit signal.
+func _test_hit_surfaces() -> void:
+	var wrong := PackedStringArray()
+	var kinds := {"container0": "metal", "barrier": "concrete", "crate": "wood", "barrel": "barrel", "tyre": "rubber"}
+	var place := 0.0
+	for kind: String in kinds:
+		place += 40.0
+		# Four high, because a car drives over a single tyre.
+		var pile := []
+		for level in 4:
+			pile.append(Transform3D(Basis.IDENTITY, Vector3(4000.0 + place, level * 0.27, 200.0)))
+		_arena._add_props(kind, pile)
+		var driver := Script_.new()
+		driver.throttle = 1.0
+		var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(4000.0 + place, 0.2, 230.0)), driver)
+		var heard := PackedStringArray()
+		car.hit.connect(func(_strength: float, surface: String) -> void: heard.append(surface))
+		await _wait(3.0)
+		if heard.is_empty() or heard[0] != kinds[kind]:
+			wrong.append("%s heard %s" % [kind, heard])
+		car.free()
+	_check("a crash reports the right surface", wrong.is_empty(), "; ".join(wrong))
 
 
 func _test_traffic() -> void:

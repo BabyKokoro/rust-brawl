@@ -11,3 +11,4 @@
 | 7 | 2026-12-25 | Mobil tidak dapat di-upgrade | Pertarungan ditentukan kemampuan, bukan lama bermain |
 | 8 | 2026-12-25 | Judul RUST BRAWL | Pilihan pemilik. Ada game serupa bernama Road Brawl, sehingga judul dan merek dagang perlu ditinjau sebelum rilis luas |
 | 9 | 2026-12-25 | Target performa diturunkan | Laptop acuan memakai Ryzen 3 3250U dengan 2 inti |
+| 10 | 2026-12-25 | Target performa dinaikkan ke 60 FPS di Low dan Medium dengan 4 mobil | Uji v0.1.0 di laptop acuan mencapai batas 60 FPS sampai 8 mobil. Menggantikan keputusan 9 |

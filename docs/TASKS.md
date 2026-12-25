@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.1.0**
+Versi aktif: **v0.1.1**
 
 ## Selesai di v0.1.0
 
@@ -13,10 +13,17 @@ Versi aktif: **v0.1.0**
 - [x] Suara dasar: mesin, ban, turbo, benturan
 - [x] Tes otomatis dan build web dari GitHub Actions
 
+## Selesai di v0.1.1
+
+- [x] Pemilik mencoba v0.1.0 dan mengirim hasil uji FPS
+- [x] Menetapkan target performa sementara
+- [x] Arena uji bersuasana pelabuhan
+- [x] Suara benturan per bahan
+
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.1.0 dan mengirim hasil uji FPS
-- [ ] Menetapkan target performa
+- [ ] Pemilik menguji FPS v0.1.1
+- [ ] Mengganti suara buatan dengan rekaman CC0 dari pemilik
 - [ ] v0.2.0: senjata bawaan, HP, armor, tabrakan, ledakan
 
 ## Perapian sebelum v1.0.0
@@ -27,3 +34,5 @@ Versi aktif: **v0.1.0**
 ## Ide
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
+
+- Drum, peti, dan ban terpental saat ditabrak. Diusulkan untuk v0.2.0 dan menunggu persetujuan pemilik.

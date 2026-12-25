@@ -1,5 +1,5 @@
 extends Node3D
-## v0.1.0: drive EMBER in a test arena and measure FPS.
+## v0.1.x: drive EMBER in a test arena and measure FPS.
 
 const MAP := "res://data/maps/test_arena.json"
 const PLAYER_CAR := preload("res://data/cars/ember.tres")
@@ -58,7 +58,7 @@ func add_car(spawn: int, driver: Driver) -> Car:
 	car.data = PLAYER_CAR
 	car.driver = driver
 	add_child(car)
-	car.place(arena.spawns[spawn])
+	car.place(arena.spawns[spawn % arena.spawns.size()])
 	add_child(CarVisual.new(car))
 	cars.append(car)
 	return car

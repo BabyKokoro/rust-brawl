@@ -2,7 +2,8 @@ class_name Car
 extends RigidBody3D
 ## Arcade car: four rays act as suspension, and grip is applied to the whole body.
 
-signal hit(strength: float)
+## Surface is "metal", "concrete", "wood", "barrel", "rubber" or "car".
+signal hit(strength: float, surface: String)
 
 const KMH := 3.6
 const SUSPENSION_LENGTH := 0.42
@@ -26,6 +27,7 @@ var wheel_drop := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var _spawn := Transform3D.IDENTITY
 var _flipped_time: float = 0.0
 var _last_velocity := Vector3.ZERO
+var _touched_surface: String = ""
 var _wheel_offsets: PackedVector3Array
 var _spring: float = 0.0
 var _damping: float = 0.0
@@ -40,6 +42,8 @@ func _ready() -> void:
 	linear_damp = 0.0
 	angular_damp = 1.5
 	can_sleep = false
+	contact_monitor = true
+	max_contacts_reported = 4
 	collision_layer = 2
 	collision_mask = 3
 	var surface := PhysicsMaterial.new()
@@ -204,5 +208,18 @@ func _recover(delta: float) -> void:
 func _detect_hits() -> void:
 	var change := (linear_velocity - _last_velocity)
 	change.y = 0.0
-	if change.length() > MIN_HIT_SPEED and _last_velocity != Vector3.ZERO:
-		hit.emit(change.length())
+	if change.length() > MIN_HIT_SPEED and _last_velocity != Vector3.ZERO and not _touched_surface.is_empty():
+		hit.emit(change.length(), _touched_surface)
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	_touched_surface = ""
+	for i in state.get_contact_count():
+		# Landing on the ground is not a crash.
+		if absf(state.get_contact_local_normal(i).y) > 0.7:
+			continue
+		var other := state.get_contact_collider_object(i)
+		if other is Car:
+			_touched_surface = "car"
+		elif other:
+			_touched_surface = other.get_meta(&"surface", "concrete")

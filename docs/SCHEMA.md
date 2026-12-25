@@ -182,6 +182,10 @@ Batas `max_cars` per ukuran: S 4, M 6, L 8, XL 8.
 
 Berkas: `data/maps/<id>.json` untuk letak objek, dan `data/props.json` untuk bentuk tabrakan setiap jenis objek. Satu baris objek berisi jenis, posisi x, y, z, dan arah dalam derajat.
 
+Setiap jenis objek di `data/props.json` memiliki `surface` (bahan). `data/impact_sounds.json` berisi daftar berkas suara untuk setiap bahan. Rekaman baru cukup ditambahkan ke daftar itu.
+
+Arena uji disusun oleh `tools/maps/make_test_arena.py`. Ubah skrip itu, bukan berkas JSON-nya.
+
 ### 2.9 ModeData
 
 | Kolom | `last_car_standing` | `deathmatch` |

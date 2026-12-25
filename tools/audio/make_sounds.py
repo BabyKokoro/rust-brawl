@@ -36,6 +36,66 @@ save("skid_loop.wav", w / np.std(w) + .5 * tone, .7)
 w = band(n, 120, 5200, -.35); hiss = band(n, 2500, 7000)
 save("turbo_loop.wav", w / np.std(w) * (1 + .2 * np.sin(2 * np.pi * 30 * tt)) + .4 * hiss / np.std(hiss), .75)
 
-n = int(.7 * R); tt = np.arange(n) / R; x = np.exp(-tt * 16) * np.sin(2 * np.pi * (95 * tt - 40 * tt ** 2)) * 1.6 + np.exp(-tt * 34) * rng.standard_normal(n) * 1.2
-for f, d, a in ((412, 9, .32), (683, 12, .28), (1127, 15, .22), (1840, 20, .16), (2710, 26, .12)): x += a * np.exp(-tt * d) * np.sin(2 * np.pi * f * tt + rng.uniform(0, 6))
-save("impact.wav", np.tanh(x * 1.2) * np.minimum(1, (n - np.arange(n)) / 800))
+# Impacts. Each surface rings at its own frequencies on top of a body thump.
+PLATE = (1, 1.58, 2.24, 2.92, 3.46, 4.31, 5.12, 6.35, 7.7, 9.4)
+
+
+def modes(n, base, ratios, decay, spread, gen):
+    """The ringing of a struck object: one fading tone per ratio."""
+    tt = np.arange(n) / R
+    x = np.zeros(n)
+    for k, ratio in enumerate(ratios):
+        f = base * ratio * gen.uniform(1 - spread, 1 + spread)
+        if f < R * .45:
+            x += gen.uniform(.5, 1) / (1 + k * .22) * np.exp(-tt * decay * (1 + .35 * k)) * np.sin(2 * np.pi * f * tt + gen.uniform(0, 6))
+    return x
+
+
+def burst(n, lo, hi, decay, gen, delay=0.0):
+    """A short burst of filtered noise."""
+    tt = np.arange(n) / R - delay
+    f = np.fft.rfftfreq(n, 1 / R)
+    shape = np.exp(-np.clip((lo - f) / (lo * .4 + 1), 0, None) ** 2) * np.exp(-np.clip((f - hi) / (hi * .4), 0, None) ** 2)
+    x = np.fft.irfft(np.fft.rfft(gen.standard_normal(n)) * shape, n)
+    return x / (np.std(x) + 1e-9) * np.where(tt >= 0, np.exp(-np.clip(tt, 0, None) * decay), 0)
+
+
+def thump(n, start, end, decay):
+    """A low knock that drops in pitch."""
+    tt = np.arange(n) / R
+    f = end + (start - end) * np.exp(-tt * 28)
+    return np.exp(-tt * decay) * np.sin(2 * np.pi * np.cumsum(f) / R)
+
+
+def crunch(n, count, gen, lo=900, hi=6500):
+    """Many tiny scrapes close together."""
+    x = np.zeros(n)
+    for _ in range(count):
+        x += gen.uniform(.2, .8) * burst(n, lo * gen.uniform(.6, 1.6), hi, gen.uniform(60, 180), gen, abs(gen.normal(0, .06)))
+    return x
+
+
+def pieces(n, count, gen):
+    """Small parts that fall and bounce."""
+    x = np.zeros(n)
+    short = int(.25 * R)
+    for _ in range(count):
+        at = int(gen.uniform(.03, .6) * R)
+        x[at:at + short] += gen.uniform(.3, 1) * modes(short, gen.uniform(1100, 3200), (1, 1.7, 2.6), 42, .1, gen)[:n - at]
+    return x
+
+
+RECIPES = {
+    "metal": (1.1, lambda n, g: 1.5 * thump(n, 130, 44, 9) + modes(n, 88, PLATE, 6.5, .06, g) + .28 * crunch(n, 5, g)),
+    "car": (.85, lambda n, g: 1.3 * thump(n, 150, 52, 13) + .55 * modes(n, 210, PLATE, 15, .08, g) + .42 * crunch(n, 9, g)),
+    "concrete": (.6, lambda n, g: 1.7 * thump(n, 120, 48, 17) + .55 * burst(n, 120, 1400, 26, g) + .2 * crunch(n, 6, g, 1500, 5000)),
+    "wood": (.6, lambda n, g: thump(n, 190, 85, 22) + .9 * modes(n, 240, (1, 1.9, 2.7, 3.9, 5.2), 34, .12, g) + .34 * crunch(n, 8, g, 700, 3800)),
+    "barrel": (.9, lambda n, g: .9 * thump(n, 170, 70, 14) + 1.2 * modes(n, 165, (1, 1.34, 2.05, 2.76, 3.9, 5.3, 6.8), 9, .05, g) + .16 * crunch(n, 3, g)),
+    "rubber": (.4, lambda n, g: 1.6 * thump(n, 110, 58, 20) + .25 * burst(n, 80, 520, 30, g)),
+    "debris": (1.0, lambda n, g: .5 * pieces(n, 12, g)),
+}
+for name, (seconds, recipe) in RECIPES.items():
+    for i in range(2 if name == "rubber" else 3):
+        n = int(seconds * R)
+        x = np.tanh(recipe(n, np.random.default_rng(100 * i + sum(map(ord, name)))) * .8)
+        save(f"impact_{name}_{i + 1}.wav", x * np.minimum(1, (n - np.arange(n)) / 900), .9)

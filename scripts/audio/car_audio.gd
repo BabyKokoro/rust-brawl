@@ -5,7 +5,7 @@ extends Node
 const ENGINE := preload("res://assets/audio/engine_loop.wav")
 const SKID := preload("res://assets/audio/skid_loop.wav")
 const TURBO := preload("res://assets/audio/turbo_loop.wav")
-const IMPACT := preload("res://assets/audio/impact.wav")
+const IMPACTS_FILE := "res://data/impact_sounds.json"
 const SILENT := -60.0
 
 var car: Car
@@ -13,6 +13,9 @@ var _engine: AudioStreamPlayer
 var _skid: AudioStreamPlayer
 var _turbo: AudioStreamPlayer
 var _impact: AudioStreamPlayer
+var _debris: AudioStreamPlayer
+var _impacts: Dictionary = {}
+var _last_clip: AudioStream
 var _revs: float = 0.0
 
 
@@ -24,7 +27,9 @@ func _ready() -> void:
 	_engine = _add(ENGINE, true, -13.0)
 	_skid = _add(SKID, true, SILENT)
 	_turbo = _add(TURBO, true, SILENT)
-	_impact = _add(IMPACT, false, -4.0)
+	_impact = _add(null, false, -4.0)
+	_debris = _add(null, false, -9.0)
+	_load_impacts()
 	car.hit.connect(_on_hit)
 
 
@@ -47,12 +52,35 @@ func _fade(player: AudioStreamPlayer, wanted: float, delta: float) -> void:
 	player.volume_db = lerpf(player.volume_db, wanted, 1.0 - exp(-10.0 * delta))
 
 
-func _on_hit(strength: float) -> void:
-	if strength < 4.0 or _impact.playing:
+## Each surface has its own list of clips, so recordings can be added without code.
+func _load_impacts() -> void:
+	var lists: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(IMPACTS_FILE))
+	for surface: String in lists:
+		var clips: Array[AudioStream] = []
+		for file: String in lists[surface]:
+			clips.append(load("res://assets/audio/" + file))
+		_impacts[surface] = clips
+
+
+func _on_hit(strength: float, surface: String) -> void:
+	if strength < 4.0 or (_impact.playing and _impact.get_playback_position() < 0.12):
 		return
-	_impact.volume_db = lerpf(-16.0, -2.0, clampf(strength / 22.0, 0.0, 1.0))
-	_impact.pitch_scale = randf_range(0.88, 1.12)
-	_impact.play()
+	var power := clampf(strength / 24.0, 0.0, 1.0)
+	_play_clip(_impact, surface, lerpf(-15.0, -1.0, power), lerpf(1.12, 0.9, power))
+	if power > 0.4 and surface != "rubber":
+		_play_clip(_debris, "debris", lerpf(-20.0, -7.0, power), 1.0)
+
+
+func _play_clip(player: AudioStreamPlayer, surface: String, volume: float, pitch: float) -> void:
+	var clips: Array[AudioStream] = _impacts[surface]
+	var clip: AudioStream = clips.pick_random()
+	if clip == _last_clip and clips.size() > 1:
+		clip = clips[(clips.find(clip) + 1) % clips.size()]
+	_last_clip = clip
+	player.stream = clip
+	player.volume_db = volume
+	player.pitch_scale = pitch * randf_range(0.94, 1.06)
+	player.play()
 
 
 func _add(stream: AudioStreamWAV, looping: bool, volume: float) -> AudioStreamPlayer:

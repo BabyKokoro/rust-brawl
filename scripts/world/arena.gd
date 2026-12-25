@@ -77,7 +77,10 @@ func _add_props(kind: String, places: Array) -> void:
 		_add_multimesh(glow, ModelTools.glow(), places)
 
 	_add_contact_shadows(info, places)
+	if info.has("light_pool"):
+		_add_light_pools(info["light_pool"], places)
 	var body := StaticBody3D.new()
+	body.set_meta(&"surface", info["surface"])
 	add_child(body)
 	for at: Transform3D in places:
 		if info.has("ramp"):
@@ -93,18 +96,25 @@ func _add_props(kind: String, places: Array) -> void:
 
 
 func _add_contact_shadows(info: Dictionary, places: Array) -> void:
-	if not info.has("box"):
-		return
-	var box: Array = info["box"][0]
 	var shadows := []
+	for box: Array in info.get("box", []):
+		for at: Transform3D in places:
+			if at.origin.y > 0.1:
+				continue
+			var size := Vector3(box[3] * 1.35 + 0.5, 1.0, box[5] * 1.35 + 0.5)
+			var spot := at * Transform3D(Basis.IDENTITY.scaled(size), Vector3(box[0], 0.0, box[2]))
+			spot.origin += Vector3(0.0, 0.02, minf(box[4], 1.6) * SHADOW_LEAN)
+			shadows.append(spot)
+	if not shadows.is_empty():
+		_add_multimesh(ModelTools.blob_mesh(Vector2.ONE), null, shadows)
+
+
+## Warm light on the ground under each lamp. Painted, so it costs almost nothing.
+func _add_light_pools(pool: Array, places: Array) -> void:
+	var spots := []
 	for at: Transform3D in places:
-		if at.origin.y > 0.1:
-			continue
-		var size := Vector3(box[3] * 1.35 + 0.5, 1.0, box[5] * 1.35 + 0.5)
-		var spot := at * Transform3D(Basis.IDENTITY.scaled(size), Vector3.ZERO)
-		spot.origin += Vector3(0.0, 0.02, minf(box[4], 1.6) * SHADOW_LEAN)
-		shadows.append(spot)
-	_add_multimesh(ModelTools.blob_mesh(Vector2.ONE), null, shadows)
+		spots.append(at * Transform3D(Basis.IDENTITY, Vector3(pool[0], 0.03, pool[1])))
+	_add_multimesh(ModelTools.light_pool_mesh(pool[2]), null, spots)
 
 
 func _add_ramp_shape(body: StaticBody3D, at: Transform3D, size: Array) -> void:
@@ -162,6 +172,7 @@ func _add_ground() -> void:
 
 	var body := StaticBody3D.new()
 	add_child(body)
+	body.set_meta(&"surface", "concrete")
 	_add_box(body, Vector3(0.0, -1.0, 0.0), Vector3(half_size * 2.0, 2.0, half_size * 2.0))
 	for side: float in [-1.0, 1.0]:
 		var wall := side * (half_size + 0.6)
