@@ -2,6 +2,13 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.1.2: Real sounds
+
+Baru:
+
+- Suara mesin, decit ban, dan semua benturan kini berasal dari rekaman asli.
+- Setiap bahan memiliki 4 variasi benturan, ditambah 6 suara serpihan logam untuk tabrakan keras.
+
 ## v0.1.1: Harbor
 
 Baru:

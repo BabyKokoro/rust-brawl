@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.1.1**
+Versi aktif: **v0.1.2**
 
 ## Selesai di v0.1.0
 
@@ -20,10 +20,13 @@ Versi aktif: **v0.1.1**
 - [x] Arena uji bersuasana pelabuhan
 - [x] Suara benturan per bahan
 
+## Selesai di v0.1.2
+
+- [x] Mengganti suara buatan dengan rekaman CC0 dari pemilik
+
 ## Berikutnya
 
-- [ ] Pemilik menguji FPS v0.1.1
-- [ ] Mengganti suara buatan dengan rekaman CC0 dari pemilik
+- [ ] Pemilik menilai suara dan menguji FPS v0.1.2
 - [ ] v0.2.0: senjata bawaan, HP, armor, tabrakan, ledakan
 - [ ] v0.2.0: drum, peti, dan ban terpental saat ditabrak (disetujui pemilik 2026-12-25). Ukur FPS sebelum dan sesudahnya
 

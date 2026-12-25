@@ -1,101 +1,171 @@
-"""Creates the basic driving sounds from scratch. Needs numpy.
+"""Builds the game sounds in assets/audio from the CC0 recordings in tools/audio/sources.
 
-Usage: python3 tools/audio/make_sounds.py
+Needs numpy and ffmpeg. Usage: python3 tools/audio/make_sounds.py
+Only the turbo is synthetic. Credits are in assets/CREDITS.md.
 """
-import os, wave
+import os
+import subprocess
+import wave
+
 import numpy as np
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "audio"); os.makedirs(OUT, exist_ok=True)
-R = 22050; rng = np.random.default_rng(7)
 
-def save(name, x, peak=.85):
-    x = x / np.max(np.abs(x)) * peak
-    with wave.open(os.path.join(OUT, name), "wb") as f: f.setnchannels(1); f.setsampwidth(2); f.setframerate(R); f.writeframes((x * 32767).astype("<i2").tobytes())
-
-def band(n, lo, hi, tilt=0.0):
-    """Looping noise between two frequencies, made in the frequency domain."""
-    s = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1 / R); g = np.exp(-np.clip((lo - f) / (lo * .3 + 1), 0, None) ** 2) * np.exp(-np.clip((f - hi) / (hi * .3), 0, None) ** 2)
-    return np.fft.irfft(s * g * (np.maximum(f, 20) / 200.0) ** tilt, n) * 30
-
-# V8 engine: eight uneven exhaust pulses over two crank turns, repeated in a loop
-cycle = R // 14; cycles = 28; n = cycle * cycles; x = np.zeros(n + R)
-gaps = np.array([0, .118, .252, .371, .5, .632, .742, .879]); level = np.array([1, .78, .92, .7, 1, .74, .95, .68])
-t = np.arange(int(.075 * R)) / R
-for c in range(cycles):
-    for g, l in zip(gaps, level):
-        at = int((c + g + rng.normal(0, .003)) * cycle); a = l * rng.uniform(.88, 1.1)
-        pulse = np.exp(-t * 62) * (np.sin(2 * np.pi * 78 * t) + .55 * np.sin(2 * np.pi * 156 * t + .4) + .3 * np.sin(2 * np.pi * 271 * t)) + .30 * np.exp(-t * 120) * rng.standard_normal(len(t))
-        x[at:at + len(t)] += a * pulse
-x[:R] += x[n:n + R]; x = x[:n]
-x = np.tanh(x * 1.5) + .05 * band(n, 300, 2500)
-save("engine_loop.wav", x)
-
-n = int(1.6 * R); tt = np.arange(n) / R
-w = band(n, 700, 1500) * (1 + .35 * np.sin(2 * np.pi * 21.25 * tt)); tone = sum(np.sin(2 * np.pi * f * tt + 1.6 * np.sin(2 * np.pi * m * tt)) for f, m in ((880, 5), (1190, 7.5), (1435, 10)))
-save("skid_loop.wav", w / np.std(w) + .5 * tone, .7)
-
-w = band(n, 120, 5200, -.35); hiss = band(n, 2500, 7000)
-save("turbo_loop.wav", w / np.std(w) * (1 + .2 * np.sin(2 * np.pi * 30 * tt)) + .4 * hiss / np.std(hiss), .75)
-
-# Impacts. Each surface rings at its own frequencies on top of a body thump.
-PLATE = (1, 1.58, 2.24, 2.92, 3.46, 4.31, 5.12, 6.35, 7.7, 9.4)
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCES = os.path.join(HERE, "sources")
+OUT = os.path.join(HERE, "..", "..", "assets", "audio")
+R = 44100
+VARIATIONS = 4
 
 
-def modes(n, base, ratios, decay, spread, gen):
-    """The ringing of a struck object: one fading tone per ratio."""
-    tt = np.arange(n) / R
-    x = np.zeros(n)
-    for k, ratio in enumerate(ratios):
-        f = base * ratio * gen.uniform(1 - spread, 1 + spread)
-        if f < R * .45:
-            x += gen.uniform(.5, 1) / (1 + k * .22) * np.exp(-tt * decay * (1 + .35 * k)) * np.sin(2 * np.pi * f * tt + gen.uniform(0, 6))
-    return x
+def load(name):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(SOURCES, name), "-ac", "1", "-ar", str(R), "-f", "f32le", "-"],
+                         check=True, capture_output=True).stdout
+    return np.frombuffer(raw, "<f4").astype(float)
 
 
-def burst(n, lo, hi, decay, gen, delay=0.0):
-    """A short burst of filtered noise."""
-    tt = np.arange(n) / R - delay
+def save(name, x):
+    x = np.clip(x, -.97, .97)
+    with wave.open(os.path.join(OUT, name), "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(R)
+        f.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+def level(x, rms):
+    return x / np.sqrt(np.mean(x ** 2)) * rms
+
+
+def pitch(x, factor):
+    """Plays a clip slower (below 1) or faster (above 1)."""
+    return np.interp(np.arange(0, len(x) - 1, factor), np.arange(len(x)), x)
+
+
+def make_loop(x, length, fade):
+    """Blends the part after the loop into its start, so the repeat has no click."""
+    ramp = np.sin(np.linspace(0, np.pi / 2, fade)) ** 2
+    loop = x[:length].copy()
+    loop[:fade] = loop[:fade] * ramp + x[length:length + fade] * (1 - ramp)
+    return loop
+
+
+def engine():
+    x = load("engine_marlonhj.wav")
+    # Find the length near 2.2 s where the engine pulses line up best with the start.
+    window = R // 10
+    options = range(int(2.05 * R), len(x) - window)
+    head = x[:window]
+    best = max(options, key=lambda at: np.dot(head, x[at:at + window]))
+    save("engine_loop.wav", level(make_loop(x, best, window), .22))
+
+
+def skid():
+    """The recording fades after a second, so short overlapping grains stretch its steady part."""
+    gen = np.random.default_rng(3)
+    x = load("tires_rutgermuller.aiff")[int(.30 * R):int(1.02 * R)]
+    # Undo the falling pitch (about 1690 Hz to 1560 Hz) and the fading volume.
+    speed = np.linspace(1.0, 1690 / 1560, len(x))
+    x = np.interp(np.cumsum(speed)[np.cumsum(speed) < len(x) - 1], np.arange(len(x)), x)
+    smooth = np.convolve(x ** 2, np.ones(4001) / 4001, "same")
+    x = x / np.sqrt(smooth + 1e-6)
+    n, grain, step = int(2.4 * R), int(.24 * R), int(.06 * R)
+    shape = np.sin(np.linspace(0, np.pi, grain)) ** 2
+    out = np.zeros(n)
+    for at in range(0, n, step):
+        start = gen.integers(0, len(x) - grain)
+        out[(at + np.arange(grain)) % n] += x[start:start + grain] * shape
+    save("skid_loop.wav", level(out, .16))
+
+
+def turbo():
+    gen = np.random.default_rng(7)
+    n = int(1.6 * R)
+    t = np.arange(n) / R
     f = np.fft.rfftfreq(n, 1 / R)
-    shape = np.exp(-np.clip((lo - f) / (lo * .4 + 1), 0, None) ** 2) * np.exp(-np.clip((f - hi) / (hi * .4), 0, None) ** 2)
-    x = np.fft.irfft(np.fft.rfft(gen.standard_normal(n)) * shape, n)
-    return x / (np.std(x) + 1e-9) * np.where(tt >= 0, np.exp(-np.clip(tt, 0, None) * decay), 0)
+
+    def band(lo, hi, tilt):
+        shape = np.exp(-np.clip((lo - f) / (lo * .3), 0, None) ** 2 - np.clip((f - hi) / (hi * .3), 0, None) ** 2)
+        x = np.fft.irfft(np.fft.rfft(gen.standard_normal(n)) * shape * (np.maximum(f, 20) / 200) ** tilt, n)
+        return x / np.std(x)
+
+    save("turbo_loop.wav", level(band(120, 5200, -.35) * (1 + .2 * np.sin(2 * np.pi * 30 * t)) + .4 * band(2500, 7000, 0), .16))
 
 
-def thump(n, start, end, decay):
-    """A low knock that drops in pitch."""
-    tt = np.arange(n) / R
-    f = end + (start - end) * np.exp(-tt * 28)
-    return np.exp(-tt * decay) * np.sin(2 * np.pi * np.cumsum(f) / R)
+def kenney(name, i):
+    return load(f"kenney/{name}_{i % 5:03d}.ogg")
 
 
-def crunch(n, count, gen, lo=900, hi=6500):
-    """Many tiny scrapes close together."""
-    x = np.zeros(n)
-    for _ in range(count):
-        x += gen.uniform(.2, .8) * burst(n, lo * gen.uniform(.6, 1.6), hi, gen.uniform(60, 180), gen, abs(gen.normal(0, .06)))
-    return x
+def scrap(i, seconds):
+    """One of the six drops in the scrap metal recording."""
+    start = (0.02, 2.44, 4.70, 7.95, 12.10, 15.22)[i % 6]
+    x = load("scrap_metal_samsterbirdies.flac")[int(start * R):int((start + seconds) * R)]
+    return x * np.linspace(1, 0, len(x)) ** 1.5
 
 
-def pieces(n, count, gen):
-    """Small parts that fall and bounce."""
-    x = np.zeros(n)
-    short = int(.25 * R)
-    for _ in range(count):
-        at = int(gen.uniform(.03, .6) * R)
-        x[at:at + short] += gen.uniform(.3, 1) * modes(short, gen.uniform(1100, 3200), (1, 1.7, 2.6), 42, .1, gen)[:n - at]
-    return x
+def yard_echo(x, amount, seconds=.45):
+    """A short outdoor echo between container walls, stored in the file for the web version."""
+    gen = np.random.default_rng(5)
+    n = int(seconds * R)
+    room = gen.standard_normal(n) * np.exp(-np.arange(n) / R * 11)
+    room = np.convolve(room, np.ones(9) / 9, "same")
+    room[:int(.012 * R)] = 0
+    size = len(x) + n
+    wet = np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(room, size), size)
+    dry = np.concatenate([x, np.zeros(n)])
+    return dry + wet / (np.abs(wet).max() + 1e-9) * np.abs(x).max() * amount
 
 
-RECIPES = {
-    "metal": (1.1, lambda n, g: 1.5 * thump(n, 130, 44, 9) + modes(n, 88, PLATE, 6.5, .06, g) + .28 * crunch(n, 5, g)),
-    "car": (.85, lambda n, g: 1.3 * thump(n, 150, 52, 13) + .55 * modes(n, 210, PLATE, 15, .08, g) + .42 * crunch(n, 9, g)),
-    "concrete": (.6, lambda n, g: 1.7 * thump(n, 120, 48, 17) + .55 * burst(n, 120, 1400, 26, g) + .2 * crunch(n, 6, g, 1500, 5000)),
-    "wood": (.6, lambda n, g: thump(n, 190, 85, 22) + .9 * modes(n, 240, (1, 1.9, 2.7, 3.9, 5.2), 34, .12, g) + .34 * crunch(n, 8, g, 700, 3800)),
-    "barrel": (.9, lambda n, g: .9 * thump(n, 170, 70, 14) + 1.2 * modes(n, 165, (1, 1.34, 2.05, 2.76, 3.9, 5.3, 6.8), 9, .05, g) + .16 * crunch(n, 3, g)),
-    "rubber": (.4, lambda n, g: 1.6 * thump(n, 110, 58, 20) + .25 * burst(n, 80, 520, 30, g)),
-    "debris": (1.0, lambda n, g: .5 * pieces(n, 12, g)),
+def mix(*layers):
+    """Each layer is (clip, volume, delay in seconds)."""
+    size = max(len(x) + int(delay * R) for x, _, delay in layers)
+    out = np.zeros(size)
+    for x, volume, delay in layers:
+        at = int(delay * R)
+        out[at:at + len(x)] += x / np.abs(x).max() * volume
+    return out
+
+
+# Heavy things are played slower than recorded, which makes them sound bigger.
+IMPACTS = {
+    "metal": lambda i: mix((pitch(kenney("impactPlate_heavy", i), .62), 1, 0), (pitch(kenney("impactBell_heavy", i), .55), .55, .004),
+                           (pitch(kenney("impactPunch_heavy", i), .7), .8, 0), (scrap(i, .7), .18, .05)),
+    "car": lambda i: mix((pitch(load("car_crash_qubodup.wav"), .84 + .09 * i), 1, 0), (pitch(kenney("impactPlate_medium", i), .8), .6, .01),
+                         (scrap(i + 2, .8), .32, .06)),
+    "concrete": lambda i: mix((pitch(kenney("impactMining", i), .8), 1, 0), (pitch(kenney("impactPunch_heavy", i), .75), .8, 0),
+                              (pitch(kenney("impactGeneric_light", i), .7), .4, .02), (scrap(i, .4), .1, .03)),
+    "wood": lambda i: mix((pitch(kenney("impactPlank_medium", i), .75), 1, 0), (pitch(kenney("impactWood_heavy", i), .8), .9, 0),
+                          (pitch(kenney("impactPlank_medium", i + 1), 1.0), .5, .07), (pitch(kenney("impactPlank_medium", i + 2), 1.2), .25, .16)),
+    "barrel": lambda i: mix((pitch(kenney("impactTin_medium", i), .5), 1, 0), (pitch(kenney("impactPlate_light", i), .62), .7, 0),
+                            (pitch(kenney("impactMetal_heavy", i), .6), .8, 0), (pitch(kenney("impactTin_medium", i + 1), .6), .4, .11)),
+    "rubber": lambda i: mix((kenney("impactSoft_heavy", i), 1, 0), (pitch(kenney("impactPunch_medium", i), .8), .5, 0)),
 }
-for name, (seconds, recipe) in RECIPES.items():
-    for i in range(2 if name == "rubber" else 3):
-        n = int(seconds * R)
-        x = np.tanh(recipe(n, np.random.default_rng(100 * i + sum(map(ord, name)))) * .8)
-        save(f"impact_{name}_{i + 1}.wav", x * np.minimum(1, (n - np.arange(n)) / 900), .9)
+
+
+def punch(x):
+    """Squeezes the peak until every impact is equally loud in its first tenth of a second."""
+    x = x / np.abs(x).max()
+    for drive in np.arange(1.2, 12, .2):
+        out = np.tanh(x * drive) * .97
+        if np.sqrt(np.mean(out[:R // 10] ** 2)) > .42:
+            break
+    return out
+
+
+def impacts():
+    for name, recipe in IMPACTS.items():
+        for i in range(VARIATIONS):
+            x = yard_echo(recipe(i), .06 if name == "rubber" else .16)
+            x = punch(x)
+            loud = np.nonzero(np.abs(x) > .004)[0][-1]
+            x = x[:loud + 1]
+            tail = min(len(x), int(.04 * R))
+            x[-tail:] *= np.linspace(1, 0, tail)
+            save(f"impact_{name}_{i + 1}.wav", x)
+    for i in range(6):
+        x = yard_echo(scrap(i, 1.25), .1)
+        save(f"impact_debris_{i + 1}.wav", x / np.abs(x).max() * .9 * np.linspace(1, 0, len(x)) ** .3)
+
+
+engine()
+skid()
+turbo()
+impacts()

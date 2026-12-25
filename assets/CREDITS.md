@@ -3,5 +3,12 @@
 | Aset | Pembuat | Lisensi | Sumber |
 |---|---|---|---|
 | Model dan tekstur di `models/` dan `textures/` | Buatan sendiri | Milik proyek | `tools/blender/` |
-| Suara di `audio/` | Buatan sendiri | Milik proyek | `tools/audio/make_sounds.py` |
+| `turbo_loop.wav` | Buatan sendiri | Milik proyek | `tools/audio/make_sounds.py` |
+| Impact Sounds 1.0 (semua `impact_*`) | Kenney | CC0 | https://kenney.nl |
+| Clank Car Crash Collision (`impact_car_*`) | qubodup, diolah dari suara pengguna Freesound lain | CC0 | https://freesound.org/people/qubodup/sounds/151624/ |
+| Scrap metal dropping crashing (`impact_metal_*`, `impact_car_*`, `impact_concrete_*`, `impact_debris_*`) | SamsterBirdies | CC0 | https://freesound.org/people/SamsterBirdies/sounds/587443/ |
+| ENGINE.WAV (`engine_loop.wav`) | MarlonHJ | CC0 | https://freesound.org/people/MarlonHJ/sounds/242740/ |
+| Tires squeaking (`skid_loop.wav`) | RutgerMuller | CC0 | https://freesound.org/people/RutgerMuller/sounds/104026/ |
 | Font Chakra Petch | The Chakra Petch Project Authors | SIL Open Font License 1.1 | https://github.com/m4rc1e/Chakra-Petch |
+
+Semua rekaman diunduh pemilik pada 2026-12-25. Berkas aslinya ada di `tools/audio/sources/`, lalu dipotong dan dicampur oleh `tools/audio/make_sounds.py`.

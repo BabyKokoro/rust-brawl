@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 	if speed < 3.0:
 		wanted = 0.18 + 0.5 * absf(car.input.throttle)
 	_revs = lerpf(_revs, wanted + gear * 0.07, 1.0 - exp(-9.0 * delta))
-	_engine.pitch_scale = 0.65 + _revs * 1.15
+	_engine.pitch_scale = 0.5 + _revs * 1.1
 	_engine.volume_db = lerpf(-17.0, -10.0, absf(car.input.throttle))
 	_fade(_skid, -14.0 if car.drifting else SILENT, delta)
 	_fade(_turbo, -12.0 if car.turbo.active else SILENT, delta)

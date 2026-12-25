@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.1.1 siap dicoba pemilik. Arena uji kini bersuasana pelabuhan dengan suara benturan per bahan. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
+v0.1.2 siap dicoba pemilik. Arena uji bersuasana pelabuhan, dan suara mesin, ban, serta benturan memakai rekaman asli. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
 
 ## Selesai
 
@@ -34,21 +34,21 @@ v0.1.1 siap dicoba pemilik. Arena uji kini bersuasana pelabuhan dengan suara ben
 
 Angka 60 adalah batas layar, jadi sisa tenaga sebenarnya belum diketahui. Medium dengan 4 mobil kemungkinan besar berhenti beberapa detik karena hal di luar game, sebab Medium dengan 8 mobil lancar. Penyebab pastinya belum dipastikan.
 
-## Hasil tes v0.1.1
+## Hasil tes v0.1.2
 
 - 29 tes otomatis lulus, termasuk jarak titik muncul, jalur uji, dan suara benturan per bahan.
 - Build web terbuka dan dapat dikemudikan di Chrome tanpa error.
 - FPS dengan arena yang lebih padat **belum diuji** di laptop acuan.
-- Suara benturan dibuat komputer dan belum pernah didengar oleh manusia. Pemilik perlu menilainya.
+- Suara diperiksa lewat pengukuran (keras, durasi, pengulangan) dan belum dinilai lewat pendengaran manusia. Pemilik perlu menilainya.
 
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
-- Suara masih buatan komputer. Rekaman asli menunggu berkas CC0 dari pemilik.
+- Suara turbo masih buatan komputer.
 - Dokumen `tools/blender/` masih berupa skrip padat yang perlu dirapikan sebelum v1.0.0.
 
 ## Menunggu pemilik
 
-- Hasil uji FPS v0.1.1 di laptop acuan.
-- Berkas suara CC0: benturan, mesin, dan decit ban.
+- Pendapat tentang suara v0.1.2.
+- Hasil uji FPS v0.1.2 di laptop acuan.
 - Merge PR #1, lalu PR #2.
