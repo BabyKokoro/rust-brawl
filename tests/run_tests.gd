@@ -12,6 +12,7 @@ var _arena: Arena
 
 
 func _ready() -> void:
+	seed(20261225)  # the same random throws on every computer
 	_run.call_deferred()
 
 
