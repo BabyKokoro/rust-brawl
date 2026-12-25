@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.2.1 siap dicoba pemilik. EMBER dapat menembak, terluka, menabrak, dan meledak. Tiga mobil sasaran tersedia untuk latihan. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
+v0.2.2 siap dicoba pemilik. EMBER dapat menembak, terluka, menabrak, dan meledak. Tiga mobil sasaran tersedia untuk latihan. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
 
 ## Selesai
 
@@ -70,11 +70,25 @@ Di High, jumlah mobil hampir tidak berpengaruh. Bebannya kemungkinan ada pada ga
 
 High dengan 4 mobil bernilai 0 karena game berhenti lama, kemungkinan saat browser menyiapkan grafis High. Jeda serupa selama 1 detik muncul di komputer pengembangan. Angka paling lambat 14 sampai 15 menandakan sendatan saat ledakan, yang diringankan di v0.2.1 dan **belum diukur ulang**.
 
-## Hasil tes v0.2.1
+### FPS di laptop acuan (diuji pemilik, v0.2.1, Chrome, 1309 x 644)
 
-- 59 tes otomatis lulus, termasuk kerusakan per detik, panas, batas 30 derajat, tidak adanya bantuan bidik, armor, tabrakan, respawn, kunci tombol R, dan objek yang terpental.
+| Grafis | Mobil | Rata-rata | Paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 60 | 43 |
+| Low | 8 menembak | 58 | 30 |
+| Medium | 4 | 60 | 51 |
+| Medium | 4 menembak | 60 | 38 |
+| Medium | 8 menembak | 60 | 36 |
+| High | 4 | 60 | 35 |
+| High | 4 menembak | 55 | 28 |
+
+Jeda: Low 1,0 detik dan High 13,3 detik. Sendatan saat ledakan berkurang jelas dibanding v0.2.0.
+
+## Hasil tes v0.2.2
+
+- 66 tes otomatis lulus, termasuk kerusakan per detik, panas, batas 30 derajat, tidak adanya bantuan bidik, armor, tabrakan, respawn, kunci tombol R, dan objek yang terpental.
 - Dimainkan di Chrome dengan mouse dan tombol J. FPS TEST berjalan sampai selesai tanpa error.
-- FPS v0.2.1 **belum diuji** di laptop acuan.
+- FPS dan jeda High v0.2.2 **belum diuji** di laptop acuan.
 - Suara v0.2.0 sudah disetujui pemilik.
 
 ## Diketahui belum sempurna
@@ -86,5 +100,6 @@ High dengan 4 mobil bernilai 0 karena game berhenti lama, kemungkinan saat brows
 
 ## Menunggu pemilik
 
-- Pendapat tentang bidikan dan ketahanan mobil v0.2.1.
-- Hasil FPS TEST v0.2.1 di laptop acuan.
+- Pendapat tentang bidikan, rem, dan drift v0.2.2.
+- Hasil FPS TEST v0.2.2 di laptop acuan, terutama baris Pauses.
+- Pilihan tampilan kemampuan khusus.

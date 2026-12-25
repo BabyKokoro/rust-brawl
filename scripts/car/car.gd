@@ -133,8 +133,8 @@ func _physics_process(delta: float) -> void:
 	if driver:
 		driver.drive(self, input, delta)
 	_apply_suspension()
-	drifting = input.drift and grounded_wheels > 1 and absf(speed_kmh()) > 25.0
-	turbo.update(data, input.turbo and input.throttle > 0.0, drifting, delta)
+	drifting = input.drift and grounded_wheels > 1 and absf(speed_kmh()) > 12.0
+	turbo.update(data, input.turbo and input.throttle > 0.0 and not input.drift and not input.brake, drifting and absf(input.steer) > 0.2, delta)
 	if grounded_wheels > 0:
 		_apply_engine(delta)
 		_apply_grip(delta)
@@ -177,7 +177,9 @@ func _apply_engine(delta: float) -> void:
 	var speed := forward_speed()
 	var top := (data.turbo_speed if turbo.active else data.top_speed) / KMH
 	var change := 0.0
-	if input.throttle > 0.0:
+	if input.drift or input.brake:
+		change = -signf(speed) * minf(_braking_power(), absf(speed) / delta)
+	elif input.throttle > 0.0:
 		if speed < -0.5:
 			change = data.brake_deceleration
 		else:
@@ -194,12 +196,27 @@ func _apply_engine(delta: float) -> void:
 	apply_central_force(forward * change * mass * traction)
 
 
+func _braking_power() -> float:
+	if input.brake:
+		return data.brake_deceleration
+	var turning := clampf(absf(input.steer) * 1.5, 0.0, 1.0) if drifting else 0.0
+	var sliding := data.drift_gas_deceleration if input.throttle > 0.0 else data.drift_deceleration
+	return lerpf(data.handbrake_deceleration, sliding, turning)
+
+
 func _apply_grip(delta: float) -> void:
 	var right := global_transform.basis.x
 	var sideways := right.dot(linear_velocity)
 	var strength := data.drift_grip if drifting else data.grip
 	var removed := sideways * (1.0 - exp(-strength * delta)) * grounded_wheels / 4.0
 	apply_central_impulse(-right * removed * mass)
+	if drifting and input.throttle > 0.0 and forward_speed() > 0.0:
+		# With gas, a slide is carried into the new direction. The total speed never grows.
+		var flat := Vector2(forward_speed(), sideways)
+		var left_over := sideways - removed
+		var limit := sqrt(maxf(flat.length_squared() - left_over * left_over, 0.0))
+		var gained := minf(absf(removed) * data.drift_carry, maxf(limit - flat.x, 0.0))
+		apply_central_impulse(-global_transform.basis.z * gained * mass)
 
 
 func _apply_steering(delta: float) -> void:

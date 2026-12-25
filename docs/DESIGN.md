@@ -35,6 +35,7 @@ Aturan umum (nilai awal):
 - Kill diberikan kepada penyerang terakhir dalam 5 detik sebelum mobil hancur.
 - Team Deathmatch: serangan tidak melukai teman satu tim. [Usulan]
 - Jatuh ke laut: HP berkurang 15, lalu kembali ke titik aman terdekat.
+- Rem selalu menang atas gas. Space (rem tangan) menghentikan mobil jika lurus dan membuat drift jika sambil berbelok. Gas saat drift hanya memperlambat hilangnya kecepatan.
 - Mobil terbalik: pulih otomatis setelah 2 detik di tempatnya.
 - Mobil tersangkut: tahan R selama 1 detik. Hanya bisa saat hampir berhenti (di bawah 12 km/jam), dengan jeda 5 detik. Mobil ditegakkan di tempat kosong terdekat, paling jauh 7 meter dan tidak menembus dinding. HP, turbo, dan item tidak berubah. Mobil tidak pernah kembali ke titik awal.
 - Tombol R tidak bisa dipakai dalam 3 detik setelah terkena serangan. Dikerjakan bersama HP di v0.2.0. [Disepakati]
@@ -88,7 +89,7 @@ Armor memotong kerusakan yang masuk. Contoh: serangan 20 terhadap IRONHORN menja
 
 | Mobil | Kemampuan | Efek | Cara menghindar |
 |---|---|---|---|
-| EMBER | **Bullet Storm** | Meriam atap menembak 12 kali per detik selama 3 detik, 1,5 kerusakan per peluru | Berlindung di balik dinding |
+| EMBER | **Bullet Storm** | Meriam atap menembak 12 kali per detik selama 3 detik, 1 kerusakan per peluru, paling banyak 36 | Berlindung di balik dinding |
 | IRONHORN | **Stampede** | Melaju lurus selama 1,5 detik, 35 kerusakan dan lawan terpental. Kerusakan dari depan berkurang setengah | Berbelok ke samping |
 | STINGER | **Shock Sting** | Sambaran sejauh 25 m, 12 kerusakan. Turbo dan senjata lawan mati selama 2,5 detik | Menjaga jarak saat ekornya menyala |
 
@@ -268,7 +269,7 @@ Dinding tepi memiliki celah. Mobil dapat jatuh atau didorong ke laut lewat celah
 
 Kursor disembunyikan saat mengemudi dan hanya muncul di menu.
 
-Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Tidak ada bantuan bidik: meriam tidak pernah memilih atau mengikuti lawan sendiri. [Disepakati] Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
+Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Batas ini diukur pada jarak 25 meter, sehingga letaknya di layar tetap. Untuk benda yang lebih dekat, meriam boleh berputar 6 derajat lebih jauh. Bidikan selalu berada tepat di posisi mouse. Tidak ada bantuan bidik: meriam tidak pernah memilih atau mengikuti lawan sendiri. [Disepakati] Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
 
 ## 10. Tampilan yang akan dibahas satu per satu
 

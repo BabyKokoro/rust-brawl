@@ -5,7 +5,8 @@ extends RefCounted
 
 var throttle: float = 0.0  ## -1 is full reverse or brake, 1 is full gas.
 var steer: float = 0.0  ## -1 is left, 1 is right.
-var drift: bool = false
+var drift: bool = false  ## The handbrake. It always wins over the gas.
+var brake: bool = false  ## Stop and stay, without going into reverse.
 var turbo: bool = false
 var unstick: bool = false  ## Held to free a stuck car.
 var fire: bool = false
@@ -17,6 +18,7 @@ func clear() -> void:
 	throttle = 0.0
 	steer = 0.0
 	drift = false
+	brake = false
 	turbo = false
 	unstick = false
 	fire = false

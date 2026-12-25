@@ -26,6 +26,8 @@ func _run() -> void:
 	await _test_speed()
 	await _test_steering()
 	await _test_drift()
+	await _test_brakes()
+	await _test_crosshair()
 	await _test_ramp()
 	await _test_flip()
 	await _test_recovery()
@@ -137,6 +139,7 @@ class Script_ extends Driver:
 	var throttle := 0.0
 	var steer := 0.0
 	var drift := false
+	var brake := false
 	var turbo := false
 	var unstick := false
 	var fire := false
@@ -146,6 +149,7 @@ class Script_ extends Driver:
 		input.throttle = throttle
 		input.steer = steer
 		input.drift = drift
+		input.brake = brake
 		input.turbo = turbo
 		input.unstick = unstick
 		input.fire = fire
@@ -247,6 +251,76 @@ func _slide_angle(drift: bool) -> float:
 	var angle := rad_to_deg((-car.global_transform.basis.z).angle_to(velocity))
 	car.free()
 	return angle
+
+
+## The brake always wins over the gas.
+func _test_brakes() -> void:
+	var driver := Script_.new()
+	driver.throttle = 1.0
+	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(6000.0, 0.2, 0.0)), driver)
+	await _wait(3.0)
+	var start := car.speed_kmh()
+	driver.drift = true
+	var fastest := 0.0
+	var time := 0.0
+	while car.speed_kmh() > 1.0 and time < 8.0:
+		await get_tree().physics_frame
+		time += 1.0 / 60.0
+		fastest = maxf(fastest, car.speed_kmh())
+	_check("handbrake and gas together stop the car", time < 3.0 and fastest <= start + 0.5, "%.0f km/h to 0 in %.1f s" % [start, time])
+	await _wait(2.0)
+	_check("the car stays while the handbrake is held", absf(car.speed_kmh()) < 1.0 and not car.recovery.needs_help(), "%.1f km/h" % car.speed_kmh())
+	driver.drift = false
+	await _wait(2.0)
+	_check("the car drives off after the handbrake", car.speed_kmh() > 40.0, "%.0f km/h" % car.speed_kmh())
+	driver.throttle = 0.0
+	driver.brake = true
+	await _wait(3.0)
+	_check("brake and gas together hold the car", absf(car.speed_kmh()) < 1.0, "%.1f km/h" % car.speed_kmh())
+	driver.brake = false
+	driver.throttle = 1.0
+	await _wait(3.5)
+	start = car.linear_velocity.length()
+	driver.drift = true
+	driver.steer = 1.0
+	fastest = 0.0
+	for i in 90:
+		await get_tree().physics_frame
+		fastest = maxf(fastest, car.linear_velocity.length())
+	var end := car.linear_velocity.length()
+	_check("gas in a drift keeps speed but adds none", fastest <= start + 0.2 and end > start * 0.45, "%.0f to %.0f km/h in 1.5 s" % [start * 3.6, end * 3.6])
+	car.free()
+
+
+## The crosshair must sit exactly on the mouse, also beside a car that could hide the view.
+func _test_crosshair() -> void:
+	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(6100.0, 0.2, 0.0)), Script_.new())
+	var target := _make_car(Transform3D(Basis.IDENTITY, Vector3(6101.0, 0.2, -14.0)), Script_.new())
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.look_at_from_position(Vector3(6100.0, 4.2, 9.0), Vector3(6100.0, 1.2, -10.0))
+	camera.make_current()
+	await _wait(0.3)
+	var size := get_viewport().get_visible_rect().size
+	var worst := 0.0
+	var left := INF
+	var right := -INF
+	var last := -INF
+	var smooth := true
+	for step in 401:
+		var mouse := Vector2(size.x * step / 400.0, size.y * 0.5)
+		var spot := AimView.mouse_spot(car, car.global_transform, camera, mouse)
+		left = minf(left, spot.x)
+		right = maxf(right, spot.x)
+		smooth = smooth and spot.x >= last and (last == -INF or spot.x - last <= size.x / 400.0 + 0.01)
+		last = spot.x
+		if spot.x > left + 0.5 and mouse.x <= spot.x + 0.01:
+			worst = maxf(worst, mouse.distance_to(spot))
+	_check("the crosshair sits on the mouse", worst < 0.01, "%.3f pixels" % worst)
+	_check("the crosshair stops at both sides without jumps", smooth and left > size.x * 0.05 and right < size.x * 0.95 and absf(left + right - size.x) < 4.0, "%.0f to %.0f of %.0f pixels" % [left, right, size.x])
+	car.free()
+	target.free()
+	camera.free()
 
 
 func _test_drift() -> void:
@@ -451,7 +525,7 @@ func _test_gun_limits() -> void:
 	driver.aim = Vector3(5700.0, 1.0, 0.0)
 	driver.fire = true
 	await _wait(1.0)
-	_check("the gun turns 30 degrees at most", absf(rad_to_deg(car.gun.yaw) + 30.0) < 0.5, "%.1f degrees" % rad_to_deg(car.gun.yaw))
+	_check("the gun stops at 30 degrees plus the close range extra", absf(rad_to_deg(car.gun.yaw) + 36.0) < 0.5, "%.1f degrees" % rad_to_deg(car.gun.yaw))
 	driver.aim = Vector3(5600.0, 1.0, 20.0)
 	await _wait(1.0)
 	_check("a car behind cannot be shot", is_equal_approx(behind.health.hp, 100.0))
