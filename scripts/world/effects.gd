@@ -1,24 +1,15 @@
 class_name Effects
 extends MultiMeshInstance3D
 ## A fixed pool of sparks, flames, smoke and rings. The oldest one is reused when the pool is full.
+## See shaders/effects.gdshader for their movement.
 
 enum Kind { SPARK, FIRE, SMOKE, FLASH, RING, SCORCH }
 
 const CAPACITY := 360
-const GRAVITY := 16.0
 
 var _next: int = 0
-var _kind := PackedInt32Array()
-var _place := PackedVector3Array()
-var _velocity := PackedVector3Array()
-var _size := PackedVector2Array()
-var _color := PackedColorArray()
-var _age := PackedFloat32Array()
-var _life := PackedFloat32Array()
-var _stretch := PackedFloat32Array()
-var _drag := PackedFloat32Array()
-var _fall := PackedFloat32Array()
-var _seed := PackedFloat32Array()
+var _now: float = 0.0
+var _material := ShaderMaterial.new()
 
 
 func _init() -> void:
@@ -26,10 +17,9 @@ func _init() -> void:
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2.0, 2.0)
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://shaders/effects.gdshader")
-	material.render_priority = 2
-	quad.material = material
+	_material.shader = preload("res://shaders/effects.gdshader")
+	_material.render_priority = 2
+	quad.material = _material
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
@@ -38,76 +28,23 @@ func _init() -> void:
 	multimesh.instance_count = CAPACITY
 	multimesh.visible_instance_count = CAPACITY
 	custom_aabb = AABB(Vector3(-100.0, -10.0, -100.0), Vector3(200.0, 80.0, 200.0))
-	_kind.resize(CAPACITY)
-	_place.resize(CAPACITY)
-	_velocity.resize(CAPACITY)
-	_size.resize(CAPACITY)
-	_color.resize(CAPACITY)
-	_age.resize(CAPACITY)
-	_life.resize(CAPACITY)
-	_stretch.resize(CAPACITY)
-	_drag.resize(CAPACITY)
-	_fall.resize(CAPACITY)
-	_seed.resize(CAPACITY)
 	for i in CAPACITY:
-		_hide(i)
-
-
-## Size grows from size.x to size.y during its life.
-func add(kind: Kind, at: Vector3, velocity: Vector3, life: float, size: Vector2, color: Color, stretch := 1.0, drag := 0.0, fall := 0.0) -> void:
-	var i := _next
-	_next = (_next + 1) % CAPACITY
-	_kind[i] = kind
-	_place[i] = at
-	_velocity[i] = velocity
-	_life[i] = life
-	_age[i] = 0.0
-	_size[i] = size
-	_color[i] = color
-	_stretch[i] = stretch
-	_drag[i] = drag
-	_fall[i] = fall
-	_seed[i] = randf()
+		multimesh.set_instance_transform(i, Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
 
 
 func _process(delta: float) -> void:
-	for i in CAPACITY:
-		if _life[i] <= 0.0:
-			continue
-		_age[i] += delta
-		var part := _age[i] / _life[i]
-		if part >= 1.0:
-			_hide(i)
-			continue
-		var velocity := _velocity[i]
-		velocity *= exp(-_drag[i] * delta)
-		velocity.y -= _fall[i] * GRAVITY * delta
-		var place := _place[i] + velocity * delta
-		if place.y < 0.04 and velocity.y < 0.0 and _fall[i] > 0.0:
-			place.y = 0.04
-			velocity = Vector3(velocity.x * 0.55, -velocity.y * 0.35, velocity.z * 0.55)
-		_velocity[i] = velocity
-		_place[i] = place
-		_draw_one(i, part)
+	_now += delta
+	_material.set_shader_parameter(&"now", _now)
 
 
-func _draw_one(i: int, part: float) -> void:
-	var size := lerpf(_size[i].x, _size[i].y, 1.0 - (1.0 - part) * (1.0 - part))
-	var basis_now := Basis.IDENTITY.scaled(Vector3.ONE * size)
-	if _kind[i] == Kind.SPARK:
-		var along := _velocity[i].normalized() if _velocity[i].length_squared() > 0.001 else Vector3.UP
-		var side := along.cross(Vector3.UP if absf(along.y) < 0.95 else Vector3.RIGHT).normalized()
-		basis_now = Basis(side, along, side.cross(along)).scaled(Vector3.ONE * size)
-	elif _kind[i] >= Kind.RING:
-		basis_now = Basis(Vector3.RIGHT, -PI / 2.0).scaled(Vector3.ONE * size)
-	multimesh.set_instance_transform(i, Transform3D(basis_now, _place[i]))
-	multimesh.set_instance_color(i, _color[i])
-	multimesh.set_instance_custom_data(i, Color(_kind[i], part, _seed[i], _stretch[i]))
-
-
-func _hide(i: int) -> void:
-	_life[i] = 0.0
-	multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.0001), Vector3(0.0, -50.0, 0.0)))
+## Size grows from size.x to size.y during its life. Everything is written once here,
+## and the graphics card moves it from then on. The numbers travel inside the transform.
+func add(kind: Kind, at: Vector3, velocity: Vector3, life: float, size: Vector2, color: Color, stretch := 1.0, drag := 0.0, fall := 0.0) -> void:
+	var packed := Basis(velocity, Vector3(size.x, size.y, _now), Vector3(life, drag, fall))
+	multimesh.set_instance_transform(_next, Transform3D(packed, at))
+	multimesh.set_instance_color(_next, color)
+	multimesh.set_instance_custom_data(_next, Color(kind, 0.0, randf(), stretch))
+	_next = (_next + 1) % CAPACITY
 
 
 func _scatter(amount: float) -> Vector3:

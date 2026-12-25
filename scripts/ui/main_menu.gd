@@ -9,7 +9,7 @@ const CONTROLS := [
 	["W A S D or arrows", "Drive"],
 	["Mouse", "Aim, up to 30 degrees to each side"],
 	["Left click", "Fire"],
-	["J", "Fire without a mouse (aims by itself)"],
+	["J", "Fire straight ahead without a mouse"],
 	["Shift", "Turbo"],
 	["Space", "Drift (refills turbo twice as fast)"],
 	["C", "Look back"],
@@ -108,7 +108,7 @@ func hide_menu() -> void:
 	_info_box.visible = true
 
 
-func show_report(report: String) -> void:
+func show_report(report: String, pauses: String) -> void:
 	for child in _report_box.get_children():
 		child.queue_free()
 	_report_box.add_child(UiStyle.label("FPS TEST RESULT", 30))
@@ -116,7 +116,8 @@ func show_report(report: String) -> void:
 	for line in report.split("\n"):
 		_report_box.add_child(_report_row(line.split("|"), Color.WHITE))
 	var size := DisplayServer.window_get_size()
-	var details := "v%s, %d x %d\n%s" % [
+	var details := "Pauses: %s\nv%s, %d x %d\n%s" % [
+		pauses,
 		ProjectSettings.get_setting("application/config/version"), size.x, size.y, RenderingServer.get_video_adapter_name()]
 	var note := UiStyle.label(details, 17, UiStyle.MUTED, false)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

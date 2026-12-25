@@ -2,6 +2,20 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.2.1: Your aim
+
+Diubah:
+
+- Meriam tidak lagi membidik atau mengikuti lawan sendiri. Arah tembakan sepenuhnya mengikuti mouse. Tombol J menembak lurus ke depan.
+- Mobil lebih tahan lama: kerusakan Machine Gun turun dari 2 menjadi 1,25 per peluru.
+- Titik putih penanda mouse di luar batas bidikan dihapus.
+- Peluru kini mengenai seluruh badan mobil, termasuk roda dan atap.
+
+Diperbaiki:
+
+- Tembakan dan ledakan lebih ringan. Percikan dan api digerakkan kartu grafis, dan suara disiapkan sejak awal.
+- FPS TEST tidak lagi menghasilkan angka 0 saat game berhenti sejenak. Jeda dicatat di laporan.
+
 ## v0.2.0: First shots
 
 Baru:

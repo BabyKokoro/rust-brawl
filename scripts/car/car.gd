@@ -23,6 +23,7 @@ var turbo := Turbo.new()
 var recovery: Recovery
 var health: CarHealth
 var gun: Gun
+var hit_area := Area3D.new()  ## What bullets can hit. It covers the wheels and the roof too.
 var title: String = ""
 var paint_hue: float = 0.0  ## Turns the paint into another color, 0 to 1.
 var grounded_wheels: int = 0
@@ -35,6 +36,7 @@ var _touched_car: Car = null
 var _bump_speed: float = 0.0
 var _bump_surface: String = ""
 var _ram_wait: float = 0.0
+var _kicker: PropKicker
 var _speed_before_crash := Vector3.ZERO
 var _wheel_offsets: PackedVector3Array
 var _spring: float = 0.0
@@ -47,6 +49,8 @@ func _ready() -> void:
 	health = CarHealth.new(data)
 	gun = Gun.new(self, data.weapon)
 	health.destroyed.connect(_on_destroyed)
+	_kicker = PropKicker.new(self)
+	_add_hit_area()
 	mass = data.mass
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0.0, 0.42, 0.0)
@@ -81,6 +85,19 @@ func _ready() -> void:
 	var omega := TAU * SUSPENSION_FREQUENCY
 	_spring = quarter * omega * omega
 	_damping = 2.0 * SUSPENSION_DAMPING * quarter * omega
+
+
+func _add_hit_area() -> void:
+	var box := BoxShape3D.new()
+	box.size = data.hit_size
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	shape.position.y = data.hit_size.y * 0.5
+	hit_area.add_child(shape)
+	hit_area.collision_layer = 8
+	hit_area.collision_mask = 0
+	hit_area.monitoring = false
+	add_child(hit_area)
 
 
 func place(at: Transform3D) -> void:
@@ -126,6 +143,7 @@ func _physics_process(delta: float) -> void:
 		_apply_air_control(delta)
 	recovery.update(delta)
 	gun.update(delta)
+	_kicker.update()
 	_last_velocity = linear_velocity
 
 

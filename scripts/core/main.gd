@@ -129,4 +129,4 @@ func _on_test_finished(report: String) -> void:
 	camera.follow(player)
 	practice.start()
 	_show_menu()
-	_menu.show_report(report)
+	_menu.show_report(report, _fps_test.pauses())

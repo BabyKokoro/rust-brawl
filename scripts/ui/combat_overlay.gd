@@ -2,6 +2,7 @@ class_name CombatOverlay
 extends Control
 ## Crosshair, hit marks, and the name and HP above other cars.
 
+const WALLS := 1
 const TAG_RANGE := 75.0
 const TAG_HEIGHT := 3.0
 const TAG_SIZE := Vector2(96.0, 9.0)
@@ -21,6 +22,7 @@ func _init(owner_car: Car) -> void:
 
 
 func _ready() -> void:
+	car.gun.shows_aim = true
 	car.gun.fired.connect(func(_from: Vector3, _to: Vector3, hit: Dictionary) -> void:
 		if not hit.is_empty() and hit.collider is Car:
 			_hit = HIT_TIME
@@ -47,7 +49,7 @@ func _look_for_cars() -> void:
 	for other: Car in get_tree().get_nodes_in_group(&"cars"):
 		if other == car or not other.health.alive or other.global_position.distance_to(car.global_position) > TAG_RANGE:
 			continue
-		var query := PhysicsRayQueryParameters3D.create(camera.global_position, other.global_position + Vector3.UP * 1.6, Gun.WALLS)
+		var query := PhysicsRayQueryParameters3D.create(camera.global_position, other.global_position + Vector3.UP * 1.6, WALLS)
 		if car.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
 			_seen[other] = true
 
@@ -88,15 +90,9 @@ func _draw_crosshair(camera: Camera3D) -> void:
 	if camera.is_position_behind(aim):
 		return
 	var spot := camera.unproject_position(aim)
-	var locked := car.gun.locked != null
+	var locked := car.gun.on_target
 	var color := UiStyle.MUTED if car.gun.cooling else (UiStyle.PINK if locked else UiStyle.CYAN)
 	var radius := 10.0 if locked else 13.0
-	# A small dot shows the mouse while the gun is held back by its limit.
-	if not car.input.auto_aim:
-		var mouse := get_viewport().get_mouse_position()
-		if mouse.distance_to(spot) > 34.0:
-			draw_circle(mouse, 5.0, Color(UiStyle.INK, 0.8))
-			draw_circle(mouse, 3.0, Color(1.0, 1.0, 1.0, 0.8))
 	for pass_now: Array in [[5.0, Color(UiStyle.INK, 0.85)], [2.5, color]]:
 		draw_arc(spot, radius, 0.0, TAU, 28, pass_now[1], pass_now[0], true)
 		for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:

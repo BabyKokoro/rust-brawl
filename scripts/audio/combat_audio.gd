@@ -4,12 +4,12 @@ extends Node
 
 const LISTS_FILE := "res://data/combat_sounds.json"
 const VOICES := 14
-const SILENT_AT := 90.0
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next: int = 0
 var _clips: Dictionary = {}
-var _volume: Dictionary = {}
+var _rules: Dictionary = {}
+var _last_time: Dictionary = {}
 
 
 func _ready() -> void:
@@ -17,23 +17,34 @@ func _ready() -> void:
 	for name: String in lists:
 		var clips: Array[AudioStream] = []
 		for file: String in lists[name]["files"]:
-			clips.append(load("res://assets/audio/" + file))
+			var clip: AudioStream = load("res://assets/audio/" + file)
+			# Prepare the sound now, so the first shot or explosion does not stutter in the browser.
+			if clip.can_be_sampled() and not AudioServer.is_stream_registered_as_sample(clip):
+				AudioServer.register_stream_as_sample(clip)
+			clips.append(clip)
 		_clips[name] = clips
-		_volume[name] = lists[name]["volume"]
+		_rules[name] = lists[name]
+		_last_time[name] = 0
 	for i in VOICES:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		_voices.append(voice)
 
 
+## Many cars can fire at once, so the same sound never starts twice within its gap.
 func play(name: String, at := Vector3.INF) -> void:
-	var volume: float = _volume[name]
+	var rules: Dictionary = _rules[name]
+	var now := Time.get_ticks_msec()
+	if now - _last_time[name] < rules["gap"] * 1000.0:
+		return
+	var volume: float = rules["volume"]
 	var camera := get_viewport().get_camera_3d()
 	if at != Vector3.INF and camera:
 		var distance := camera.global_position.distance_to(at)
-		if distance > SILENT_AT:
+		if distance > rules["range"]:
 			return
-		volume -= 28.0 * pow(distance / SILENT_AT, 0.7)
+		volume -= 26.0 * pow(distance / rules["range"], 0.8)
+	_last_time[name] = now
 	var voice := _voices[_next]
 	_next = (_next + 1) % VOICES
 	voice.stream = (_clips[name] as Array).pick_random()

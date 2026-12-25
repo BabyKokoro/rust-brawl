@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.2.0 siap dicoba pemilik. EMBER dapat menembak, terluka, menabrak, dan meledak. Tiga mobil sasaran tersedia untuk latihan. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
+v0.2.1 siap dicoba pemilik. EMBER dapat menembak, terluka, menabrak, dan meledak. Tiga mobil sasaran tersedia untuk latihan. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
 
 ## Selesai
 
@@ -56,12 +56,26 @@ Di High, jumlah mobil hampir tidak berpengaruh. Bebannya kemungkinan ada pada ga
 - FPS dengan arena 104 kontainer **belum diuji** di laptop acuan.
 - Suara diperiksa lewat pengukuran (keras, durasi, pengulangan) dan belum dinilai lewat pendengaran manusia. Pemilik perlu menilainya.
 
-## Hasil tes v0.2.0
+### FPS di laptop acuan (diuji pemilik, v0.2.0, Chrome, 1309 x 644)
 
-- 58 tes otomatis lulus, termasuk kerusakan per detik, panas, batas 30 derajat, armor, tabrakan, respawn, kunci tombol R, dan objek yang terpental.
+| Grafis | Mobil | Rata-rata | Paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 57 | 14 |
+| Low | 8 menembak | 56 | 14 |
+| Medium | 4 | 60 | 44 |
+| Medium | 4 menembak | 60 | 35 |
+| Medium | 8 menembak | 52 | 15 |
+| High | 4 | 0 | 0 |
+| High | 4 menembak | 59 | 30 |
+
+High dengan 4 mobil bernilai 0 karena game berhenti lama, kemungkinan saat browser menyiapkan grafis High. Jeda serupa selama 1 detik muncul di komputer pengembangan. Angka paling lambat 14 sampai 15 menandakan sendatan saat ledakan, yang diringankan di v0.2.1 dan **belum diukur ulang**.
+
+## Hasil tes v0.2.1
+
+- 59 tes otomatis lulus, termasuk kerusakan per detik, panas, batas 30 derajat, tidak adanya bantuan bidik, armor, tabrakan, respawn, kunci tombol R, dan objek yang terpental.
 - Dimainkan di Chrome dengan mouse dan tombol J. FPS TEST berjalan sampai selesai tanpa error.
-- FPS v0.2.0 **belum diuji** di laptop acuan.
-- Suara tembakan dan ledakan belum dinilai lewat pendengaran manusia.
+- FPS v0.2.1 **belum diuji** di laptop acuan.
+- Suara v0.2.0 sudah disetujui pemilik.
 
 ## Diketahui belum sempurna
 
@@ -72,5 +86,5 @@ Di High, jumlah mobil hampir tidak berpengaruh. Bebannya kemungkinan ada pada ga
 
 ## Menunggu pemilik
 
-- Pendapat tentang rasa menembak, kerusakan, ledakan, dan suara v0.2.0.
-- Hasil FPS TEST v0.2.0 di laptop acuan.
+- Pendapat tentang bidikan dan ketahanan mobil v0.2.1.
+- Hasil FPS TEST v0.2.1 di laptop acuan.

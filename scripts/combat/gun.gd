@@ -1,14 +1,15 @@
 class_name Gun
 extends RefCounted
 ## The basic weapon of a car. It turns with the driver's aim, but only in front of the car.
+## It never picks or follows a target by itself.
 
 signal fired(from: Vector3, to: Vector3, hit: Dictionary)
 signal overheated
 
-const HIT_LAYERS := 7
-const WALLS := 1
-const CAR_CENTER := Vector3(0.0, 0.95, 0.0)
+## Walls, loose props and the hit areas of cars.
+const HIT_LAYERS := 13
 const BARREL := Vector3(0.106, 0.30, -1.62)
+const BUMPER_HEIGHT := 0.9
 
 var car: Car
 var data: WeaponData
@@ -17,8 +18,9 @@ var cooling: bool = false  ## Overheated and unable to fire.
 var firing: bool = false
 var yaw: float = 0.0  ## Radians from the front of the car, positive to the left.
 var pitch: float = 0.0
-var locked: Car = null  ## The car that the next shot is corrected towards.
+var shows_aim: bool = false  ## Only the player's crosshair needs the two values below.
 var aim_point := Vector3.ZERO  ## Where the next shot would land.
+var on_target: bool = false  ## The next shot would hit a car.
 
 var _wait: float = 0.0
 var _left_barrel: bool = false
@@ -35,7 +37,7 @@ func reset() -> void:
 	firing = false
 	yaw = 0.0
 	pitch = 0.0
-	locked = null
+	on_target = false
 
 
 func pivot() -> Vector3:
@@ -43,22 +45,25 @@ func pivot() -> Vector3:
 
 
 func update(delta: float) -> void:
-	var input := car.input
 	var from := pivot()
-	var goal := input.aim_point
-	if input.auto_aim:
-		var nearest := _nearest_target(from)
-		goal = nearest.global_transform * CAR_CENTER if nearest else car.global_transform * Vector3(0.0, 0.9, -data.max_range)
-	_turn_towards(goal - from, delta)
+	if car.input.aiming:
+		_turn_towards(car.input.aim_point - from, delta)
+	elif car.input.fire or shows_aim:
+		_turn_towards(_point_ahead() - from, delta)
+	var direction := car.global_transform.basis * (Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3.FORWARD)
+	if shows_aim:
+		var ahead := cast(car, from, direction, data.max_range)
+		aim_point = ahead.position if not ahead.is_empty() else from + direction * data.max_range
+		on_target = not ahead.is_empty() and ahead.collider is Car
+	_update_trigger(delta, car.input.fire, from, direction)
 
-	var turn := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
-	var direction := car.global_transform.basis * (turn * Vector3.FORWARD)
-	locked = _find_assist(from, direction)
-	if locked:
-		direction = (locked.global_transform * CAR_CENTER - from).normalized()
-	var ahead := _cast(from, direction)
-	aim_point = ahead.position if not ahead.is_empty() else from + direction * data.max_range
-	_update_trigger(delta, input.fire, from, direction)
+
+## Straight ahead at the height of a bumper, for firing without a mouse.
+func _point_ahead() -> Vector3:
+	var forward := -car.global_transform.basis.z
+	var start := car.global_position + car.global_transform.basis.y * BUMPER_HEIGHT
+	var hit := cast(car, start, forward, data.max_range)
+	return hit.position if not hit.is_empty() else start + forward * data.max_range
 
 
 func _turn_towards(offset: Vector3, delta: float) -> void:
@@ -91,11 +96,11 @@ func _shoot(from: Vector3, direction: Vector3) -> void:
 	_left_barrel = not _left_barrel
 	var barrel := BARREL * Vector3(-1.0 if _left_barrel else 1.0, 1.0, 1.0)
 	var muzzle := car.global_transform * (car.data.gun_pivot + Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * barrel)
+	var side := direction.cross(Vector3.UP).normalized()
+	var spread := deg_to_rad(data.spread_degrees)
 	for i in data.pellets:
-		var spread := deg_to_rad(data.spread_degrees)
-		var side := direction.cross(Vector3.UP).normalized()
 		var aim := direction.rotated(Vector3.UP, randf_range(-spread, spread)).rotated(side, randf_range(-spread, spread) * 0.6)
-		var hit := _cast(from, aim)
+		var hit := cast(car, from, aim, data.max_range)
 		if not hit.is_empty():
 			_strike(hit, from, aim)
 		fired.emit(muzzle, hit.position if not hit.is_empty() else from + aim * data.max_range, hit)
@@ -110,50 +115,11 @@ func _strike(hit: Dictionary, from: Vector3, direction: Vector3) -> void:
 		body.apply_impulse(direction * 60.0 + Vector3.UP * 14.0, hit.position - body.global_position)
 
 
-func _cast(from: Vector3, direction: Vector3) -> Dictionary:
-	var query := PhysicsRayQueryParameters3D.create(from, from + direction * data.max_range, HIT_LAYERS, [car.get_rid()])
-	return car.get_world_3d().direct_space_state.intersect_ray(query)
-
-
-## The closest visible car in front, for driving without a mouse.
-func _nearest_target(from: Vector3) -> Car:
-	var best: Car = null
-	var best_distance := data.max_range
-	for other: Car in _others():
-		var offset := other.global_transform * CAR_CENTER - from
-		if offset.length() < best_distance and _angle_to(offset) <= deg_to_rad(data.aim_limit) and _can_see(from, other):
-			best = other
-			best_distance = offset.length()
-	return best
-
-
-func _find_assist(from: Vector3, direction: Vector3) -> Car:
-	var best: Car = null
-	var best_angle := INF
-	for other: Car in _others():
-		var offset := other.global_transform * CAR_CENTER - from
-		var distance := offset.length()
-		if distance > data.max_range:
-			continue
-		# A car that is close fills more of the view.
-		var angle := maxf(direction.angle_to(offset) - atan(1.2 / distance), 0.0)
-		if angle > deg_to_rad(data.assist) or angle >= best_angle or _angle_to(offset) > deg_to_rad(data.aim_limit + data.assist):
-			continue
-		if _can_see(from, other):
-			best = other
-			best_angle = angle
-	return best
-
-
-func _angle_to(offset: Vector3) -> float:
-	var local := car.global_transform.basis.inverse() * offset
-	return absf(atan2(-local.x, -local.z))
-
-
-func _can_see(from: Vector3, other: Car) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(from, other.global_transform * CAR_CENTER, WALLS)
-	return car.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
-
-
-func _others() -> Array:
-	return car.get_tree().get_nodes_in_group(&"cars").filter(func(other: Car) -> bool: return other != car and other.health.alive)
+## Finds the first thing a bullet of this car would hit. A hit area is reported as its car.
+static func cast(shooter: Car, from: Vector3, direction: Vector3, distance: float) -> Dictionary:
+	var query := PhysicsRayQueryParameters3D.create(from, from + direction * distance, HIT_LAYERS, [shooter.hit_area.get_rid()])
+	query.collide_with_areas = true
+	var hit := shooter.get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and hit.collider is Area3D:
+		hit.collider = (hit.collider as Area3D).get_parent()
+	return hit

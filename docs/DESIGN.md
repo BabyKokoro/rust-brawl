@@ -114,9 +114,9 @@ Setiap mobil memiliki senjata bawaan sendiri. Semuanya tanpa batas peluru, tetap
 
 | Mobil | Senjata | Kerusakan | Kerusakan per detik | Jarak |
 |---|---|---|---|---|
-| EMBER | **Machine Gun** | 2 per peluru, 8 peluru per detik | 16 | 60 m |
-| IRONHORN | **Scattergun** | 8 butir x 2,5 per tembakan, 0,9 tembakan per detik | 18 | Penuh sampai 20 m, turun menjadi 40% pada 35 m |
-| STINGER | **Pulse Blaster** | 1,2 per tembakan, 12 tembakan per detik | 14,4 (18 dari belakang) | 45 m |
+| EMBER | **Machine Gun** | 1,25 per peluru, 8 peluru per detik | 10 | 60 m |
+| IRONHORN | **Scattergun** | 8 butir x 1,6 per tembakan, 0,9 tembakan per detik | 11,5 | Penuh sampai 20 m, turun menjadi 40% pada 35 m |
+| STINGER | **Pulse Blaster** | 0,75 per tembakan, 12 tembakan per detik | 9 (11,3 dari belakang) | 45 m |
 
 ### 6.2 Item di map
 
@@ -158,9 +158,11 @@ Sebagai patokan, dihitung dengan Machine Gun EMBER, tanpa jeda panas berlebih, d
 
 | Target | Semua peluru kena | 40% peluru kena |
 |---|---|---|
-| STINGER | 4,7 detik | 11,7 detik |
-| EMBER | 6,3 detik | 15,6 detik |
-| IRONHORN | 8,8 detik | 22,1 detik |
+| STINGER | 7,5 detik | 18,8 detik |
+| EMBER | 10 detik | 25 detik |
+| IRONHORN | 14,1 detik | 35,3 detik |
+
+Dengan jeda panas berlebih, EMBER yang selalu kena hancur dalam 14 detik. Nilai ini diturunkan setelah pemilik mencoba v0.2.0 dan merasa mobil terlalu cepat hancur.
 
 ## 7. Bot
 
@@ -255,7 +257,7 @@ Dinding tepi memiliki celah. Mobil dapat jatuh atau didorong ke laut lewat celah
 | Turbo | Shift |
 | Membidik | Mouse, sampai 30 derajat dari depan mobil |
 | Senjata bawaan | Klik kiri |
-| Menembak tanpa mouse | J, meriam membidik sendiri |
+| Menembak tanpa mouse | J, lurus ke depan |
 | Senjata di slot aktif | Klik kanan |
 | Pindah slot | Q atau roda mouse |
 | Tukar item saat slot penuh | E |
@@ -266,7 +268,7 @@ Dinding tepi memiliki celah. Mobil dapat jatuh atau didorong ke laut lewat celah
 
 Kursor disembunyikan saat mengemudi dan hanya muncul di menu.
 
-Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Tembakan yang meleset paling banyak 3 derajat dikoreksi ke arah mobil lawan yang terlihat. Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
+Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Tidak ada bantuan bidik: meriam tidak pernah memilih atau mengikuti lawan sendiri. [Disepakati] Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
 
 ## 10. Tampilan yang akan dibahas satu per satu
 
@@ -312,7 +314,7 @@ Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari de
 | Graphics | Kualitas (Low, Medium, High), skala resolusi, bayangan, efek, batas FPS, tampilkan FPS, layar penuh |
 | Controls | Ubah tombol untuk setiap aksi, sensitivitas mouse, kembalikan ke bawaan |
 | Sound | Volume Master, Music, Engine, Weapons, dan Interface, serta bisukan saat tab tidak aktif |
-| Gameplay | Jarak kamera, guncangan kamera, bantuan bidik, ukuran HUD, mode buta warna |
+| Gameplay | Jarak kamera, guncangan kamera, ukuran HUD, mode buta warna |
 | Data | Ubah nama, hapus data tersimpan |
 
 Semua pengaturan tersimpan di perangkat dan dapat dibuka juga saat jeda. Perubahan tombol yang bentrok diberi peringatan.

@@ -42,6 +42,8 @@ extends Resource
 @export var wheel_base_half: float = 1.28
 @export var track_half: float = 0.98
 @export var collision_size: Vector3 = Vector3(1.9, 0.8, 4.1)
+## The box that bullets hit, standing on the ground.
+@export var hit_size: Vector3 = Vector3(2.4, 1.75, 4.6)
 @export var body_scene: PackedScene
 @export var wheel_scene: PackedScene
 @export var body_texture: Texture2D

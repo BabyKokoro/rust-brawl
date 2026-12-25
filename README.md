@@ -12,7 +12,7 @@ Game pertarungan kendaraan 3D untuk browser, dibuat dengan Godot 4.8. Setiap law
 
 ## Status
 
-Versi saat ini: **v0.2.0**, latihan menembak. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
+Versi saat ini: **v0.2.1**, latihan menembak. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Mainkan
 

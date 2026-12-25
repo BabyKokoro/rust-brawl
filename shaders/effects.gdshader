@@ -1,28 +1,52 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
-// Every spark, flame, puff and ring of the game, drawn in one call.
-// INSTANCE_CUSTOM: x = kind, y = age from 0 to 1, z = random number, w = stretch.
-// COLOR: tint, with the strength in alpha.
+// Every spark, flame, puff and ring of the game, drawn in one call and moved right here.
+// The transform of an instance is not a transform. scripts/world/effects.gd packs it like this:
+//   column 0: velocity   column 1: first size, last size, time of birth
+//   column 2: life, drag, gravity   column 3: place of birth
+// INSTANCE_CUSTOM: x = kind, z = random number, w = stretch. COLOR: tint, with the strength in alpha.
+
+uniform float now = 0.0;
+const float GRAVITY = 16.0;
 
 varying flat vec4 info;
 varying flat vec4 tint;
 varying vec2 at;
 
 void vertex() {
-	info = INSTANCE_CUSTOM;
+	vec3 velocity = MODEL_MATRIX[0].xyz;
+	vec3 sizes = MODEL_MATRIX[1].xyz;
+	vec3 rules = MODEL_MATRIX[2].xyz;
+	float time = now - sizes.z;
+	float part = rules.x > 0.0 ? time / rules.x : 2.0;
+	info = vec4(INSTANCE_CUSTOM.x, clamp(part, 0.0, 1.0), INSTANCE_CUSTOM.z, INSTANCE_CUSTOM.w);
 	tint = COLOR;
 	at = UV * 2.0 - 1.0;
-	if (info.x < 3.5) {
-		vec3 center = (MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-		float size = length(MODEL_MATRIX[0].xyz);
-		vec2 up = vec2(sin(info.z * 6.283), cos(info.z * 6.283));
-		if (info.x < 0.5) {
-			vec2 along = (VIEW_MATRIX * vec4(MODEL_MATRIX[1].xyz, 0.0)).xy;
-			up = length(along) > 0.0001 ? normalize(along) : vec2(0.0, 1.0);
+	if (part >= 1.0 || part < 0.0) {
+		POSITION = vec4(0.0, 0.0, -2.0, 1.0);
+	} else {
+		float slowed = exp(-rules.y * time);
+		float travel = rules.y > 0.001 ? (1.0 - slowed) / rules.y : time;
+		vec3 place = MODEL_MATRIX[3].xyz + velocity * travel;
+		place.y -= 0.5 * GRAVITY * rules.z * time * time;
+		place.y = max(place.y, 0.04);
+		float size = mix(sizes.x, sizes.y, 1.0 - (1.0 - part) * (1.0 - part));
+		if (info.x < 3.5) {
+			vec3 center = (VIEW_MATRIX * vec4(place, 1.0)).xyz;
+			vec2 up = vec2(sin(info.z * 6.283), cos(info.z * 6.283));
+			if (info.x < 0.5) {
+				vec3 moving = velocity * slowed - vec3(0.0, GRAVITY * rules.z * time, 0.0);
+				vec2 along = (VIEW_MATRIX * vec4(normalize(moving + vec3(0.0, 0.0001, 0.0)), 0.0)).xy;
+				// Things that fly towards the camera look shorter.
+				info.w *= clamp(length(along), 0.15, 1.0);
+				up = length(along) > 0.0001 ? normalize(along) : vec2(0.0, 1.0);
+			}
+			vec2 right = vec2(up.y, -up.x);
+			center.xy += (right * at.x + up * at.y * info.w) * size;
+			POSITION = PROJECTION_MATRIX * vec4(center, 1.0);
+		} else {
+			POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(place + vec3(at.x, 0.0, at.y) * size, 1.0);
 		}
-		vec2 right = vec2(up.y, -up.x);
-		center.xy += (right * at.x + up * at.y * info.w) * size;
-		POSITION = PROJECTION_MATRIX * vec4(center, 1.0);
 	}
 }
 

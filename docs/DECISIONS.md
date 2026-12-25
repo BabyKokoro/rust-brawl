@@ -18,3 +18,5 @@
 | 14 | 2026-12-25 | Meriam mengikuti mouse sampai 30 derajat dari depan mobil | Pilihan pemilik. Bisa membidik, tetapi posisi mobil tetap penting, dan dapat dipakai di ponsel nanti |
 | 15 | 2026-12-25 | Logo War Face | Pilihan pemilik |
 | 16 | 2026-12-25 | Semua percikan, api, dan asap memakai satu kumpulan berisi 360 titik | Menjaga beban laptop acuan stabil walau banyak ledakan |
+| 17 | 2026-12-25 | Tidak ada bantuan bidik | Pilihan pemilik setelah mencoba v0.2.0 |
+| 18 | 2026-12-25 | Kerusakan semua senjata bawaan diturunkan menjadi 62,5% | Pemilik merasa mobil terlalu cepat hancur. Perbandingan antarsenjata tetap |

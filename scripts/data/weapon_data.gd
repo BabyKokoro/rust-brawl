@@ -24,8 +24,6 @@ extends Resource
 @export var aim_limit: float = 30.0
 @export var pitch_limit: float = 20.0
 @export var turn_speed: float = 260.0
-## A shot this close to a car is corrected towards it.
-@export var assist: float = 3.0
 
 
 func validate() -> PackedStringArray:

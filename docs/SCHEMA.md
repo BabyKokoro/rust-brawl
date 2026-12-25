@@ -89,16 +89,16 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 | `heat_limit`, `cooldown` | float | Senjata bawaan: 4 dan 2 |
 | `ammo_per_pickup`, `max_ammo` | int | Khusus senjata item |
 | `splash_radius`, `splash_damage` | float | Heavy Rocket: 5 dan 16 |
-| `aim_limit`, `pitch_limit`, `turn_speed`, `assist` | float | Senjata bawaan, dalam derajat: 30, 20, 260, 3 |
+| `aim_limit`, `pitch_limit`, `turn_speed` | float | Senjata bawaan, dalam derajat: 30, 20, 260 |
 | `spread_degrees` | float | Sebaran peluru |
 | `lock_time` | float | Homing Missile: 1 |
 | `arm_time`, `lifetime` | float | Mine: 1 dan 25 |
 
 | `id` | `damage` | `fire_rate` | `max_range` | Amunisi (ambil / maksimal) |
 |---|---|---|---|---|
-| `machine_gun` | 2 | 8 | 60 | |
-| `scattergun` | 2.5 x 8 | 0.9 | 35 | |
-| `pulse_blaster` | 1.2 | 12 | 45 | |
+| `machine_gun` | 1.25 | 8 | 60 | |
+| `scattergun` | 1.6 x 8 | 0.9 | 35 | |
+| `pulse_blaster` | 0.75 | 12 | 45 | |
 | `homing_missile` | 18 | | 70 | 2 / 4 |
 | `mine` | 22 | | | 3 / 6 |
 | `heavy_rocket` | 32 | | | 1 / 2 |

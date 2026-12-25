@@ -8,7 +8,7 @@ const WARM_UP := 2.0
 const DURATION := 8.0
 ## A frame this long means the tab was hidden or the computer froze, so the run repeats.
 const BREAK_TIME := 0.7
-const MAX_RETRIES := 2
+const MAX_RETRIES := 4
 const RUNS := [["low", 4, true], ["low", 8, true], ["medium", 4, false], ["medium", 4, true], ["medium", 8, true], ["high", 4, false], ["high", 4, true]]
 ## While the cars fire, one of them explodes this often.
 const BLAST_EVERY := 2.0
@@ -23,6 +23,7 @@ var _frames := PackedFloat32Array()
 var _rows := PackedStringArray()
 var _retries: int = 0
 var _blast_wait: float = 0.0
+var _pauses := PackedStringArray()
 var _level_before: String = ""
 var _label: Label
 
@@ -42,6 +43,7 @@ func _ready() -> void:
 func start() -> void:
 	_level_before = Graphics.level
 	_rows.clear()
+	_pauses.clear()
 	_run = 0
 	running = true
 	visible = true
@@ -55,8 +57,10 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var delta := (now - _last_tick) / 1_000_000.0
 	_last_tick = now
-	if delta > BREAK_TIME and _time > WARM_UP and _retries < MAX_RETRIES:
+	if delta > BREAK_TIME and _retries < MAX_RETRIES:
+		# Switching the graphics can stop the game for a moment. Note it and measure again.
 		_retries += 1
+		_pauses.append("%s %.1f s" % [String(RUNS[_run][0]).to_upper(), delta])
 		_begin_run()
 		return
 	_time += delta
@@ -109,6 +113,11 @@ func _start_on_path(path: PackedVector3Array, index: int, total: int) -> Transfo
 func _make_row(info: Array) -> String:
 	var stats := measure(_frames)
 	return "%s|%s|%d|%d" % [String(info[0]).to_upper(), "%d firing" % info[1] if info[2] else str(info[1]), roundi(stats.x), roundi(stats.y)]
+
+
+## Every moment the game stood still, for the report.
+func pauses() -> String:
+	return "none" if _pauses.is_empty() else ", ".join(_pauses)
 
 
 ## Returns the average FPS and the FPS of the slowest 1 percent of frames.

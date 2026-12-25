@@ -149,7 +149,7 @@ class Script_ extends Driver:
 		input.turbo = turbo
 		input.unstick = unstick
 		input.fire = fire
-		input.auto_aim = aim == Vector3.INF
+		input.aiming = aim != Vector3.INF
 		input.aim_point = aim
 
 
@@ -392,7 +392,7 @@ func _test_hit_surfaces() -> void:
 func _test_combat_math() -> void:
 	var gun: WeaponData = load("res://data/weapons/machine_gun.tres")
 	_check("weapon data is valid", gun.validate().is_empty(), ", ".join(gun.validate()))
-	_check("Machine Gun matches the design", is_equal_approx(gun.damage * gun.fire_rate, 16.0) and is_equal_approx(gun.max_range, 60.0) and is_equal_approx(gun.aim_limit, 30.0))
+	_check("Machine Gun matches the design", is_equal_approx(gun.damage * gun.fire_rate, 10.0) and is_equal_approx(gun.max_range, 60.0) and is_equal_approx(gun.aim_limit, 30.0))
 	var data: CarData = load(EMBER).duplicate()
 	data.armor = 0.15
 	var health := CarHealth.new(data)
@@ -425,7 +425,7 @@ func _test_gun() -> void:
 	shooter_driver.fire = true
 	await _wait(2.0)
 	var dealt := 100.0 - target.health.hp
-	_check("the gun hits a car ahead for 16 damage per second", absf(dealt - 32.0) <= 4.0, "%.0f damage in 2 s" % dealt)
+	_check("the gun hits a car ahead for 10 damage per second", absf(dealt - 20.0) <= 3.0, "%.0f damage in 2 s" % dealt)
 	await _wait(2.1)
 	_check("the gun overheats after 4 seconds", shooter.gun.cooling, "heat %.2f" % shooter.gun.heat)
 	await _wait(1.6)
@@ -439,7 +439,7 @@ func _test_gun() -> void:
 	await _wait(0.2)
 	shooter_driver.fire = true
 	await _wait(1.0)
-	_check("walls stop bullets", is_equal_approx(target.health.hp, hp) and shooter.gun.locked == null)
+	_check("walls stop bullets", is_equal_approx(target.health.hp, hp))
 	shooter.free()
 	target.free()
 
@@ -455,10 +455,13 @@ func _test_gun_limits() -> void:
 	driver.aim = Vector3(5600.0, 1.0, 20.0)
 	await _wait(1.0)
 	_check("a car behind cannot be shot", is_equal_approx(behind.health.hp, 100.0))
-	behind.global_position = Vector3(5606.0, 0.1, -20.0)
+	behind.global_position = Vector3(5604.0, 0.1, -20.0)
 	driver.aim = Vector3.INF
 	await _wait(1.0)
-	_check("without a mouse the gun finds a car in front", car.gun.locked == behind and behind.health.hp < 100.0, "%.0f HP left" % behind.health.hp)
+	_check("the gun never turns to a target by itself", absf(car.gun.yaw) < 0.01 and is_equal_approx(behind.health.hp, 100.0), "%.1f degrees" % rad_to_deg(car.gun.yaw))
+	driver.aim = Vector3(5604.0, 1.0, -20.0)
+	await _wait(1.0)
+	_check("aiming at a car hits it", behind.health.hp < 95.0, "%.0f HP left" % behind.health.hp)
 	_check("the button to get unstuck is locked under attack", behind.recovery.is_locked() and not car.recovery.is_locked())
 	driver.fire = false
 	await _wait(3.2)
