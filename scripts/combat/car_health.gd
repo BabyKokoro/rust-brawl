@@ -1,0 +1,62 @@
+class_name CarHealth
+extends RefCounted
+## HP and armor of one car.
+
+signal damaged(amount: float, attacker: Car)
+signal destroyed(attacker: Car)
+
+var hp: float = 100.0
+var max_hp: float = 100.0
+var armor: float = 0.0
+var alive: bool = true
+var protection: float = 0.0  ## Seconds without damage after a respawn.
+var since_attack: float = INF
+var immortal: bool = false
+
+
+func _init(data: CarData) -> void:
+	max_hp = data.max_hp
+	armor = data.armor
+	hp = max_hp
+
+
+func reset(protected_for: float = 0.0) -> void:
+	hp = max_hp
+	alive = true
+	since_attack = INF
+	protection = protected_for
+
+
+func update(delta: float) -> void:
+	since_attack += delta
+	protection = maxf(protection - delta, 0.0)
+
+
+func ratio() -> float:
+	return hp / max_hp
+
+
+func recently_attacked() -> bool:
+	return since_attack < Rules.combat("recent_attack")
+
+
+## Returns the damage that got through the armor.
+func take(amount: float, attacker: Car) -> float:
+	if not alive or protection > 0.0 or amount <= 0.0:
+		return 0.0
+	var dealt := minf(amount * (1.0 - armor), hp)
+	since_attack = 0.0
+	if not immortal:
+		hp -= dealt
+	damaged.emit(dealt, attacker)
+	if hp <= 0.001:
+		hp = 0.0
+		alive = false
+		destroyed.emit(attacker)
+	return dealt
+
+
+## Damage of a crash, before armor. Speed is how fast the cars close in on each other.
+static func ram_damage(closing_kmh: float, share: float, multiplier: float) -> float:
+	var damage := (closing_kmh - Rules.combat("ram_min_speed_kmh")) * Rules.combat("ram_factor") * multiplier
+	return clampf(damage, 0.0, Rules.combat("ram_max_damage")) * clampf(share, 0.0, 1.0)

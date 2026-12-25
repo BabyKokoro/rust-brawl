@@ -248,7 +248,7 @@ for s in(1,-1):
         x=(-1.22-q*.17)*SX; tube([(x,s*.56*k,z0-.05),(x,s*.56*k,z0+.42),(x-.11,s*.60*k,z0+.60)],.055,METAL)
         cyl((x-.108,s*.60*k,z0+.595),(x-.116,s*.602*k,z0+.61),.043,HOT,n=18,ol=0)
 # roof turret
-g=1.25 if ST else 1.0; tx=-.30*SX; tz=z1
+g=1.25 if ST else 1.0; tx=-.30*SX; tz=z1; _seen=set(bpy.data.objects)
 cyl((tx,0,tz-.01),(tx,0,tz+.09*g),.25*g,DARK,.22*g,bevel=.01)
 box((tx+.02,0,tz+.22*g),(.52*g,.34*g,.25*g),METAL,(0,-.03,0),.02,taper=.86)
 box((tx-.14*g,.26*g,tz+.21*g),(.30*g,.18*g,.22*g),ACC,(0,0,0),.012)
@@ -256,6 +256,7 @@ for s in(1,-1):
     a=Vector((tx+.24*g,s*.085*g,tz+.235*g)); d=Vector((1,0,.03))
     cyl(a,a+d*.34*g,.055*g,DARK); cyl(a+d*.3*g,a+d*.92*g,.032*g,METAL); cyl(a+d*.88*g,a+d*1.04*g,.05*g,DARK); cyl(a+d*1.035*g,a+d*1.045*g,.028*g,HOT if ST else DARK,ol=0)
     for i in range(4): cyl(a+d*(.40+i*.10)*g,a+d*(.43+i*.10)*g,.045*g,DARK,ol=0)
+TURRET=set(bpy.data.objects)-_seen; TURRET_BASE=Vector((tx,0,tz))      # turns on its own in the game
 # light bar on roof edge
 box((xt1-.06,0,z1+.05),(.09,wt*1.5,.09),DARK)
 for i in range(4): y=(-.375+i*.25)*wt*1.5/1.0; cyl((xt1-.02,y,z1+.05),(xt1+.005,y,z1+.05),.036,NEON,n=18,ol=0)

@@ -15,3 +15,6 @@
 | 11 | 2026-12-25 | Reset mobil hanya melepaskan mobil di dekat posisinya | Kembali ke titik awal dapat dipakai untuk kabur dari pertarungan |
 | 12 | 2026-12-25 | Sudut map tidak boleh kembar, lorong minimal 7 meter | Masukan pemilik: mobil harus bisa bermanuver di antara kontainer. Berlaku juga untuk Sunset Docks |
 | 13 | 2026-12-25 | Halaman memeriksa `version.json` sendiri lewat `tools/web/patch_web_build.py` | Penyimpanan bawaan Godot untuk PWA terus menampilkan versi lama, bahkan setelah Ctrl+F5 |
+| 14 | 2026-12-25 | Meriam mengikuti mouse sampai 30 derajat dari depan mobil | Pilihan pemilik. Bisa membidik, tetapi posisi mobil tetap penting, dan dapat dipakai di ponsel nanti |
+| 15 | 2026-12-25 | Logo War Face | Pilihan pemilik |
+| 16 | 2026-12-25 | Semua percikan, api, dan asap memakai satu kumpulan berisi 360 titik | Menjaga beban laptop acuan stabil walau banyak ledakan |

@@ -171,12 +171,17 @@ def gantry_crane():
     for sx in (-4, 4): b_(cr, (sx, -5.9, 16.9), (.9, .35, .3), DARK); b_(cr, (sx, -5.9, 16.73), (.75, .28, .04), LAMP, bev=0)
 
 before = set(bpy.data.objects)
-if ASSET in ("ember", "ember_wheel"):
+if ASSET == "ember_gun":
+    car = ember(); bpy.context.view_layer.update(); print("gun pivot in Godot axes", [round(v, 3) for v in (TURRET_BASE.y, TURRET_BASE.z, -TURRET_BASE.x)])
+    parts = flatten([o for o in TURRET if o.type == "MESH"], "gun")
+    for part in parts.values(): part.data.transform(Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Translation(-TURRET_BASE))
+    export_asset(parts, "ember_gun", SIZE)
+elif ASSET in ("ember", "ember_wheel"):
     car = ember(); car.rotation_euler = (0, 0, math.pi / 2)      # Blender +Y becomes Godot -Z
     wheels = [o for o in bpy.data.objects if o.name.startswith("w") and o.type == "EMPTY" and o.parent]
     wm = {m for w in wheels for m in w.children_recursive}
     if ASSET == "ember":
-        export_asset(flatten([o for o in meshes(car) if o not in wm], "ember"), "ember_body", SIZE)
+        export_asset(flatten([o for o in meshes(car) if o not in wm and o not in TURRET], "ember"), "ember_body", SIZE)
     else:
         w = wheels[0]; car.rotation_euler = (0, 0, 0); bpy.context.view_layer.update()
         inv = w.matrix_world.inverted(); parts = flatten([o for o in w.children_recursive if o.type == "MESH"], "wheel")

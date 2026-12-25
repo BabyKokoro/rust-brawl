@@ -18,6 +18,7 @@ var half_size: float = 60.0
 var _sun: DirectionalLight3D
 var _backdrop: MeshInstance3D
 var _props: Dictionary = {}
+var _loose: Array[LooseProps] = []
 
 
 func load_map(file: String) -> void:
@@ -71,10 +72,13 @@ func _add_props(kind: String, places: Array) -> void:
 	var scene: PackedScene = load("res://assets/models/%s.glb" % kind)
 	var texture: Texture2D = load("res://assets/textures/%s.png" % kind)
 	var bumps: Texture2D = load("res://assets/textures/%s_normal.png" % kind) if info["normal"] else null
-	_add_multimesh(ModelTools.body_mesh(scene), ModelTools.painted(texture, bumps, info["outline"]), places)
+	var drawn: Array[MultiMesh] = [_add_multimesh(ModelTools.body_mesh(scene), ModelTools.painted(texture, bumps, info["outline"]), places)]
 	var glow := ModelTools.glow_mesh(scene)
 	if glow:
-		_add_multimesh(glow, ModelTools.glow(), places)
+		drawn.append(_add_multimesh(glow, ModelTools.glow(), places))
+	if info.has("loose"):
+		_add_loose(info, places, drawn)
+		return
 
 	_add_contact_shadows(info, places)
 	if info.has("light_pool"):
@@ -93,6 +97,26 @@ func _add_props(kind: String, places: Array) -> void:
 			node.shape = shape
 			node.transform = at * Transform3D(Basis.IDENTITY, Vector3(box[0], box[1], box[2]))
 			body.add_child(node)
+
+
+## Light props that cars can knock over.
+func _add_loose(info: Dictionary, places: Array, drawn: Array[MultiMesh]) -> void:
+	var group := LooseProps.new(info, places)
+	for multi in drawn:
+		group.draw_with(multi)
+	var hidden := []
+	hidden.resize(places.size())
+	hidden.fill(Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), Vector3.ZERO))
+	group.draw_shadows_with(_add_multimesh(ModelTools.blob_mesh(Vector2.ONE), null, hidden))
+	add_child(group)
+	_loose.append(group)
+	for i in places.size():
+		group.show_at(i, places[i])
+
+
+func blast(at: Vector3, radius: float, push: float) -> void:
+	for group in _loose:
+		group.blast(at, radius, push)
 
 
 func _add_contact_shadows(info: Dictionary, places: Array) -> void:
@@ -134,7 +158,7 @@ func _add_ramp_shape(body: StaticBody3D, at: Transform3D, size: Array) -> void:
 	body.add_child(node)
 
 
-func _add_multimesh(mesh: Mesh, material: Material, places: Array) -> void:
+func _add_multimesh(mesh: Mesh, material: Material, places: Array) -> MultiMesh:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = mesh
@@ -143,10 +167,13 @@ func _add_multimesh(mesh: Mesh, material: Material, places: Array) -> void:
 		multi.set_instance_transform(i, places[i])
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multi
+	# Moving props are already drawn at their smoothed position.
+	node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	node.material_override = material
 	if material == null:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
+	return multi
 
 
 func _add_ground() -> void:

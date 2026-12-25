@@ -1,0 +1,71 @@
+class_name CombatView
+extends Node3D
+## Shows and plays everything that happens in a fight. Never changes gameplay.
+
+var arena: Arena
+var camera: ChaseCamera
+var player: Car
+var effects := Effects.new()
+var audio := CombatAudio.new()
+
+var _smoke_wait: Dictionary = {}
+
+
+func _init(world: Arena, view: ChaseCamera, own_car: Car) -> void:
+	arena = world
+	camera = view
+	player = own_car
+
+
+func _ready() -> void:
+	add_child(effects)
+	add_child(audio)
+
+
+func watch(car: Car) -> void:
+	_smoke_wait[car] = 0.0
+	car.gun.fired.connect(_on_fired.bind(car))
+	car.gun.overheated.connect(func() -> void: audio.play("overheat", car.global_position))
+	car.health.destroyed.connect(func(_attacker: Car) -> void: explode(car))
+	car.rammed.connect(func(victim: Car, _damage: float) -> void: effects.crash((car.global_position + victim.global_position) * 0.5 + Vector3.UP, 0.7))
+	car.hit.connect(func(strength: float, surface: String) -> void:
+		if surface in ["metal", "concrete"] and strength > 7.0:
+			effects.crash(car.global_transform * Vector3(0.0, 0.9, -2.2 if car.forward_speed() >= -1.0 else 2.2), clampf(strength / 26.0, 0.1, 0.8)))
+	car.tree_exiting.connect(func() -> void: _smoke_wait.erase(car))
+
+
+func explode(car: Car) -> void:
+	var at := car.global_position
+	effects.explosion(at)
+	audio.play("explosion", at)
+	arena.blast(at, Rules.combat("blast_radius"), Rules.combat("blast_push"))
+	camera.shake(1.0 - at.distance_to(camera.global_position) / 55.0)
+
+
+func _on_fired(from: Vector3, to: Vector3, hit: Dictionary, car: Car) -> void:
+	effects.muzzle(from, (to - from).normalized())
+	effects.tracer(from, to)
+	audio.play("shot", from)
+	if car == player:
+		camera.shake(0.05)
+	if hit.is_empty():
+		return
+	var target: Object = hit.collider
+	var surface: String = "car" if target is Car else target.get_meta(&"surface", "concrete")
+	effects.sparks(to, hit.normal, surface)
+	audio.play("bullet_metal" if surface in ["car", "metal", "barrel"] else "bullet_hard", to)
+	if car == player and target is Car:
+		audio.play("hit_marker")
+
+
+func _process(delta: float) -> void:
+	for car: Car in _smoke_wait:
+		var hurt := car.health.ratio()
+		if hurt >= Rules.combat("smoke_below"):
+			continue
+		_smoke_wait[car] -= delta
+		if _smoke_wait[car] > 0.0:
+			continue
+		var burning := hurt < Rules.combat("fire_below")
+		_smoke_wait[car] = 0.09 if burning else 0.16
+		effects.exhaust_smoke(car.global_transform * Vector3(0.0, 1.35, -1.1), car.linear_velocity, burning)

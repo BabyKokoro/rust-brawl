@@ -7,6 +7,9 @@ signal test_pressed
 
 const CONTROLS := [
 	["W A S D or arrows", "Drive"],
+	["Mouse", "Aim, up to 30 degrees to each side"],
+	["Left click", "Fire"],
+	["J", "Fire without a mouse (aims by itself)"],
 	["Shift", "Turbo"],
 	["Space", "Drift (refills turbo twice as fast)"],
 	["C", "Look back"],
@@ -50,7 +53,7 @@ func _make_left() -> Control:
 	title.add_child(UiStyle.label("BRAWL", 70, UiStyle.CYAN))
 	column.add_child(title)
 	var version: String = ProjectSettings.get_setting("application/config/version")
-	column.add_child(UiStyle.label("Version %s: driving test" % version, 22, UiStyle.MUTED, false))
+	column.add_child(UiStyle.label("Version %s: target practice" % version, 22, UiStyle.MUTED, false))
 	_drive = UiStyle.button("DRIVE", 44, true)
 	_drive.pressed.connect(drive_pressed.emit)
 	column.add_child(_drive)

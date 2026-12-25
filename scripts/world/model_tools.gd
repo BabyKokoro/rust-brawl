@@ -11,11 +11,11 @@ static var _glow: ShaderMaterial
 static var _paint_cache: Dictionary = {}
 
 
-static func build(scene: PackedScene, texture: Texture2D, bumps: Texture2D, outlined: bool) -> Node3D:
+static func build(scene: PackedScene, texture: Texture2D, bumps: Texture2D, outlined: bool, hue := 0.0) -> Node3D:
 	var root := scene.instantiate() as Node3D
 	for mesh_node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var glowing := mesh_node.name.begins_with("glow")
-		mesh_node.material_override = glow() if glowing else painted(texture, bumps, outlined)
+		mesh_node.material_override = glow() if glowing else painted(texture, bumps, outlined, hue)
 		if glowing:
 			mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return root
@@ -40,8 +40,8 @@ static func _find_mesh(scene: PackedScene, prefix: String) -> Mesh:
 	return found
 
 
-static func painted(texture: Texture2D, bumps: Texture2D, outlined: bool) -> ShaderMaterial:
-	var key := [texture, bumps, outlined]
+static func painted(texture: Texture2D, bumps: Texture2D, outlined: bool, hue := 0.0, burnt := false) -> ShaderMaterial:
+	var key := [texture, bumps, outlined, hue, burnt]
 	if _paint_cache.has(key):
 		return _paint_cache[key]
 	var material := ShaderMaterial.new()
@@ -50,11 +50,34 @@ static func painted(texture: Texture2D, bumps: Texture2D, outlined: bool) -> Sha
 	if bumps:
 		material.set_shader_parameter(&"bumps", bumps)
 		material.set_shader_parameter(&"use_bumps", true)
+	if hue > 0.0:
+		material.set_shader_parameter(&"repaint", _hue_matrix(hue))
+	material.set_shader_parameter(&"burnt", 1.0 if burnt else 0.0)
 	if outlined:
 		material.set_meta(&"outlined", true)
 		material.next_pass = outline() if Graphics.outlines else null
 	_paint_cache[key] = material
 	return material
+
+
+## Paints a model that is already built, for example as a burnt wreck.
+static func repaint(root: Node3D, texture: Texture2D, hue: float, burnt: bool) -> void:
+	for mesh_node: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if mesh_node.name.begins_with("glow"):
+			mesh_node.visible = not burnt
+		else:
+			mesh_node.material_override = painted(texture, null, true, hue, burnt)
+
+
+## Turns every color around the color circle and keeps its brightness.
+static func _hue_matrix(turn: float) -> Basis:
+	var angle := turn * TAU
+	var c := cos(angle)
+	var s := sin(angle)
+	return Basis(
+		Vector3(0.299 + 0.701 * c + 0.168 * s, 0.299 - 0.299 * c - 0.328 * s, 0.299 - 0.3 * c + 1.25 * s),
+		Vector3(0.587 - 0.587 * c + 0.330 * s, 0.587 + 0.413 * c + 0.035 * s, 0.587 - 0.588 * c - 1.05 * s),
+		Vector3(0.114 - 0.114 * c - 0.497 * s, 0.114 - 0.114 * c + 0.292 * s, 0.114 + 0.886 * c - 0.203 * s))
 
 
 static func refresh_outlines() -> void:

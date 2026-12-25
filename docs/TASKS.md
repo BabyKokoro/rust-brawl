@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.1.4**
+Versi aktif: **v0.2.0**
 
 ## Selesai di v0.1.0
 
@@ -37,13 +37,20 @@ Versi aktif: **v0.1.4**
 - [x] Game memperbarui diri sendiri di browser
 - [x] Suara menabrak kontainer lebih lembut
 
+## Selesai di v0.2.0
+
+- [x] Machine Gun dengan bidikan 30 derajat, panas, dan bantuan bidik
+- [x] HP, armor, kerusakan tabrakan, ledakan, dan respawn
+- [x] Tombol R terkunci 3 detik setelah terkena serangan
+- [x] Drum, peti, dan ban terpental
+- [x] Tiga mobil sasaran dan HUD tempur
+- [x] Logo War Face
+
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.1.4
+- [ ] Pemilik mencoba v0.2.0 dan menjalankan FPS TEST
 - [ ] Meringankan grafis High (45 FPS di laptop acuan)
-- [ ] v0.2.0: senjata bawaan, HP, armor, tabrakan, ledakan
-- [ ] v0.2.0: tombol R terkunci 3 detik setelah terkena serangan (disetujui pemilik 2026-12-25)
-- [ ] v0.2.0: drum, peti, dan ban terpental saat ditabrak (disetujui pemilik 2026-12-25). Ukur FPS sebelum dan sesudahnya
+- [ ] v0.3.0: tiga mobil lengkap dengan class dan kemampuan khusus
 
 ## Perapian sebelum v1.0.0
 

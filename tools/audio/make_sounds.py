@@ -1,7 +1,7 @@
 """Builds the game sounds in assets/audio from the CC0 recordings in tools/audio/sources.
 
 Needs numpy and ffmpeg. Usage: python3 tools/audio/make_sounds.py
-Only the turbo is synthetic. Credits are in assets/CREDITS.md.
+The turbo, and the body of the shots and explosions, are synthetic. Credits are in assets/CREDITS.md.
 """
 import os
 import subprocess
@@ -176,7 +176,55 @@ def impacts():
         save(f"impact_debris_{i + 1}.wav", x / np.abs(x).max() * .9 * np.linspace(1, 0, len(x)) ** .3)
 
 
+def noise(gen, seconds, low, high):
+    """Noise between two frequencies."""
+    n = int(seconds * R)
+    f = np.fft.rfftfreq(n, 1 / R)
+    shape = np.exp(-np.clip((low - f) / (low * .4), 0, None) ** 2 - np.clip((f - high) / (high * .4), 0, None) ** 2)
+    x = np.fft.irfft(np.fft.rfft(gen.standard_normal(n)) * shape, n)
+    return x / np.std(x)
+
+
+def fade(x, speed):
+    return x * np.exp(-np.arange(len(x)) / R * speed)
+
+
+def boom(seconds, start, end, speed):
+    """A low thud that falls in pitch."""
+    t = np.arange(int(seconds * R)) / R
+    f = end + (start - end) * np.exp(-t * 22)
+    return np.sin(2 * np.pi * np.cumsum(f) / R) * np.exp(-t * speed)
+
+
+def finish(name, x, peak, drive=1.6):
+    x = np.tanh(x / np.abs(x).max() * drive)
+    x = x / np.abs(x).max() * peak
+    tail = min(len(x), int(.05 * R))
+    x[-tail:] *= np.linspace(1, 0, tail)
+    save(name, x)
+
+
+def combat():
+    for i in range(VARIATIONS):
+        gen = np.random.default_rng(40 + i)
+        shot = mix((boom(.16, 210 + 14 * i, 62, 26), 1, 0), (fade(noise(gen, .16, 500, 3600), 42), .75, 0),
+                   (fade(noise(gen, .03, 2500, 9000), 160), .5, 0), (pitch(kenney("impactMetal_heavy", i), .9), .35, .012))
+        finish(f"shot_{i + 1}.wav", yard_echo(shot, .10, .22), .8, 2.2)
+        finish(f"bullet_metal_{i + 1}.wav", yard_echo(pitch(kenney("impactMetal_light", i), .82), .08, .15), .6)
+        finish(f"bullet_hard_{i + 1}.wav", mix((pitch(kenney("impactGeneric_light", i), .85), 1, 0), (fade(noise(gen, .12, 700, 3000), 45), .3, 0)), .5)
+    for i in range(3):
+        gen = np.random.default_rng(80 + i)
+        blast = mix((boom(1.5, 120, 30, 3.4), 1, 0), (fade(noise(gen, 1.7, 40, 420), 3.2), .8, 0), (fade(noise(gen, .5, 400, 3800), 11), .7, 0),
+                    (pitch(load("car_crash_qubodup.wav"), .62), .7, .01), (soften(scrap(i + 1, 1.3), 2600), .38, .16), (soften(scrap(i + 3, 1.0), 2000), .22, .55))
+        finish(f"explosion_{i + 1}.wav", yard_echo(blast, .22, .9), .97, 2.4)
+    gen = np.random.default_rng(99)
+    hiss = noise(gen, .95, 1600, 5200) * np.minimum(1, np.arange(int(.95 * R)) / (.03 * R))
+    finish("overheat.wav", mix((fade(hiss, 3.8), .8, 0), (pitch(kenney("impactMetal_light", 1), .5), .6, 0)), .5)
+    finish("hit_marker.wav", mix((pitch(kenney("impactGlass_light", 0), 1.35), 1, 0)), .4)
+
+
 engine()
 skid()
 turbo()
 impacts()
+combat()

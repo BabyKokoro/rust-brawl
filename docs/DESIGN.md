@@ -148,6 +148,8 @@ Aturan kemunculan:
 
 `kerusakan = (kecepatan relatif km/jam - 40) x 0,25 x pengali tabrakan penyerang`
 
+Kerusakan diberikan oleh mobil yang melaju ke arah lawan. Jika keduanya melaju, kerusakan dibagi sesuai kecepatan masing-masing. Mobil yang diam tidak melukai penabraknya. [Usulan]
+
 Nilai minimal 0 dan maksimal 30, sebelum dipotong armor. Contoh: IRONHORN menabrak dengan kecepatan relatif 100 km/jam menghasilkan (100 - 40) x 0,25 x 1,4 = 21 kerusakan.
 
 ### 6.4 Perkiraan waktu menghancurkan lawan
@@ -251,7 +253,9 @@ Dinding tepi memiliki celah. Mobil dapat jatuh atau didorong ke laut lewat celah
 | Gas, rem/mundur, belok | W, S, A, D atau tombol panah |
 | Drift | Spasi |
 | Turbo | Shift |
+| Membidik | Mouse, sampai 30 derajat dari depan mobil |
 | Senjata bawaan | Klik kiri |
+| Menembak tanpa mouse | J, meriam membidik sendiri |
 | Senjata di slot aktif | Klik kanan |
 | Pindah slot | Q atau roda mouse |
 | Tukar item saat slot penuh | E |
@@ -262,7 +266,7 @@ Dinding tepi memiliki celah. Mobil dapat jatuh atau didorong ke laut lewat celah
 
 Kursor disembunyikan saat mengemudi dan hanya muncul di menu.
 
-Senjata mengarah ke depan dengan bantuan bidik ringan. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
+Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Tembakan yang meleset paling banyak 3 derajat dikoreksi ke arah mobil lawan yang terlihat. Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
 
 ## 10. Tampilan yang akan dibahas satu per satu
 

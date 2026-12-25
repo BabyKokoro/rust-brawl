@@ -6,13 +6,13 @@ Game pertarungan kendaraan 3D untuk browser, dibuat dengan Godot 4.8. Setiap law
 
 > Gambar di atas adalah gambar konsep, bukan tangkapan layar game.
 
-![Tangkapan layar v0.1.0](docs/images/game-v0-1-0-ramp.jpg)
+![Tangkapan layar v0.2.0](docs/images/game-v0-2-0-combat.jpg)
 
-> Gambar kedua adalah tangkapan layar game v0.1.0 dengan grafis High. Angka FPS di gambar berasal dari komputer tanpa GPU.
+> Gambar kedua adalah tangkapan layar game v0.2.0 dengan grafis High. Angka FPS di gambar berasal dari komputer tanpa GPU.
 
 ## Status
 
-Versi saat ini: **v0.1.0**, uji mengemudi. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
+Versi saat ini: **v0.2.0**, latihan menembak. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Mainkan
 

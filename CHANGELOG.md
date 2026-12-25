@@ -2,6 +2,25 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.2.0: First shots
+
+Baru:
+
+- Machine Gun EMBER. Meriam mengikuti mouse sampai 30 derajat ke kiri dan kanan. Klik kiri menembak. Tombol J menembak tanpa mouse dan membidik sendiri mobil terdekat di depan.
+- Meriam panas berlebih setelah 4 detik menembak terus dan dingin dalam 2 detik.
+- HP dan armor. Mobil berasap di bawah 60% HP, terbakar di bawah 30%, lalu meledak. Mobil kembali setelah 3 detik dengan perlindungan 2 detik.
+- Menabrak mobil lain memberi kerusakan mulai kecepatan 40 km/jam.
+- Tiga mobil sasaran: dua diam dan satu berkeliling.
+- Drum, peti, dan ban terpental saat ditabrak, ditembak, atau terkena ledakan.
+- Bidikan di dalam game, nama dan HP di atas mobil lain, serta panel HP dan panas senjata.
+- Suara tembakan, peluru mengenai benda, dan ledakan.
+- Logo War Face sebagai ikon aplikasi dan gambar saat memuat.
+
+Diubah:
+
+- Tombol R terkunci 3 detik setelah terkena serangan.
+- FPS TEST kini ikut mengukur mobil yang menembak dan meledak.
+
 ## v0.1.4: Always up to date
 
 Diperbaiki:

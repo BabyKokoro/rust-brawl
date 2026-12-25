@@ -1,0 +1,8 @@
+{
+  "shot": {"volume": -9, "files": ["shot_1.wav", "shot_2.wav", "shot_3.wav", "shot_4.wav"]},
+  "bullet_metal": {"volume": -12, "files": ["bullet_metal_1.wav", "bullet_metal_2.wav", "bullet_metal_3.wav", "bullet_metal_4.wav"]},
+  "bullet_hard": {"volume": -14, "files": ["bullet_hard_1.wav", "bullet_hard_2.wav", "bullet_hard_3.wav", "bullet_hard_4.wav"]},
+  "explosion": {"volume": -1, "files": ["explosion_1.wav", "explosion_2.wav", "explosion_3.wav"]},
+  "overheat": {"volume": -10, "files": ["overheat.wav"]},
+  "hit_marker": {"volume": -15, "files": ["hit_marker.wav"]}
+}

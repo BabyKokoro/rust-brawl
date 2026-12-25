@@ -79,5 +79,10 @@ func _avoid_walls(from: Vector3, to: Vector3) -> Vector3:
 	return result.position + result.normal * WALL_MARGIN
 
 
+## Strength from 0 to 1. Values below zero do nothing.
+func shake(strength: float) -> void:
+	_shake = clampf(maxf(_shake, strength), 0.0, 1.0)
+
+
 func _on_hit(strength: float, _surface: String) -> void:
 	_shake = clampf(_shake + strength * 0.04, 0.0, 1.0)

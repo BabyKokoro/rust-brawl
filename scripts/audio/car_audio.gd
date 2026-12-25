@@ -32,6 +32,7 @@ func _ready() -> void:
 	_debris = _add(null, false, -9.0)
 	_load_impacts()
 	car.hit.connect(_on_hit)
+	car.bumped.connect(func(speed: float, surface: String) -> void: _on_hit(minf(speed * 0.7, 16.0), surface))
 
 
 func _process(delta: float) -> void:

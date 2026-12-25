@@ -8,6 +8,9 @@ var steer: float = 0.0  ## -1 is left, 1 is right.
 var drift: bool = false
 var turbo: bool = false
 var unstick: bool = false  ## Held to free a stuck car.
+var fire: bool = false
+var aim_point := Vector3.ZERO  ## Where the driver wants to shoot, in the world.
+var auto_aim: bool = false  ## Let the gun pick the closest car in front.
 
 
 func clear() -> void:
@@ -16,3 +19,5 @@ func clear() -> void:
 	drift = false
 	turbo = false
 	unstick = false
+	fire = false
+	auto_aim = true

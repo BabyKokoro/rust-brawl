@@ -10,6 +10,12 @@ var _spin: float = 0.0
 var _smoke: Array[CPUParticles3D] = []
 var _flames: Array[CPUParticles3D] = []
 var _blob: MeshInstance3D
+var _body: Node3D
+var _gun: Node3D
+var _kick: float = 0.0
+var _wrecked: bool = false
+var _flying: Array[Vector3] = []
+var _wheel_places: Array[Transform3D] = []
 
 
 func _init(owner_car: Car) -> void:
@@ -18,7 +24,12 @@ func _init(owner_car: Car) -> void:
 
 func _ready() -> void:
 	var data := car.data
-	add_child(ModelTools.build(data.body_scene, data.body_texture, null, true))
+	_body = ModelTools.build(data.body_scene, data.body_texture, null, true, car.paint_hue)
+	add_child(_body)
+	_gun = ModelTools.build(data.gun_scene, data.gun_texture, null, true, car.paint_hue)
+	_gun.position = data.gun_pivot
+	add_child(_gun)
+	car.gun.fired.connect(func(_from: Vector3, _to: Vector3, _hit: Dictionary) -> void: _kick = 1.0)
 	for i in 4:
 		var pivot := Node3D.new()
 		var side := -1.0 if i % 2 == 0 else 1.0
@@ -42,6 +53,17 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var transform_now := car.get_global_transform_interpolated()
 	global_transform = transform_now
+	if car.health.alive == _wrecked:
+		_set_wrecked(not car.health.alive)
+	if _wrecked:
+		_fly_wheels(delta)
+		_blob.global_position = Vector3(transform_now.origin.x, 0.03, transform_now.origin.z)
+		return
+	# Blink while protected after a respawn.
+	visible = car.health.protection <= 0.0 or fmod(car.health.protection, 0.24) > 0.09
+	_kick = move_toward(_kick, 0.0, delta * 14.0)
+	_gun.basis = Basis(Vector3.UP, car.gun.yaw) * Basis(Vector3.RIGHT, car.gun.pitch)
+	_gun.position = car.data.gun_pivot + _gun.basis.z * _kick * 0.10
 	_spin = wrapf(_spin - car.forward_speed() / car.data.wheel_radius * delta, -PI, PI)
 	for i in 4:
 		var pivot := _wheels[i]
@@ -57,6 +79,46 @@ func _process(delta: float) -> void:
 		flame.emitting = car.turbo.active
 	_blob.visible = not Graphics.shadows and transform_now.origin.y < 3.0
 	_blob.global_position = Vector3(transform_now.origin.x, transform_now.origin.y + 0.03, transform_now.origin.z)
+
+
+func _set_wrecked(now: bool) -> void:
+	_wrecked = now
+	visible = true
+	ModelTools.repaint(_body, car.data.body_texture, car.paint_hue, now)
+	ModelTools.repaint(_gun, car.data.gun_texture, car.paint_hue, now)
+	for puff in _smoke + _flames:
+		puff.emitting = false
+	_flying.clear()
+	_wheel_places.clear()
+	for i in 4:
+		var pivot := _wheels[i]
+		pivot.top_level = now
+		if now:
+			var side := -1.0 if i % 2 == 0 else 1.0
+			var away := car.global_transform.basis.x * side * randf_range(3.0, 7.0)
+			_flying.append(away + car.linear_velocity * 0.6 + Vector3.UP * randf_range(5.0, 11.0))
+			_wheel_places.append(car.global_transform * Transform3D(Basis.IDENTITY, pivot.position))
+		else:
+			var axle := -1.0 if i < 2 else 1.0
+			pivot.transform = Transform3D(Basis.IDENTITY, Vector3((-1.0 if i % 2 == 0 else 1.0) * car.data.track_half, car.data.wheel_radius, axle * car.data.wheel_base_half))
+
+
+## The wheels of a wreck fly off, bounce and roll out. Only for the eyes.
+func _fly_wheels(delta: float) -> void:
+	for i in _flying.size():
+		var speed := _flying[i]
+		speed.y -= 20.0 * delta
+		var at := _wheel_places[i]
+		at.origin += speed * delta
+		if at.origin.y < car.data.wheel_radius and speed.y < 0.0:
+			at.origin.y = car.data.wheel_radius
+			speed = Vector3(speed.x * 0.7, -speed.y * 0.45, speed.z * 0.7)
+		var flat := Vector3(speed.x, 0.0, speed.z)
+		if flat.length() > 0.3:
+			at.basis = Basis(flat.normalized().cross(Vector3.DOWN).normalized(), flat.length() / car.data.wheel_radius * delta) * at.basis
+		_flying[i] = speed
+		_wheel_places[i] = at
+		_wheels[i].global_transform = at
 
 
 func _make_smoke(at: Vector3) -> CPUParticles3D:

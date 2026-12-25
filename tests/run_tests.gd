@@ -20,6 +20,7 @@ func _run() -> void:
 	_test_data()
 	_test_turbo()
 	_test_fps_math()
+	_test_combat_math()
 	await _build_world()
 	await _test_rest()
 	await _test_speed()
@@ -31,6 +32,11 @@ func _run() -> void:
 	await _test_lanes()
 	await _test_wall()
 	await _test_hit_surfaces()
+	await _test_gun()
+	await _test_gun_limits()
+	await _test_ram()
+	await _test_wreck()
+	await _test_loose_props()
 	await _test_traffic()
 	print("\n%d passed, %d failed" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
@@ -133,6 +139,8 @@ class Script_ extends Driver:
 	var drift := false
 	var turbo := false
 	var unstick := false
+	var fire := false
+	var aim := Vector3.INF
 
 	func drive(_car: Car, input: DriverInput, _delta: float) -> void:
 		input.throttle = throttle
@@ -140,6 +148,9 @@ class Script_ extends Driver:
 		input.drift = drift
 		input.turbo = turbo
 		input.unstick = unstick
+		input.fire = fire
+		input.auto_aim = aim == Vector3.INF
+		input.aim_point = aim
 
 
 func _build_world() -> void:
@@ -285,8 +296,8 @@ func _test_recovery() -> void:
 		"%.0f m from the fall, %.0f m from the spawn" % [car.global_position.distance_to(fell_at), car.global_position.distance_to(start.origin)])
 	car.free()
 
-	# Wedged at an angle inside a pile of crates.
-	_arena._add_props("crate", [Transform3D(Basis.IDENTITY, Vector3(5300.0, 0.0, -1.0)), Transform3D(Basis.IDENTITY, Vector3(5301.6, 0.0, 0.6)), Transform3D(Basis.IDENTITY, Vector3(5298.4, 0.0, 0.6))])
+	# Wedged at an angle between concrete barriers.
+	_arena._add_props("barrier", [Transform3D(Basis.IDENTITY, Vector3(5300.0, 0.0, -1.0)), Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(5302.0, 0.0, 0.6)), Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(5298.0, 0.0, 0.6))])
 	driver = Script_.new()
 	car = _make_car(Transform3D(Basis.IDENTITY, Vector3(5300.0, 0.2, 30.0)), driver)
 	await _wait(0.5)
@@ -370,11 +381,155 @@ func _test_hit_surfaces() -> void:
 		var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(4000.0 + place, 0.2, 230.0)), driver)
 		var heard := PackedStringArray()
 		car.hit.connect(func(_strength: float, surface: String) -> void: heard.append(surface))
+		car.bumped.connect(func(_speed: float, surface: String) -> void: heard.append(surface))
 		await _wait(3.0)
 		if heard.is_empty() or heard[0] != kinds[kind]:
 			wrong.append("%s heard %s" % [kind, heard])
 		car.free()
 	_check("a crash reports the right surface", wrong.is_empty(), "; ".join(wrong))
+
+
+func _test_combat_math() -> void:
+	var gun: WeaponData = load("res://data/weapons/machine_gun.tres")
+	_check("weapon data is valid", gun.validate().is_empty(), ", ".join(gun.validate()))
+	_check("Machine Gun matches the design", is_equal_approx(gun.damage * gun.fire_rate, 16.0) and is_equal_approx(gun.max_range, 60.0) and is_equal_approx(gun.aim_limit, 30.0))
+	var data: CarData = load(EMBER).duplicate()
+	data.armor = 0.15
+	var health := CarHealth.new(data)
+	_check("armor cuts 20 damage to 17", is_equal_approx(health.take(20.0, null), 17.0) and is_equal_approx(health.hp, 83.0))
+	_check("ram damage follows the formula", is_equal_approx(CarHealth.ram_damage(100.0, 1.0, 1.4), 21.0) and CarHealth.ram_damage(35.0, 1.0, 1.0) == 0.0 and is_equal_approx(CarHealth.ram_damage(400.0, 1.0, 1.0), 30.0))
+	health.reset(2.0)
+	_check("a returning car is protected", health.take(50.0, null) == 0.0)
+	health.update(2.1)
+	health.take(500.0, null)
+	_check("a car without HP is destroyed once", not health.alive and health.hp == 0.0 and health.take(5.0, null) == 0.0)
+	var sounds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/combat_sounds.json"))
+	var missing := PackedStringArray()
+	for name: String in sounds:
+		for file: String in sounds[name]["files"]:
+			if not ResourceLoader.exists("res://assets/audio/" + file):
+				missing.append(file)
+	_check("every combat sound exists", missing.is_empty(), ", ".join(missing))
+	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+	var spots := []
+	for target: Dictionary in Rules.read("practice")["targets"]:
+		spots.append(target["at"])
+	_check("practice targets stand in free places", _closest(spots, map["props"]) > 1.6, "%.1f m" % _closest(spots, map["props"]))
+
+
+func _test_gun() -> void:
+	var shooter_driver := Script_.new()
+	var shooter := _make_car(Transform3D(Basis.IDENTITY, Vector3(5500.0, 0.2, 0.0)), shooter_driver)
+	var target := _make_car(Transform3D(Basis.IDENTITY, Vector3(5500.0, 0.2, -25.0)), Script_.new())
+	await _wait(0.5)
+	shooter_driver.fire = true
+	await _wait(2.0)
+	var dealt := 100.0 - target.health.hp
+	_check("the gun hits a car ahead for 16 damage per second", absf(dealt - 32.0) <= 4.0, "%.0f damage in 2 s" % dealt)
+	await _wait(2.1)
+	_check("the gun overheats after 4 seconds", shooter.gun.cooling, "heat %.2f" % shooter.gun.heat)
+	await _wait(1.6)
+	var still := shooter.gun.cooling
+	await _wait(0.5)
+	shooter_driver.fire = false
+	await _wait(0.1)
+	_check("the gun is ready again after 2 seconds", still and not shooter.gun.cooling)
+	var hp := target.health.hp
+	_arena._add_props("container0", [Transform3D(Basis.IDENTITY, Vector3(5500.0, 0.0, -12.0))])
+	await _wait(0.2)
+	shooter_driver.fire = true
+	await _wait(1.0)
+	_check("walls stop bullets", is_equal_approx(target.health.hp, hp) and shooter.gun.locked == null)
+	shooter.free()
+	target.free()
+
+
+func _test_gun_limits() -> void:
+	var driver := Script_.new()
+	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(5600.0, 0.2, 0.0)), driver)
+	var behind := _make_car(Transform3D(Basis.IDENTITY, Vector3(5600.0, 0.2, 20.0)), Script_.new())
+	driver.aim = Vector3(5700.0, 1.0, 0.0)
+	driver.fire = true
+	await _wait(1.0)
+	_check("the gun turns 30 degrees at most", absf(rad_to_deg(car.gun.yaw) + 30.0) < 0.5, "%.1f degrees" % rad_to_deg(car.gun.yaw))
+	driver.aim = Vector3(5600.0, 1.0, 20.0)
+	await _wait(1.0)
+	_check("a car behind cannot be shot", is_equal_approx(behind.health.hp, 100.0))
+	behind.global_position = Vector3(5606.0, 0.1, -20.0)
+	driver.aim = Vector3.INF
+	await _wait(1.0)
+	_check("without a mouse the gun finds a car in front", car.gun.locked == behind and behind.health.hp < 100.0, "%.0f HP left" % behind.health.hp)
+	_check("the button to get unstuck is locked under attack", behind.recovery.is_locked() and not car.recovery.is_locked())
+	driver.fire = false
+	await _wait(3.2)
+	_check("the lock ends after 3 seconds", not behind.recovery.is_locked())
+	car.free()
+	behind.free()
+
+
+func _test_ram() -> void:
+	var driver := Script_.new()
+	driver.throttle = 1.0
+	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(5700.0, 0.2, 60.0)), driver)
+	var parked := _make_car(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(5700.0, 0.2, 0.0)), Script_.new())
+	var fastest := 0.0
+	for i in 300:
+		await get_tree().physics_frame
+		fastest = maxf(fastest, car.speed_kmh())
+		if parked.health.hp < 100.0:
+			break
+	driver.throttle = 0.0
+	await _wait(1.0)
+	var lost := 100.0 - parked.health.hp
+	var expected := CarHealth.ram_damage(fastest, 1.0, 1.0)
+	_check("ramming damages the parked car", lost > expected * 0.75 and lost < expected * 1.3, "%.1f damage at %.0f km/h, formula %.1f" % [lost, fastest, expected])
+	_check("the parked car deals no damage back", car.health.hp > 98.0, "%.1f HP" % car.health.hp)
+	car.free()
+	parked.free()
+
+
+func _test_wreck() -> void:
+	var driver := Script_.new()
+	driver.throttle = 1.0
+	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(5800.0, 0.2, 0.0)), driver)
+	await _wait(0.5)
+	car.health.take(1000.0, null)
+	await _wait(2.5)
+	var speed := car.linear_velocity.length()
+	_check("a wreck cannot drive or shoot", not car.health.alive and speed < 3.0 and not car.gun.firing, "%.1f m/s" % speed)
+	car.revive(Transform3D(Basis.IDENTITY, Vector3(5800.0, 0.2, 50.0)))
+	await _wait(1.0)
+	_check("a destroyed car comes back whole", car.health.alive and car.health.hp == 100.0 and car.speed_kmh() > 15.0 and car.global_transform.basis.y.y > 0.95)
+	car.free()
+
+
+func _test_loose_props() -> void:
+	var places := []
+	for i in 6:
+		places.append(Transform3D(Basis.IDENTITY, Vector3(5900.0 + (i % 3) * 0.7 - 0.7, 0.0, -(i / 3) * 0.7)))
+	_arena._add_props("barrel", places)
+	var group: LooseProps = _arena._loose[-1]
+	await _wait(1.0)
+	var calm := 0.0
+	for body in group._bodies:
+		calm = maxf(calm, body.linear_velocity.length())
+	_check("untouched props stand still", calm < 0.05, "%.3f m/s" % calm)
+	var driver := Script_.new()
+	driver.throttle = 1.0
+	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(5900.0, 0.2, 40.0)), driver)
+	var before := 0.0
+	while car.global_position.z > 4.0:
+		await get_tree().physics_frame
+		before = car.speed_kmh()
+	await _wait(1.0)
+	var moved := 0
+	for i in 6:
+		moved += 1 if group._bodies[i].global_position.distance_to(places[i].origin) > 2.0 else 0
+	_check("a car knocks barrels away", moved >= 5, "%d of 6 moved" % moved)
+	_check("barrels barely slow the car", car.speed_kmh() > before * 0.8, "%.0f then %.0f km/h" % [before, car.speed_kmh()])
+	car.free()
+	_arena._loose.erase(group)
+	group.free()
 
 
 func _test_traffic() -> void:

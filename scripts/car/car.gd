@@ -4,6 +4,9 @@ extends RigidBody3D
 
 ## Surface is "metal", "concrete", "wood", "barrel", "rubber" or "car".
 signal hit(strength: float, surface: String)
+## A light prop was knocked over. Speed is in metres per second.
+signal bumped(speed: float, surface: String)
+signal rammed(victim: Car, damage: float)
 
 const KMH := 3.6
 const SUSPENSION_LENGTH := 0.42
@@ -18,19 +21,32 @@ var driver: Driver
 var input := DriverInput.new()
 var turbo := Turbo.new()
 var recovery: Recovery
+var health: CarHealth
+var gun: Gun
+var title: String = ""
+var paint_hue: float = 0.0  ## Turns the paint into another color, 0 to 1.
 var grounded_wheels: int = 0
 var drifting: bool = false
 var wheel_drop := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 
 var _last_velocity := Vector3.ZERO
 var _touched_surface: String = ""
+var _touched_car: Car = null
+var _bump_speed: float = 0.0
+var _bump_surface: String = ""
+var _ram_wait: float = 0.0
+var _speed_before_crash := Vector3.ZERO
 var _wheel_offsets: PackedVector3Array
 var _spring: float = 0.0
 var _damping: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"cars")
 	recovery = Recovery.new(self)
+	health = CarHealth.new(data)
+	gun = Gun.new(self, data.weapon)
+	health.destroyed.connect(_on_destroyed)
 	mass = data.mass
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0.0, 0.42, 0.0)
@@ -42,7 +58,7 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
 	collision_layer = 2
-	collision_mask = 3
+	collision_mask = 7
 	var surface := PhysicsMaterial.new()
 	surface.friction = 0.15
 	surface.bounce = 0.12
@@ -90,9 +106,15 @@ func speed_kmh() -> float:
 
 func _physics_process(delta: float) -> void:
 	input.clear()
+	health.update(delta)
+	_detect_hits(delta)
+	if not health.alive:
+		_last_velocity = linear_velocity
+		drifting = false
+		turbo.active = false
+		return
 	if driver:
 		driver.drive(self, input, delta)
-	_detect_hits()
 	_apply_suspension()
 	drifting = input.drift and grounded_wheels > 1 and absf(speed_kmh()) > 25.0
 	turbo.update(data, input.turbo and input.throttle > 0.0, drifting, delta)
@@ -103,6 +125,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_apply_air_control(delta)
 	recovery.update(delta)
+	gun.update(delta)
 	_last_velocity = linear_velocity
 
 
@@ -181,15 +204,51 @@ func _apply_air_control(delta: float) -> void:
 	angular_velocity += correction * 3.5 * delta
 
 
-func _detect_hits() -> void:
+## Brings a destroyed car back with full HP.
+func revive(at: Transform3D) -> void:
+	health.reset(Rules.combat("spawn_protection"))
+	gun.reset()
+	turbo.charge = 1.0
+	place(at)
+
+
+func _on_destroyed(_attacker: Car) -> void:
+	linear_velocity = linear_velocity * 0.5 + Vector3.UP * Rules.combat("wreck_jump")
+	angular_velocity = Vector3(randf_range(-2.5, 2.5), randf_range(-1.5, 1.5), randf_range(-3.0, 3.0))
+
+
+func _detect_hits(delta: float) -> void:
+	_ram_wait = maxf(_ram_wait - delta, 0.0)
+	if _touched_car and _ram_wait <= 0.0 and health.alive:
+		_ram(_touched_car)
+	if _bump_speed > 2.0:
+		bumped.emit(_bump_speed, _bump_surface)
 	var change := (linear_velocity - _last_velocity)
 	change.y = 0.0
 	if change.length() > MIN_HIT_SPEED and _last_velocity != Vector3.ZERO and not _touched_surface.is_empty():
 		hit.emit(change.length(), _touched_surface)
 
 
+## The car that drives into the other one deals the damage. Head-on, both share it.
+func _ram(other: Car) -> void:
+	var direction := (other.global_position - global_position).normalized()
+	var closing := (_speed_before_crash - other._speed_before_crash).dot(direction)
+	if closing <= 0.0:
+		return
+	var share := maxf(_speed_before_crash.dot(direction), 0.0) / closing
+	var damage := CarHealth.ram_damage(closing * KMH, share, data.ram_multiplier)
+	if damage <= 0.0:
+		return
+	_ram_wait = Rules.combat("ram_repeat_delay")
+	rammed.emit(other, other.health.take(damage, self))
+
+
+## Runs for every car before any car moves on, so both sides still know their speed before the crash.
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	_speed_before_crash = _last_velocity
 	_touched_surface = ""
+	_touched_car = null
+	_bump_speed = 0.0
 	for i in state.get_contact_count():
 		# Landing on the ground is not a crash.
 		if absf(state.get_contact_local_normal(i).y) > 0.7:
@@ -197,5 +256,11 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		var other := state.get_contact_collider_object(i)
 		if other is Car:
 			_touched_surface = "car"
+			_touched_car = other
+		elif other is LooseBody:
+			var speed := (_last_velocity - (other as LooseBody).linear_velocity).length()
+			if speed > _bump_speed:
+				_bump_speed = minf(speed, _last_velocity.length())
+				_bump_surface = other.get_meta(&"surface")
 		elif other:
 			_touched_surface = other.get_meta(&"surface", "concrete")

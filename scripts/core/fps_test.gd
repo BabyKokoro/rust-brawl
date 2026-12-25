@@ -9,7 +9,9 @@ const DURATION := 8.0
 ## A frame this long means the tab was hidden or the computer froze, so the run repeats.
 const BREAK_TIME := 0.7
 const MAX_RETRIES := 2
-const RUNS := [["low", 4], ["low", 8], ["medium", 4], ["medium", 8], ["high", 4], ["high", 8], ["high", 12]]
+const RUNS := [["low", 4, true], ["low", 8, true], ["medium", 4, false], ["medium", 4, true], ["medium", 8, true], ["high", 4, false], ["high", 4, true]]
+## While the cars fire, one of them explodes this often.
+const BLAST_EVERY := 2.0
 
 var running: bool = false
 
@@ -20,6 +22,7 @@ var _last_tick: int = 0
 var _frames := PackedFloat32Array()
 var _rows := PackedStringArray()
 var _retries: int = 0
+var _blast_wait: float = 0.0
 var _level_before: String = ""
 var _label: Label
 
@@ -57,11 +60,15 @@ func _process(_delta: float) -> void:
 		_begin_run()
 		return
 	_time += delta
+	_blast_wait -= delta
+	if RUNS[_run][2] and _blast_wait <= 0.0:
+		_blast_wait = BLAST_EVERY
+		_main.show_blast(_main.cars[randi() % _main.cars.size()])
 	if _time > WARM_UP:
 		_frames.append(delta)
 	var info: Array = RUNS[_run]
-	_label.text = "FPS TEST %d/%d   %s, %d car%s   %d FPS" % [
-		_run + 1, RUNS.size(), String(info[0]).to_upper(), info[1], "" if info[1] == 1 else "s", Engine.get_frames_per_second()]
+	_label.text = "FPS TEST %d/%d   %s, %d cars%s   %d FPS" % [
+		_run + 1, RUNS.size(), String(info[0]).to_upper(), info[1], ", firing" if info[2] else "", Engine.get_frames_per_second()]
 	if _time < WARM_UP + DURATION:
 		return
 	_rows.append(_make_row(info))
@@ -84,7 +91,10 @@ func _begin_run() -> void:
 	for i in _main.cars.size():
 		var car: Car = _main.cars[i]
 		car.place(_start_on_path(path, i, _main.cars.size()))
-		car.driver = LoopDriver.new(path, int(float(i) / _main.cars.size() * path.size()))
+		var driver := LoopDriver.new(path, int(float(i) / _main.cars.size() * path.size()))
+		driver.fire = info[2]
+		car.driver = driver
+		car.health.immortal = true
 	_time = 0.0
 	_last_tick = Time.get_ticks_usec()
 	_frames.clear()
@@ -98,7 +108,7 @@ func _start_on_path(path: PackedVector3Array, index: int, total: int) -> Transfo
 
 func _make_row(info: Array) -> String:
 	var stats := measure(_frames)
-	return "%s|%d|%d|%d" % [String(info[0]).to_upper(), info[1], roundi(stats.x), roundi(stats.y)]
+	return "%s|%s|%d|%d" % [String(info[0]).to_upper(), "%d firing" % info[1] if info[2] else str(info[1]), roundi(stats.x), roundi(stats.y)]
 
 
 ## Returns the average FPS and the FPS of the slowest 1 percent of frames.
