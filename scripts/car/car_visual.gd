@@ -8,11 +8,12 @@ var car: Car
 var _wheels: Array[Node3D] = []
 var _spin: float = 0.0
 var _smoke: Array[CPUParticles3D] = []
-var _flames: Array[CPUParticles3D] = []
+var _flames: Array[TurboFlame] = []
 var _blob: MeshInstance3D
 var _body: Node3D
 var _gun: Node3D
 var _tail: Node3D
+var _exhaust: Node3D
 var _tail_angle: float = 0.0
 var _kick: float = 0.0
 var _wrecked: bool = false
@@ -53,7 +54,12 @@ func _ready() -> void:
 		_wheels.append(pivot)
 	for side: float in [-1.0, 1.0]:
 		_smoke.append(_make_smoke(Vector3(side * 0.95, 0.15, 1.5)))
-		_flames.append(_make_flame(Vector3(side * 0.62, 2.02, 1.75)))
+	_exhaust = ModelTools.build(data.exhaust_scene, data.exhaust_texture, null, true)
+	add_child(_exhaust)
+	for i in data.exhaust_tips.size():
+		var flame := TurboFlame.new(data.exhaust_tips[i], data.exhaust_aims[i], data.exhaust_radius)
+		_flames.append(flame)
+		add_child(flame)
 	_blob = ModelTools.blob_shadow(BLOB_SIZE)
 	add_child(_blob)
 
@@ -85,7 +91,7 @@ func _process(delta: float) -> void:
 	for puff in _smoke:
 		puff.emitting = car.drifting and Graphics.effects
 	for flame in _flames:
-		flame.emitting = car.turbo.active
+		flame.burning = car.turbo.active
 	_blob.visible = transform_now.origin.y < 3.0
 	_blob.global_position = Vector3(transform_now.origin.x, transform_now.origin.y + 0.03, transform_now.origin.z)
 
@@ -113,8 +119,11 @@ func _set_wrecked(now: bool) -> void:
 	ModelTools.repaint(_gun, car.data.gun_texture, car.paint_hue, now)
 	if _tail:
 		ModelTools.repaint(_tail, car.data.tail_texture, car.paint_hue, now)
-	for puff in _smoke + _flames:
+	ModelTools.repaint(_exhaust, car.data.exhaust_texture, 0.0, now)
+	for puff in _smoke:
 		puff.emitting = false
+	for flame in _flames:
+		flame.burning = false
 	_flying.clear()
 	_wheel_places.clear()
 	for i in 4:
@@ -154,18 +163,6 @@ func _make_smoke(at: Vector3) -> CPUParticles3D:
 	particles.initial_velocity_max = 1.6
 	particles.gravity = Vector3(0.0, 1.0, 0.0)
 	particles.scale_amount_curve = ModelTools.curve(0.5, 2.0)
-	return particles
-
-
-func _make_flame(at: Vector3) -> CPUParticles3D:
-	var particles := _make_particles(at, 14, 0.13, 0.10, Color(0.35, 0.9, 1.0, 0.95))
-	particles.direction = Vector3(0.0, 0.25, 1.0)
-	particles.initial_velocity_min = 5.0
-	particles.initial_velocity_max = 7.0
-	particles.gravity = Vector3.ZERO
-	particles.spread = 6.0
-	particles.local_coords = true
-	particles.scale_amount_curve = ModelTools.curve(1.0, 0.1)
 	return particles
 
 

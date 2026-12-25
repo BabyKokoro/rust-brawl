@@ -12,7 +12,7 @@ Game pertarungan kendaraan 3D untuk browser, dibuat dengan Godot 4.8. Setiap law
 
 ## Status
 
-Versi saat ini: **v0.3.0**, tiga mobil dengan kemampuan khusus. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
+Versi saat ini: **v0.3.1**, tiga mobil dengan kemampuan khusus. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Mainkan
 

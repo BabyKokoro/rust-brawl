@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CarData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="CarData" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/car_data.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/ironhorn_body.glb" id="2"]
@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/weapons/scattergun.tres" id="6"]
 [ext_resource type="PackedScene" path="res://assets/models/ironhorn_gun.glb" id="7"]
 [ext_resource type="Texture2D" path="res://assets/textures/ironhorn_gun.png" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/ironhorn_exhaust.glb" id="90"]
+[ext_resource type="Texture2D" path="res://assets/textures/ironhorn_exhaust.png" id="91"]
 
 [resource]
 script = ExtResource("1")
@@ -39,3 +41,8 @@ collision_size = Vector3(2.2, 1.2, 4.6)
 hit_size = Vector3(2.7, 2.4, 5.2)
 gun_pivot = Vector3(0, 2.42, -0.5)
 gun_muzzle = Vector3(0.12, 0.2, -1.05)
+exhaust_scene = ExtResource("90")
+exhaust_texture = ExtResource("91")
+exhaust_tips = PackedVector3Array(-1.165, 3.102, 0.335, -0.400, 0.558, 2.798, 1.165, 3.102, 0.335, 0.400, 0.558, 2.798)
+exhaust_aims = PackedVector3Array(-0.118, 0.608, 0.785, -0.000, 0.100, 0.995, 0.118, 0.608, 0.785, -0.000, 0.100, 0.995)
+exhaust_radius = 0.128

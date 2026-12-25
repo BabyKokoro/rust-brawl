@@ -39,6 +39,7 @@ func _run() -> void:
 	await _test_gun_limits()
 	await _test_ram()
 	await _test_car_shadow()
+	await _test_exhausts()
 	await _test_wreck()
 	await _test_loose_props()
 	await _test_abilities()
@@ -589,6 +590,31 @@ func _test_car_shadow() -> void:
 	Graphics.apply("medium")
 	visual.free()
 	car.free()
+
+
+## The turbo flames must come out of the pipes at the back of the car, and only while it is used.
+func _test_exhausts() -> void:
+	var wrong := PackedStringArray()
+	for id: String in ["ember", "ironhorn", "stinger"]:
+		var driver := Script_.new()
+		driver.throttle = 1.0
+		var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(5780.0, 0.2, 0.0)), driver, id)
+		var visual := CarVisual.new(car)
+		add_child(visual)
+		await _wait(0.5)
+		var early := visual._flames.any(func(flame: TurboFlame) -> bool: return flame.visible)
+		driver.turbo = true
+		await _wait(0.5)
+		var lit := visual._flames.all(func(flame: TurboFlame) -> bool: return flame.visible)
+		var pipe: AABB = (visual._exhaust.find_child("body*") as MeshInstance3D).get_aabb().grow(0.05)
+		for i in car.data.exhaust_tips.size():
+			if not pipe.has_point(car.data.exhaust_tips[i]) or car.data.exhaust_aims[i].z < 0.7:
+				wrong.append("%s pipe %d" % [id, i])
+		if early or not lit:
+			wrong.append("%s flames %s %s" % [id, early, lit])
+		visual.free()
+		car.free()
+	_check("turbo flames come out of the exhaust pipes", wrong.is_empty(), ", ".join(wrong))
 
 
 func _test_wreck() -> void:

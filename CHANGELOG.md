@@ -2,6 +2,17 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.3.1: Real exhausts
+
+Baru:
+
+- Setiap mobil memiliki knalpot sendiri: empat pipa besar di EMBER, dua cerobong tinggi dan dua pipa bawah di IRONHORN, serta dua pipa menyapu ke atas di STINGER.
+
+Diperbaiki:
+
+- Api turbo keluar dari ujung knalpot dan mengikuti arah pipanya.
+- Grafis High ikut disiapkan di balik loading screen.
+
 ## v0.3.0: Three cars
 
 Baru:

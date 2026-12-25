@@ -66,6 +66,14 @@ extends Resource
 ## Where bullets leave the gun, seen from its pivot. X is used for both sides.
 @export var gun_muzzle: Vector3 = Vector3(0.106, 0.30, -1.62)
 
+@export_group("Exhaust")
+@export var exhaust_scene: PackedScene
+@export var exhaust_texture: Texture2D
+## The openings of the pipes and where they point. Printed by tools/blender/cars.py.
+@export var exhaust_tips: PackedVector3Array
+@export var exhaust_aims: PackedVector3Array
+@export var exhaust_radius: float = 0.1
+
 @export_group("Different front wheels")
 @export var front_wheel_scene: PackedScene
 @export var front_wheel_texture: Texture2D
@@ -108,6 +116,8 @@ func validate() -> PackedStringArray:
 		problems.append("turbo times must be positive")
 	if body_scene == null or wheel_scene == null:
 		problems.append("models are missing")
+	if exhaust_scene == null or exhaust_tips.is_empty() or exhaust_tips.size() != exhaust_aims.size():
+		problems.append("exhaust is missing")
 	if weapon == null or gun_scene == null:
 		problems.append("weapon is missing")
 	return problems
