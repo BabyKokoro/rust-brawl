@@ -1,0 +1,83 @@
+name: Test and build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: "4.8-stable"
+  TEMPLATES: "4.8.stable"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore Godot
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT }}-web
+
+      - name: Download Godot
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/$GODOT"
+          target="$HOME/.local/share/godot/export_templates/$TEMPLATES"
+          mkdir -p ~/godot "$target"
+          curl -fsSL "$base/Godot_v${GODOT}_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv "/tmp/godot/Godot_v${GODOT}_linux.x86_64" ~/godot/godot
+          curl -fsSL "$base/Godot_v${GODOT}_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -qj /tmp/templates.tpz 'templates/web_nothreads*' templates/version.txt -d "$target"
+          rm /tmp/templates.tpz /tmp/godot.zip
+
+      - name: Import assets
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Run tests
+        run: ~/godot/godot --headless --path . --fixed-fps 60 res://tests/run_tests.tscn
+
+      - name: Export for web
+        run: |
+          mkdir -p build/web
+          ~/godot/godot --headless --path . --export-release Web build/web/index.html
+          test -s build/web/index.wasm && test -s build/web/index.pck
+          ls -la build/web
+
+      # main goes to the site root, every pull request gets its own preview folder.
+      - name: Publish to the gh-pages branch
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" gh-pages > /dev/null; then
+            git clone -q --depth 1 --branch gh-pages "$url" site
+          else
+            mkdir site && git -C site init -q -b gh-pages && git -C site remote add origin "$url"
+          fi
+          if [ -n "$PR" ]; then folder="site/preview/pr-$PR"; else folder="site/play"; fi
+          rm -rf "$folder" && mkdir -p "$folder" && cp -r build/web/. "$folder/"
+          touch site/.nojekyll
+          echo '<!doctype html><meta charset="utf-8"><title>RUST BRAWL</title><meta http-equiv="refresh" content="0; url=play/">' > site/index.html
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          # One commit keeps the branch small, because every build is about 50 MB.
+          git checkout -q --orphan fresh && git commit -qm "Publish ${GITHUB_SHA::7}" && git push -qf origin fresh:gh-pages

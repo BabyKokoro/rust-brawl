@@ -6,9 +6,22 @@ Game pertarungan kendaraan 3D untuk browser, dibuat dengan Godot 4.8. Setiap law
 
 > Gambar di atas adalah gambar konsep, bukan tangkapan layar game.
 
+![Tangkapan layar v0.1.0](docs/images/game-v0-1-0-ramp.jpg)
+
+> Gambar kedua adalah tangkapan layar game v0.1.0 dengan grafis High. Angka FPS di gambar berasal dari komputer tanpa GPU.
+
 ## Status
 
-Sedang dikembangkan menuju v0.1.0. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
+Versi saat ini: **v0.1.0**, uji mengemudi. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
+
+## Mainkan
+
+Versi terbaru: https://babykokoro.github.io/rust-brawl/play/
+
+## Menjalankan dari kode
+
+1. Buka folder ini dengan Godot 4.8 (edisi standar), lalu tekan F5.
+2. Menjalankan tes: `godot --headless --path . --fixed-fps 60 res://tests/run_tests.tscn`
 
 ## Dokumen
 

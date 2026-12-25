@@ -1,0 +1,26 @@
+{
+  "low": {
+    "resolution_scale": 0.7,
+    "antialiasing": false,
+    "shadows": false,
+    "outlines": false,
+    "effects": false,
+    "props_detail": false
+  },
+  "medium": {
+    "resolution_scale": 0.85,
+    "antialiasing": false,
+    "shadows": false,
+    "outlines": true,
+    "effects": true,
+    "props_detail": true
+  },
+  "high": {
+    "resolution_scale": 1.0,
+    "antialiasing": true,
+    "shadows": true,
+    "outlines": true,
+    "effects": true,
+    "props_detail": true
+  }
+}
