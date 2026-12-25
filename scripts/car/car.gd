@@ -14,6 +14,7 @@ const SUSPENSION_FREQUENCY := 2.3
 const SUSPENSION_DAMPING := 0.62
 const RAY_START := 0.9
 const MIN_HIT_SPEED := 3.0
+const WRECK_DAMP := 0.8  ## A wreck scrapes over the ground and soon lies still.
 
 @export var data: CarData
 
@@ -243,11 +244,13 @@ func _apply_air_control(delta: float) -> void:
 func revive(at: Transform3D) -> void:
 	health.reset(Rules.combat("spawn_protection"))
 	gun.reset()
+	linear_damp = 0.0
 	turbo.charge = 1.0
 	place(at)
 
 
 func _on_destroyed(_attacker: Car) -> void:
+	linear_damp = WRECK_DAMP
 	linear_velocity = linear_velocity * 0.5 + Vector3.UP * Rules.combat("wreck_jump")
 	angular_velocity = Vector3(randf_range(-2.5, 2.5), randf_range(-1.5, 1.5), randf_range(-3.0, 3.0))
 
