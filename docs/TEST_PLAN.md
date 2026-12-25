@@ -1,0 +1,36 @@
+# TEST PLAN: RUST BRAWL
+
+## 1. Jenis tes
+
+| Tes | Yang diperiksa | Siapa | Kapan |
+|---|---|---|---|
+| Unit | Rumus dan aturan (kecepatan, turbo, kerusakan, undian item) | Otomatis | Setiap perubahan |
+| Data | Semua file `data/` sah menurut SCHEMA.md | Otomatis | Setiap perubahan |
+| Simulasi | Mobil dan bot berjalan tanpa gambar | Otomatis | Setiap perubahan |
+| Build web | Game terbuka di browser tanpa error, disertai screenshot | Otomatis | Setiap PR |
+| Performa | FPS di laptop acuan | Pemilik | Setiap versi |
+| Rasa bermain | Apakah enak dan seru | Pemilik | Setiap versi |
+
+Tes otomatis tidak dapat menilai apakah game terasa enak. Karena itu dua baris terakhir selalu membutuhkan pemilik.
+
+## 2. Uji per versi
+
+| Versi | Uji utama |
+|---|---|
+| v0.1.0 | Mobil melaju, berbelok, drift, turbo, melompat dari ramp, dan pulih saat terbalik. Alat uji FPS berjalan |
+| v0.2.0 | Kerusakan, armor, dan panas senjata sesuai rumus |
+| v0.3.0 | Meteran dan ketiga kemampuan sesuai data |
+| v0.4.0 | Undian item, minimal 1 Repair Kit, maksimal 1 Heavy Rocket |
+| v0.5.0 | 100 match bot tanpa error, tidak ada bot tersangkut lebih dari 5 detik, tidak ada yang menang lebih dari 50% |
+| v0.6.0 | Match selalu berakhir dengan pemenang atau seri |
+| v0.7.0 | Semua layar dapat dicapai dan tidak ada jalan buntu |
+| v0.8.0 | Setiap pengaturan berfungsi dan tersimpan |
+| v0.9.0 | Target FPS di PRD.md tercapai |
+
+## 3. Laporan uji dari pemilik
+
+Cukup kirim:
+
+1. Screenshot hasil uji FPS.
+2. Satu kalimat tentang rasa mengemudi, misalnya "beloknya terlalu licin".
+3. Hal yang terlihat aneh, dengan screenshot jika bisa.

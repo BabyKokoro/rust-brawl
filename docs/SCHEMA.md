@@ -1,0 +1,293 @@
+# Schema: RUST BRAWL
+
+- **Versi dokumen:** 0.2 (draf)
+- **Acuan:** DESIGN.md v0.9
+
+Data permainan disimpan sebagai Resource Godot (`.tres`) yang berbentuk teks, bertipe, dan mudah dibandingkan di GitHub. Data simpanan pemain dan catatan update memakai JSON.
+
+Aturan umum:
+
+- `id` memakai huruf kecil dan garis bawah, unik di jenisnya, dan tidak diubah setelah rilis.
+- Kecepatan ditulis dalam km/jam, jarak dalam meter, waktu dalam detik.
+- Persentase ditulis sebagai pecahan 0 sampai 1.
+- Teks yang tampil di game berbahasa Inggris.
+
+## 1. Hubungan data
+
+```mermaid
+erDiagram
+    CAR }o--|| CLASS : "termasuk"
+    CAR ||--|| WEAPON : "senjata bawaan"
+    CAR ||--|| ABILITY : "kemampuan"
+    BOT }o--|| CAR : "mobil bawaan"
+    ITEM |o--o| WEAPON : "memberi"
+    MAP ||--|{ ITEM_SPOT : "memiliki"
+    MATCH_CONFIG }o--|| MAP : "memakai"
+    MATCH_CONFIG }o--|| MODE : "memakai"
+    MATCH_CONFIG }o--|| DIFFICULTY : "memakai"
+    MATCH_CONFIG ||--|{ PARTICIPANT : "berisi"
+    PARTICIPANT }o--|| CAR : "mengendarai"
+    PARTICIPANT }o--o| BOT : "dikemudikan"
+```
+
+## 2. Data permainan
+
+### 2.1 ClassData
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | String | `bulwark`, `brawler`, `striker`, `marksman` |
+| `display_name` | String | Nama tampil |
+| `ability_charge_multiplier` | float | Brawler 1.2, lainnya 1.0 |
+| `rear_damage_multiplier` | float | Striker 1.25, lainnya 1.0 |
+| `perk_text` | String | Penjelasan singkat di Garage |
+
+### 2.2 CarData
+
+| Kolom | Tipe | Batas | EMBER | IRONHORN | STINGER |
+|---|---|---|---|---|---|
+| `id` | String | unik | `ember` | `ironhorn` | `stinger` |
+| `class_id` | String | ada di ClassData | `brawler` | `bulwark` | `striker` |
+| `max_hp` | int | 1 sampai 500 | 100 | 120 | 75 |
+| `armor` | float | 0 sampai 0.5 | 0 | 0.15 | 0 |
+| `top_speed` | float | lebih dari 0 | 110 | 90 | 130 |
+| `turbo_speed` | float | di atas `top_speed` | 145 | 115 | 170 |
+| `handling` | int | 1 sampai 5 | 3 | 2 | 5 |
+| `ram_multiplier` | float | 0 sampai 3 | 1.0 | 1.4 | 0.7 |
+| `basic_weapon_id` | String | ada di WeaponData | `machine_gun` | `scattergun` | `pulse_blaster` |
+| `ability_id` | String | ada di AbilityData | `bullet_storm` | `stampede` | `shock_sting` |
+| `scene` | PackedScene | wajib | | | |
+| `color_variants` | Array | minimal 2 | | | |
+
+`color_variants` dibutuhkan karena satu model dapat muncul lebih dari sekali dalam satu match.
+
+### 2.3 WeaponData
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id`, `display_name`, `icon` | | Identitas |
+| `kind` | enum | `hitscan`, `projectile`, `homing`, `mine` |
+| `is_basic` | bool | Senjata bawaan mobil |
+| `damage` | float | Per peluru atau butir |
+| `pellets` | int | 8 untuk Scattergun, lainnya 1 |
+| `fire_rate` | float | Tembakan per detik |
+| `max_range` | float | Jarak maksimal |
+| `falloff_start`, `falloff_min` | float | Scattergun: 20 dan 0.4 |
+| `heat_limit`, `cooldown` | float | Senjata bawaan: 4 dan 2 |
+| `ammo_per_pickup`, `max_ammo` | int | Khusus senjata item |
+| `splash_radius`, `splash_damage` | float | Heavy Rocket: 5 dan 16 |
+| `lock_time` | float | Homing Missile: 1 |
+| `arm_time`, `lifetime` | float | Mine: 1 dan 25 |
+
+| `id` | `damage` | `fire_rate` | `max_range` | Amunisi (ambil / maksimal) |
+|---|---|---|---|---|
+| `machine_gun` | 2 | 8 | 60 | |
+| `scattergun` | 2.5 x 8 | 0.9 | 35 | |
+| `pulse_blaster` | 1.2 | 12 | 45 | |
+| `homing_missile` | 18 | | 70 | 2 / 4 |
+| `mine` | 22 | | | 3 / 6 |
+| `heavy_rocket` | 32 | | | 1 / 2 |
+
+### 2.4 AbilityData
+
+| Kolom | Tipe | Bullet Storm | Stampede | Shock Sting |
+|---|---|---|---|---|
+| `id` | String | `bullet_storm` | `stampede` | `shock_sting` |
+| `windup` | float | 0.4 | 0.4 | 0.4 |
+| `duration` | float | 3 | 1.5 | 0 |
+| `damage` | float | 1.5 per peluru | 35 | 12 |
+| `fire_rate` | float | 12 | | |
+| `max_range` | float | 60 | | 25 |
+| `disable_time` | float | | | 2.5 |
+| `front_damage_taken` | float | 1.0 | 0.5 | 1.0 |
+
+Pengisian meteran berlaku untuk semua mobil: 0.04 per detik, 0.006 per kerusakan yang diberikan, dan 0.004 per kerusakan yang diterima.
+
+### 2.5 ItemData
+
+| `id` | `weight` | `effect` | `value` |
+|---|---|---|---|
+| `homing_missile` | 30 | `weapon` | `homing_missile` |
+| `mine` | 25 | `weapon` | `mine` |
+| `repair_kit` | 20 | `heal` | 30 |
+| `turbo_cell` | 15 | `refill_turbo` | 1.0 |
+| `heavy_rocket` | 10 | `weapon` | `heavy_rocket` |
+
+Kolom tambahan: `min_on_map` (repair_kit 1) dan `max_on_map` (heavy_rocket 1).
+
+### 2.6 BotData
+
+| Kolom | Tipe | RAZE | SLICK | WARDEN | MAGPIE |
+|---|---|---|---|---|---|
+| `id` | String | `raze` | `slick` | `warden` | `magpie` |
+| `default_car_id` | String | `ironhorn` | `stinger` | `ember` | `ember` |
+| `reaction_time` | float | 0.25 | 0.35 | 0.45 | 0.40 |
+| `accuracy` | float | 0.35 | 0.45 | 0.55 | 0.45 |
+| `retreat_hp` | float | 0.15 | 0.35 | 0.50 | 0.40 |
+| `range_min`, `range_max` | float | 0, 20 | 10, 35 | 35, 65 | 20, 50 |
+| `grudge_time` | float | 30 | 10 | 15 | 5 |
+| `item_grudge_time` | float | 30 | 10 | 15 | 20 |
+| `target_rule` | enum | `nearest_or_attacker` | `weakest` | `biggest_threat` | `item_thief` |
+| `weight_chase` | float | 1.0 | 0.5 | 0.2 | 0.3 |
+| `weight_attack` | float | 1.0 | 0.7 | 0.7 | 0.5 |
+| `weight_item` | float | 0.3 | 0.5 | 0.5 | 1.0 |
+| `weight_repair` | float | 0.3 | 0.6 | 1.0 | 0.7 |
+| `weight_flee` | float | 0.1 | 0.7 | 0.8 | 0.6 |
+| `weight_trap` | float | 0.2 | 1.0 | 0.4 | 0.5 |
+| `lines` | Dictionary | Teks reaksi per kejadian | | | |
+
+Kunci di `lines`: `grudge`, `kill`, `low_hp`, `win`, `rival`. Setiap kunci berisi minimal 3 kalimat agar tidak berulang.
+
+### 2.7 DifficultyData
+
+| Kolom | `easy` | `normal` | `hard` | `insane` |
+|---|---|---|---|---|
+| `reaction_multiplier` | 2.0 | 1.0 | 0.8 | 0.6 |
+| `accuracy_bonus` | -0.15 | 0 | 0.10 | 0.20 |
+| `dodge_chance` | 0.10 | 0.35 | 0.65 | 0.90 |
+| `tactics_level` | 0 | 1 | 2 | 3 |
+
+Tidak ada kolom HP atau kerusakan, supaya difficulty tidak pernah dapat dipakai untuk curang. Akurasi akhir dibatasi antara 0.05 dan 0.95.
+
+### 2.8 MapData
+
+| Kolom | Tipe | Sunset Docks |
+|---|---|---|
+| `id` | String | `sunset_docks` |
+| `size` | enum | `S` |
+| `bounds` | Vector2 | 240, 240 |
+| `max_cars` | int | 4 |
+| `item_spot_count` | int | 14 |
+| `spawn_point_count` | int | Minimal 2 kali `max_cars` dan tidak kurang dari 8 |
+| `min_spawn_distance` | float | 60 |
+| `fall_damage` | int | 15 |
+| `scene`, `thumbnail` | | Wajib |
+
+Batas `max_cars` per ukuran: S 4, M 6, L 8, XL 8.
+
+### 2.9 ModeData
+
+| Kolom | `last_car_standing` | `deathmatch` |
+|---|---|---|
+| `respawn` | false | true |
+| `respawn_delay` | 0 | 3 |
+| `spawn_protection` | 0 | 2 |
+| `win_rule` | `last_alive` | `most_kills` |
+| `timeout_rule` | `highest_hp_ratio` | `most_kills` |
+| `tie_rule` | `draw` | `fewest_deaths_then_draw` |
+
+### 2.10 TipData
+
+Berkas: `data/tips.json`
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `text` | String | Bahasa Inggris, maksimal 90 karakter |
+| `car_id`, `bot_id`, `map_id`, `item_id` | String | Opsional. Tips diutamakan jika cocok dengan match |
+
+Tips awal:
+
+1. IRONHORN turns slowly. Step aside when Stampede charges at you.
+2. SLICK hates fair fights. Face him head on.
+3. Drifting refills your turbo twice as fast.
+4. MAGPIE always goes for items. Wait for her there.
+5. WARDEN is weak up close. Use walls to get near.
+6. RAZE holds grudges. Lure him over your Mines.
+7. STINGER deals more damage from behind.
+8. Break line of sight to lose a Homing Missile.
+9. Red barrels explode. Keep your distance, or don't.
+10. Your weapon overheats after 4 seconds. Fire in bursts.
+11. Destroyed cars drop an item. Grab it before others do.
+12. Watch the gaps in the wall. Someone may push you out.
+
+## 3. Data saat match
+
+### 3.1 MatchConfig
+
+| Kolom | Tipe | Aturan |
+|---|---|---|
+| `mode_id`, `map_id`, `difficulty_id` | String | Harus terdaftar |
+| `duration` | int | 180, 300, atau 600 |
+| `participants` | Array | 2 sampai `max_cars` map |
+| `random_seed` | int | Menentukan posisi awal dan undian item, sehingga match dapat diulang saat tes |
+
+### 3.2 Participant
+
+| Kolom | Tipe | Aturan |
+|---|---|---|
+| `display_name` | String | Nama pemain atau nama bot |
+| `car_id` | String | Harus terdaftar |
+| `color_index` | int | Berbeda jika modelnya sama |
+| `is_local_player` | bool | Tepat satu peserta bernilai true |
+| `bot_id` | String | Kosong hanya jika dikemudikan Player |
+
+Satu `bot_id` tidak boleh muncul dua kali.
+
+### 3.3 MatchResult
+
+Per peserta: `rank`, `kills`, `deaths`, `damage_dealt`, `survival_time`, `damage_by_attacker`. `rival` adalah penyerang dengan kerusakan terbesar terhadap pemain.
+
+## 4. Simpanan pemain
+
+Berkas: `user://save.json`
+
+```json
+{
+  "save_version": 1,
+  "player_name": "Player",
+  "selected_car_id": "ember",
+  "last_seen_version": "0.1.0",
+  "last_match": {
+    "mode_id": "last_car_standing",
+    "map_id": "sunset_docks",
+    "difficulty_id": "normal",
+    "duration": 300,
+    "car_count": 4,
+    "driver": "player"
+  }
+}
+```
+
+- `player_name`: 1 sampai 16 karakter setelah spasi di ujung dihapus.
+- Berkas rusak atau hilang diganti dengan nilai bawaan, dan game tetap terbuka.
+- `save_version` naik jika bentuknya berubah, disertai langkah pemindahan data lama.
+
+## 5. Pengaturan
+
+Berkas: `user://settings.json`
+
+| Bagian | Kunci | Bawaan |
+|---|---|---|
+| `graphics` | `quality`, `resolution_scale`, `shadows`, `effects`, `fps_limit`, `show_fps`, `fullscreen` | `medium`, 0.85, `low`, `medium`, 60, false, false |
+| `controls` | Satu kunci per aksi, `mouse_sensitivity` | Lihat DESIGN.md bagian 9, 0.5 |
+| `sound` | `master`, `music`, `engine`, `weapons`, `interface`, `mute_in_background` | 0.8, 0.6, 0.8, 0.8, 0.8, true |
+| `gameplay` | `camera_distance`, `camera_shake`, `aim_assist`, `hud_scale`, `colorblind_mode` | 1.0, 0.7, true, 1.0, `off` |
+
+Layar penuh tidak menyala sendiri, karena browser hanya mengizinkannya setelah pemain menekan tombol.
+
+## 6. Catatan update
+
+Berkas: `data/patch_notes.json`, terbaru di urutan pertama.
+
+```json
+[
+  {
+    "version": "0.1.0",
+    "date": "2026-12-31",
+    "title": "First drive",
+    "new": ["Drive EMBER in a test arena"],
+    "improved": [],
+    "fixed": []
+  }
+]
+```
+
+Pop-up muncul jika `version` terbaru berbeda dari `last_seen_version`. Tanggal di contoh hanya ilustrasi.
+
+## 7. Pemeriksaan otomatis
+
+1. Semua rujukan `*_id` menunjuk ke data yang ada.
+2. Semua nilai berada di dalam batasnya.
+3. Jumlah `weight` item lebih dari 0.
+4. Setiap map memiliki titik item dan titik awal sesuai jumlahnya, dengan jarak yang cukup.
+5. Jumlah karakter bot tidak kurang dari `max_cars` terbesar pada map yang aktif.

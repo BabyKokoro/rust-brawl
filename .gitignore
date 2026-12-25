@@ -1,0 +1,8 @@
+.godot/
+build/
+*.tmp
+*.blend1
+__pycache__/
+export_credentials.cfg
+.DS_Store
+Thumbs.db
