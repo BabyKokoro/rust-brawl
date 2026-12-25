@@ -1,0 +1,117 @@
+class_name FpsTest
+extends CanvasLayer
+## Drives cars around the arena by itself and records the frame rate.
+
+signal finished(report: String)
+
+const WARM_UP := 2.0
+const DURATION := 8.0
+## A frame this long means the tab was hidden or the computer froze, so the run repeats.
+const BREAK_TIME := 0.7
+const MAX_RETRIES := 2
+const RUNS := [["low", 4], ["low", 8], ["medium", 4], ["medium", 8], ["high", 4], ["high", 8], ["high", 12]]
+
+var running: bool = false
+
+var _main: Node3D
+var _run: int = 0
+var _time: float = 0.0
+var _last_tick: int = 0
+var _frames := PackedFloat32Array()
+var _rows := PackedStringArray()
+var _retries: int = 0
+var _level_before: String = ""
+var _label: Label
+
+
+func _init(main: Node3D) -> void:
+	_main = main
+	layer = 5
+
+
+func _ready() -> void:
+	_label = UiStyle.label("", 26)
+	_label.position = Vector2(32, 24)
+	add_child(_label)
+	visible = false
+
+
+func start() -> void:
+	_level_before = Graphics.level
+	_rows.clear()
+	_run = 0
+	running = true
+	visible = true
+	_begin_run()
+
+
+func _process(_delta: float) -> void:
+	if not running:
+		return
+	# Godot shortens delta when the game runs very slowly, so use the real clock.
+	var now := Time.get_ticks_usec()
+	var delta := (now - _last_tick) / 1_000_000.0
+	_last_tick = now
+	if delta > BREAK_TIME and _time > WARM_UP and _retries < MAX_RETRIES:
+		_retries += 1
+		_begin_run()
+		return
+	_time += delta
+	if _time > WARM_UP:
+		_frames.append(delta)
+	var info: Array = RUNS[_run]
+	_label.text = "FPS TEST %d/%d   %s, %d car%s   %d FPS" % [
+		_run + 1, RUNS.size(), String(info[0]).to_upper(), info[1], "" if info[1] == 1 else "s", Engine.get_frames_per_second()]
+	if _time < WARM_UP + DURATION:
+		return
+	_rows.append(_make_row(info))
+	_run += 1
+	_retries = 0
+	if _run < RUNS.size():
+		_begin_run()
+		return
+	running = false
+	visible = false
+	Graphics.apply(_level_before)
+	finished.emit("\n".join(_rows))
+
+
+func _begin_run() -> void:
+	var info: Array = RUNS[_run]
+	Graphics.apply(info[0])
+	_main.set_car_count(info[1])
+	var path: PackedVector3Array = _main.arena.loop_path
+	for i in _main.cars.size():
+		var car: Car = _main.cars[i]
+		car.place(_start_on_path(path, i, _main.cars.size()))
+		car.driver = LoopDriver.new(path, int(float(i) / _main.cars.size() * path.size()))
+	_time = 0.0
+	_last_tick = Time.get_ticks_usec()
+	_frames.clear()
+
+
+func _start_on_path(path: PackedVector3Array, index: int, total: int) -> Transform3D:
+	var at := int(float(index) / total * path.size())
+	var ahead := path[(at + 1) % path.size()] - path[at]
+	return Transform3D(Basis.looking_at(ahead.normalized()), path[at] + Vector3.UP * 0.4)
+
+
+func _make_row(info: Array) -> String:
+	var stats := measure(_frames)
+	return "%s|%d|%d|%d" % [String(info[0]).to_upper(), info[1], roundi(stats.x), roundi(stats.y)]
+
+
+## Returns the average FPS and the FPS of the slowest 1 percent of frames.
+static func measure(frames: PackedFloat32Array) -> Vector2:
+	if frames.is_empty():
+		return Vector2.ZERO
+	var sorted := frames.duplicate()
+	sorted.sort()
+	var total := 0.0
+	for value in sorted:
+		total += value
+	var slow_count := maxi(1, int(sorted.size() * 0.01))
+	var slow := 0.0
+	for i in slow_count:
+		slow += sorted[sorted.size() - 1 - i]
+	return Vector2(sorted.size() / total, slow_count / slow)

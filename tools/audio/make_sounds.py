@@ -1,0 +1,182 @@
+"""Builds the game sounds in assets/audio from the CC0 recordings in tools/audio/sources.
+
+Needs numpy and ffmpeg. Usage: python3 tools/audio/make_sounds.py
+Only the turbo is synthetic. Credits are in assets/CREDITS.md.
+"""
+import os
+import subprocess
+import wave
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCES = os.path.join(HERE, "sources")
+OUT = os.path.join(HERE, "..", "..", "assets", "audio")
+R = 44100
+VARIATIONS = 4
+
+
+def load(name):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(SOURCES, name), "-ac", "1", "-ar", str(R), "-f", "f32le", "-"],
+                         check=True, capture_output=True).stdout
+    return np.frombuffer(raw, "<f4").astype(float)
+
+
+def save(name, x):
+    x = np.clip(x, -.97, .97)
+    with wave.open(os.path.join(OUT, name), "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(R)
+        f.writeframes((x * 32767).astype("<i2").tobytes())
+
+
+def level(x, rms):
+    return x / np.sqrt(np.mean(x ** 2)) * rms
+
+
+def pitch(x, factor):
+    """Plays a clip slower (below 1) or faster (above 1)."""
+    return np.interp(np.arange(0, len(x) - 1, factor), np.arange(len(x)), x)
+
+
+def make_loop(x, length, fade):
+    """Blends the part after the loop into its start, so the repeat has no click."""
+    ramp = np.sin(np.linspace(0, np.pi / 2, fade)) ** 2
+    loop = x[:length].copy()
+    loop[:fade] = loop[:fade] * ramp + x[length:length + fade] * (1 - ramp)
+    return loop
+
+
+def engine():
+    x = load("engine_marlonhj.wav")
+    # Find the length near 2.2 s where the engine pulses line up best with the start.
+    window = R // 10
+    options = range(int(2.05 * R), len(x) - window)
+    head = x[:window]
+    best = max(options, key=lambda at: np.dot(head, x[at:at + window]))
+    save("engine_loop.wav", level(make_loop(x, best, window), .22))
+
+
+def skid():
+    """The recording fades after a second, so short overlapping grains stretch its steady part."""
+    gen = np.random.default_rng(3)
+    x = load("tires_rutgermuller.aiff")[int(.30 * R):int(1.02 * R)]
+    # Undo the falling pitch (about 1690 Hz to 1560 Hz) and the fading volume.
+    speed = np.linspace(1.0, 1690 / 1560, len(x))
+    x = np.interp(np.cumsum(speed)[np.cumsum(speed) < len(x) - 1], np.arange(len(x)), x)
+    smooth = np.convolve(x ** 2, np.ones(4001) / 4001, "same")
+    x = x / np.sqrt(smooth + 1e-6)
+    n, grain, step = int(2.4 * R), int(.24 * R), int(.06 * R)
+    shape = np.sin(np.linspace(0, np.pi, grain)) ** 2
+    out = np.zeros(n)
+    for at in range(0, n, step):
+        start = gen.integers(0, len(x) - grain)
+        out[(at + np.arange(grain)) % n] += x[start:start + grain] * shape
+    save("skid_loop.wav", level(out, .16))
+
+
+def turbo():
+    gen = np.random.default_rng(7)
+    n = int(1.6 * R)
+    t = np.arange(n) / R
+    f = np.fft.rfftfreq(n, 1 / R)
+
+    def band(lo, hi, tilt):
+        shape = np.exp(-np.clip((lo - f) / (lo * .3), 0, None) ** 2 - np.clip((f - hi) / (hi * .3), 0, None) ** 2)
+        x = np.fft.irfft(np.fft.rfft(gen.standard_normal(n)) * shape * (np.maximum(f, 20) / 200) ** tilt, n)
+        return x / np.std(x)
+
+    save("turbo_loop.wav", level(band(120, 5200, -.35) * (1 + .2 * np.sin(2 * np.pi * 30 * t)) + .4 * band(2500, 7000, 0), .16))
+
+
+def kenney(name, i):
+    return load(f"kenney/{name}_{i % 5:03d}.ogg")
+
+
+def scrap(i, seconds):
+    """One of the six drops in the scrap metal recording."""
+    start = (0.02, 2.44, 4.70, 7.95, 12.10, 15.22)[i % 6]
+    x = load("scrap_metal_samsterbirdies.flac")[int(start * R):int((start + seconds) * R)]
+    return x * np.linspace(1, 0, len(x)) ** 1.5
+
+
+def yard_echo(x, amount, seconds=.45):
+    """A short outdoor echo between container walls, stored in the file for the web version."""
+    gen = np.random.default_rng(5)
+    n = int(seconds * R)
+    room = gen.standard_normal(n) * np.exp(-np.arange(n) / R * 11)
+    room = np.convolve(room, np.ones(9) / 9, "same")
+    room[:int(.012 * R)] = 0
+    size = len(x) + n
+    wet = np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(room, size), size)
+    dry = np.concatenate([x, np.zeros(n)])
+    return dry + wet / (np.abs(wet).max() + 1e-9) * np.abs(x).max() * amount
+
+
+def mix(*layers):
+    """Each layer is (clip, volume, delay in seconds)."""
+    size = max(len(x) + int(delay * R) for x, _, delay in layers)
+    out = np.zeros(size)
+    for x, volume, delay in layers:
+        at = int(delay * R)
+        out[at:at + len(x)] += x / np.abs(x).max() * volume
+    return out
+
+
+# The owner found the drum and the containers too loud and too sharp.
+LOUDNESS = {"barrel": .5, "metal": .55}
+
+# Heavy things are played slower than recorded, which makes them sound bigger.
+IMPACTS = {
+    "metal": lambda i: soften(mix((pitch(kenney("impactPlate_heavy", i), .5), .7, 0), (pitch(kenney("impactBell_heavy", i), .45), .18, .004),
+                                  (pitch(kenney("impactPunch_heavy", i), .6), 1, 0), (scrap(i, .5), .08, .05)), 1700),
+    "car": lambda i: mix((pitch(load("car_crash_qubodup.wav"), .84 + .09 * i), 1, 0), (pitch(kenney("impactPlate_medium", i), .8), .6, .01),
+                         (scrap(i + 2, .8), .32, .06)),
+    "concrete": lambda i: mix((pitch(kenney("impactMining", i), .8), 1, 0), (pitch(kenney("impactPunch_heavy", i), .75), .8, 0),
+                              (pitch(kenney("impactGeneric_light", i), .7), .4, .02), (scrap(i, .4), .1, .03)),
+    "wood": lambda i: mix((pitch(kenney("impactPlank_medium", i), .75), 1, 0), (pitch(kenney("impactWood_heavy", i), .8), .9, 0),
+                          (pitch(kenney("impactPlank_medium", i + 1), 1.0), .5, .07), (pitch(kenney("impactPlank_medium", i + 2), 1.2), .25, .16)),
+    "barrel": lambda i: soften(mix((pitch(kenney("impactTin_medium", i), .42), .8, 0), (pitch(kenney("impactPlate_light", i), .5), .3, 0),
+                                   (pitch(kenney("impactMetal_heavy", i), .5), 1, 0), (pitch(kenney("impactTin_medium", i + 1), .5), .25, .11)), 1100),
+    "rubber": lambda i: mix((kenney("impactSoft_heavy", i), 1, 0), (pitch(kenney("impactPunch_medium", i), .8), .5, 0)),
+}
+
+
+def soften(x, limit):
+    """Fades out everything above a frequency."""
+    f = np.fft.rfftfreq(len(x), 1 / R)
+    return np.fft.irfft(np.fft.rfft(x) / (1 + (f / limit) ** 4), len(x))
+
+
+def punch(x):
+    """Squeezes the peak until every impact is equally loud in its first tenth of a second."""
+    x = x / np.abs(x).max()
+    for drive in np.arange(1.2, 12, .2):
+        out = np.tanh(x * drive) * .97
+        if np.sqrt(np.mean(out[:R // 10] ** 2)) > .42:
+            break
+    return out
+
+
+def impacts():
+    for name, recipe in IMPACTS.items():
+        for i in range(VARIATIONS):
+            x = yard_echo(recipe(i), .06 if name == "rubber" else .16)
+            x = punch(x) * LOUDNESS.get(name, 1)
+            x = x[:int(1.4 * R)]
+            x = x * np.clip((len(x) - np.arange(len(x))) / (.5 * R), 0, 1)
+            loud = np.nonzero(np.abs(x) > .004)[0][-1]
+            x = x[:loud + 1]
+            tail = min(len(x), int(.04 * R))
+            x[-tail:] *= np.linspace(1, 0, tail)
+            save(f"impact_{name}_{i + 1}.wav", x)
+    for i in range(6):
+        x = soften(yard_echo(scrap(i, 1.25), .1), 2200)
+        save(f"impact_debris_{i + 1}.wav", x / np.abs(x).max() * .9 * np.linspace(1, 0, len(x)) ** .3)
+
+
+engine()
+skid()
+turbo()
+impacts()

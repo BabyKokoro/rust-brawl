@@ -1,0 +1,18 @@
+class_name DriverInput
+extends RefCounted
+## The commands a driver gives to a car. Players and bots both produce this,
+## so a car never knows who is driving it.
+
+var throttle: float = 0.0  ## -1 is full reverse or brake, 1 is full gas.
+var steer: float = 0.0  ## -1 is left, 1 is right.
+var drift: bool = false
+var turbo: bool = false
+var unstick: bool = false  ## Held to free a stuck car.
+
+
+func clear() -> void:
+	throttle = 0.0
+	steer = 0.0
+	drift = false
+	turbo = false
+	unstick = false

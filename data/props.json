@@ -1,0 +1,15 @@
+{
+  "container0": {"box": [[0, 1.31, 0, 6.06, 2.62, 2.5]], "outline": true, "normal": true, "surface": "metal"},
+  "container1": {"box": [[0, 1.31, 0, 6.06, 2.62, 2.5]], "outline": true, "normal": true, "surface": "metal"},
+  "container2": {"box": [[0, 1.31, 0, 6.06, 2.62, 2.5]], "outline": true, "normal": true, "surface": "metal"},
+  "container3": {"box": [[0, 1.31, 0, 6.06, 2.62, 2.5]], "outline": true, "normal": true, "surface": "metal"},
+  "barrier": {"box": [[0, 0.46, 0, 2.3, 0.92, 0.5]], "outline": true, "normal": false, "surface": "concrete"},
+  "barrel": {"box": [[0, 0.45, 0, 0.6, 0.9, 0.6]], "outline": true, "normal": false, "surface": "barrel"},
+  "tyre": {"box": [[0, 0.15, 0, 0.86, 0.27, 0.86]], "outline": false, "normal": false, "surface": "rubber"},
+  "crate": {"box": [[0, 0.6, 0, 1.2, 1.2, 1.2]], "outline": true, "normal": false, "surface": "wood"},
+  "ramp": {"ramp": [9.0, 6.0, 2.4], "outline": true, "normal": false, "surface": "metal"},
+  "pallet": {"box": [], "outline": false, "normal": false, "surface": "wood"},
+  "bollard": {"box": [[0, 0.4, 0, 0.8, 0.8, 0.8]], "outline": true, "normal": false, "surface": "metal"},
+  "lamp": {"box": [[0, 3.5, 0, 0.5, 7.0, 0.5]], "outline": true, "normal": false, "surface": "metal", "light_pool": [1.55, 0, 5.5]},
+  "crane": {"box": [[-7, 9.2, -5.5, 1.7, 18.4, 2.4], [-7, 9.2, 5.5, 1.7, 18.4, 2.4], [7, 9.2, -5.5, 1.7, 18.4, 2.4], [7, 9.2, 5.5, 1.7, 18.4, 2.4]], "outline": true, "normal": false, "surface": "metal"}
+}

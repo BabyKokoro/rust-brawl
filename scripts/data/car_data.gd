@@ -1,0 +1,69 @@
+class_name CarData
+extends Resource
+## Every number that describes a car. See docs/SCHEMA.md, section 2.2.
+
+@export var id: String = ""
+@export var display_name: String = ""
+@export var class_id: String = ""
+
+@export_group("Combat")
+@export_range(1, 500) var max_hp: int = 100
+@export_range(0.0, 0.5) var armor: float = 0.0
+@export var ram_multiplier: float = 1.0
+
+@export_group("Speed in km/h")
+@export var top_speed: float = 110.0
+@export var turbo_speed: float = 145.0
+@export var reverse_speed: float = 40.0
+
+@export_group("Driving")
+@export_range(1, 5) var handling: int = 3
+@export var mass: float = 1400.0
+## Metres per second squared at a standstill.
+@export var acceleration: float = 13.0
+@export var turbo_acceleration: float = 24.0
+@export var brake_deceleration: float = 26.0
+@export var coast_deceleration: float = 4.0
+## Turning speed in radians per second.
+@export var turn_rate: float = 1.9
+## How quickly sideways sliding stops. Higher means more grip.
+@export var grip: float = 7.0
+@export var drift_grip: float = 1.7
+@export var drift_turn_multiplier: float = 1.45
+
+@export_group("Turbo in seconds")
+@export var turbo_duration: float = 3.0
+@export var turbo_recharge: float = 8.0
+@export var turbo_drift_multiplier: float = 2.0
+
+@export_group("Body")
+@export var wheel_radius: float = 0.62
+@export var wheel_base_half: float = 1.28
+@export var track_half: float = 0.98
+@export var collision_size: Vector3 = Vector3(1.9, 0.8, 4.1)
+@export var body_scene: PackedScene
+@export var wheel_scene: PackedScene
+@export var body_texture: Texture2D
+@export var wheel_texture: Texture2D
+
+
+## Returns a list of problems. An empty list means the data is valid.
+func validate() -> PackedStringArray:
+	var problems := PackedStringArray()
+	if id.is_empty():
+		problems.append("id is empty")
+	if max_hp < 1 or max_hp > 500:
+		problems.append("max_hp is out of range")
+	if armor < 0.0 or armor > 0.5:
+		problems.append("armor is out of range")
+	if top_speed <= 0.0:
+		problems.append("top_speed must be positive")
+	if turbo_speed <= top_speed:
+		problems.append("turbo_speed must be above top_speed")
+	if handling < 1 or handling > 5:
+		problems.append("handling is out of range")
+	if turbo_duration <= 0.0 or turbo_recharge <= 0.0:
+		problems.append("turbo times must be positive")
+	if body_scene == null or wheel_scene == null:
+		problems.append("models are missing")
+	return problems

@@ -1,6 +1,6 @@
 # Schema: RUST BRAWL
 
-- **Versi dokumen:** 0.2 (draf)
+- **Versi dokumen:** 0.3
 - **Acuan:** DESIGN.md v0.9
 
 Data permainan disimpan sebagai Resource Godot (`.tres`) yang berbentuk teks, bertipe, dan mudah dibandingkan di GitHub. Data simpanan pemain dan catatan update memakai JSON.
@@ -58,6 +58,19 @@ erDiagram
 | `ability_id` | String | ada di AbilityData | `bullet_storm` | `stampede` | `shock_sting` |
 | `scene` | PackedScene | wajib | | | |
 | `color_variants` | Array | minimal 2 | | | |
+
+Kolom cara berkendara (nilai EMBER, dapat disetel):
+
+| Kolom | EMBER | Keterangan |
+|---|---|---|
+| `mass` | 1400 | Kilogram |
+| `reverse_speed` | 40 | km/jam |
+| `acceleration`, `turbo_acceleration` | 13, 24 | Meter per detik kuadrat saat mulai |
+| `brake_deceleration`, `coast_deceleration` | 26, 4 | Rem dan gas dilepas |
+| `turn_rate` | 1.9 | Kecepatan berbelok, radian per detik |
+| `grip`, `drift_grip` | 7, 1.7 | Cengkeraman ban. Makin kecil makin licin |
+| `drift_turn_multiplier` | 1.45 | Belokan lebih tajam saat drift |
+| `turbo_duration`, `turbo_recharge`, `turbo_drift_multiplier` | 3, 8, 2 | Detik, detik, kali |
 
 `color_variants` dibutuhkan karena satu model dapat muncul lebih dari sekali dalam satu match.
 
@@ -164,6 +177,16 @@ Tidak ada kolom HP atau kerusakan, supaya difficulty tidak pernah dapat dipakai 
 | `scene`, `thumbnail` | | Wajib |
 
 Batas `max_cars` per ukuran: S 4, M 6, L 8, XL 8.
+
+### 2.8b Isi arena
+
+Berkas: `data/maps/<id>.json` untuk letak objek, dan `data/props.json` untuk bentuk tabrakan setiap jenis objek. Satu baris objek berisi jenis, posisi x, y, z, dan arah dalam derajat.
+
+Setiap jenis objek di `data/props.json` memiliki `surface` (bahan). `data/impact_sounds.json` berisi daftar berkas suara untuk setiap bahan. Rekaman baru cukup ditambahkan ke daftar itu.
+
+`lanes` berisi rute di antara kontainer yang dikemudikan tes otomatis untuk membuktikan mobil muat. Aturan tombol R ada di `data/recovery.json`.
+
+Arena uji disusun oleh `tools/maps/make_test_arena.py`. Skrip itu berhenti dengan pesan kesalahan jika lorong lebih sempit dari 7 meter atau ada objek yang bertumpuk. Ubah skrip itu, bukan berkas JSON-nya.
 
 ### 2.9 ModeData
 

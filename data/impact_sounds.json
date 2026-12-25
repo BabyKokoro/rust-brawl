@@ -1,0 +1,9 @@
+{
+  "metal": ["impact_metal_1.wav", "impact_metal_2.wav", "impact_metal_3.wav", "impact_metal_4.wav"],
+  "concrete": ["impact_concrete_1.wav", "impact_concrete_2.wav", "impact_concrete_3.wav", "impact_concrete_4.wav"],
+  "wood": ["impact_wood_1.wav", "impact_wood_2.wav", "impact_wood_3.wav", "impact_wood_4.wav"],
+  "barrel": ["impact_barrel_1.wav", "impact_barrel_2.wav", "impact_barrel_3.wav", "impact_barrel_4.wav"],
+  "rubber": ["impact_rubber_1.wav", "impact_rubber_2.wav", "impact_rubber_3.wav", "impact_rubber_4.wav"],
+  "car": ["impact_car_1.wav", "impact_car_2.wav", "impact_car_3.wav", "impact_car_4.wav"],
+  "debris": ["impact_debris_1.wav", "impact_debris_2.wav", "impact_debris_3.wav", "impact_debris_4.wav", "impact_debris_5.wav", "impact_debris_6.wav"]
+}

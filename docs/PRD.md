@@ -129,7 +129,7 @@ Kriteria uji:
 ## 7. Kebutuhan nonfungsional [Usulan]
 
 - Laptop acuan: AMD Ryzen 3 3250U (2 inti, 4 thread), GPU terintegrasi AMD Radeon Graphics, RAM 12 GB (9,9 GB dapat dipakai Windows), SSD.
-- Target sementara di laptop acuan dengan 4 kendaraan: kualitas Low pada 1280 x 720 stabil di atas 30 FPS. Kualitas Medium mendekati 30 FPS. Target ini diturunkan karena CPU hanya memiliki 2 inti dan versi web berjalan di satu thread.
+- Target sementara di laptop acuan dengan 4 kendaraan pada 1280 x 720: kualitas Low dan Medium stabil di 60 FPS. Dasarnya adalah uji v0.1.0, yang mencapai batas 60 FPS sampai 8 mobil. Uji itu belum memuat bot, senjata, dan ledakan, sehingga target ditinjau lagi di v0.2.0 dan v0.3.0.
 - Memori tab browser maksimal 800 MB, karena RAM yang tersisa di laptop acuan sekitar 1,8 GB saat diperiksa.
 - Angka di atas diuji di v0.1.0, lalu ditetapkan.
 - Ukuran unduhan awal maksimal 100 MB.

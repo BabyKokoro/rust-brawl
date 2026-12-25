@@ -143,7 +143,7 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 
 | Hal | Batas awal |
 |---|---|
-| Segitiga per mobil | 12.000, dengan versi ringan 3.000 untuk jarak jauh |
+| Segitiga per mobil | 20.000 termasuk 4 roda. Godot membuat versi ringan otomatis untuk jarak jauh |
 | Segitiga terlihat sekaligus | 150.000 (Medium), 250.000 (High) |
 | Draw call | 200 |
 | Lampu dinamis | 2 |
