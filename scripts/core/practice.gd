@@ -32,7 +32,7 @@ func start() -> void:
 			var path: PackedVector3Array = _main.arena.loop_path
 			driver = LoopDriver.new(path, _nearest(path, at.origin), _main.arena.routes)
 			(driver as LoopDriver).pilot.speed_limit = rules["patrol_speed_kmh"]
-		var car: Car = _main.make_car(at, driver, info["name"], 0.55 + 0.12 * index)
+		var car: Car = _main.make_car(at, driver, info["name"], 0.55 + 0.12 * index, true, load("res://data/cars/%s.tres" % info["car"]))
 		_places[car] = at
 		_targets.append(car)
 		car.health.destroyed.connect(_on_destroyed.bind(car))
@@ -49,6 +49,11 @@ func stop() -> void:
 ## The player is not a target, but comes back the same way.
 func watch_player(car: Car) -> void:
 	car.health.destroyed.connect(_on_destroyed.bind(car))
+
+
+## The player took another car.
+func forget(car: Car) -> void:
+	_waiting.erase(car)
 
 
 func _on_destroyed(_attacker: Car, car: Car) -> void:

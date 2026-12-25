@@ -12,6 +12,8 @@ var _flames: Array[CPUParticles3D] = []
 var _blob: MeshInstance3D
 var _body: Node3D
 var _gun: Node3D
+var _tail: Node3D
+var _tail_angle: float = 0.0
 var _kick: float = 0.0
 var _wrecked: bool = false
 var _flying: Array[Vector3] = []
@@ -23,6 +25,8 @@ func _init(owner_car: Car) -> void:
 
 
 func _ready() -> void:
+	# Also placed while the menu is open, so the chosen car can be seen there.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var data := car.data
 	_body = ModelTools.build(data.body_scene, data.body_texture, null, true, car.paint_hue)
 	add_child(_body)
@@ -30,12 +34,16 @@ func _ready() -> void:
 	_gun.position = data.gun_pivot
 	add_child(_gun)
 	car.gun.fired.connect(func(_from: Vector3, _to: Vector3, _hit: Dictionary) -> void: _kick = 1.0)
+	if data.tail_scene:
+		_tail = ModelTools.build(data.tail_scene, data.tail_texture, null, true, car.paint_hue)
+		_tail.position = data.tail_pivot
+		add_child(_tail)
 	for i in 4:
 		var pivot := Node3D.new()
 		var side := -1.0 if i % 2 == 0 else 1.0
-		var axle := -1.0 if i < 2 else 1.0
-		pivot.position = Vector3(side * data.track_half, data.wheel_radius, axle * data.wheel_base_half)
-		var spinner := ModelTools.build(data.wheel_scene, data.wheel_texture, null, true)
+		pivot.position = data.wheel_place(i)
+		var front := i < 2 and data.front_wheel_scene != null
+		var spinner := ModelTools.build(data.front_wheel_scene if front else data.wheel_scene, data.front_wheel_texture if front else data.wheel_texture, null, true)
 		var turner := Node3D.new()
 		if side > 0.0:
 			turner.rotation.y = PI
@@ -60,19 +68,20 @@ func _process(delta: float) -> void:
 		_blob.global_position = Vector3(transform_now.origin.x, 0.03, transform_now.origin.z)
 		return
 	# Blink while protected after a respawn.
-	visible = car.health.protection <= 0.0 or fmod(car.health.protection, 0.24) > 0.09
+	visible = get_tree().paused or car.health.protection <= 0.0 or fmod(car.health.protection, 0.24) > 0.09
 	_kick = move_toward(_kick, 0.0, delta * 14.0)
 	_gun.basis = Basis(Vector3.UP, car.gun.yaw) * Basis(Vector3.RIGHT, car.gun.pitch)
 	_gun.position = car.data.gun_pivot + _gun.basis.z * _kick * 0.10
+	_move_tail(delta)
 	_spin = wrapf(_spin - car.forward_speed() / car.data.wheel_radius * delta, -PI, PI)
 	for i in 4:
 		var pivot := _wheels[i]
-		pivot.position.y = car.data.wheel_radius - car.wheel_drop[i]
+		pivot.position.y = car.data.wheel_radius_at(i) - car.wheel_drop[i]
 		if i < 2:
 			pivot.rotation.y = lerp_angle(pivot.rotation.y, -car.input.steer * 0.42, 1.0 - exp(-14.0 * delta))
 		var turner := pivot.get_child(0) as Node3D
 		var direction := -1.0 if i % 2 == 1 else 1.0
-		(turner.get_child(0) as Node3D).rotation.x = _spin * direction
+		(turner.get_child(0) as Node3D).rotation.x = _spin * direction * car.data.wheel_radius / car.data.wheel_radius_at(i)
 	for puff in _smoke:
 		puff.emitting = car.drifting and Graphics.effects
 	for flame in _flames:
@@ -81,11 +90,29 @@ func _process(delta: float) -> void:
 	_blob.global_position = Vector3(transform_now.origin.x, transform_now.origin.y + 0.03, transform_now.origin.z)
 
 
+## The tail sways while driving, winds up for the warning and then strikes forward.
+func _move_tail(delta: float) -> void:
+	if _tail == null:
+		return
+	var goal := sin(Time.get_ticks_msec() * 0.003) * 0.04
+	var speed := 8.0
+	if car.ability.state == Ability.State.WARNING:
+		goal = 0.42
+		speed = 11.0
+	elif car.ability.is_active():
+		goal = -0.50
+		speed = 34.0
+	_tail_angle = lerpf(_tail_angle, goal, 1.0 - exp(-speed * delta))
+	_tail.basis = Basis(Vector3.UP, car.gun.yaw * 0.6) * Basis(Vector3.RIGHT, _tail_angle)
+
+
 func _set_wrecked(now: bool) -> void:
 	_wrecked = now
 	visible = true
 	ModelTools.repaint(_body, car.data.body_texture, car.paint_hue, now)
 	ModelTools.repaint(_gun, car.data.gun_texture, car.paint_hue, now)
+	if _tail:
+		ModelTools.repaint(_tail, car.data.tail_texture, car.paint_hue, now)
 	for puff in _smoke + _flames:
 		puff.emitting = false
 	_flying.clear()
@@ -99,8 +126,7 @@ func _set_wrecked(now: bool) -> void:
 			_flying.append(away + car.linear_velocity * 0.6 + Vector3.UP * randf_range(5.0, 11.0))
 			_wheel_places.append(car.global_transform * Transform3D(Basis.IDENTITY, pivot.position))
 		else:
-			var axle := -1.0 if i < 2 else 1.0
-			pivot.transform = Transform3D(Basis.IDENTITY, Vector3((-1.0 if i % 2 == 0 else 1.0) * car.data.track_half, car.data.wheel_radius, axle * car.data.wheel_base_half))
+			pivot.transform = Transform3D(Basis.IDENTITY, car.data.wheel_place(i))
 
 
 ## The wheels of a wreck fly off, bounce and roll out. Only for the eyes.

@@ -1,8 +1,8 @@
 {
   "targets": [
-    {"name": "TARGET 1", "at": [6.5, -18.5, 0], "drive": "parked"},
-    {"name": "TARGET 2", "at": [-51, -44, 90], "drive": "parked"},
-    {"name": "TARGET 3", "at": [38, 4, 180], "drive": "patrol"}
+    {"name": "TARGET 1", "car": "ironhorn", "at": [6.5, -18.5, 0], "drive": "parked"},
+    {"name": "TARGET 2", "car": "stinger", "at": [-51, -44, 90], "drive": "parked"},
+    {"name": "TARGET 3", "car": "ember", "at": [38, 4, 180], "drive": "patrol"}
   ],
   "patrol_speed_kmh": 48.0
 }

@@ -170,22 +170,41 @@ def gantry_crane():
         for sy in (-5.5, 5.5): lathe([(0, .22), (.36, .22), (.46, .1)], (sx, sy, 18.2), (0, 0, 1), REDL, 16, 0, None, 0)
     for sx in (-4, 4): b_(cr, (sx, -5.9, 16.9), (.9, .35, .3), DARK); b_(cr, (sx, -5.9, 16.73), (.75, .28, .04), LAMP, bev=0)
 
-before = set(bpy.data.objects)
-if ASSET == "ember_gun":
-    car = ember(); bpy.context.view_layer.update(); print("gun pivot in Godot axes", [round(v, 3) for v in (TURRET_BASE.y, TURRET_BASE.z, -TURRET_BASE.x)])
-    parts = flatten([o for o in TURRET if o.type == "MESH"], "gun")
-    for part in parts.values(): part.data.transform(Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Translation(-TURRET_BASE))
-    export_asset(parts, "ember_gun", SIZE)
-elif ASSET in ("ember", "ember_wheel"):
-    car = ember(); car.rotation_euler = (0, 0, math.pi / 2)      # Blender +Y becomes Godot -Z
+GUN, GUN_BASE = set(), []
+_mgun = mgun
+def mgun(x, y, z, g=1):
+    """Remembers the parts of the gun, because it turns on its own in the game."""
+    seen = set(bpy.data.objects); _mgun(x, y, z, g); GUN.update(set(bpy.data.objects) - seen); GUN_BASE.append(Vector((x, y, z)))
+
+def bake_car(name, part):
+    """part is body, wheel, front_wheel, gun or tail. Blender +X is the front of a car, Godot uses -Z."""
+    turn = Matrix.Rotation(math.pi / 2, 4, "Z")
+    car = {"ember": ember, "ironhorn": ironhorn, "stinger": stinger}[name](); bpy.context.view_layer.update()
+    gun, base = (TURRET, TURRET_BASE) if name == "ember" else (GUN, GUN_BASE[0])
+    tail = TAIL_PARTS if name == "stinger" else set()
     wheels = [o for o in bpy.data.objects if o.name.startswith("w") and o.type == "EMPTY" and o.parent]
-    wm = {m for w in wheels for m in w.children_recursive}
-    if ASSET == "ember":
-        export_asset(flatten([o for o in meshes(car) if o not in wm and o not in TURRET], "ember"), "ember_body", SIZE)
+    wheel_parts = {m for w in wheels for m in w.children_recursive}
+    if part == "body":
+        car.rotation_euler = (0, 0, math.pi / 2)
+        chosen = [o for o in meshes(car) if o not in wheel_parts and o not in gun and o not in tail]; move = None
+    elif part in ("gun", "tail"):
+        pivot = base if part == "gun" else Vector((-1.35, 0, 1.05))
+        print(name, part, "pivot in Godot axes", [round(v, 3) for v in (-pivot.y, pivot.z, -pivot.x)])
+        chosen = [o for o in (gun if part == "gun" else tail) if o.type in ("MESH", "FONT") and not o.hide_render]; move = turn @ Matrix.Translation(-pivot)
     else:
-        w = wheels[0]; car.rotation_euler = (0, 0, 0); bpy.context.view_layer.update()
-        inv = w.matrix_world.inverted(); parts = flatten([o for o in w.children_recursive if o.type == "MESH"], "wheel")
-        parts[False].data.transform(Matrix.Rotation(math.pi / 2, 4, "Z") @ inv); export_asset(parts, "ember_wheel", SIZE)
+        left = sorted((w for w in wheels if w.matrix_world.translation.y > 0), key=lambda w: w.matrix_world.translation.x)
+        w = left[-1] if part == "front_wheel" or name == "ember" else left[0]
+        print(name, part, "place", [round(v, 3) for v in w.matrix_world.translation])
+        chosen = [o for o in w.children_recursive if o.type == "MESH"]; move = turn @ w.matrix_world.inverted()
+    parts = flatten(chosen, part)
+    if move:
+        for ob in parts.values(): ob.data.transform(move)
+    export_asset(parts, f"{name}_{part}", SIZE)
+
+before = set(bpy.data.objects)
+CAR_PART = ASSET.split("_", 1)
+if CAR_PART[0] in ("ember", "ironhorn", "stinger"):
+    bake_car(CAR_PART[0], CAR_PART[1])
 else:
     bpy.data.objects["ground"].hide_render = True; low = None
     if ASSET == "ground":

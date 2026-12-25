@@ -22,6 +22,8 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 	input.steer = _steer
 	input.drift = Input.is_action_pressed(&"drift")
 	input.turbo = Input.is_action_pressed(&"turbo")
+	# A very short tap can start and end between two steps.
+	input.ability = Input.is_action_pressed(&"ability") or Input.is_action_just_pressed(&"ability")
 	input.unstick = Input.is_action_pressed(&"unstick")
 	_aim(car, input)
 

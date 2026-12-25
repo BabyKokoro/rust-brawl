@@ -223,8 +223,63 @@ def combat():
     finish("hit_marker.wav", mix((pitch(kenney("impactGlass_light", 0), 1.35), 1, 0)), .4)
 
 
+def abilities():
+    gen = np.random.default_rng(120)
+    n = int(.42 * R)
+    t = np.arange(n) / R
+    sweep = np.sin(2 * np.pi * np.cumsum(120 + 900 * (t / t[-1]) ** 2) / R) * (t / t[-1]) ** 1.5
+    finish("ability_warning.wav", sweep + .25 * noise(gen, .42, 900, 4000) * (t / t[-1]) ** 2, .5)
+    n = int(1.5 * R)
+    t = np.arange(n) / R
+    growl = sum(np.sign(np.sin(2 * np.pi * np.cumsum(f * (1 + .5 * np.minimum(t * 2, 1))) / R)) for f in (41, 62.5, 83)) / 3
+    shape = np.minimum(1, t / .08) * np.minimum(1, (t[-1] - t) / .35)
+    finish("stampede.wav", soften(growl, 700) * shape + .5 * soften(noise(gen, 1.5, 60, 900), 900) * shape, .8, 2.0)
+    finish("stampede_hit.wav", yard_echo(mix((boom(.7, 150, 34, 7), 1, 0), (soften(pitch(load("car_crash_qubodup.wav"), .6), 2400), .8, 0), (soften(scrap(2, .9), 2000), .25, .1)), .2, .5), .95, 2.2)
+    n = int(.75 * R)
+    t = np.arange(n) / R
+    gate = np.repeat(gen.uniform(0, 1, n // 300 + 1) > .38, 300)[:n]
+    buzz = np.sign(np.sin(2 * np.pi * 118 * t)) * .5 + .8 * noise(gen, .75, 1200, 7000) * gate
+    finish("venom.wav", yard_echo(mix((fade(buzz, 5.5), 1, 0), (boom(.3, 260, 50, 14), .8, 0)), .14, .3), .8, 1.8)
+
+
+def weapons():
+    """Scattergun, Pulse Blaster and the brass whirlwind of Bullet Storm."""
+    gen = np.random.default_rng(230)
+    for i in range(3):
+        crack = fade(noise(gen, .5, 500, 6500), 17)
+        body = boom(.5, 190 - 12 * i, 44, 10)
+        pump = np.zeros(int(.5 * R))
+        for at, f in ((.27, 1900), (.36, 1450)):  # the slide goes back and forth
+            click = fade(noise(gen, .05, f * .6, f * 2.2), 90)
+            start = int(at * R)
+            pump[start:start + len(click)] += click
+        finish(f"scattergun_{i + 1}.wav", yard_echo(mix((crack, 1, 0), (body, 1.1, 0), (pump, .28, 0)), .12, .3), .9, 1.9)
+        n = int(.15 * R)
+        t = np.arange(n) / R
+        fall = 1500 - 90 * i
+        tone = np.sin(2 * np.pi * np.cumsum(260 + fall * np.exp(-t * 38)) / R)
+        finish(f"pulse_{i + 1}.wav", fade(tone + .35 * np.sign(tone) + .18 * noise(gen, .15, 2500, 9000), 24), .6, 1.4)
+    length = 3.6
+    n = int(length * R)
+    t = np.arange(n) / R
+    shape = np.minimum(1, t / .3) * np.clip((length - t) / .7, 0, 1)
+    wind = noise(gen, length, 180, 1500) * (.65 + .35 * np.sin(2 * np.pi * 2.9 * t)) * shape
+    brass = np.zeros(n)
+    for start in np.sort(gen.uniform(.08, length - .25, 150)):
+        size = int(.16 * R)
+        tt = np.arange(size) / R
+        base = gen.uniform(1500, 3000)
+        ting = sum(a * np.sin(2 * np.pi * base * k * tt) for k, a in ((1, 1), (1.52, .6), (2.41, .35))) * np.exp(-tt * gen.uniform(30, 70))
+        at = int(start * R)
+        end = min(at + size, n)
+        brass[at:end] += ting[:end - at] * gen.uniform(.2, 1)
+    finish("whirlwind.wav", mix((level(wind, .2), 1, 0), (soften(level(brass, .1), 4200) * shape, .45, 0)), .7, 1.3)
+
+
 engine()
 skid()
 turbo()
 impacts()
 combat()
+abilities()
+weapons()

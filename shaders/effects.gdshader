@@ -45,7 +45,15 @@ void vertex() {
 			center.xy += (right * at.x + up * at.y * info.w) * size;
 			POSITION = PROJECTION_MATRIX * vec4(center, 1.0);
 		} else {
-			POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(place + vec3(at.x, 0.0, at.y) * size, 1.0);
+			vec3 side = vec3(1.0, 0.0, 0.0);
+			vec3 other = vec3(0.0, 0.0, 1.0);
+			if (info.x > 5.5) {
+				// A hoop stands across its direction of travel.
+				vec3 ahead = normalize(velocity + vec3(0.0, 0.0, 0.0001));
+				side = normalize(cross(ahead, vec3(0.0, 1.0, 0.001)));
+				other = cross(side, ahead);
+			}
+			POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(place + (side * at.x + other * at.y) * size, 1.0);
 		}
 	}
 }
@@ -92,8 +100,8 @@ void fragment() {
 		color = mix(vec3(1.0, 0.98, 0.86), color, smoothstep(0.0, 0.6, r / spikes));
 		cover *= 1.0 - smoothstep(0.5, 1.0, age);
 		glow = 0.7;
-	} else if (info.x < 4.5) {
-		// Shock ring on the ground.
+	} else if (info.x < 4.5 || info.x > 5.5) {
+		// Shock ring on the ground, or a hoop in the air.
 		float width = mix(0.30, 0.05, age);
 		cover = smoothstep(1.0 - width, 1.0 - width * 0.6, r) * (1.0 - smoothstep(0.96, 1.0, r)) * (1.0 - age);
 		glow = 0.6;

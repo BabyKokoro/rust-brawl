@@ -22,3 +22,7 @@
 | 18 | 2026-12-25 | Kerusakan semua senjata bawaan diturunkan menjadi 62,5% | Pemilik merasa mobil terlalu cepat hancur. Perbandingan antarsenjata tetap |
 | 19 | 2026-12-25 | Bayangan benda diam dilukis sekali ke lantai, bukan dihitung langsung | Di laptop pemilik, memilih High menghentikan game 13,3 detik karena browser menyusun ulang shader |
 | 20 | 2026-12-25 | Bullet Storm diturunkan dari 54 menjadi 36 kerusakan | Disetujui pemilik, mengikuti penurunan senjata bawaan |
+| 21 | 2026-12-26 | Setiap kemampuan khusus memiliki efek pada mobil di sekitarnya | Permintaan pemilik, agar kemampuan terasa berbeda dari senjata biasa |
+| 22 | 2026-12-26 | Shock Sting menjadi Venom Sting dengan awan racun | Pilihan pemilik |
+| 23 | 2026-12-26 | Selongsong Bullet Storm adalah model 3D yang digerakkan kartu grafis | Pemilik ingin tampilan lebih realistis, dan cara ini ringan |
+| 24 | 2026-12-26 | Loading screen adalah halaman web di luar Godot | Gambar sudah tampil sebelum game selesai diunduh |

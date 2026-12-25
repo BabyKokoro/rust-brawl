@@ -1,54 +1,101 @@
 extends Node3D
-## v0.2.x: drive EMBER, shoot at practice targets and measure FPS.
+## v0.3.x: pick one of three cars, fight practice targets and measure FPS.
+
+signal loaded
 
 const MAP := "res://data/maps/test_arena.json"
-const PLAYER_CAR := preload("res://data/cars/ember.tres")
+const CARS: Array[CarData] = [
+	preload("res://data/cars/ember.tres"),
+	preload("res://data/cars/ironhorn.tres"),
+	preload("res://data/cars/stinger.tres"),
+]
 
 var arena: Arena
 var player: Car
 var camera: ChaseCamera
 var cars: Array[Car] = []
 var practice: Practice
+var is_loaded: bool = false
 
 var _view: CombatView
 var _menu: MainMenu
 var _hud: Hud
+var _car_audio: CarAudio
 var _fps_test: FpsTest
 
 
 func _ready() -> void:
+	# Each step gives the browser a moment to draw the loading screen.
 	Controls.register()
+	await _step(0.1, "Building the arena")
 	arena = Arena.new()
 	add_child(arena)
 	arena.load_map(MAP)
 	camera = ChaseCamera.new()
 	add_child(camera)
-	player = make_car(arena.spawns[0], null, "PLAYER", 0.0, false)
-	camera.follow(player)
-	_view = CombatView.new(arena, camera, player)
+	_view = CombatView.new(arena, camera)
 	add_child(_view)
-	_view.watch(player)
-	cars.append(player)
+	await _step(0.45, "Rolling out the cars")
 	practice = Practice.new(self)
 	add_child(practice)
-	practice.watch_player(player)
+	player = make_car(arena.spawns[0], null, "PLAYER", 0.0)
+	cars.append(player)
+	_attach_player()
 	practice.start()
-	add_child(CarAudio.new(player))
-
-	_hud = Hud.new(player, practice)
-	add_child(_hud)
-	_menu = MainMenu.new()
+	get_tree().paused = true
+	await _step(0.7, "Loading the guns")
+	var warm_up := WarmUp.new(_view.effects)
+	add_child(warm_up)
+	await warm_up.finished
+	await _step(0.95, "Almost there")
+	_menu = MainMenu.new(CARS)
 	_menu.drive_pressed.connect(_start_driving)
 	_menu.test_pressed.connect(_start_test)
+	_menu.car_picked.connect(_change_car)
 	add_child(_menu)
 	_fps_test = FpsTest.new(self)
 	_fps_test.finished.connect(_on_test_finished)
 	add_child(_fps_test)
 	_show_menu()
+	is_loaded = true
+	WebPage.finish()
+	loaded.emit()
+
+
+func _step(part: float, text: String) -> void:
+	WebPage.show_step(part, text)
+	for i in 2:
+		await get_tree().process_frame
+
+
+## Everything that belongs to the player's own car. It is made again for every new car.
+func _attach_player() -> void:
+	camera.follow(player)
+	_view.player = player
+	practice.watch_player(player)
+	if _hud:
+		_hud.queue_free()
+		_car_audio.queue_free()
+	_car_audio = CarAudio.new(player)
+	add_child(_car_audio)
+	_hud = Hud.new(player, practice)
+	_hud.visible = false
+	add_child(_hud)
+
+
+func _change_car(data: CarData) -> void:
+	if data == player.data:
+		return
+	var old := player
+	player = make_car(arena.spawns[0], null, "PLAYER", 0.0, true, data)
+	cars[0] = player
+	_attach_player()
+	practice.forget(old)
+	remove_car(old)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause") and not _fps_test.running:
+	if is_loaded and event.is_action_pressed(&"pause") and not _fps_test.running:
 		if get_tree().paused:
 			_start_driving()
 		else:
@@ -57,13 +104,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	# Losing the window or leaving fullscreen must not leave the car running.
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _menu and not _fps_test.running and not get_tree().paused:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_loaded and not _fps_test.running and not get_tree().paused:
 		_show_menu()
 
 
-func make_car(at: Transform3D, driver: Driver, title: String, hue: float, watched := true) -> Car:
+func make_car(at: Transform3D, driver: Driver, title: String, hue: float, watched := true, data: CarData = CARS[0]) -> Car:
 	var car := Car.new()
-	car.data = PLAYER_CAR
+	car.data = data
 	car.driver = driver
 	car.title = title
 	car.paint_hue = hue
@@ -88,7 +135,7 @@ func set_car_count(count: int) -> void:
 	while cars.size() > count:
 		remove_car(cars.pop_back())
 	while cars.size() < count:
-		cars.append(make_car(arena.spawns[cars.size() % arena.spawns.size()], null, "CAR %d" % (cars.size() + 1), fmod(cars.size() * 0.17, 1.0)))
+		cars.append(make_car(arena.spawns[cars.size() % arena.spawns.size()], null, "CAR %d" % (cars.size() + 1), fmod(cars.size() * 0.17, 1.0), true, CARS[cars.size() % CARS.size()]))
 
 
 func show_blast(car: Car) -> void:

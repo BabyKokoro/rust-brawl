@@ -61,7 +61,7 @@ Isi yang disepakati: mode, map, jumlah mobil, difficulty, mobil, pengemudi, dan 
 
 ### 3.2 Loading screen [Disepakati]
 
-Susunan dari atas ke bawah: gambar map utuh beserta nama map, bar kemajuan, lalu satu tips singkat.
+Gambar memenuhi satu layar. Di atasnya ada judul, satu tips singkat, dan bar kemajuan di tepi bawah. Ada dua gambar: tiga mobil yang bertarung saat game dibuka, dan map dari udara beserta namanya saat map disiapkan.
 
 - Bar mengikuti proses yang sebenarnya, bukan animasi palsu.
 - Tips berganti setiap 5 detik dan tidak mengulang tips yang baru saja tampil.
@@ -89,9 +89,11 @@ Armor memotong kerusakan yang masuk. Contoh: serangan 20 terhadap IRONHORN menja
 
 | Mobil | Kemampuan | Efek | Cara menghindar |
 |---|---|---|---|
-| EMBER | **Bullet Storm** | Meriam atap menembak 12 kali per detik selama 3 detik, 1 kerusakan per peluru, paling banyak 36 | Berlindung di balik dinding |
-| IRONHORN | **Stampede** | Melaju lurus selama 1,5 detik, 35 kerusakan dan lawan terpental. Kerusakan dari depan berkurang setengah | Berbelok ke samping |
-| STINGER | **Shock Sting** | Sambaran sejauh 25 m, 12 kerusakan. Turbo dan senjata lawan mati selama 2,5 detik | Menjaga jarak saat ekornya menyala |
+| EMBER | **Bullet Storm** | Meriam atap menembak 12 kali per detik selama 3 detik, 1 kerusakan per peluru, paling banyak 36. **Efek:** pusaran selongsong melukai mobil lain dalam 6 m (6 kerusakan per detik) dan menahan setengah kerusakan peluru yang datang | Menjauh lebih dari 6 m dan berlindung di balik dinding |
+| IRONHORN | **Stampede** | Melaju lurus selama 1,5 detik, 35 kerusakan dan lawan terpental. Kerusakan dari depan berkurang setengah. **Efek:** tabrakannya mengirim gelombang sejauh 8 m yang melempar mobil lain di sekitarnya, 8 kerusakan | Berbelok ke samping dan tidak berkumpul |
+| STINGER | **Venom Sting** | Semburan racun sejauh 25 m, 4 kerusakan. Turbo dan senjata lawan yang terkena langsung mati selama 2,5 detik. **Efek:** awan racun selebar 5 m selama 4 detik. Setiap mobil di dalamnya keracunan: 3 kerusakan per detik, sampai 4 detik setelah keluar | Menjaga jarak saat ekornya menyala, dan segera keluar dari awan |
+
+Setiap kemampuan khusus wajib memiliki efek pada mobil di sekitarnya. [Disepakati] Rincian efek Bullet Storm dan angka-angkanya: [Usulan]
 
 Cara kerja meteran kemampuan:
 
@@ -359,7 +361,7 @@ Target: suara terasa nyata dan bertenaga, sedangkan visualnya tetap stylized.
 | Musik | Lobby, match, 30 detik terakhir yang lebih tegang, menang, kalah |
 | Mobil | Mesin berbeda tiap mobil dan mengikuti kecepatan, turbo, drift, rem, tabrakan ringan dan keras, mobil terbakar |
 | Senjata | Tembakan setiap senjata, peluru mengenai logam, peringatan rudal, ledakan, panas berlebih |
-| Kemampuan | Tanda peringatan dan suara khas Bullet Storm, Stampede, dan Shock Sting |
+| Kemampuan | Tanda peringatan dan suara khas Bullet Storm, Stampede, dan Venom Sting |
 | Item | Bunyi berbeda untuk setiap jenis item, item muncul, slot penuh |
 | Lingkungan | Laut, angin, logam berderit, burung camar |
 | Antarmuka | Pilih, kembali, mulai match, pop-up |

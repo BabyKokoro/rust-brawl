@@ -8,6 +8,7 @@ const LOOK_AHEAD := 11.0
 var path: PackedVector3Array
 var pilot := Pilot.new()
 var fire: bool = false
+var use_ability: bool = false
 var _index: int = 0
 
 
@@ -26,3 +27,4 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 		_index = (_index + 1) % path.size()
 	pilot.drive_to(car, input, path[_index], delta)
 	input.fire = fire
+	input.ability = use_ability

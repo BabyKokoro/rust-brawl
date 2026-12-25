@@ -15,6 +15,13 @@ extends Resource
 @export_range(0.0, 1.0) var falloff_min: float = 1.0
 @export var spread_degrees: float = 0.7
 
+@export_group("Look and sound")
+## A name from data/combat_sounds.json.
+@export var sound: String = "shot"
+@export var shot_color: Color = Color(1.0, 0.70, 0.18)
+@export var tracer_width: float = 0.05
+@export var flash_size: float = 1.0
+
 @export_group("Heat in seconds")
 @export var heat_limit: float = 4.0
 @export var cooldown: float = 2.0

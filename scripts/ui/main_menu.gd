@@ -1,19 +1,25 @@
 class_name MainMenu
 extends CanvasLayer
-## Start and pause menu for the test build.
+## Start and pause menu for the test build. The chosen car turns in the middle of the screen.
 
 signal drive_pressed
 signal test_pressed
+signal car_picked(data: CarData)
+
+enum Page { CAR, CONTROLS, REPORT }
+
+const MARGIN := 44.0
 
 const CONTROLS := [
 	["W A S D or arrows", "Drive"],
-	["Mouse", "Aim, up to 30 degrees to each side"],
+	["Mouse", "Aim, 30 degrees to each side"],
 	["Left click", "Fire"],
-	["J", "Fire straight ahead without a mouse"],
+	["F", "Special move, when its meter is full"],
+	["J", "Fire straight ahead"],
 	["Shift", "Turbo"],
-	["Space", "Drift (refills turbo twice as fast)"],
+	["Space", "Drift (refills turbo faster)"],
 	["C", "Look back"],
-	["Hold R", "Get unstuck (when almost stopped)"],
+	["Hold R", "Get unstuck (almost stopped)"],
 	["P", "Menu"],
 ]
 
@@ -21,45 +27,75 @@ var _level_buttons: Dictionary = {}
 var _drive: Button
 var _report_box: VBoxContainer
 var _info_box: VBoxContainer
+var _cars: Array[CarData]
+var _car_card: CarCard
+var _controls: Button
 
 
-func _init() -> void:
+func _init(cars: Array[CarData]) -> void:
+	_cars = cars
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _ready() -> void:
-	var shade := ColorRect.new()
-	shade.color = Color(0.03, 0.024, 0.11, 0.42)
+	var shade := TextureRect.new()
+	shade.texture = _side_shade()
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 36)
-	center.add_child(row)
-	row.add_child(_make_left())
-	row.add_child(_make_right())
+	_add_side(_make_left(), Control.PRESET_LEFT_WIDE, Control.GROW_DIRECTION_END)
+	_add_side(_make_right(), Control.PRESET_RIGHT_WIDE, Control.GROW_DIRECTION_BEGIN)
+	_show_page(Page.CAR)
+
+
+## A column over the full height that keeps its content in the middle.
+func _add_side(content: Control, preset: Control.LayoutPreset, direction: Control.GrowDirection) -> void:
+	var side := VBoxContainer.new()
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(side)
+	side.add_child(content)
+	side.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, int(MARGIN))
+	side.grow_horizontal = direction
+
+
+## Dark on both sides and open in the middle, where the car stands.
+func _side_shade() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.03, 0.024, 0.11, 0.86))
+	gradient.set_color(1, Color(0.03, 0.024, 0.11, 0.70))
+	gradient.add_point(0.38, Color(0.03, 0.024, 0.11, 0.12))
+	gradient.add_point(0.62, Color(0.03, 0.024, 0.11, 0.12))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 256
+	texture.height = 1
+	return texture
 
 
 func _make_left() -> Control:
 	var column := VBoxContainer.new()
-	column.custom_minimum_size.x = 440
+	column.custom_minimum_size.x = 372
 	column.add_theme_constant_override(&"separation", 14)
 	var title := HBoxContainer.new()
 	title.add_theme_constant_override(&"separation", 16)
-	title.add_child(UiStyle.label("RUST", 70))
-	title.add_child(UiStyle.label("BRAWL", 70, UiStyle.CYAN))
+	title.add_child(UiStyle.label("RUST", 60))
+	title.add_child(UiStyle.label("BRAWL", 60, UiStyle.CYAN))
 	column.add_child(title)
 	var version: String = ProjectSettings.get_setting("application/config/version")
-	column.add_child(UiStyle.label("Version %s: target practice" % version, 22, UiStyle.MUTED, false))
+	column.add_child(UiStyle.label("Version %s: three cars" % version, 22, UiStyle.MUTED, false))
 	_drive = UiStyle.button("DRIVE", 44, true)
 	_drive.pressed.connect(drive_pressed.emit)
 	column.add_child(_drive)
 	var test := UiStyle.button("FPS TEST (70 seconds)", 26)
 	test.pressed.connect(test_pressed.emit)
 	column.add_child(test)
+	_controls = UiStyle.button("CONTROLS", 26)
+	_controls.pressed.connect(func() -> void: _show_page(Page.CONTROLS if _car_card.visible else Page.CAR))
+	column.add_child(_controls)
 	column.add_child(UiStyle.label("Graphics", 22, UiStyle.MUTED, false))
 	var levels := HBoxContainer.new()
 	levels.add_theme_constant_override(&"separation", 8)
@@ -75,26 +111,34 @@ func _make_left() -> Control:
 
 
 func _make_right() -> Control:
-	var panel := UiStyle.panel(28)
-	panel.custom_minimum_size = Vector2(540, 0)
+	var panel := UiStyle.panel(22)
 	var stack := VBoxContainer.new()
 	panel.add_child(stack)
+	_car_card = CarCard.new(_cars)
+	_car_card.picked.connect(car_picked.emit)
+	stack.add_child(_car_card)
 	_info_box = VBoxContainer.new()
 	_info_box.add_theme_constant_override(&"separation", 12)
 	stack.add_child(_info_box)
 	_info_box.add_child(UiStyle.label("CONTROLS", 30))
 	for line: Array in CONTROLS:
 		var row := HBoxContainer.new()
-		var key := UiStyle.label(line[0], 22, UiStyle.YELLOW)
-		key.custom_minimum_size.x = 205
+		var key := UiStyle.label(line[0], 19, UiStyle.YELLOW)
+		key.custom_minimum_size.x = 168
 		row.add_child(key)
-		row.add_child(UiStyle.label(line[1], 22, Color.WHITE, false))
+		row.add_child(UiStyle.label(line[1], 19, Color.WHITE, false))
 		_info_box.add_child(row)
 	_report_box = VBoxContainer.new()
 	_report_box.add_theme_constant_override(&"separation", 6)
-	_report_box.visible = false
 	stack.add_child(_report_box)
 	return panel
+
+
+func _show_page(page: Page) -> void:
+	_car_card.visible = page == Page.CAR
+	_info_box.visible = page == Page.CONTROLS
+	_report_box.visible = page == Page.REPORT
+	_controls.text = "CONTROLS" if page == Page.CAR else "CARS"
 
 
 func show_menu() -> void:
@@ -104,8 +148,7 @@ func show_menu() -> void:
 
 func hide_menu() -> void:
 	visible = false
-	_report_box.visible = false
-	_info_box.visible = true
+	_show_page(Page.CAR)
 
 
 func show_report(report: String, pauses: String) -> void:
@@ -121,18 +164,17 @@ func show_report(report: String, pauses: String) -> void:
 		ProjectSettings.get_setting("application/config/version"), size.x, size.y, RenderingServer.get_video_adapter_name()]
 	var note := UiStyle.label(details, 17, UiStyle.MUTED, false)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.x = 480
+	note.custom_minimum_size.x = 420
 	_report_box.add_child(note)
 	_report_box.add_child(UiStyle.label("Take a screenshot of this result.", 22, UiStyle.YELLOW))
-	_info_box.visible = false
-	_report_box.visible = true
+	_show_page(Page.REPORT)
 
 
 func _report_row(cells: PackedStringArray, color: Color) -> Control:
 	var row := HBoxContainer.new()
 	for cell in cells:
-		var text := UiStyle.label(cell, 22, color, color == Color.WHITE)
-		text.custom_minimum_size.x = 120
+		var text := UiStyle.label(cell, 20, color, color == Color.WHITE)
+		text.custom_minimum_size.x = 104
 		row.add_child(text)
 	return row
 

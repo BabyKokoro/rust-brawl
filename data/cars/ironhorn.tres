@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="CarData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/car_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/ironhorn_body.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/ironhorn_wheel.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/ironhorn_body.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/ironhorn_wheel.png" id="5"]
+[ext_resource type="Resource" path="res://data/weapons/scattergun.tres" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/ironhorn_gun.glb" id="7"]
+[ext_resource type="Texture2D" path="res://assets/textures/ironhorn_gun.png" id="8"]
+
+[resource]
+script = ExtResource("1")
+id = "ironhorn"
+display_name = "IRONHORN"
+class_id = "bulwark"
+weapon = ExtResource("6")
+ability_id = "stampede"
+body_scene = ExtResource("2")
+wheel_scene = ExtResource("3")
+body_texture = ExtResource("4")
+wheel_texture = ExtResource("5")
+gun_scene = ExtResource("7")
+gun_texture = ExtResource("8")
+max_hp = 120
+armor = 0.15
+ram_multiplier = 1.4
+top_speed = 90.0
+turbo_speed = 115.0
+handling = 2
+mass = 2200.0
+acceleration = 10.5
+turbo_acceleration = 19.0
+turn_rate = 1.6
+wheel_radius = 0.7
+wheel_base_half = 1.36
+track_half = 1.06
+collision_size = Vector3(2.2, 1.2, 4.6)
+hit_size = Vector3(2.7, 2.4, 5.2)
+gun_pivot = Vector3(0, 2.42, -0.5)
+gun_muzzle = Vector3(0.12, 0.2, -1.05)

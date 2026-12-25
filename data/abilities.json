@@ -1,0 +1,22 @@
+{
+  "charge_per_second": 0.04,
+  "charge_per_damage_dealt": 0.006,
+  "charge_per_damage_taken": 0.004,
+  "warning": 0.4,
+  "bullet_storm": {
+    "title": "BULLET STORM", "effect": "36 damage. The spinning brass cuts cars nearby and stops half of the bullets fired at you.",
+    "duration": 3.0, "fire_rate": 12.0, "damage": 1.0,
+    "whirl_radius": 6.0, "whirl_per_second": 6.0, "bullet_guard": 0.5
+  },
+  "stampede": {
+    "title": "STAMPEDE", "effect": "35 damage and a shock wave that throws every car around the crash.",
+    "duration": 1.5, "speed_kmh": 150.0, "acceleration": 70.0, "damage": 35.0,
+    "push": 19.0, "side_push": 9.0, "lift": 8.0, "spin": 3.0, "speed_after_hit": 0.55, "steering": 0.12, "front_damage": 0.5,
+    "wave_radius": 8.0, "wave_damage": 8.0, "wave_push": 11.0, "wave_lift": 5.5
+  },
+  "venom_sting": {
+    "title": "VENOM STING", "effect": "Turbo and weapon off for 2.5 s. Leaves a cloud that poisons every car inside.",
+    "duration": 0.45, "range": 25.0, "damage": 4.0, "aim_width": 9.0, "disable": 2.5,
+    "poison_per_second": 3.0, "poison_time": 4.0, "cloud_radius": 5.0, "cloud_time": 4.0
+  }
+}

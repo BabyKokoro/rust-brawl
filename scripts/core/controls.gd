@@ -11,6 +11,7 @@ const KEYS := {
 	&"turbo": [KEY_SHIFT],
 	&"look_back": [KEY_C],
 	&"unstick": [KEY_R],
+	&"ability": [KEY_F],
 	&"fire_auto": [KEY_J],
 	&"pause": [KEY_P, KEY_ESCAPE],
 }

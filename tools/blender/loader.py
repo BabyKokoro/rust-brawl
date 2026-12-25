@@ -113,6 +113,7 @@ def sengat():
     for s in(1,-1):
         for i in range(3): cyl((-1.52+i*.16,s*.24,1.08),(-1.52+i*.16,s*.40,1.26),.045,BONE,n=14)
     # ekor kalajengking
+    global TAIL_PARTS; _tail=set(bpy.data.objects)
     P=[(-1.50,1.20),(-1.88,1.50),(-2.02,1.92),(-1.88,2.32),(-1.52,2.60),(-1.06,2.68)]
     for i,(x,z) in enumerate(P):
         r=.235-.022*i
@@ -121,6 +122,7 @@ def sengat():
         if i<5: tube([(x,0,z),(x2,0,z2)],r*.50,DARK)
     cyl((-.92,0,2.67),(-.62,0,2.62),.13,METAL,.10); lathe([(0,.17),(.05,.19),(.10,.17)],(-.80,0,2.65),(1,0,-.16),el,28,0,CAR,0)
     curve([(-.62,0,2.62),(-.36,0,2.56),(-.16,0,2.40),(-.08,0,2.20)],[.11,.085,.05,.005],el,ol=0)
+    TAIL_PARTS=set(bpy.data.objects)-_tail
     mgun(.98,0,.86,.72)
     RIM=keep; return pack(b,'SENGAT')
 
