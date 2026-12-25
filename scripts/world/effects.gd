@@ -3,9 +3,9 @@ extends MultiMeshInstance3D
 ## A fixed pool of sparks, flames, smoke and rings. The oldest one is reused when the pool is full.
 ## See shaders/effects.gdshader for their movement.
 
-enum Kind { SPARK, FIRE, SMOKE, FLASH, RING, SCORCH }
+enum Kind { SPARK, FIRE, SMOKE, FLASH, RING, SCORCH, HOOP }
 
-const CAPACITY := 360
+const CAPACITY := 520
 
 var _next: int = 0
 var _now: float = 0.0
@@ -102,3 +102,15 @@ func explosion(at: Vector3) -> void:
 		add(Kind.FIRE, at + push * 0.7 + Vector3.UP * 0.6, push * randf_range(3.0, 9.0) + Vector3.UP * 2.0, randf_range(0.5, 0.95), Vector2(0.9, randf_range(1.6, 2.4)), Color.WHITE, 1.0, 2.6)
 	for i in 26:
 		add(Kind.SPARK, at + Vector3.UP * 0.8, _scatter(15.0) + Vector3.UP * 9.0, randf_range(0.6, 1.3), Vector2(0.07, 0.02), Color(1.0, 0.6, 0.16), 8.0, 0.6, 1.0)
+
+
+## A crooked line of light between two points.
+func lightning(from: Vector3, to: Vector3, color: Color, width: float, life: float, bend: float) -> void:
+	var count := clampi(int(from.distance_to(to) / 1.5), 3, 14)
+	var last := from
+	for i in count:
+		var part := float(i + 1) / count
+		var next := from.lerp(to, part) + _scatter(bend) * sin(part * PI)
+		var step := next - last
+		add(Kind.SPARK, (last + next) * 0.5, step.normalized() * 0.05, life, Vector2(width, width), color, step.length() * 0.66 / width)
+		last = next

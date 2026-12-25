@@ -10,6 +10,7 @@ var brake: bool = false  ## Stop and stay, without going into reverse.
 var turbo: bool = false
 var unstick: bool = false  ## Held to free a stuck car.
 var fire: bool = false
+var ability: bool = false
 var aim_point := Vector3.ZERO  ## Where the driver wants to shoot, in the world.
 var aiming: bool = false  ## Without this the gun points straight ahead.
 
@@ -22,4 +23,5 @@ func clear() -> void:
 	turbo = false
 	unstick = false
 	fire = false
+	ability = false
 	aiming = false

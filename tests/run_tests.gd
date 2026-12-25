@@ -40,6 +40,7 @@ func _run() -> void:
 	await _test_car_shadow()
 	await _test_wreck()
 	await _test_loose_props()
+	await _test_abilities()
 	await _test_traffic()
 	print("\n%d passed, %d failed" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
@@ -144,6 +145,7 @@ class Script_ extends Driver:
 	var turbo := false
 	var unstick := false
 	var fire := false
+	var ability := false
 	var aim := Vector3.INF
 
 	func drive(_car: Car, input: DriverInput, _delta: float) -> void:
@@ -154,6 +156,7 @@ class Script_ extends Driver:
 		input.turbo = turbo
 		input.unstick = unstick
 		input.fire = fire
+		input.ability = ability
 		input.aiming = aim != Vector3.INF
 		input.aim_point = aim
 
@@ -167,9 +170,9 @@ func _build_world() -> void:
 	await get_tree().physics_frame
 
 
-func _make_car(at: Transform3D, driver: Driver) -> Car:
+func _make_car(at: Transform3D, driver: Driver, id := "ember") -> Car:
 	var car := Car.new()
-	car.data = load(EMBER)
+	car.data = load("res://data/cars/%s.tres" % id)
 	car.driver = driver
 	_world.add_child(car)
 	car.place(at)
@@ -625,6 +628,83 @@ func _test_loose_props() -> void:
 	car.free()
 	_arena._loose.erase(group)
 	group.free()
+
+
+func _test_abilities() -> void:
+	for id: String in ["ironhorn", "stinger"]:
+		var data: CarData = load("res://data/cars/%s.tres" % id)
+		_check("%s data is valid" % id, data.validate().is_empty() and data.weapon.validate().is_empty(), ", ".join(data.validate() + data.weapon.validate()))
+
+	# EMBER: 36 damage in three seconds, without heat.
+	var driver := Script_.new()
+	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(6300.0, 0.2, 0.0)), driver)
+	var target := _make_car(Transform3D(Basis.IDENTITY, Vector3(6300.0, 0.2, -20.0)), Script_.new())
+	driver.aim = Vector3(6300.0, 1.0, -20.0)
+	await _wait(0.5)
+	driver.ability = true
+	await _wait(0.2)
+	_check("an ability needs a full meter", car.ability.state == Ability.State.CHARGING)
+	driver.ability = false
+	car.ability.charge = 1.0
+	await _wait(0.1)
+	driver.ability = true
+	await _wait(0.3)
+	_check("an ability warns before it starts", car.ability.state == Ability.State.WARNING and target.health.hp == 100.0)
+	await _wait(3.4)
+	var dealt := 100.0 - target.health.hp
+	_check("Bullet Storm deals at most 36 damage", dealt > 31.0 and dealt <= 36.5 and car.gun.heat == 0.0, "%.0f damage" % dealt)
+	_check("the meter starts again after the ability", car.ability.state == Ability.State.CHARGING and car.ability.charge < 0.4, "%.2f" % car.ability.charge)
+	car.free()
+	target.free()
+
+	# IRONHORN: 35 damage, a car thrown away and half damage from the front.
+	driver = Script_.new()
+	driver.throttle = 1.0
+	car = _make_car(Transform3D(Basis.IDENTITY, Vector3(6400.0, 0.2, 0.0)), driver, "ironhorn")
+	target = _make_car(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(6400.0, 0.2, -30.0)), Script_.new())
+	await _wait(0.3)
+	car.ability.charge = 1.0
+	driver.ability = true
+	await _wait(0.6)
+	var own_hp := car.health.hp
+	car.health.take(20.0, target)
+	_check("Stampede halves damage from the front", absf(own_hp - car.health.hp - 8.5) < 0.1, "%.1f damage" % (own_hp - car.health.hp))
+	var highest := 0.0
+	for i in 100:
+		await get_tree().physics_frame
+		highest = maxf(highest, target.global_position.y)
+	await _wait(0.5)
+	_check("Stampede deals 35 damage", absf(target.health.hp - 65.0) < 0.5, "%.0f HP left" % target.health.hp)
+	_check("Stampede throws the other car", highest > 1.0 and target.global_position.distance_to(Vector3(6400.0, 0.0, -30.0)) > 12.0, "%.1f m high, %.0f m away" % [highest, target.global_position.distance_to(Vector3(6400.0, 0.0, -30.0))])
+	_check("IRONHORN stays on its wheels", car.global_transform.basis.y.y > 0.9)
+	car.free()
+	target.free()
+
+	# STINGER: 12 damage, turbo and weapons off for 2.5 seconds, only within 25 metres.
+	driver = Script_.new()
+	car = _make_car(Transform3D(Basis.IDENTITY, Vector3(6500.0, 0.2, 0.0)), driver, "stinger")
+	var enemy := Script_.new()
+	enemy.fire = true
+	target = _make_car(Transform3D(Basis(Vector3.UP, 0.4), Vector3(6500.0, 0.2, -18.0)), enemy)
+	driver.aim = Vector3(6500.0, 1.0, -18.0)
+	await _wait(0.5)
+	car.ability.charge = 1.0
+	driver.ability = true
+	await _wait(0.6)
+	_check("Shock Sting deals 12 damage and switches weapons off", is_equal_approx(target.health.hp, 88.0) and target.shocked > 2.0 and not target.gun.firing, "%.0f HP, %.1f s" % [target.health.hp, target.shocked])
+	await _wait(2.6)
+	_check("weapons work again after 2.5 seconds", target.shocked == 0.0 and target.gun.firing)
+	target.place(Transform3D(Basis.IDENTITY, Vector3(6500.0, 0.2, -32.0)))
+	target.health.reset()
+	driver.aim = Vector3(6500.0, 1.0, -32.0)
+	driver.ability = false
+	car.ability.charge = 1.0
+	await _wait(0.3)
+	driver.ability = true
+	await _wait(0.8)
+	_check("Shock Sting does not reach beyond 25 metres", target.health.hp == 100.0)
+	car.free()
+	target.free()
 
 
 func _test_traffic() -> void:

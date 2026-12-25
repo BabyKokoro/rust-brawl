@@ -8,7 +8,6 @@ signal overheated
 
 ## Walls, loose props and the hit areas of cars.
 const HIT_LAYERS := 13
-const BARREL := Vector3(0.106, 0.30, -1.62)
 const BUMPER_HEIGHT := 0.9
 ## The crosshair limit is measured at 25 m. Closer things need a slightly wider turn.
 const CLOSE_EXTRA := 6.0
@@ -51,11 +50,20 @@ func update(delta: float) -> void:
 		_turn_towards(car.input.aim_point - from, delta)
 	elif car.input.fire or shows_aim:
 		_turn_towards(_point_ahead() - from, delta)
-	var direction := car.global_transform.basis * (Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3.FORWARD)
+	var aim := direction()
 	if shows_aim:
-		var ahead := cast(car, from, direction, data.max_range)
+		var ahead := cast(car, from, aim, data.max_range)
 		on_target = not ahead.is_empty() and ahead.collider is Car
-	_update_trigger(delta, car.input.fire, from, direction)
+	_update_trigger(delta, car.input.fire, from, aim)
+
+
+func direction() -> Vector3:
+	return car.global_transform.basis * (Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Vector3.FORWARD)
+
+
+## One extra shot outside the normal rhythm and heat, used by Bullet Storm.
+func shoot_once(damage: float) -> void:
+	_shoot(pivot(), direction(), damage)
 
 
 ## Straight ahead at the height of a bumper, for firing without a mouse.
@@ -85,16 +93,17 @@ func _update_trigger(delta: float, wanted: bool, from: Vector3, direction: Vecto
 	heat += delta / data.heat_limit
 	if _wait <= 0.0:
 		_wait += 1.0 / data.fire_rate
-		_shoot(from, direction)
+		_shoot(from, direction, 0.0)
 	if heat >= 1.0:
 		heat = 1.0
 		cooling = true
 		overheated.emit()
 
 
-func _shoot(from: Vector3, direction: Vector3) -> void:
+## Damage 0 means the normal damage of the weapon.
+func _shoot(from: Vector3, direction: Vector3, damage: float) -> void:
 	_left_barrel = not _left_barrel
-	var barrel := BARREL * Vector3(-1.0 if _left_barrel else 1.0, 1.0, 1.0)
+	var barrel := car.data.gun_muzzle * Vector3(-1.0 if _left_barrel else 1.0, 1.0, 1.0)
 	var muzzle := car.global_transform * (car.data.gun_pivot + Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * barrel)
 	var side := direction.cross(Vector3.UP).normalized()
 	var spread := deg_to_rad(data.spread_degrees)
@@ -102,14 +111,14 @@ func _shoot(from: Vector3, direction: Vector3) -> void:
 		var aim := direction.rotated(Vector3.UP, randf_range(-spread, spread)).rotated(side, randf_range(-spread, spread) * 0.6)
 		var hit := cast(car, from, aim, data.max_range)
 		if not hit.is_empty():
-			_strike(hit, from, aim)
+			_strike(hit, from, aim, damage)
 		fired.emit(muzzle, hit.position if not hit.is_empty() else from + aim * data.max_range, hit)
 
 
-func _strike(hit: Dictionary, from: Vector3, direction: Vector3) -> void:
+func _strike(hit: Dictionary, from: Vector3, direction: Vector3, damage: float) -> void:
 	var target: Object = hit.collider
 	if target is Car:
-		(target as Car).health.take(data.damage_at(from.distance_to(hit.position)), car)
+		car.deal_damage(target as Car, damage if damage > 0.0 else data.damage_at(from.distance_to(hit.position)))
 	elif target is RigidBody3D:
 		var body := target as RigidBody3D
 		body.apply_impulse(direction * 60.0 + Vector3.UP * 14.0, hit.position - body.global_position)

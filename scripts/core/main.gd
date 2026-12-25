@@ -61,9 +61,9 @@ func _notification(what: int) -> void:
 		_show_menu()
 
 
-func make_car(at: Transform3D, driver: Driver, title: String, hue: float, watched := true) -> Car:
+func make_car(at: Transform3D, driver: Driver, title: String, hue: float, watched := true, data: CarData = PLAYER_CAR) -> Car:
 	var car := Car.new()
-	car.data = PLAYER_CAR
+	car.data = data
 	car.driver = driver
 	car.title = title
 	car.paint_hue = hue

@@ -223,8 +223,28 @@ def combat():
     finish("hit_marker.wav", mix((pitch(kenney("impactGlass_light", 0), 1.35), 1, 0)), .4)
 
 
+def abilities():
+    gen = np.random.default_rng(120)
+    n = int(.42 * R)
+    t = np.arange(n) / R
+    sweep = np.sin(2 * np.pi * np.cumsum(120 + 900 * (t / t[-1]) ** 2) / R) * (t / t[-1]) ** 1.5
+    finish("ability_warning.wav", sweep + .25 * noise(gen, .42, 900, 4000) * (t / t[-1]) ** 2, .5)
+    n = int(1.5 * R)
+    t = np.arange(n) / R
+    growl = sum(np.sign(np.sin(2 * np.pi * np.cumsum(f * (1 + .5 * np.minimum(t * 2, 1))) / R)) for f in (41, 62.5, 83)) / 3
+    shape = np.minimum(1, t / .08) * np.minimum(1, (t[-1] - t) / .35)
+    finish("stampede.wav", soften(growl, 700) * shape + .5 * soften(noise(gen, 1.5, 60, 900), 900) * shape, .8, 2.0)
+    finish("stampede_hit.wav", yard_echo(mix((boom(.7, 150, 34, 7), 1, 0), (soften(pitch(load("car_crash_qubodup.wav"), .6), 2400), .8, 0), (soften(scrap(2, .9), 2000), .25, .1)), .2, .5), .95, 2.2)
+    n = int(.75 * R)
+    t = np.arange(n) / R
+    gate = np.repeat(gen.uniform(0, 1, n // 300 + 1) > .38, 300)[:n]
+    buzz = np.sign(np.sin(2 * np.pi * 118 * t)) * .5 + .8 * noise(gen, .75, 1200, 7000) * gate
+    finish("shock.wav", yard_echo(mix((fade(buzz, 5.5), 1, 0), (boom(.3, 260, 50, 14), .8, 0)), .14, .3), .8, 1.8)
+
+
 engine()
 skid()
 turbo()
 impacts()
 combat()
+abilities()

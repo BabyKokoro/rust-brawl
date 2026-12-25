@@ -100,6 +100,7 @@ def stinger():
     for s in(-.045,.045): c_(p,(-1.62,s*1.6-.12*0,1.10),(-1.62,s*1.6,1.24),.02,REDD,n=8,ol=0)
     b_(p,(-.42,0,1.02),(.40,.40,.10),BLK,ol=0); b_(p,(.35,0,1.115),(.34,.10,.018),PU,(0,.12,0),.004,0); b_(p,(.92,0,.965),(.52,.12,.016),PU,(0,.24,0),.004,0)
     for x_ in(.48,.84,1.2): b_(p,(x_,0,1.0-.18*(x_-.35)),(.010,.60-.18*x_,.10),BLK,(0,.2,0),0,0) if False else None
+    _tail=set(bpy.data.objects)
     P=[(-1.50,1.20),(-1.88,1.50),(-2.02,1.92),(-1.88,2.32),(-1.52,2.60),(-1.06,2.68)]
     for i in range(5):                                # kabel dan cincin ekor
         (x0,z0_),(x1,z1_)=P[i],P[i+1]; m=Vector(((x0+x1)/2,0,(z0_+z1_)/2)); d=Vector((x1-x0,0,z1_-z0_)).normalized(); o=Vector((-d.z,0,d.x)); r=.20-.02*i
@@ -108,6 +109,7 @@ def stinger():
             q=Vector((x0,0,z0_)); c_(p,q+o*r*.72+Vector((0,s*r*.72,0)),q+o*r*.80+Vector((0,s*r*.72,0)),.018,METAL,n=8,ol=0); b_(p,q+Vector((0,s*r*.97,0)),(.16,.008,.05),EL if i%2 else BLK,(0,-math.atan2(d.z,d.x),0),0,0)
     curve([Vector((x,0,z))+Vector((x+1.35,0,z-1.95)).normalized()*(.24-.02*i) for i,(x,z) in enumerate(P)],[.022]*6,REDD,n=8,ol=.004)
     for i in range(3): lathe([(-.012,.125-.012*i),(-.012,.15-.012*i),(.012,.15-.012*i),(.012,.125-.012*i)],(-.86+i*.09,0,2.66-i*.014),(1,0,-.16),METAL,24,0,p,.006,True)
+    TAIL_PARTS.update(set(bpy.data.objects)-_tail)
     for o in list(bpy.data.objects):
         if o not in b0 and o.parent is CAR: o.parent=p
     return p

@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="CarData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/car_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/stinger_body.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/stinger_wheel.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/stinger_body.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/stinger_wheel.png" id="5"]
+[ext_resource type="Resource" path="res://data/weapons/pulse_blaster.tres" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/stinger_gun.glb" id="7"]
+[ext_resource type="Texture2D" path="res://assets/textures/stinger_gun.png" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/stinger_front_wheel.glb" id="9"]
+[ext_resource type="Texture2D" path="res://assets/textures/stinger_front_wheel.png" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/stinger_tail.glb" id="11"]
+[ext_resource type="Texture2D" path="res://assets/textures/stinger_tail.png" id="12"]
+
+[resource]
+script = ExtResource("1")
+id = "stinger"
+display_name = "STINGER"
+class_id = "striker"
+weapon = ExtResource("6")
+ability_id = "shock_sting"
+body_scene = ExtResource("2")
+wheel_scene = ExtResource("3")
+body_texture = ExtResource("4")
+wheel_texture = ExtResource("5")
+gun_scene = ExtResource("7")
+gun_texture = ExtResource("8")
+max_hp = 75
+armor = 0.0
+ram_multiplier = 0.7
+top_speed = 130.0
+turbo_speed = 170.0
+handling = 5
+mass = 1000.0
+acceleration = 15.5
+turbo_acceleration = 28.0
+turn_rate = 2.2
+wheel_radius = 0.6
+wheel_base_half = 1.28
+track_half = 1.0
+front_wheel_radius = 0.46
+front_track_half = 0.94
+collision_size = Vector3(1.6, 0.7, 3.8)
+hit_size = Vector3(2.3, 1.6, 4.3)
+gun_pivot = Vector3(0, 0.86, -0.98)
+gun_muzzle = Vector3(0.08, 0.14, -0.75)
+front_wheel_scene = ExtResource("9")
+front_wheel_texture = ExtResource("10")
+tail_scene = ExtResource("11")
+tail_texture = ExtResource("12")
+tail_pivot = Vector3(0, 1.05, 1.35)

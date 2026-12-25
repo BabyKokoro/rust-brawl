@@ -11,6 +11,8 @@ extends Resource
 @export_range(0.0, 0.5) var armor: float = 0.0
 @export var ram_multiplier: float = 1.0
 @export var weapon: WeaponData
+@export var ability_id: String = ""
+@export var ability_charge_multiplier: float = 1.0
 
 @export_group("Speed in km/h")
 @export var top_speed: float = 110.0
@@ -59,6 +61,30 @@ extends Resource
 @export var gun_pivot: Vector3 = Vector3(0.0, 1.6, 0.0)
 @export var gun_scene: PackedScene
 @export var gun_texture: Texture2D
+## Where bullets leave the gun, seen from its pivot. X is used for both sides.
+@export var gun_muzzle: Vector3 = Vector3(0.106, 0.30, -1.62)
+
+@export_group("Different front wheels")
+@export var front_wheel_scene: PackedScene
+@export var front_wheel_texture: Texture2D
+@export var front_wheel_radius: float = 0.0
+@export var front_track_half: float = 0.0
+
+@export_group("Tail")
+@export var tail_scene: PackedScene
+@export var tail_texture: Texture2D
+@export var tail_pivot: Vector3 = Vector3.ZERO
+
+
+func wheel_radius_at(index: int) -> float:
+	return front_wheel_radius if index < 2 and front_wheel_radius > 0.0 else wheel_radius
+
+
+## The middle of a wheel. 0 and 1 are in front, 0 and 2 are on the left.
+func wheel_place(index: int) -> Vector3:
+	var side := -1.0 if index % 2 == 0 else 1.0
+	var track := front_track_half if index < 2 and front_track_half > 0.0 else track_half
+	return Vector3(side * track, wheel_radius_at(index), -wheel_base_half if index < 2 else wheel_base_half)
 
 
 ## Returns a list of problems. An empty list means the data is valid.

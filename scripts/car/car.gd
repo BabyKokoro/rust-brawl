@@ -23,6 +23,8 @@ var turbo := Turbo.new()
 var recovery: Recovery
 var health: CarHealth
 var gun: Gun
+var ability: Ability
+var shocked: float = 0.0  ## Seconds without turbo and weapons.
 var hit_area := Area3D.new()  ## What bullets can hit. It covers the wheels and the roof too.
 var title: String = ""
 var paint_hue: float = 0.0  ## Turns the paint into another color, 0 to 1.
@@ -47,6 +49,9 @@ func _ready() -> void:
 	add_to_group(&"cars")
 	recovery = Recovery.new(self)
 	health = CarHealth.new(data)
+	health.car = self
+	ability = Ability.create(data.ability_id, self)
+	health.damaged.connect(func(amount: float, _attacker: Car) -> void: _charge_from(amount))
 	gun = Gun.new(self, data.weapon)
 	health.destroyed.connect(_on_destroyed)
 	_kicker = PropKicker.new(self)
@@ -132,15 +137,33 @@ func _physics_process(delta: float) -> void:
 		return
 	if driver:
 		driver.drive(self, input, delta)
+	shocked = maxf(shocked - delta, 0.0)
+	if shocked > 0.0:
+		input.fire = false
+		input.turbo = false
+	if ability:
+		ability.update(delta)
+		if ability.is_active() and ability is Stampede:
+			input.steer *= ability.rules["steering"]
+			input.drift = false
 	_apply_suspension()
 	drifting = input.drift and grounded_wheels > 1 and absf(speed_kmh()) > 12.0
 	turbo.update(data, input.turbo and input.throttle > 0.0 and not input.drift and not input.brake, drifting and absf(input.steer) > 0.2, delta)
 	if grounded_wheels > 0:
-		_apply_engine(delta)
+		if ability is Stampede and ability.is_active():
+			(ability as Stampede).drive(delta)
+		else:
+			_apply_engine(delta)
 		_apply_grip(delta)
 		_apply_steering(delta)
 	else:
 		_apply_air_control(delta)
+	if ability is Stampede and ability.is_active():
+		# Heavy and low: the charging car does not climb over what it hits.
+		angular_velocity.x *= 0.8
+		angular_velocity.z *= 0.8
+		if linear_velocity.y > 1.5:
+			linear_velocity.y = 1.5
 	recovery.update(delta)
 	gun.update(delta)
 	_kicker.update()
@@ -243,8 +266,23 @@ func _apply_air_control(delta: float) -> void:
 func revive(at: Transform3D) -> void:
 	health.reset(Rules.combat("spawn_protection"))
 	gun.reset()
+	shocked = 0.0
+	if ability:
+		ability.reset()
 	turbo.charge = 1.0
 	place(at)
+
+
+func _charge_from(amount: float) -> void:
+	if ability:
+		ability.on_damage_taken(amount)
+
+
+func deal_damage(victim: Car, amount: float) -> float:
+	var dealt := victim.health.take(amount, self)
+	if ability:
+		ability.on_damage_dealt(dealt)
+	return dealt
 
 
 func _on_destroyed(_attacker: Car) -> void:
@@ -262,10 +300,15 @@ func _detect_hits(delta: float) -> void:
 	change.y = 0.0
 	if change.length() > MIN_HIT_SPEED and _last_velocity != Vector3.ZERO and not _touched_surface.is_empty():
 		hit.emit(change.length(), _touched_surface)
+		if ability is Stampede and ability.is_active() and _touched_surface != "car" and change.length() > 8.0:
+			(ability as Stampede).hit_wall()
 
 
 ## The car that drives into the other one deals the damage. Head-on, both share it.
 func _ram(other: Car) -> void:
+	if ability is Stampede and ability.is_active():
+		(ability as Stampede).strike(other)
+		return
 	var direction := (other.global_position - global_position).normalized()
 	var closing := (_speed_before_crash - other._speed_before_crash).dot(direction)
 	if closing <= 0.0:
@@ -275,7 +318,7 @@ func _ram(other: Car) -> void:
 	if damage <= 0.0:
 		return
 	_ram_wait = Rules.combat("ram_repeat_delay")
-	rammed.emit(other, other.health.take(damage, self))
+	rammed.emit(other, deal_damage(other, damage))
 
 
 ## Runs for every car before any car moves on, so both sides still know their speed before the crash.

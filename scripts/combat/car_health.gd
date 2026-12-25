@@ -12,6 +12,8 @@ var alive: bool = true
 var protection: float = 0.0  ## Seconds without damage after a respawn.
 var since_attack: float = INF
 var immortal: bool = false
+var front_guard: float = 1.0  ## Share of the damage from the front that still counts.
+var car: Car
 
 
 func _init(data: CarData) -> void:
@@ -24,6 +26,7 @@ func reset(protected_for: float = 0.0) -> void:
 	hp = max_hp
 	alive = true
 	since_attack = INF
+	front_guard = 1.0
 	protection = protected_for
 
 
@@ -44,6 +47,8 @@ func recently_attacked() -> bool:
 func take(amount: float, attacker: Car) -> float:
 	if not alive or protection > 0.0 or amount <= 0.0:
 		return 0.0
+	if front_guard < 1.0 and car and attacker and _is_in_front(attacker):
+		amount *= front_guard
 	var dealt := minf(amount * (1.0 - armor), hp)
 	since_attack = 0.0
 	if not immortal:
@@ -54,6 +59,11 @@ func take(amount: float, attacker: Car) -> float:
 		alive = false
 		destroyed.emit(attacker)
 	return dealt
+
+
+func _is_in_front(attacker: Car) -> bool:
+	var offset := (attacker.global_position - car.global_position).normalized()
+	return offset.dot(-car.global_transform.basis.z) > 0.5
 
 
 ## Damage of a crash, before armor. Speed is how fast the cars close in on each other.
