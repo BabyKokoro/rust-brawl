@@ -22,7 +22,7 @@ name = sys.argv[1]
 arena = json.load(open(os.path.join(ROOT, "data", "maps", name + ".json")))
 kinds = json.load(open(os.path.join(ROOT, "data", "props.json")))
 half = arena["half_size"]
-props = [p for p in arena["props"] if "loose" not in kinds[p[0]]]
+props = [p for p in arena["props"] if "loose" not in kinds[p[0]]]  # lamps too: they can fall
 for i in range(int(half * 2 / BARRIER_SPACING)):
     along = -half + BARRIER_SPACING * (i + .5)
     for side in (-1, 1):

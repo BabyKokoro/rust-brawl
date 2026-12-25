@@ -188,7 +188,9 @@ Setiap jenis objek di `data/props.json` memiliki `surface` (bahan). `data/impact
 
 `lanes` berisi rute di antara kontainer yang dikemudikan tes otomatis untuk membuktikan mobil muat. Aturan tombol R ada di `data/recovery.json`.
 
-Objek yang memiliki `loose` di `data/props.json` dapat terpental: `mass` (kilogram), `round` (tabung atau kotak), dan `bounce`.
+Objek yang memiliki `loose` di `data/props.json` dapat terpental: `mass` (kilogram), `round` (tabung atau kotak), dan `bounce`. Objek tinggi seperti lampu jalan juga memiliki `topple_kmh` (kecepatan minimal untuk merobohkannya), `topple_blast` (kekuatan ledakan minimal, 0 sampai 1), dan `speed_kept` (bagian kecepatan mobil yang tersisa).
+
+Cara bot mengemudi diatur di `data/driving.json`: jarak pandang, kapan dianggap tersangkut, seberapa jauh mundur, dan jarak aman dari dinding.
 
 Berkas lain: `data/weapons/*.tres` (senjata), `data/combat.json` (tabrakan, respawn, ledakan), `data/practice.json` (mobil sasaran), `data/combat_sounds.json` (suara dan kerasnya).
 

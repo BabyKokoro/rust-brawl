@@ -100,6 +100,16 @@ static func glow() -> ShaderMaterial:
 	return _glow
 
 
+## For a mesh that is pressed flat on the ground as its own shadow.
+static func flat_shadow() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.03, 0.0, 0.09, 0.42)
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.cull_mode = BaseMaterial3D.CULL_BACK
+	return material
+
+
 static func blob_shadow(size: Vector2) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = blob_mesh(size)

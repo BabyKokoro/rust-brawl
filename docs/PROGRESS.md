@@ -1,10 +1,10 @@
 # PROGRESS: RUST BRAWL
 
-**Terakhir diperbarui:** 25 Desember 2026
+**Terakhir diperbarui:** 26 Desember 2026
 
 ## Status
 
-v0.2.2 siap dicoba pemilik. EMBER dapat menembak, terluka, menabrak, dan meledak. Tiga mobil sasaran tersedia untuk latihan. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
+v0.2.3 siap dicoba pemilik. EMBER dapat menembak, terluka, menabrak, dan meledak. Tiga mobil sasaran tersedia untuk latihan. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
 
 ## Selesai
 
@@ -88,8 +88,28 @@ Jeda: Low 1,0 detik dan High 13,3 detik. Sendatan saat ledakan berkurang jelas d
 
 - 67 tes otomatis lulus, termasuk kerusakan per detik, panas, batas 30 derajat, tidak adanya bantuan bidik, armor, tabrakan, respawn, kunci tombol R, dan objek yang terpental.
 - Dimainkan di Chrome dengan mouse dan tombol J. FPS TEST berjalan sampai selesai tanpa error.
-- FPS dan jeda High v0.2.2 **belum diuji** di laptop acuan.
 - Suara v0.2.0 sudah disetujui pemilik.
+
+### FPS di laptop acuan (diuji pemilik, v0.2.2, Chrome, 1309 x 644)
+
+| Grafis | Mobil | Rata-rata | Paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 60 | 49 |
+| Low | 8 menembak | 60 | 40 |
+| Medium | 4 | 60 | 56 |
+| Medium | 4 menembak | 60 | 46 |
+| Medium | 8 menembak | 60 | 37 |
+| High | 4 | 60 | 54 |
+| High | 4 menembak | 60 | 40 |
+
+Jeda: tidak ada. Semua tingkat grafis mencapai 60 FPS dan jeda High sudah hilang.
+
+## Hasil tes v0.2.3
+
+- 74 tes otomatis lulus.
+- 71 bot dimulai dengan moncong menempel di dinding, dan semuanya keluar menuju jalan dalam waktu paling lama 16 detik. Pada uji pembanding dengan 95 titik awal, pengemudi lama hanya berhasil dari 66 titik dalam 25 detik.
+- Lampu jalan: mobil pelan tertahan, mobil cepat merobohkannya dan hanya melambat dari 97 ke 89 km/jam.
+- FPS v0.2.3 **belum diuji** di laptop acuan.
 
 ## Diketahui belum sempurna
 
@@ -100,6 +120,6 @@ Jeda: Low 1,0 detik dan High 13,3 detik. Sendatan saat ledakan berkurang jelas d
 
 ## Menunggu pemilik
 
-- Pendapat tentang bidikan, rem, dan drift v0.2.2.
-- Hasil FPS TEST v0.2.2 di laptop acuan, terutama baris Pauses.
-- Pilihan tampilan kemampuan khusus.
+- Pendapat tentang bot dan lampu jalan v0.2.3.
+- Pilihan gaya Bullet Storm.
+- Pilihan loading screen.

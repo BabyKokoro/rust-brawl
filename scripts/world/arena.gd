@@ -10,15 +10,22 @@ const BACKDROP_HIGH := 40.0
 const BARRIER_SPACING := 2.4
 ## The sun stands low behind the arena, so contact shadows lean towards +Z.
 const SHADOW_LEAN := 0.35
+const SUN := Vector3(12.0, 26.0, -34.0)
+## Presses anything onto the ground along the sunlight.
+const SUN_FLATTEN := Transform3D(Vector3(1.0, 0.0, 0.0), Vector3(-12.0 / 26.0, 0.0, 34.0 / 26.0), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 0.025, 0.0))
+
+signal prop_toppled(at: Vector3, speed: float)
 
 var spawns: Array[Transform3D] = []
 var loop_path := PackedVector3Array()
 var half_size: float = 60.0
+var routes: RouteMap
 
 var _ground: ShaderMaterial
 var _backdrop: MeshInstance3D
 var _props: Dictionary = {}
 var _loose: Array[LooseProps] = []
+var _sun_shadows: Array[MultiMeshInstance3D] = []
 
 
 func load_map(file: String) -> void:
@@ -30,6 +37,7 @@ func load_map(file: String) -> void:
 		spawns.append(Transform3D(Basis(Vector3.UP, angle), Vector3(spawn[0], 0.4, spawn[1])))
 	for point: Array in map["loop_path"]:
 		loop_path.append(Vector3(point[0], 0.0, point[1]))
+	routes = RouteMap.new(map, _props)
 	var placed := {}
 	for prop: Array in map["props"]:
 		var kind: String = prop[0]
@@ -55,6 +63,8 @@ func _process(_delta: float) -> void:
 
 func _apply_graphics() -> void:
 	_ground.set_shader_parameter(&"shade", 1.0 if Graphics.shadows else 0.0)
+	for node in _sun_shadows:
+		node.visible = Graphics.shadows
 
 
 func _add_edge(placed: Dictionary) -> void:
@@ -72,17 +82,20 @@ func _add_props(kind: String, places: Array) -> void:
 	var scene: PackedScene = load("res://assets/models/%s.glb" % kind)
 	var texture: Texture2D = load("res://assets/textures/%s.png" % kind)
 	var bumps: Texture2D = load("res://assets/textures/%s_normal.png" % kind) if info["normal"] else null
-	var drawn: Array[MultiMesh] = [_add_multimesh(ModelTools.body_mesh(scene), ModelTools.painted(texture, bumps, info["outline"]), places)]
+	var body_mesh := ModelTools.body_mesh(scene)
+	var drawn: Array[MultiMesh] = [_add_multimesh(body_mesh, ModelTools.painted(texture, bumps, info["outline"]), places)]
 	var glow := ModelTools.glow_mesh(scene)
 	if glow:
 		drawn.append(_add_multimesh(glow, ModelTools.glow(), places))
 	if info.has("loose"):
-		_add_loose(info, places, drawn)
+		var group := _add_loose(info, places, drawn)
+		if info["loose"].has("topple_kmh"):
+			_add_lamp_parts(group, info, body_mesh, drawn[-1], places)
+		for i in places.size():
+			group.show_at(i, places[i])
 		return
 
 	_add_contact_shadows(info, places)
-	if info.has("light_pool"):
-		_add_light_pools(info["light_pool"], places)
 	var body := StaticBody3D.new()
 	body.set_meta(&"surface", info["surface"])
 	add_child(body)
@@ -100,7 +113,7 @@ func _add_props(kind: String, places: Array) -> void:
 
 
 ## Light props that cars can knock over.
-func _add_loose(info: Dictionary, places: Array, drawn: Array[MultiMesh]) -> void:
+func _add_loose(info: Dictionary, places: Array, drawn: Array[MultiMesh]) -> LooseProps:
 	var group := LooseProps.new(info, places)
 	for multi in drawn:
 		group.draw_with(multi)
@@ -110,8 +123,16 @@ func _add_loose(info: Dictionary, places: Array, drawn: Array[MultiMesh]) -> voi
 	group.draw_shadows_with(_add_multimesh(ModelTools.blob_mesh(Vector2.ONE), null, hidden))
 	add_child(group)
 	_loose.append(group)
-	for i in places.size():
-		group.show_at(i, places[i])
+	return group
+
+
+## Lamps can fall, so their light and their sun shadow are drawn apart from the ground picture.
+func _add_lamp_parts(group: LooseProps, info: Dictionary, mesh: Mesh, glow: MultiMesh, places: Array) -> void:
+	group.draw_lights_with(glow, _add_light_pools(info["light_pool"], places))
+	var shadow := _add_multimesh(mesh, ModelTools.flat_shadow(), places)
+	_sun_shadows.append(get_child(-1) as MultiMeshInstance3D)
+	group.draw_sun_shadows_with(shadow)
+	group.toppled.connect(prop_toppled.emit)
 
 
 func blast(at: Vector3, radius: float, push: float) -> void:
@@ -134,11 +155,11 @@ func _add_contact_shadows(info: Dictionary, places: Array) -> void:
 
 
 ## Warm light on the ground under each lamp. Painted, so it costs almost nothing.
-func _add_light_pools(pool: Array, places: Array) -> void:
+func _add_light_pools(pool: Array, places: Array) -> MultiMesh:
 	var spots := []
 	for at: Transform3D in places:
 		spots.append(at * Transform3D(Basis.IDENTITY, Vector3(pool[0], 0.03, pool[1])))
-	_add_multimesh(ModelTools.light_pool_mesh(pool[2]), null, spots)
+	return _add_multimesh(ModelTools.light_pool_mesh(pool[2]), null, spots)
 
 
 func _add_ramp_shape(body: StaticBody3D, at: Transform3D, size: Array) -> void:
@@ -225,7 +246,7 @@ func _add_light() -> void:
 	sun.light_color = Color(1.0, 0.72, 0.48)
 	sun.light_energy = 0.62
 	add_child(sun)
-	sun.look_at_from_position(Vector3(12.0, 26.0, -34.0), Vector3.ZERO)
+	sun.look_at_from_position(SUN, Vector3.ZERO)
 
 
 func _add_backdrop() -> void:

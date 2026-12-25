@@ -1,0 +1,104 @@
+class_name RouteMap
+extends RefCounted
+## Knows where the solid things of an arena stand and finds a way around them.
+## It holds nothing a player cannot see: walls and props, but no cars and no items.
+
+const CELL := 1.0
+const COMFORT_COST := 2.5
+
+var _grid := AStarGrid2D.new()
+var _half: float
+var _count: int
+
+
+func _init(map: Dictionary, kinds: Dictionary) -> void:
+	var rules := Rules.read("driving")
+	_half = map["half_size"]
+	_count = int(_half * 2.0 / CELL)
+	_grid.region = Rect2i(0, 0, _count, _count)
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_grid.update()
+	var margin: float = rules["route_margin"]
+	var comfort: float = rules["route_comfort"]
+	var edge := int((margin + 1.0) / CELL)
+	for i in _count:
+		for e in edge:
+			for cell: Vector2i in [Vector2i(i, e), Vector2i(i, _count - 1 - e), Vector2i(e, i), Vector2i(_count - 1 - e, i)]:
+				_grid.set_point_solid(cell)
+	for prop: Array in map["props"]:
+		var info: Dictionary = kinds[prop[0]]
+		if prop[2] > 0.1 or (info.has("loose") and not info["loose"].has("topple_kmh")):
+			continue
+		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(prop[4])), Vector3(prop[1], 0.0, prop[3]))
+		if info.has("ramp"):
+			var ramp: Array = info["ramp"]
+			_mark(at, Vector3(0.0, 0.0, ramp[0] * 0.5), Vector2(ramp[1], ramp[0]) * 0.5, margin, comfort)
+		for box: Array in info.get("box", []):
+			_mark(at, Vector3(box[0], 0.0, box[2]), Vector2(box[3], box[5]) * 0.5, margin, comfort)
+
+
+func _mark(at: Transform3D, center: Vector3, half: Vector2, margin: float, comfort: float) -> void:
+	var middle := at * center
+	var turn := at.basis.inverse()
+	var reach := half.length() + comfort
+	var low := _cell(middle - Vector3(reach, 0.0, reach))
+	var high := _cell(middle + Vector3(reach, 0.0, reach))
+	for x in range(low.x, high.x + 1):
+		for y in range(low.y, high.y + 1):
+			var cell := Vector2i(x, y)
+			var local := turn * (_place(cell) - middle)
+			var gap := Vector2(maxf(absf(local.x) - half.x, 0.0), maxf(absf(local.z) - half.y, 0.0)).length()
+			if gap < margin:
+				_grid.set_point_solid(cell)
+			elif gap < comfort:
+				_grid.set_point_weight_scale(cell, COMFORT_COST)
+
+
+func _cell(at: Vector3) -> Vector2i:
+	return Vector2i(clampi(floori((at.x + _half) / CELL), 0, _count - 1), clampi(floori((at.z + _half) / CELL), 0, _count - 1))
+
+
+func _place(cell: Vector2i) -> Vector3:
+	return Vector3((cell.x + 0.5) * CELL - _half, 0.0, (cell.y + 0.5) * CELL - _half)
+
+
+func covers(at: Vector3) -> bool:
+	return maxf(absf(at.x), absf(at.z)) < _half
+
+
+func is_free(at: Vector3) -> bool:
+	return not _grid.is_point_solid(_cell(at))
+
+
+## True when a car can drive in a straight line from one place to the other.
+func is_open(from: Vector3, to: Vector3) -> bool:
+	var steps := ceili(from.distance_to(to) / (CELL * 0.5))
+	for i in range(1, steps + 1):
+		if not is_free(from.lerp(to, float(i) / steps)):
+			return false
+	return true
+
+
+## The way around everything solid. Empty when there is none.
+func find(from: Vector3, to: Vector3) -> PackedVector3Array:
+	var result := PackedVector3Array()
+	for cell in _grid.get_id_path(_nearest_free(_cell(from)), _nearest_free(_cell(to))):
+		result.append(_place(cell))
+	return result
+
+
+func _nearest_free(cell: Vector2i) -> Vector2i:
+	for radius in 12:
+		var best := Vector2i(-1, -1)
+		for x in range(-radius, radius + 1):
+			for y in range(-radius, radius + 1):
+				var other := cell + Vector2i(x, y)
+				if maxi(absi(x), absi(y)) != radius or not _grid.is_in_boundsv(other) or _grid.is_point_solid(other):
+					continue
+				if best.x < 0 or cell.distance_squared_to(other) < cell.distance_squared_to(best):
+					best = other
+		if best.x >= 0:
+			return best
+	return cell
