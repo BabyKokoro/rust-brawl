@@ -1,6 +1,7 @@
 class_name ShockSting
 extends Ability
-## STINGER: lightning from the tail along the gun's aim. It switches off turbo and weapons.
+## STINGER: venom from the tail along the gun's aim. It switches off turbo and weapons,
+## and the poison keeps eating HP for a while.
 
 signal struck(from: Vector3, to: Vector3, victim: Car)
 
@@ -14,13 +15,14 @@ func _begin() -> void:
 	if victim:
 		victim.health.take(rules["damage"], car)
 		victim.shocked = rules["disable"]
+		victim.poison.start(rules["poison_per_second"], rules["poison_time"], car)
 		struck.emit(from, victim.global_position + Vector3.UP, victim)
 		return
 	var hit := Gun.cast(car, from, direction, rules["range"])
 	struck.emit(from, hit.position if not hit.is_empty() else from + direction * rules["range"], null)
 
 
-## Lightning is wide, but it still has to be aimed.
+## The spray is wide, but it still has to be aimed.
 func _find_victim(from: Vector3, direction: Vector3) -> Car:
 	var best: Car = null
 	var best_angle := deg_to_rad(rules["aim_width"])

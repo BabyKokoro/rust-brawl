@@ -10,6 +10,7 @@
   "ramp": {"ramp": [9.0, 6.0, 2.4], "outline": true, "normal": false, "surface": "metal"},
   "pallet": {"box": [], "outline": false, "normal": false, "surface": "wood"},
   "bollard": {"box": [[0, 0.4, 0, 0.8, 0.8, 0.8]], "outline": true, "normal": false, "surface": "metal"},
-  "lamp": {"box": [[0, 3.5, 0, 0.5, 7.0, 0.5]], "outline": true, "normal": false, "surface": "metal", "light_pool": [1.55, 0, 5.5]},
+  "lamp": {"box": [[0, 3.5, 0, 0.5, 7.0, 0.5]], "outline": true, "normal": false, "surface": "metal", "light_pool": [1.55, 0, 5.5],
+    "loose": {"mass": 90, "round": false, "bounce": 0.1, "topple_kmh": 25, "topple_blast": 0.45, "speed_kept": 0.88}},
   "crane": {"box": [[-7, 9.2, -5.5, 1.7, 18.4, 2.4], [-7, 9.2, 5.5, 1.7, 18.4, 2.4], [7, 9.2, -5.5, 1.7, 18.4, 2.4], [7, 9.2, 5.5, 1.7, 18.4, 2.4]], "outline": true, "normal": false, "surface": "metal"}
 }

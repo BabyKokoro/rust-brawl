@@ -26,6 +26,7 @@ var health: CarHealth
 var gun: Gun
 var ability: Ability
 var shocked: float = 0.0  ## Seconds without turbo and weapons.
+var poison := Poison.new(self)
 var hit_area := Area3D.new()  ## What bullets can hit. It covers the wheels and the roof too.
 var title: String = ""
 var paint_hue: float = 0.0  ## Turns the paint into another color, 0 to 1.
@@ -130,6 +131,7 @@ func speed_kmh() -> float:
 func _physics_process(delta: float) -> void:
 	input.clear()
 	health.update(delta)
+	poison.update(delta)
 	_detect_hits(delta)
 	if not health.alive:
 		_last_velocity = linear_velocity
@@ -268,6 +270,7 @@ func revive(at: Transform3D) -> void:
 	health.reset(Rules.combat("spawn_protection"))
 	gun.reset()
 	shocked = 0.0
+	poison.clear()
 	if ability:
 		ability.reset()
 	linear_damp = 0.0
@@ -288,6 +291,7 @@ func deal_damage(victim: Car, amount: float) -> float:
 
 
 func _on_destroyed(_attacker: Car) -> void:
+	poison.clear()
 	linear_damp = WRECK_DAMP
 	linear_velocity = linear_velocity * 0.5 + Vector3.UP * Rules.combat("wreck_jump")
 	angular_velocity = Vector3(randf_range(-2.5, 2.5), randf_range(-1.5, 1.5), randf_range(-3.0, 3.0))

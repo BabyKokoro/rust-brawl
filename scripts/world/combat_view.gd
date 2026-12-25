@@ -20,6 +20,7 @@ func _init(world: Arena, view: ChaseCamera, own_car: Car) -> void:
 
 func _ready() -> void:
 	add_child(effects)
+	arena.prop_toppled.connect(_on_toppled)
 	add_child(audio)
 
 
@@ -49,6 +50,14 @@ func explode(car: Car) -> void:
 	audio.play("explosion", at)
 	arena.blast(at, Rules.combat("blast_radius"), Rules.combat("blast_push"))
 	camera.shake(1.0 - at.distance_to(camera.global_position) / 55.0)
+
+
+## The broken cable of a street lamp.
+func _on_toppled(at: Vector3, speed: float) -> void:
+	effects.crash(at + Vector3.UP * 0.5, 0.45)
+	effects.crash(at + Vector3.UP * 6.2, 0.3)
+	if at.distance_to(player.global_position) < 12.0:
+		camera.shake(clampf(speed / 40.0, 0.2, 0.6))
 
 
 func _on_fired(from: Vector3, to: Vector3, hit: Dictionary, car: Car) -> void:

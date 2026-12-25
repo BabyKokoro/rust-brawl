@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## A fixed pool of sparks, flames, smoke and rings. The oldest one is reused when the pool is full.
 ## See shaders/effects.gdshader for their movement.
 
-enum Kind { SPARK, FIRE, SMOKE, FLASH, RING, SCORCH, HOOP }
+enum Kind { SPARK, FIRE, SMOKE, FLASH, RING, SCORCH, HOOP, CASE }
 
 const CAPACITY := 520
 
