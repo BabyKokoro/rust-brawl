@@ -106,6 +106,16 @@ def tex_material(name, img_path, normal=None):
     n = nt.nodes.new("ShaderNodeTexImage"); n.image = bpy.data.images.load(img_path); nt.links.new(n.outputs[0], b.inputs["Base Color"])
     return m
 
+def even_out(c):
+    """The quick bake leaves dark bars across the large curved walls of the tank. This lifts them to the tone beside them."""
+    import cv2
+    low, high = c.min(axis=2), c.max(axis=2)
+    wall = (high > .15) & ((high - low < .10) | ((c[:, :, 0] > .25) & (c[:, :, 1] < .16)))
+    tone = cv2.GaussianBlur(high.astype(np.float32), (0, 0), 2)
+    beside = np.maximum(*(cv2.morphologyEx(cv2.GaussianBlur(tone, (0, 0), 6), cv2.MORPH_CLOSE, np.ones(k, np.uint8)) for k in ((110, 1), (1, 110))))
+    lift = np.where(wall & (beside > 1.22 * tone), beside / np.maximum(tone, .02), 1).clip(1, 2.4)
+    return c * cv2.GaussianBlur(lift.astype(np.float32), (0, 0), 1.2)[:, :, None]
+
 def export_asset(parts, name, size, source=None, ao=.62, margin=.0015):
     ob = parts[False]; tdir = f"{ROOT}/assets/textures"; mdir = f"{ROOT}/assets/models"; os.makedirs(tdir, exist_ok=True); os.makedirs(mdir, exist_ok=True)
     unwrap(ob, margin); kw = dict(cage_extrusion=.14, max_ray_distance=.45) if source else {}
@@ -117,6 +127,7 @@ def export_asset(parts, name, size, source=None, ao=.62, margin=.0015):
         letters = np.clip(1.4 - np.abs(srgb(c) - np.array([.953, .925, .863])).max(axis=2, keepdims=True) * 5, 0, 1)
         a = a * (1 - letters) + .72 * letters
     c = srgb(c) * (1 - ao + ao * np.clip(a, 0, 1) ** .9)
+    if name == "tank": c = even_out(c)
     Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype(np.uint8)).save(f"{tdir}/{name}.png")
     if source:
         n = bake(ob, "NORMAL", size, source, **kw); Image.fromarray((np.clip(n, 0, 1) * 255 + .5).astype(np.uint8)).save(f"{tdir}/{name}_normal.png")
@@ -207,6 +218,8 @@ def bake_car(name, part):
         for ob in parts.values(): ob.data.transform(move)
     export_asset(parts, f"{name}_{part}", SIZE)
 
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docks.py")).read())
+
 before = set(bpy.data.objects)
 CAR_PART = ASSET.split("_", 1)
 if CAR_PART[0] in ("ember", "ironhorn", "stinger"):
@@ -232,5 +245,5 @@ else:
     else:
         {"barrier": lambda: barrier2(0, 0, 0), "barrel": lambda: barrel2(0, 0, paint("br", "cf2f4e", "ff9fb4", rust=.6)), "tyre": lambda: tyres(0, 0, 1), "crate": lambda: crate(0, 0, 0, 0, 1.2),
          "ramp": lambda: ramp2(0, 0, -math.pi / 2, 9, 6, 2.4), "lamp": lambda: lamp(0, 0, 0, 7.5), "pallet": lambda: pallet(0, 0, 0),
-         "bollard": bollard, "crane": gantry_crane}[ASSET]()
+         "bollard": bollard, "crane": gantry_crane, **DOCKS}[ASSET]()
         export_asset(flatten(meshes(None, before), ASSET), ASSET, SIZE)

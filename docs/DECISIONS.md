@@ -26,3 +26,10 @@
 | 22 | 2026-12-26 | Shock Sting menjadi Venom Sting dengan awan racun | Pilihan pemilik |
 | 23 | 2026-12-26 | Selongsong Bullet Storm adalah model 3D yang digerakkan kartu grafis | Pemilik ingin tampilan lebih realistis, dan cara ini ringan |
 | 24 | 2026-12-26 | Loading screen adalah halaman web di luar Godot | Gambar sudah tampil sebelum game selesai diunduh |
+| 25 | 2026-12-26 | Sunset Docks memakai sketsa B, Broken Canal | Pilihan pemilik. Kanal membelah map, dan mobil dapat jatuh atau didorong ke air |
+| 26 | 2026-12-26 | Item memakai gaya Glow Pad, tepat di tengah alasnya | Pilihan pemilik |
+| 27 | 2026-12-26 | Musik menu memakai contoh nomor 2, Rust | Pilihan pemilik. Lagunya dibuat sendiri oleh `tools/audio/make_music.py` |
+| 28 | 2026-12-26 | Mobil keempat (class Marksman) maju ke v0.5.0 | Permintaan pemilik. Konsepnya dibahas dulu |
+| 29 | 2026-12-26 | Arena uji menjadi map Training dan tetap ada di game | Permintaan pemilik, tempat mencoba semua mobil |
+| 30 | 2026-12-26 | Nama cache web diawali `rust-brawl-`, dan game hanya menghapus cache miliknya | Semua aplikasi pemilik di GitHub Pages berbagi satu alamat. Versi lama dapat menghapus file offline aplikasi Godot lain |
+| 31 | 2026-12-26 | Repair Kit terakhir yang diambil langsung diganti di titik lain | Satu-satunya cara agar map selalu memiliki minimal 1 Repair Kit |

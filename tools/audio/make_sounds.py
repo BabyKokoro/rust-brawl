@@ -276,6 +276,47 @@ def weapons():
     finish("whirlwind.wav", mix((level(wind, .2), 1, 0), (soften(level(brass, .1), 4200) * shape, .45, 0)), .7, 1.3)
 
 
+
+def items():
+    """Pick-ups, missiles, mines and the sea. All of them stay below the range that hurts in headphones."""
+    gen = np.random.default_rng(410)
+
+    def tone(f, seconds, speed, overtone=.3):
+        t = np.arange(int(seconds * R)) / R
+        return (np.sin(2 * np.pi * f * t) + overtone * np.sin(4 * np.pi * f * t)) * np.exp(-t * speed) * np.minimum(1, t / .004)
+
+    def whoosh(seconds, high, low, attack):
+        """Rushing air whose colour falls from high to low."""
+        t = np.arange(int(seconds * R)) / R
+        part = np.clip(t / seconds, 0, 1)
+        bright, dark = noise(gen, seconds, high * .35, high), noise(gen, seconds, 60, low)
+        size = min(len(t), len(bright), len(dark))
+        return ((bright[:size] * (1 - part[:size]) ** 2 + dark[:size]) * np.minimum(1, t[:size] / attack) * (1 - part[:size]) ** 1.2)
+
+    finish("pickup.wav", mix((tone(262, .30, 13), .8, 0), (tone(392, .42, 10), 1, .075), (pitch(kenney("impactMetal_light", 2), .8), .25, 0)), .55, 1.2)
+    ratchet = np.zeros(int(.42 * R))
+    for at in (.0, .055, .11, .165):
+        click = soften(fade(noise(gen, .05, 500, 2400), 85), 2600)
+        ratchet[int(at * R):int(at * R) + len(click)] += click
+    finish("repair.wav", mix((ratchet, .8, 0), (tone(294, .5, 8), .7, .20), (tone(440, .6, 7), .8, .28)), .6, 1.2)
+    finish("slot_switch.wav", mix((soften(fade(noise(gen, .06, 400, 2200), 75), 2200), 1, 0), (tone(196, .10, 38), .6, 0)), .4, 1.2)
+    finish("slot_empty.wav", mix((tone(110, .12, 30), 1, 0), (soften(fade(noise(gen, .05, 300, 1200), 80), 1200), .5, 0)), .4, 1.2)
+    finish("lock_tick.wav", tone(523, .07, 45, .15), .3, 1.1)
+    finish("lock_on.wav", mix((tone(523, .11, 22, .2), 1, 0), (tone(698, .22, 14, .2), 1, .09)), .42, 1.1)
+    finish("missile_alarm.wav", mix((tone(440, .12, 14, .35), 1, 0), (tone(349, .14, 14, .35), 1, .12)), .45, 1.2)
+    finish("missile.wav", yard_echo(mix((whoosh(.95, 3200, 520, .02), 1, 0), (boom(.3, 190, 60, 13), .9, 0)), .12, .3), .75, 1.8)
+    finish("rocket.wav", yard_echo(mix((whoosh(1.3, 2400, 340, .015), 1, 0), (boom(.6, 150, 36, 7), 1.2, 0)), .18, .45), .9, 2.1)
+    finish("missile_hit.wav", yard_echo(mix((boom(.6, 170, 42, 8), 1, 0), (fade(noise(gen, .5, 120, 2200), 9), .8, 0), (soften(scrap(4, .7), 2200), .25, .03)), .15, .35), .88, 2.0)
+    finish("mine_drop.wav", mix((pitch(kenney("impactMetal_heavy", 1), .7), 1, 0), (boom(.2, 140, 60, 20), .6, 0)), .55, 1.3)
+    finish("mine_armed.wav", mix((tone(392, .08, 30, .3), 1, 0), (tone(523, .12, 24, .3), 1, .11)), .4, 1.1)
+    drops = np.zeros(int(1.5 * R))
+    for start in gen.uniform(.12, 1.2, 60):
+        drop = tone(gen.uniform(320, 900), .05, 70, 0) * gen.uniform(.1, .5)
+        at = int(start * R)
+        drops[at:at + len(drop)] += drop[:len(drops) - at]
+    finish("splash.wav", yard_echo(mix((boom(.8, 110, 30, 6), 1, 0), (whoosh(1.5, 2600, 700, .05), 1, 0), (drops, .35, 0)), .15, .5), .9, 1.6)
+
+
 engine()
 skid()
 turbo()
@@ -283,3 +324,4 @@ impacts()
 combat()
 abilities()
 weapons()
+items()

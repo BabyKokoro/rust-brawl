@@ -2,6 +2,24 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.4.0: Sunset Docks
+
+Baru:
+
+- Map **Sunset Docks**, 240 x 240 m: dua dermaga dengan kanal di tengah, Crane Deck, Container Alley, Warehouse, Fuel Depot, dan Jump Yard. Kanal diseberangi lewat dua jembatan, Crane Deck, atau lompatan.
+- Mobil dapat jatuh atau didorong ke air: 15 HP hilang, lalu mobil kembali ke dermaga.
+- Lima item di atas alas bercahaya: Homing Missile, Mine, Repair Kit, Turbo Cell, dan Heavy Rocket.
+- Dua slot senjata. Klik kanan atau **K** untuk menembak, **Q** atau roda mouse untuk pindah slot, **E** untuk menukar.
+- Homing Missile mengunci lawan di dekat bidikan. Mobil yang dikejar mendapat peringatan, dan belokan tajam pada waktu yang tepat melepaskannya.
+- Drum merah meledak saat ditembak atau ditabrak kencang, dan menyulut drum di dekatnya.
+- Musik di menu.
+- Pilihan map di menu: SUNSET DOCKS atau TRAINING. Loading screen mengikuti map yang dipilih.
+
+Diperbaiki:
+
+- Bayangan, bekas ledakan, dan awan racun kini berada di lantai yang benar saat mobil berada di tempat tinggi.
+- Game hanya menghapus file offline miliknya sendiri di browser. Sebelumnya, file offline game Godot lain di alamat yang sama dapat ikut terhapus.
+
 ## v0.3.1: Real exhausts
 
 Baru:

@@ -3,33 +3,32 @@ extends Node3D
 ## Builds an arena from data/maps/*.json. Props of the same kind are drawn together.
 
 const PROPS_FILE := "res://data/props.json"
-const WALL_HEIGHT := 14.0
-const BACKDROP_RADIUS := 420.0
-const BACKDROP_LOW := -5.0
-const BACKDROP_HIGH := 40.0
 const BARRIER_SPACING := 2.4
 ## The sun stands low behind the arena, so contact shadows lean towards +Z.
+## Static props are drawn in groups of this size, so the part behind the camera costs nothing.
+const DRAW_AREA := 120.0
 const SHADOW_LEAN := 0.35
-const SUN := Vector3(12.0, 26.0, -34.0)
 ## Presses anything onto the ground along the sunlight.
 const SUN_FLATTEN := Transform3D(Vector3(1.0, 0.0, 0.0), Vector3(-12.0 / 26.0, 0.0, 34.0 / 26.0), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 0.025, 0.0))
 
 signal prop_toppled(at: Vector3, speed: float)
+signal prop_exploded(at: Vector3, radius: float)
 
 var spawns: Array[Transform3D] = []
 var loop_path := PackedVector3Array()
 var half_size: float = 60.0
 var routes: RouteMap
+var map: Dictionary = {}
+var water: DeepWater  ## Only on maps with open edges.
 
-var _ground: ShaderMaterial
-var _backdrop: MeshInstance3D
+var _ground: Ground
 var _props: Dictionary = {}
 var _loose: Array[LooseProps] = []
 var _sun_shadows: Array[MultiMeshInstance3D] = []
 
 
 func load_map(file: String) -> void:
-	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	map = JSON.parse_string(FileAccess.get_file_as_string(file))
 	_props = JSON.parse_string(FileAccess.get_file_as_string(PROPS_FILE))
 	half_size = map["half_size"]
 	for spawn: Array in map["spawns"]:
@@ -38,6 +37,7 @@ func load_map(file: String) -> void:
 	for point: Array in map["loop_path"]:
 		loop_path.append(Vector3(point[0], 0.0, point[1]))
 	routes = RouteMap.new(map, _props)
+	Recovery.use_map(routes if has_open_edges() else null, fall_rule("depth", Recovery.LOWEST))
 	var placed := {}
 	for prop: Array in map["props"]:
 		var kind: String = prop[0]
@@ -45,24 +45,35 @@ func load_map(file: String) -> void:
 		if not placed.has(kind):
 			placed[kind] = []
 		placed[kind].append(at)
-	_add_edge(placed)
+	if not has_open_edges():
+		_add_edge(placed)
 	for kind: String in placed:
 		_add_props(kind, placed[kind])
-	_add_ground(load("res://assets/textures/%s_shadow.png" % map["id"]))
-	_add_light()
-	_add_backdrop()
+	_ground = Ground.new(map, RouteMap.rects(map, "grounds"), has_open_edges())
+	add_child(_ground)
+	add_child(Scenery.new(sea_level()))
+	if has_open_edges():
+		water = DeepWater.new(self)
+		add_child(water)
 	Graphics.changed.connect(_apply_graphics)
 	_apply_graphics()
 
 
-func _process(_delta: float) -> void:
-	var camera := get_viewport().get_camera_3d()
-	if camera:
-		_backdrop.global_position = Vector3(camera.global_position.x, 0.0, camera.global_position.z)
+## Cars can fall off such a map.
+func has_open_edges() -> bool:
+	return map.has("fall")
+
+
+func sea_level() -> float:
+	return map.get("sea_level", -5.0)
+
+
+func fall_rule(key: String, otherwise: float) -> float:
+	return map.get("fall", {}).get(key, otherwise)
 
 
 func _apply_graphics() -> void:
-	_ground.set_shader_parameter(&"shade", 1.0 if Graphics.shadows else 0.0)
+	_ground.show_shadows(Graphics.shadows)
 	for node in _sun_shadows:
 		node.visible = Graphics.shadows
 
@@ -83,19 +94,36 @@ func _add_props(kind: String, places: Array) -> void:
 	var texture: Texture2D = load("res://assets/textures/%s.png" % kind)
 	var bumps: Texture2D = load("res://assets/textures/%s_normal.png" % kind) if info["normal"] else null
 	var body_mesh := ModelTools.body_mesh(scene)
-	var drawn: Array[MultiMesh] = [_add_multimesh(body_mesh, ModelTools.painted(texture, bumps, info["outline"]), places)]
 	var glow := ModelTools.glow_mesh(scene)
+	var paint := ModelTools.painted(texture, bumps, info["outline"])
+	if not info.has("loose"):
+		for group: Array in _by_area(places):
+			_add_multimesh(body_mesh, paint, group)
+			if glow:
+				_add_multimesh(glow, ModelTools.glow(), group)
+		_add_solid(info, places)
+		return
+	var drawn: Array[MultiMesh] = [_add_multimesh(body_mesh, paint, places)]
 	if glow:
 		drawn.append(_add_multimesh(glow, ModelTools.glow(), places))
-	if info.has("loose"):
-		var group := _add_loose(info, places, drawn)
-		if info["loose"].has("topple_kmh"):
-			_add_lamp_parts(group, info, body_mesh, drawn[-1], places)
-		for i in places.size():
-			group.show_at(i, places[i])
-		return
+	var loose := _add_loose(info, places, drawn)
+	if info["loose"].has("topple_kmh"):
+		_add_lamp_parts(loose, info, body_mesh, drawn[-1], places)
+	for i in places.size():
+		loose.show_at(i, places[i])
 
-	_add_contact_shadows(info, places)
+
+func _by_area(places: Array) -> Array:
+	var areas := {}
+	for at: Transform3D in places:
+		(areas.get_or_add(Vector2i(floori(at.origin.x / DRAW_AREA), floori(at.origin.z / DRAW_AREA)), []) as Array).append(at)
+	return areas.values()
+
+
+## What cars and bullets bump into.
+func _add_solid(info: Dictionary, places: Array) -> void:
+	if not info.get("flat", false):
+		_add_contact_shadows(info, places)
 	var body := StaticBody3D.new()
 	body.set_meta(&"surface", info["surface"])
 	add_child(body)
@@ -103,13 +131,22 @@ func _add_props(kind: String, places: Array) -> void:
 		if info.has("ramp"):
 			_add_ramp_shape(body, at, info["ramp"])
 			continue
-		for box: Array in info["box"]:
+		if info.has("round"):
+			var tube := CylinderShape3D.new()
+			tube.radius = info["round"][0]
+			tube.height = info["round"][1]
+			_add_shape(body, tube, at.translated_local(Vector3.UP * tube.height * 0.5))
+		for box: Array in info.get("box", []) + info.get("floor", []):
 			var shape := BoxShape3D.new()
 			shape.size = Vector3(box[3], box[4], box[5])
-			var node := CollisionShape3D.new()
-			node.shape = shape
-			node.transform = at * Transform3D(Basis.IDENTITY, Vector3(box[0], box[1], box[2]))
-			body.add_child(node)
+			_add_shape(body, shape, at.translated_local(Vector3(box[0], box[1], box[2])))
+
+
+func _add_shape(body: StaticBody3D, shape: Shape3D, at: Transform3D) -> void:
+	var node := CollisionShape3D.new()
+	node.shape = shape
+	node.transform = at
+	body.add_child(node)
 
 
 ## Light props that cars can knock over.
@@ -121,6 +158,7 @@ func _add_loose(info: Dictionary, places: Array, drawn: Array[MultiMesh]) -> Loo
 	hidden.resize(places.size())
 	hidden.fill(Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), Vector3.ZERO))
 	group.draw_shadows_with(_add_multimesh(ModelTools.blob_mesh(Vector2.ONE), null, hidden))
+	group.exploded.connect(_on_exploded)
 	add_child(group)
 	_loose.append(group)
 	return group
@@ -135,14 +173,23 @@ func _add_lamp_parts(group: LooseProps, info: Dictionary, mesh: Mesh, glow: Mult
 	group.toppled.connect(prop_toppled.emit)
 
 
-func blast(at: Vector3, radius: float, push: float) -> void:
+## The attacker gets the credit for every fuel drum that goes off because of this.
+func blast(at: Vector3, radius: float, push: float, attacker: Car = null) -> void:
 	for group in _loose:
-		group.blast(at, radius, push)
+		group.blast(at, radius, push, attacker)
+
+
+func _on_exploded(at: Vector3, rules: Dictionary, attacker: Car) -> void:
+	Blast.hurt(get_tree(), at, rules["radius"], rules["damage"], attacker)
+	prop_exploded.emit(at, rules["radius"])
+	blast(at, rules["radius"], rules["push"], attacker)
 
 
 func _add_contact_shadows(info: Dictionary, places: Array) -> void:
 	var shadows := []
 	for box: Array in info.get("box", []):
+		if box[1] - box[4] * 0.5 > 1.0:
+			continue
 		for at: Transform3D in places:
 			if at.origin.y > 0.1:
 				continue
@@ -173,10 +220,7 @@ func _add_ramp_shape(body: StaticBody3D, at: Transform3D, size: Array) -> void:
 		Vector3(-half, 0.0, length), Vector3(half, 0.0, length),
 		Vector3(-half, height, length), Vector3(half, height, length),
 	])
-	var node := CollisionShape3D.new()
-	node.shape = shape
-	node.transform = at
-	body.add_child(node)
+	_add_shape(body, shape, at)
 
 
 func _add_multimesh(mesh: Mesh, material: Material, places: Array) -> MultiMesh:
@@ -195,97 +239,3 @@ func _add_multimesh(mesh: Mesh, material: Material, places: Array) -> MultiMesh:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	return multi
-
-
-## The shadows are painted by tools/maps/bake_shadows.py.
-func _add_ground(shadow: Texture2D) -> void:
-	_ground = ShaderMaterial.new()
-	var material := _ground
-	material.set_shader_parameter(&"shadow", shadow)
-	material.set_shader_parameter(&"half_size", half_size)
-	material.shader = preload("res://shaders/ground.gdshader")
-	material.set_shader_parameter(&"paint", load("res://assets/textures/ground.png"))
-	material.set_shader_parameter(&"wetness", load("res://assets/textures/ground_roughness.png"))
-	var plane := PlaneMesh.new()
-	plane.size = Vector2.ONE * half_size * 2.0
-	plane.material = material
-	var node := MeshInstance3D.new()
-	node.mesh = plane
-	add_child(node)
-
-	var sea_plane := PlaneMesh.new()
-	sea_plane.size = Vector2.ONE * BACKDROP_RADIUS * 2.0
-	sea_plane.material = ShaderMaterial.new()
-	(sea_plane.material as ShaderMaterial).shader = preload("res://shaders/sea.gdshader")
-	var sea := MeshInstance3D.new()
-	sea.mesh = sea_plane
-	sea.position.y = -5.0
-	add_child(sea)
-
-	var body := StaticBody3D.new()
-	add_child(body)
-	body.set_meta(&"surface", "concrete")
-	_add_box(body, Vector3(0.0, -1.0, 0.0), Vector3(half_size * 2.0, 2.0, half_size * 2.0))
-	for side: float in [-1.0, 1.0]:
-		var wall := side * (half_size + 0.6)
-		_add_box(body, Vector3(wall, WALL_HEIGHT * 0.5, 0.0), Vector3(1.0, WALL_HEIGHT, half_size * 2.2))
-		_add_box(body, Vector3(0.0, WALL_HEIGHT * 0.5, wall), Vector3(half_size * 2.2, WALL_HEIGHT, 1.0))
-
-
-func _add_box(body: StaticBody3D, center: Vector3, size: Vector3) -> void:
-	var shape := BoxShape3D.new()
-	shape.size = size
-	var node := CollisionShape3D.new()
-	node.shape = shape
-	node.position = center
-	body.add_child(node)
-
-
-func _add_light() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(1.0, 0.72, 0.48)
-	sun.light_energy = 0.62
-	add_child(sun)
-	sun.look_at_from_position(SUN, Vector3.ZERO)
-
-
-func _add_backdrop() -> void:
-	var texture: Texture2D = load("res://assets/textures/skyline.png")
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://shaders/backdrop.gdshader")
-	material.set_shader_parameter(&"panorama", texture)
-	_backdrop = MeshInstance3D.new()
-	_backdrop.mesh = _make_backdrop_mesh()
-	_backdrop.material_override = material
-	_backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_backdrop)
-
-
-## The panorama is spread evenly over the angles, so the mesh follows a sphere.
-func _make_backdrop_mesh() -> ArrayMesh:
-	const COLUMNS := 64
-	const ROWS := 9
-	var points := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var indices := PackedInt32Array()
-	for row in ROWS + 1:
-		var part := float(row) / ROWS
-		var height := deg_to_rad(lerpf(BACKDROP_LOW, BACKDROP_HIGH, part))
-		for column in COLUMNS + 1:
-			var turn := float(column) / COLUMNS
-			var angle := (turn - 0.5) * TAU
-			points.append(Vector3(sin(angle) * cos(height), sin(height), -cos(angle) * cos(height)) * BACKDROP_RADIUS)
-			uvs.append(Vector2(turn, 1.0 - part))
-	for row in ROWS:
-		for column in COLUMNS:
-			var a := row * (COLUMNS + 1) + column
-			var b := a + COLUMNS + 1
-			indices.append_array([a, b, a + 1, a + 1, b, b + 1])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh

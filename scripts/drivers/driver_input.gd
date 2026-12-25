@@ -11,6 +11,9 @@ var turbo: bool = false
 var unstick: bool = false  ## Held to free a stuck car.
 var fire: bool = false
 var ability: bool = false
+var fire_slot: bool = false  ## The weapon in the active slot.
+var switch_slot: bool = false
+var swap: bool = false  ## Trades the active weapon for the item on the ground.
 var aim_point := Vector3.ZERO  ## Where the driver wants to shoot, in the world.
 var aiming: bool = false  ## Without this the gun points straight ahead.
 
@@ -24,4 +27,7 @@ func clear() -> void:
 	unstick = false
 	fire = false
 	ability = false
+	fire_slot = false
+	switch_slot = false
+	swap = false
 	aiming = false

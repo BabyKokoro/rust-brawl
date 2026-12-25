@@ -45,6 +45,9 @@ func update() -> void:
 			continue
 		if body.linear_velocity.length() < speed * 0.5:
 			car.bumped.emit(speed, body.get_meta(&"surface"))
+		body.bump(speed, car)
+		if body.gone:
+			continue
 		var side := here.basis.x * (1.0 if local.x >= 0.0 else -1.0)
 		body.linear_velocity = car.linear_velocity * (1.08 if ahead else 0.7) + side * (1.5 + speed * randf_range(0.10, 0.30)) + Vector3.UP * (1.5 + speed * randf_range(0.10, 0.24))
 		body.angular_velocity = Vector3(randf_range(-6.0, 6.0), randf_range(-4.0, 4.0), randf_range(-6.0, 6.0))

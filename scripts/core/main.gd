@@ -1,16 +1,18 @@
 extends Node3D
-## v0.3.x: pick one of three cars, fight practice targets and measure FPS.
+## v0.4.x: pick a map and one of three cars, collect items and fight practice targets.
 
 signal loaded
 
-const MAP := "res://data/maps/test_arena.json"
 const CARS: Array[CarData] = [
 	preload("res://data/cars/ember.tres"),
 	preload("res://data/cars/ironhorn.tres"),
 	preload("res://data/cars/stinger.tres"),
 ]
 
+static var _car_index: int = 0
+
 var arena: Arena
+var items: ItemField
 var player: Car
 var camera: ChaseCamera
 var cars: Array[Car] = []
@@ -27,31 +29,36 @@ var _fps_test: FpsTest
 func _ready() -> void:
 	# Each step gives the browser a moment to draw the loading screen.
 	Controls.register()
+	Music.play()
 	await _step(0.1, "Building the arena")
 	arena = Arena.new()
 	add_child(arena)
-	arena.load_map(MAP)
+	arena.load_map(Maps.file(Maps.chosen))
+	items = ItemField.new(arena.map.get("items", []))
+	add_child(items)
 	camera = ChaseCamera.new()
 	add_child(camera)
-	_view = CombatView.new(arena, camera)
+	_view = CombatView.new(arena, items, camera)
 	add_child(_view)
 	await _step(0.45, "Rolling out the cars")
 	practice = Practice.new(self)
 	add_child(practice)
-	player = make_car(arena.spawns[0], null, "PLAYER", 0.0)
+	player = make_car(arena.spawns[0], null, "PLAYER", 0.0, true, CARS[_car_index])
 	cars.append(player)
 	_attach_player()
 	practice.start()
+	items.start()
 	get_tree().paused = true
 	await _step(0.7, "Loading the guns")
 	var warm_up := WarmUp.new(_view.effects)
 	add_child(warm_up)
 	await warm_up.finished
 	await _step(0.95, "Almost there")
-	_menu = MainMenu.new(CARS)
+	_menu = MainMenu.new(CARS, player.data)
 	_menu.drive_pressed.connect(_start_driving)
 	_menu.test_pressed.connect(_start_test)
 	_menu.car_picked.connect(_change_car)
+	_menu.map_picked.connect(_change_map)
 	add_child(_menu)
 	_fps_test = FpsTest.new(self)
 	_fps_test.finished.connect(_on_test_finished)
@@ -78,7 +85,7 @@ func _attach_player() -> void:
 		_car_audio.queue_free()
 	_car_audio = CarAudio.new(player)
 	add_child(_car_audio)
-	_hud = Hud.new(player, practice)
+	_hud = Hud.new(player, practice, items)
 	_hud.visible = false
 	add_child(_hud)
 
@@ -86,12 +93,26 @@ func _attach_player() -> void:
 func _change_car(data: CarData) -> void:
 	if data == player.data:
 		return
+	_car_index = CARS.find(data)
 	var old := player
 	player = make_car(arena.spawns[0], null, "PLAYER", 0.0, true, data)
 	cars[0] = player
 	_attach_player()
 	practice.forget(old)
 	remove_car(old)
+
+
+## Another map means building the whole scene again, behind the loading screen.
+func _change_map(id: String) -> void:
+	if id == Maps.chosen:
+		return
+	Maps.chosen = id
+	is_loaded = false
+	WebPage.open_map(id)
+	for i in 2:
+		await get_tree().process_frame
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -117,6 +138,7 @@ func make_car(at: Transform3D, driver: Driver, title: String, hue: float, watche
 	add_child(car)
 	car.place(at)
 	add_child(CarVisual.new(car))
+	items.watch(car)
 	if watched:
 		_view.watch(car)
 	return car
@@ -147,6 +169,7 @@ func _start_driving() -> void:
 		player.driver = PlayerDriver.new()
 	(player.driver as PlayerDriver).wake()
 	_menu.hide_menu()
+	Music.fade_out()
 	_hud.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
@@ -156,11 +179,13 @@ func _show_menu() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_hud.visible = false
+	Music.play()
 	_menu.show_menu()
 
 
 func _start_test() -> void:
 	_menu.hide_menu()
+	Music.fade_out()
 	_hud.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false

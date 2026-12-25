@@ -61,6 +61,8 @@ func _draw() -> void:
 	for other: Variant in _seen:
 		if is_instance_valid(other) and (other as Car).health.alive:
 			_draw_tag(camera, other)
+	if car.health.alive and is_instance_valid(car.slots.target):
+		_draw_lock(camera, car.slots.target)
 	if car.health.alive and not Input.is_action_pressed(&"look_back"):
 		_draw_crosshair(camera)
 
@@ -83,6 +85,26 @@ func _draw_tag(camera: Camera3D, other: Car) -> void:
 		var text_at := Vector2(spot.x - width * 0.5, corner.y - 6.0)
 		draw_string_outline(UiStyle.BOLD, text_at, other.title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, UiStyle.INK)
 		draw_string(UiStyle.BOLD, text_at, other.title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
+
+
+## The ring closes around the target while the seeker looks at it.
+func _draw_lock(camera: Camera3D, other: Car) -> void:
+	var at := other.get_global_transform_interpolated().origin + Vector3.UP
+	if camera.is_position_behind(at):
+		return
+	var spot := camera.unproject_position(at)
+	var part := car.slots.lock
+	var locked := part >= 1.0
+	var radius := clampf(1500.0 / camera.global_position.distance_to(at), 26.0, 120.0) * lerpf(1.5, 1.0, part)
+	var color := UiStyle.PINK if locked else UiStyle.YELLOW
+	draw_arc(spot, radius, -PI / 2.0, -PI / 2.0 + TAU * part, 48, Color(UiStyle.INK, 0.8), 8.0, true)
+	draw_arc(spot, radius, -PI / 2.0, -PI / 2.0 + TAU * part, 48, color, 4.0, true)
+	draw_arc(spot, radius, 0.0, TAU, 48, Color(color, 0.25), 2.0, true)
+	if locked:
+		var width := UiStyle.BOLD.get_string_size("LOCKED", HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		var text_at := spot + Vector2(-width * 0.5, radius + 24.0)
+		draw_string_outline(UiStyle.BOLD, text_at, "LOCKED", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, UiStyle.INK)
+		draw_string(UiStyle.BOLD, text_at, "LOCKED", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, color)
 
 
 func _draw_crosshair(camera: Camera3D) -> void:

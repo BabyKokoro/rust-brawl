@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.3.1 siap dicoba pemilik. Tiga mobil dapat dipilih, masing-masing dengan senjata dan kemampuan khusus. Tiga mobil sasaran tersedia untuk latihan, tetapi belum menembak balik. Arena ini tetap tempat uji. Map asli Sunset Docks dikerjakan di v0.4.0.
+v0.4.0 siap dicoba pemilik. Map Sunset Docks dan lima item sudah dapat dimainkan dengan tiga mobil. Tiga mobil sasaran tersedia di kedua map, tetapi belum menembak balik. Bot dan mobil keempat dikerjakan di v0.5.0.
 
 ## Selesai
 
@@ -136,6 +136,16 @@ Jeda: High 0,8 detik dan 1,4 detik. FPS TEST kini memuat kemampuan khusus.
 - 99 tes otomatis lulus, termasuk letak dan arah api turbo di setiap knalpot.
 - Jeda High ditangani dengan menyiapkannya di balik loading screen. Hasilnya **belum diukur** di laptop acuan.
 
+## Hasil tes v0.4.0
+
+- 150 tes otomatis lulus: 99 tes lama di map Training dan 51 tes baru untuk Sunset Docks dan item.
+- Ketiga mobil dapat melompati kanal dengan turbo. Bot memutar lewat jembatan dan tidak masuk ke air. 8 mobil melaju 40 detik tanpa tersangkut.
+- Dimainkan di Chrome: ganti map (sekitar 5 detik di komputer tanpa kartu grafis), FPS TEST sampai selesai, dan musik berhenti saat mengemudi.
+- Pemeriksaan PWA: identitas aplikasi berada di dalam folder game, dan cache palsu milik aplikasi lain tetap utuh.
+- Jumlah gambar (draw call) di Sunset Docks rata-rata 179 dan paling banyak 228 dengan 4 mobil. Di Training 145 dan 199. Batas di ARCHITECTURE.md adalah 200, jadi beberapa tempat sedikit di atasnya.
+- FPS v0.4.0 **belum diuji** di laptop acuan. Map ini lebih berat daripada Training.
+- Musik dan suara baru diperiksa lewat pengukuran, belum dinilai lewat pendengaran manusia.
+
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
@@ -145,5 +155,6 @@ Jeda: High 0,8 detik dan 1,4 detik. FPS TEST kini memuat kemampuan khusus.
 
 ## Menunggu pemilik
 
-- Pendapat tentang knalpot v0.3.1.
-- Pilihan sketsa Sunset Docks, tampilan item, dan musik lobby.
+- Hasil FPS TEST v0.4.0 di Sunset Docks.
+- Pendapat tentang map, item, serta suara dan musik baru.
+- Pilihan konsep mobil keempat.

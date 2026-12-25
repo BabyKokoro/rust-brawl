@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.3.1**
+Versi aktif: **v0.4.0**
 
 ## Selesai di v0.1.0
 
@@ -78,10 +78,20 @@ Versi aktif: **v0.3.1**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.4.0
+
+- [x] Pemilik memilih map B, item gaya 1, dan musik 2
+- [x] Map Sunset Docks dengan kanal
+- [x] Lima item dan dua slot senjata
+- [x] Musik di menu
+- [x] Arena uji menjadi map Training yang dapat dipilih
+- [x] Cache web khusus game ini
+
 ## Berikutnya
 
-- [ ] Pemilik memilih sketsa Sunset Docks, tampilan item, dan musik lobby
-- [ ] v0.4.0: map Sunset Docks dan item. Didiskusikan dulu dengan pemilik
+- [ ] Pemilik mencoba v0.4.0 dan menjalankan FPS TEST di Sunset Docks
+- [ ] Pemilik memilih konsep mobil keempat (class Marksman)
+- [ ] v0.5.0: mobil keempat, empat bot, dan 4 difficulty
 
 ## Perapian sebelum v1.0.0
 
@@ -92,5 +102,6 @@ Versi aktif: **v0.3.1**
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
-- Arena uji menjadi map Training untuk mencoba semua mobil, termasuk yang belum terbuka, dengan bot latihan. Bot dipasang setelah v0.5.0.
-- Musik di lobby, dikerjakan bersama lobby di v0.7.0. Musik memadukan rock/metal dengan synthwave.
+- Bot latihan di map Training, setelah v0.5.0. Mobil yang belum terbuka tetap dapat dicoba di sana.
+- Musik menu dipakai juga di lobby v0.7.0.
+- Mengatur volume musik dan suara, bersama Settings di v0.8.0.

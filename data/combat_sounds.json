@@ -11,5 +11,18 @@
   "stampede": {"volume": -6, "gap": 0.5, "range": 80, "files": ["stampede.wav"]},
   "stampede_hit": {"volume": -2, "gap": 0.2, "range": 100, "files": ["stampede_hit.wav"]},
   "whirlwind": {"volume": -6, "gap": 0.5, "range": 70, "files": ["whirlwind.wav"]},
-  "venom": {"volume": -5, "gap": 0.2, "range": 80, "files": ["venom.wav"]}
+  "venom": {"volume": -5, "gap": 0.2, "range": 80, "files": ["venom.wav"]},
+  "pickup": {"volume": -9, "gap": 0.1, "range": 45, "files": ["pickup.wav"]},
+  "repair": {"volume": -8, "gap": 0.1, "range": 45, "files": ["repair.wav"]},
+  "slot_switch": {"volume": -12, "gap": 0.05, "range": 200, "files": ["slot_switch.wav"]},
+  "slot_empty": {"volume": -12, "gap": 0.15, "range": 200, "files": ["slot_empty.wav"]},
+  "lock_tick": {"volume": -14, "gap": 0.08, "range": 200, "files": ["lock_tick.wav"]},
+  "lock_on": {"volume": -11, "gap": 0.2, "range": 200, "files": ["lock_on.wav"]},
+  "missile_alarm": {"volume": -10, "gap": 0.2, "range": 200, "files": ["missile_alarm.wav"]},
+  "missile": {"volume": -5, "gap": 0.1, "range": 80, "files": ["missile.wav"]},
+  "rocket": {"volume": -3, "gap": 0.1, "range": 110, "files": ["rocket.wav"]},
+  "missile_hit": {"volume": -3, "gap": 0.05, "range": 100, "files": ["missile_hit.wav"]},
+  "mine_drop": {"volume": -9, "gap": 0.1, "range": 45, "files": ["mine_drop.wav"]},
+  "mine_armed": {"volume": -11, "gap": 0.1, "range": 30, "files": ["mine_armed.wav"]},
+  "splash": {"volume": -2, "gap": 0.2, "range": 110, "files": ["splash.wav"]}
 }

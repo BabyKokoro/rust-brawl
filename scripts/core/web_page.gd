@@ -7,6 +7,11 @@ static func show_step(part: float, text: String) -> void:
 	_run("step(%f, %s)" % [part, JSON.stringify(text)])
 
 
+## Shows the loading screen again, with the picture of another map.
+static func open_map(id: String) -> void:
+	_run("open(%s)" % JSON.stringify(id))
+
+
 static func finish() -> void:
 	_run("finish()")
 

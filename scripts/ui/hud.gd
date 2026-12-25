@@ -8,16 +8,16 @@ const MESSAGE_TIME := 2200
 
 var car: Car
 var practice: Practice
+var items: ItemField
 var _hp: Meter
 var _hp_text: Label
 var _speed: Label
 var _turbo: Meter
-var _heat: Meter
-var _heat_text: Label
 var _move: Meter
 var _move_text: Label
 var _move_key: Label
 var _status: Label
+var _alarm: Label
 var _fps: Label
 var _score: Label
 var _message: Label
@@ -32,8 +32,9 @@ var _root: Control
 var _version: String = ProjectSettings.get_setting("application/config/version")
 
 
-func _init(owner_car: Car, target_practice: Practice) -> void:
+func _init(owner_car: Car, target_practice: Practice, field: ItemField) -> void:
 	car = owner_car
+	items = field
 	practice = target_practice
 	layer = 2
 
@@ -46,11 +47,12 @@ func _ready() -> void:
 	_make_danger()
 	_root.add_child(CombatOverlay.new(car))
 	_make_car_panel()
-	_make_weapon_panel()
+	_corner_panel(Control.PRESET_BOTTOM_RIGHT, Control.GROW_DIRECTION_BEGIN).add_child(WeaponPanel.new(car))
 	_make_move_panel()
 	_make_messages()
 	car.recovery.freed.connect(func() -> void: _freed_until = Time.get_ticks_msec() + 1500)
 	car.health.damaged.connect(func(amount: float, _attacker: Car) -> void: _hurt = minf(_hurt + amount * 0.05, 1.0))
+	car.slots.picked.connect(func(kind: String) -> void: _say(Items.info(kind)["title"], Items.color(kind).lightened(0.25)))
 	practice.target_destroyed.connect(func(target: Car) -> void: _say("%s DESTROYED" % target.title, UiStyle.YELLOW))
 
 
@@ -106,20 +108,6 @@ func _tag(text: String, color: Color) -> Label:
 	return tag
 
 
-func _make_weapon_panel() -> void:
-	var column := _corner_panel(Control.PRESET_BOTTOM_RIGHT, Control.GROW_DIRECTION_BEGIN)
-	var row := _row(column, 24)
-	var name := UiStyle.label(car.data.weapon.display_name, 24)
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(name)
-	_heat_text = UiStyle.label("READY", 20, UiStyle.GREEN)
-	_heat_text.custom_minimum_size.x = 118
-	_heat_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(_heat_text)
-	_heat = Meter.new(UiStyle.YELLOW, Vector2(300, 14))
-	column.add_child(_heat)
-
-
 ## The special move in the middle, below the crosshair. Bad news about the car stands above it.
 func _make_move_panel() -> void:
 	var stack := VBoxContainer.new()
@@ -169,6 +157,11 @@ func _make_messages() -> void:
 	var hint := UiStyle.label("P: menu    Hold R: get unstuck    C: look back", 18, Color.WHITE, false)
 	side.add_child(hint)
 
+	_alarm = UiStyle.label("", 30, UiStyle.PINK)
+	_alarm.add_theme_constant_override(&"outline_size", 9)
+	_alarm.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
+	_alarm.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_root.add_child(_alarm)
 	_help = VBoxContainer.new()
 	_help.add_theme_constant_override(&"separation", 8)
 	_help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 92)
@@ -226,7 +219,7 @@ func _process(delta: float) -> void:
 	_hp_text.text = str(ceili(car.health.hp))
 	_turbo.value = car.turbo.charge
 	_turbo.fill_color = UiStyle.YELLOW if car.turbo.active else UiStyle.CYAN
-	_update_weapon()
+	_update_alarm()
 	_update_move()
 	_fps.text = "%d FPS   %s   v%s" % [Engine.get_frames_per_second(), Graphics.level.to_upper(), _version]
 	_score.text = "TARGETS DESTROYED  %d" % practice.destroyed
@@ -237,12 +230,14 @@ func _process(delta: float) -> void:
 	_update_help()
 
 
-func _update_weapon() -> void:
-	var gun := car.gun
-	_heat.value = gun.heat
-	_heat.fill_color = UiStyle.PINK if gun.cooling else (UiStyle.YELLOW if gun.heat > 0.6 else UiStyle.CYAN)
-	_heat_text.text = "OVERHEATED" if gun.cooling else ("HOT" if gun.heat > 0.6 else "READY")
-	_heat_text.add_theme_color_override(&"font_color", _heat.fill_color if gun.heat > 0.6 or gun.cooling else UiStyle.GREEN)
+func _update_alarm() -> void:
+	var nearest := INF
+	for missile: Missile in get_tree().get_nodes_in_group(&"missiles"):
+		if missile.is_after(car):
+			nearest = minf(nearest, missile.global_position.distance_to(car.global_position))
+	_alarm.visible = nearest < INF and fmod(Time.get_ticks_msec() * 0.001, 0.3) < 0.2
+	if nearest < INF:
+		_alarm.text = "MISSILE  %d M" % roundi(nearest)
 
 
 func _update_move() -> void:
@@ -262,13 +257,15 @@ func _update_move() -> void:
 	_move_key.add_theme_color_override(&"font_color", UiStyle.MUTED if waiting else color)
 	_move_text.add_theme_color_override(&"font_color", UiStyle.MUTED if waiting else color)
 	var news := PackedStringArray()
+	if items.offers.has(car):
+		news.append("E   SWAP FOR %s" % Items.info(items.offers[car])["title"])
 	if car.shocked > 0.0:
 		news.append("WEAPON AND TURBO OFF  %.1f" % car.shocked)
 	if car.poison.time > 0.0:
 		news.append("POISONED  %.1f" % car.poison.time)
 	_status.text = "   ".join(news)
 	_status.visible = not news.is_empty() and car.health.alive
-	_status.add_theme_color_override(&"font_color", UiStyle.PINK if car.shocked > 0.0 else UiStyle.GREEN)
+	_status.add_theme_color_override(&"font_color", UiStyle.PINK if car.shocked > 0.0 else (UiStyle.GREEN if car.poison.time > 0.0 else UiStyle.YELLOW))
 
 
 func _update_help() -> void:

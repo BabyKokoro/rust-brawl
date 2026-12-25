@@ -25,6 +25,8 @@ var recovery: Recovery
 var health: CarHealth
 var gun: Gun
 var ability: Ability
+var slots: WeaponSlots
+var collects_items: bool = true  ## Practice targets leave them to the player.
 var shocked: float = 0.0  ## Seconds without turbo and weapons.
 var poison := Poison.new(self)
 var hit_area := Area3D.new()  ## What bullets can hit. It covers the wheels and the roof too.
@@ -55,6 +57,7 @@ func _ready() -> void:
 	ability = Ability.create(data.ability_id, self)
 	health.damaged.connect(func(amount: float, _attacker: Car) -> void: _charge_from(amount))
 	gun = Gun.new(self, data.weapon)
+	slots = WeaponSlots.new(self)
 	health.destroyed.connect(_on_destroyed)
 	_kicker = PropKicker.new(self)
 	_add_hit_area()
@@ -143,6 +146,7 @@ func _physics_process(delta: float) -> void:
 	shocked = maxf(shocked - delta, 0.0)
 	if shocked > 0.0:
 		input.fire = false
+		input.fire_slot = false
 		input.turbo = false
 	if ability:
 		ability.update(delta)
@@ -169,6 +173,7 @@ func _physics_process(delta: float) -> void:
 			linear_velocity.y = 1.5
 	recovery.update(delta)
 	gun.update(delta)
+	slots.update(delta)
 	_kicker.update()
 	_last_velocity = linear_velocity
 
@@ -300,6 +305,7 @@ func is_behind(other: Car) -> bool:
 
 func _on_destroyed(_attacker: Car) -> void:
 	poison.clear()
+	slots.clear()
 	linear_damp = WRECK_DAMP
 	linear_velocity = linear_velocity * 0.5 + Vector3.UP * Rules.combat("wreck_jump")
 	angular_velocity = Vector3(randf_range(-2.5, 2.5), randf_range(-1.5, 1.5), randf_range(-3.0, 3.0))

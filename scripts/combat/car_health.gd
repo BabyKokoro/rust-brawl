@@ -15,6 +15,8 @@ var immortal: bool = false
 var front_guard: float = 1.0  ## Share of the damage from the front that still counts.
 var bullet_guard: float = 1.0  ## Share of the bullet damage that still gets through.
 var car: Car
+var _attacker: Car
+var _since_attacker: float = INF
 
 
 func _init(data: CarData) -> void:
@@ -27,6 +29,7 @@ func reset(protected_for: float = 0.0) -> void:
 	hp = max_hp
 	alive = true
 	since_attack = INF
+	_since_attacker = INF
 	front_guard = 1.0
 	bullet_guard = 1.0
 	protection = protected_for
@@ -34,6 +37,7 @@ func reset(protected_for: float = 0.0) -> void:
 
 func update(delta: float) -> void:
 	since_attack += delta
+	_since_attacker += delta
 	protection = maxf(protection - delta, 0.0)
 
 
@@ -53,6 +57,9 @@ func take(amount: float, attacker: Car) -> float:
 		amount *= front_guard
 	var dealt := minf(amount * (1.0 - armor), hp)
 	since_attack = 0.0
+	if attacker:
+		_attacker = attacker
+		_since_attacker = 0.0
 	if not immortal:
 		hp -= dealt
 	damaged.emit(dealt, attacker)
@@ -61,6 +68,15 @@ func take(amount: float, attacker: Car) -> float:
 		alive = false
 		destroyed.emit(attacker)
 	return dealt
+
+
+func heal(amount: float) -> void:
+	hp = minf(hp + amount, max_hp)
+
+
+## The car that attacked shortly before, or null.
+func last_attacker() -> Car:
+	return _attacker if is_instance_valid(_attacker) and _since_attacker < Rules.combat("credit_time") else null
 
 
 func _is_in_front(attacker: Car) -> bool:

@@ -13,21 +13,33 @@ const KEYS := {
 	&"unstick": [KEY_R],
 	&"ability": [KEY_F],
 	&"fire_auto": [KEY_J],
+	&"fire_slot": [KEY_K],
+	&"switch_slot": [KEY_Q],
+	&"swap": [KEY_E],
 	&"pause": [KEY_P, KEY_ESCAPE],
 }
 
 
+const MOUSE := {
+	&"fire": [MOUSE_BUTTON_LEFT],
+	&"fire_slot": [MOUSE_BUTTON_RIGHT],
+	&"switch_slot": [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN],
+}
+
+
 static func register() -> void:
-	if not InputMap.has_action(&"fire"):
-		InputMap.add_action(&"fire")
-		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		InputMap.action_add_event(&"fire", click)
+	if InputMap.has_action(&"fire"):
+		return
 	for action: StringName in KEYS:
-		if InputMap.has_action(action):
-			continue
 		InputMap.add_action(action)
 		for key: Key in KEYS[action]:
 			var event := InputEventKey.new()
 			event.physical_keycode = key
 			InputMap.action_add_event(action, event)
+	for action: StringName in MOUSE:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		for button: MouseButton in MOUSE[action]:
+			var click := InputEventMouseButton.new()
+			click.button_index = button
+			InputMap.action_add_event(action, click)

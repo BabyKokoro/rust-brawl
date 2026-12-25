@@ -137,7 +137,7 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | Thread | Ekspor single-thread, supaya hosting tidak memerlukan pengaturan khusus |
 | Efek suara | Gema dan efek sejenis dimasukkan ke berkas suara |
 | Audio pertama | Diputar setelah klik atau tombol pertama, sesuai aturan browser |
-| Penyimpanan | `user://`, tersimpan di browser perangkat dan hilang jika data situs dihapus |
+| Penyimpanan | `localStorage` dengan awalan `rust-brawl-`, karena `user://` di web memakai penyimpanan bersama. Lihat RULES.md bagian 7 |
 
 ## 6. Anggaran performa [Usulan, diuji di v0.1.0]
 

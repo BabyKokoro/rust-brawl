@@ -26,7 +26,7 @@ Format: `vBESAR.FITUR.PERBAIKAN`
 | v0.2.0 | Senjata bawaan, HP, armor, tabrakan, ledakan | Sasaran uji dapat dihancurkan |
 | v0.3.0 | Tiga mobil lengkap dengan class dan kemampuan khusus | Ketiganya terasa berbeda |
 | v0.4.0 | Sunset Docks dan sistem item | Item muncul acak sesuai aturan |
-| v0.5.0 | Empat bot berkepribadian dan 4 difficulty | 100 simulasi berjalan tanpa error |
+| v0.5.0 | Mobil keempat (class Marksman), empat bot berkepribadian, dan 4 difficulty | 100 simulasi berjalan tanpa error |
 | v0.6.0 | Last Car Standing, Deathmatch, HUD, layar hasil, mode menonton | Satu match dapat dimainkan dari awal sampai akhir |
 | v0.7.0 | Lobby, pra-match, loading screen, garage, catatan update | Semua layar tersambung |
 | v0.8.0 | Settings lengkap, musik, dan suara final | Semua pengaturan berfungsi dan tersimpan |
@@ -39,7 +39,7 @@ Suara dasar sudah dipasang sejak v0.1.0 agar rasa mengemudi dapat dinilai. Versi
 
 | Versi | Isi |
 |---|---|
-| v1.x.0 | Map M, class Marksman, mobil tambahan |
+| v1.x.0 | Map M, mobil tambahan |
 | v2.0.0 | Team Deathmatch, match 8 mobil, map L dan XL, 8 karakter bot |
 | v3.0.0 | Campaign |
 | v4.0.0 | Tournament |
