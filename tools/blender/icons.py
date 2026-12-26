@@ -2,6 +2,7 @@
 
 Usage: python3 tools/blender/icons.py /tmp/logo.png
 """
+
 import os
 import sys
 
@@ -14,7 +15,7 @@ logo = Image.open(sys.argv[1]).convert("RGB")
 def rounded(size):
     big = size * 4
     mask = Image.new("L", (big, big))
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, big - 1, big - 1), int(big * .2), fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, big - 1, big - 1), int(big * 0.2), fill=255)
     icon = logo.resize((size, size), Image.LANCZOS)
     icon.putalpha(mask.resize((size, size), Image.LANCZOS))
     return icon

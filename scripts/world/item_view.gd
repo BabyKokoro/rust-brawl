@@ -26,7 +26,6 @@ var _pads: MultiMesh
 var _rings: MultiMesh
 var _beams: MultiMesh
 var _shots: Dictionary = {}  ## Missile or mine: its trail or blink timer
-var _mine_glow: ShaderMaterial
 var _time: float = 0.0
 var _lock: float = 0.0
 var _beep: float = 0.0

@@ -13,6 +13,8 @@
 
 Tes otomatis tidak dapat menilai apakah game terasa enak. Karena itu dua baris terakhir selalu membutuhkan pemilik.
 
+Semua tes dijalankan dengan `tests/run_all.sh`. Isinya dibagi menurut topik di `tests/suites/`. Tes juga dianggap gagal jika sebuah skrip rusak di tengah jalan.
+
 ## 2. Uji per versi
 
 | Versi | Uji utama |
@@ -23,6 +25,7 @@ Tes otomatis tidak dapat menilai apakah game terasa enak. Karena itu dua baris t
 | v0.4.0 | Undian item, minimal 1 Repair Kit, 1 sampai 2 Heavy Rocket |
 | v0.4.2 | Setiap mobil, senjata, kemampuan, dan item memiliki gambar. Peluru keluar dari ujung laras. Kapal di luar jangkauan |
 | v0.4.3 | Klik cepat membuat ketiga meriam panas berlebih, dan mobil di lobby menapak tanah |
+| v0.4.4 | Semua tes lama tetap lulus, dan gambar sama dengan v0.4.3 |
 | v0.5.0 | 100 match bot tanpa error, tidak ada bot tersangkut lebih dari 5 detik, tidak ada yang menang lebih dari 50% |
 | v0.6.0 | Match selalu berakhir dengan pemenang atau seri |
 | v0.7.0 | Semua layar dapat dicapai dan tidak ada jalan buntu |

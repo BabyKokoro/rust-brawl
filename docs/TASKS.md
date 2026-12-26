@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.4.3**
+Versi aktif: **v0.4.4**
 
 ## Selesai di v0.1.0
 
@@ -78,6 +78,17 @@ Versi aktif: **v0.4.3**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.4.4
+
+Isi permainan tidak berubah, dan semua tes lama tetap lulus.
+
+- [x] Pemilik mencoba v0.4.3
+- [x] Meringankan gambar tanpa mengurangi ketajaman
+- [x] Merapikan skrip di `tools/blender/`: satu gaya penulisan, nama yang jelas, dan membuang bagian konsep yang tidak dipakai
+- [x] Memecah kelas `Car` dan `Arena`, dan membuang kode yang tidak dipakai
+- [x] Memecah tes menurut topik
+- [x] Menyamakan dokumen dengan kode
+
 ## Selesai di v0.4.3
 
 - [x] Pemilik mencoba v0.4.2 dan membandingkan FPS dengan v0.4.0
@@ -108,18 +119,8 @@ Versi aktif: **v0.4.3**
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.4.3
-- [ ] v0.4.4: perapian kode, tanpa mengubah cara bermain (lihat di bawah)
+- [ ] Pemilik mencoba v0.4.4 dan menjalankan FPS TEST, berurutan dengan v0.4.2
 - [ ] v0.5.0: TALON, empat bot, dan 4 difficulty
-
-## Perapian kode di v0.4.4
-
-Permintaan pemilik. Isi permainan tidak berubah, dan semua tes harus tetap lulus.
-
-- [ ] Merapikan skrip di `tools/blender/`: satu gaya penulisan, nama yang jelas, dan membuang bagian konsep yang tidak dipakai
-- [ ] Memecah berkas GDScript yang terlalu panjang dan membuang kode yang tidak dipakai
-- [ ] Memecah `tests/run_tests.gd` menurut topik
-- [ ] Menyamakan dokumen dengan kode
 
 ## Perapian sebelum v1.0.0
 

@@ -1,6 +1,9 @@
 class_name TestBase
 extends Node
-## Helpers shared by the automated tests.
+## Helpers shared by the automated tests. Every suite in tests/suites/ builds on this and has a run() method.
+
+## A flat private floor far away from the docks, for tests that need room.
+const FLOOR := Vector3(3000.0, 0.0, 0.0)
 
 var _passed: int = 0
 var _failed: int = 0
@@ -9,9 +12,32 @@ var _arena: Arena
 var _map: String = ""
 
 
-func _finish() -> void:
+## Runs the suites one after another in the same world and closes the program.
+func run_suites(map: String, suites: Array, seed_value: int, with_floor := false) -> void:
+	_map = map
+	Controls.register()
+	await _build_world()
+	if with_floor:
+		_add_floor()
+	for script: Script in suites:
+		var suite: TestBase = script.new()
+		suite._map = _map
+		suite._world = _world
+		suite._arena = _arena
+		add_child(suite)
+		print("\n== %s" % script.resource_path.get_file())
+		# The same random throws on every computer, whatever ran before.
+		seed(seed_value)
+		await suite.run()
+		_passed += suite._passed
+		_failed += suite._failed
+		suite.queue_free()
 	print("\n%d passed, %d failed" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+func run() -> void:
+	pass
 
 
 func _read_map() -> Dictionary:
@@ -163,3 +189,14 @@ func _test_traffic() -> void:
 	_check("8 cars drive 40 seconds without getting stuck", worst < 5.0 and least > 300.0, "longest stop %.1f s, shortest trip %.0f m" % [worst, least])
 	for car in list:
 		car.free()
+
+
+func _add_floor() -> void:
+	var ground := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1200.0, 2.0, 1200.0)
+	shape.shape = box
+	ground.add_child(shape)
+	_world.add_child(ground)
+	ground.global_position = FLOOR + Vector3.DOWN

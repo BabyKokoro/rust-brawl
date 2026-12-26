@@ -29,8 +29,8 @@ func _init(world: Arena, field: ItemField, view: ChaseCamera) -> void:
 func _ready() -> void:
 	add_child(impacts)
 	add_child(effects)
-	arena.prop_toppled.connect(_on_toppled)
-	arena.prop_exploded.connect(_on_prop_exploded)
+	arena.props.toppled.connect(_on_toppled)
+	arena.props.exploded.connect(_on_prop_exploded)
 	if arena.water:
 		arena.water.splashed.connect(_on_splashed)
 	add_child(audio)
@@ -77,7 +77,7 @@ func explode(car: Car) -> void:
 	var at := car.global_position
 	effects.explosion(at)
 	audio.play("explosion", at)
-	arena.blast(at, Rules.combat("blast_radius"), Rules.combat("blast_push"), car)
+	arena.props.blast(at, Rules.combat("blast_radius"), Rules.combat("blast_push"), car)
 	camera.shake(1.0 - at.distance_to(camera.global_position) / 55.0)
 
 

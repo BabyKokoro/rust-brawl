@@ -28,7 +28,7 @@ Format: `vBESAR.FITUR.PERBAIKAN`
 | v0.4.0 | Sunset Docks dan sistem item | Item muncul acak sesuai aturan |
 | v0.4.2 | HUD baru, gambar senjata, model meriam, laut | Pemilik menyetujui tampilannya |
 | v0.4.3 | Panas meriam yang adil dan perbaikan lobby | Klik satu-satu tidak lebih untung daripada menahan tombol |
-| v0.4.4 | Perapian kode | Semua tes lulus dan cara bermain tidak berubah |
+| v0.4.4 | Perapian kode dan gambar yang lebih ringan | Semua tes lulus dan cara bermain tidak berubah |
 | v0.5.0 | Mobil keempat TALON (class Marksman), empat bot berkepribadian, dan 4 difficulty | 100 simulasi berjalan tanpa error |
 | v0.6.0 | Last Car Standing, Deathmatch, HUD, layar hasil, mode menonton | Satu match dapat dimainkan dari awal sampai akhir |
 | v0.7.0 | Lobby, pra-match, loading screen, garage, catatan update | Semua layar tersambung |

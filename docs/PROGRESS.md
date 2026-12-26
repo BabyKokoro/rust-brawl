@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.4.3 siap dicoba pemilik: panas meriam per tembakan dan perbaikan lobby. Berikutnya v0.4.4 (perapian kode), lalu v0.5.0 (TALON dan bot).
+v0.4.4 siap dicoba pemilik: gambar lebih ringan dan kode lebih rapi, tanpa mengubah cara bermain. Berikutnya v0.5.0 (TALON dan bot).
 
 ## Selesai
 
@@ -190,13 +190,29 @@ Kedua versi hampir sama, jadi v0.4.2 tidak lebih berat. v0.4.0 sendiri turun dar
 - 166 tes otomatis lulus.
 - Dibuka dan dimainkan di Chrome. Identitas aplikasi dan cache milik aplikasi lain tetap aman.
 
+- Panas meriam disetujui pemilik.
+
+## Hasil tes v0.4.4
+
+- 167 tes otomatis lulus.
+- Gambar v0.4.3 dan v0.4.4 dibandingkan pada empat tampilan di dua map, dan terlihat sama.
+- Diukur di Chrome pada FPS TEST (komputer uji tanpa kartu grafis):
+
+| Bagian | v0.4.3 | v0.4.4 |
+|---|---|---|
+| Jumlah gambar, 8 mobil terlihat, Medium | 220 | 164 |
+| Kerja utama per frame, Low 4 menembak | 10,4 ms | 6,8 ms |
+| Kerja utama per frame, Medium 8 menembak | 12,8 ms | 10,1 ms |
+| Menunggu kartu grafis | 2 sampai 3 ms | 0 |
+
+- FPS v0.4.4 **belum diuji** di laptop acuan.
+
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
 - Suara turbo, serta sebagian besar suara tembakan dan ledakan, masih buatan komputer.
 - Mobil sasaran tidak menembak balik. Bot dikerjakan di versi berikutnya.
-- Dokumen `tools/blender/` masih berupa skrip padat yang dirapikan di v0.4.4.
 
 ## Menunggu pemilik
 
-- Pendapat tentang panas meriam v0.4.3.
+- Hasil FPS TEST v0.4.4, berurutan dengan v0.4.2.

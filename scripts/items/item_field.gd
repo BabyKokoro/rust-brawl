@@ -15,6 +15,8 @@ class Place:
 	func item_spot() -> Vector3:
 		return at + Vector3.UP * height
 
+const NEAR := 5.0  ## Larger than any pickup radius.
+
 var places: Array[Place] = []
 var luck := RandomNumberGenerator.new()
 
@@ -60,21 +62,26 @@ func draw_kind() -> String:
 
 
 func _physics_process(delta: float) -> void:
+	var cars := get_tree().get_nodes_in_group(&"cars").filter(func(car: Car) -> bool: return car.collects_items and car.health.alive)
 	for place in places:
 		if place.kind.is_empty():
 			place.wait -= delta
 			if place.wait <= 0.0:
 				_fill(place)
 			continue
-		for car: Car in get_tree().get_nodes_in_group(&"cars"):
-			if car.collects_items and car.health.alive and _touches(car, place) and car.slot.take(place.kind):
+		for car: Car in cars:
+			if _touches(car, place) and car.slot.take(place.kind):
 				_empty(place, car)
 				break
 
 
 func _touches(car: Car, place: Place) -> bool:
-	var offset := car.global_position + Vector3.UP * 0.7 - place.item_spot()
-	return Vector2(offset.x, offset.z).length() < Items.rule("pickup_radius") and offset.y > -2.2 and offset.y < 2.0
+	var offset := car.global_position - place.at
+	# Almost every car is far away, so this comes before everything else.
+	if absf(offset.x) > NEAR or absf(offset.z) > NEAR:
+		return false
+	var above := offset.y + 0.7 - place.height
+	return Vector2(offset.x, offset.z).length() < Items.rule("pickup_radius") and above > -2.2 and above < 2.0
 
 
 func _fill(place: Place) -> void:

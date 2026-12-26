@@ -8,7 +8,7 @@ import math
 import os
 import random
 
-from layout import LEVEL, ROOT, add, check, crates, drums, gap, gate, props, rows, stack, tyres
+from layout import ROOT, add, check, crates, drums, gap, gate, props, rows, stack, tyres
 
 OUT = os.path.join(ROOT, "maps", "test_arena.json")
 RING = 38.5      # radius of the open road used by the FPS test

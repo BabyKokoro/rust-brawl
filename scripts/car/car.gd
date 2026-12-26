@@ -1,6 +1,6 @@
 class_name Car
 extends RigidBody3D
-## Arcade car: four rays act as suspension, and grip is applied to the whole body.
+## A car and everything it carries. How it drives is in CarMotion, and its looks are in CarVisual.
 
 ## Surface is "metal", "concrete", "wood", "barrel", "rubber" or "car".
 signal hit(strength: float, surface: String)
@@ -9,10 +9,6 @@ signal bumped(speed: float, surface: String)
 signal rammed(victim: Car, damage: float)
 
 const KMH := 3.6
-const SUSPENSION_LENGTH := 0.42
-const SUSPENSION_FREQUENCY := 2.3
-const SUSPENSION_DAMPING := 0.62
-const RAY_START := 0.9
 const MIN_HIT_SPEED := 3.0
 const WRECK_DAMP := 0.8  ## A wreck scrapes over the ground and soon lies still.
 
@@ -44,9 +40,7 @@ var _bump_surface: String = ""
 var _ram_wait: float = 0.0
 var _kicker: PropKicker
 var _speed_before_crash := Vector3.ZERO
-var _wheel_offsets: PackedVector3Array
-var _spring: float = 0.0
-var _damping: float = 0.0
+var _motion: CarMotion
 
 
 func _ready() -> void:
@@ -84,17 +78,7 @@ func _ready() -> void:
 	shape.shape = box
 	shape.position.y = 0.55 + data.collision_size.y * 0.5
 	add_child(shape)
-
-	_wheel_offsets = PackedVector3Array([
-		Vector3(-data.track_half, RAY_START, -data.wheel_base_half),
-		Vector3(data.track_half, RAY_START, -data.wheel_base_half),
-		Vector3(-data.track_half, RAY_START, data.wheel_base_half),
-		Vector3(data.track_half, RAY_START, data.wheel_base_half),
-	])
-	var quarter := data.mass / 4.0
-	var omega := TAU * SUSPENSION_FREQUENCY
-	_spring = quarter * omega * omega
-	_damping = 2.0 * SUSPENSION_DAMPING * quarter * omega
+	_motion = CarMotion.new(self)
 
 
 func _add_hit_area() -> void:
@@ -154,18 +138,18 @@ func _physics_process(delta: float) -> void:
 		if ability.is_active() and ability is Stampede:
 			input.steer *= ability.rules["steering"]
 			input.drift = false
-	_apply_suspension()
+	_motion.apply_suspension()
 	drifting = input.drift and grounded_wheels > 1 and absf(speed_kmh()) > 12.0
 	turbo.update(data, input.turbo and input.throttle > 0.0 and not input.drift and not input.brake, drifting and absf(input.steer) > 0.2, delta)
 	if grounded_wheels > 0:
 		if ability is Stampede and ability.is_active():
 			(ability as Stampede).drive(delta)
 		else:
-			_apply_engine(delta)
-		_apply_grip(delta)
-		_apply_steering(delta)
+			_motion.apply_engine(delta)
+		_motion.apply_grip(delta)
+		_motion.apply_steering(delta)
 	else:
-		_apply_air_control(delta)
+		_motion.apply_air_control(delta)
 	if ability is Stampede and ability.is_active():
 		# Heavy and low: the charging car does not climb over what it hits.
 		angular_velocity.x *= 0.8
@@ -177,98 +161,6 @@ func _physics_process(delta: float) -> void:
 	slot.update(delta)
 	_kicker.update()
 	_last_velocity = linear_velocity
-
-
-func _apply_suspension() -> void:
-	grounded_wheels = 0
-	var space := get_world_3d().direct_space_state
-	var up := global_transform.basis.y
-	# At rest the spring is slightly compressed, so the tyre sits on the ground.
-	var sag := 9.8 / pow(TAU * SUSPENSION_FREQUENCY, 2.0)
-	var ray_length := RAY_START + SUSPENSION_LENGTH * 0.5
-	for i in 4:
-		var origin := global_transform * _wheel_offsets[i]
-		var query := PhysicsRayQueryParameters3D.create(origin, origin - up * ray_length, 1)
-		var result := space.intersect_ray(query)
-		if result.is_empty():
-			wheel_drop[i] = lerpf(wheel_drop[i], SUSPENSION_LENGTH * 0.5, 0.2)
-			continue
-		grounded_wheels += 1
-		var distance := origin.distance_to(result.position)
-		var compression := RAY_START - distance + sag
-		var offset := origin - global_position
-		var point_velocity := linear_velocity + angular_velocity.cross(offset - global_transform.basis * center_of_mass)
-		var force := _spring * compression - _damping * point_velocity.dot(up)
-		if force > 0.0:
-			apply_force(up * minf(force, mass * 30.0), offset)
-		wheel_drop[i] = lerpf(wheel_drop[i], distance - RAY_START, 0.5)
-
-
-func _apply_engine(delta: float) -> void:
-	var forward := -global_transform.basis.z
-	var speed := forward_speed()
-	var top := (data.turbo_speed if turbo.active else data.top_speed) / KMH
-	var change := 0.0
-	if input.drift or input.brake:
-		change = -signf(speed) * minf(_braking_power(), absf(speed) / delta)
-	elif input.throttle > 0.0:
-		if speed < -0.5:
-			change = data.brake_deceleration
-		else:
-			var power := data.turbo_acceleration if turbo.active else data.acceleration
-			change = power * input.throttle * clampf(1.0 - pow(maxf(speed, 0.0) / top, 4.0), -0.25, 1.0)
-	elif input.throttle < 0.0:
-		if speed > 0.5:
-			change = -data.brake_deceleration
-		elif speed > -data.reverse_speed / KMH:
-			change = -data.acceleration * 0.7
-	else:
-		change = -signf(speed) * minf(data.coast_deceleration, absf(speed) / delta)
-	var traction := grounded_wheels / 4.0
-	apply_central_force(forward * change * mass * traction)
-
-
-func _braking_power() -> float:
-	if input.brake:
-		return data.brake_deceleration
-	var turning := clampf(absf(input.steer) * 1.5, 0.0, 1.0) if drifting else 0.0
-	var sliding := data.drift_gas_deceleration if input.throttle > 0.0 else data.drift_deceleration
-	return lerpf(data.handbrake_deceleration, sliding, turning)
-
-
-func _apply_grip(delta: float) -> void:
-	var right := global_transform.basis.x
-	var sideways := right.dot(linear_velocity)
-	var strength := data.drift_grip if drifting else data.grip
-	var removed := sideways * (1.0 - exp(-strength * delta)) * grounded_wheels / 4.0
-	apply_central_impulse(-right * removed * mass)
-	if drifting and input.throttle > 0.0 and forward_speed() > 0.0:
-		# With gas, a slide is carried into the new direction. The total speed never grows.
-		var flat := Vector2(forward_speed(), sideways)
-		var left_over := sideways - removed
-		var limit := sqrt(maxf(flat.length_squared() - left_over * left_over, 0.0))
-		var gained := minf(absf(removed) * data.drift_carry, maxf(limit - flat.x, 0.0))
-		apply_central_impulse(-global_transform.basis.z * gained * mass)
-
-
-func _apply_steering(delta: float) -> void:
-	var speed := forward_speed()
-	var up := global_transform.basis.y
-	# Turning fades in from standstill and calms down at very high speed.
-	var authority := clampf(absf(speed) / 7.0, 0.0, 1.0) * lerpf(1.0, 0.62, clampf(absf(speed) / 40.0, 0.0, 1.0))
-	var wanted := -input.steer * data.turn_rate * authority * signf(speed if absf(speed) > 0.3 else 1.0)
-	if drifting:
-		wanted *= data.drift_turn_multiplier
-	var current := up.dot(angular_velocity)
-	angular_velocity += up * (wanted - current) * (1.0 - exp(-9.0 * delta))
-
-
-func _apply_air_control(delta: float) -> void:
-	var axes := global_transform.basis
-	angular_velocity += axes.y * -input.steer * 1.2 * delta
-	# Gently level the car so jumps land on the wheels.
-	var correction := axes.y.cross(Vector3.UP)
-	angular_velocity += correction * 3.5 * delta
 
 
 ## Brings a destroyed car back with full HP.
