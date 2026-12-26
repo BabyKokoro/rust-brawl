@@ -51,7 +51,8 @@ func load_map(file: String) -> void:
 		_add_props(kind, placed[kind])
 	_ground = Ground.new(map, RouteMap.rects(map, "grounds"), has_open_edges())
 	add_child(_ground)
-	add_child(Scenery.new(sea_level()))
+	add_child(Scenery.new(sea_level(), RouteMap.rects(map, "grounds")))
+	add_child(Boats.new(map.get("boats", []), sea_level()))
 	if has_open_edges():
 		water = DeepWater.new(self)
 		add_child(water)

@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.4.1**
+Versi aktif: **v0.4.2**
 
 ## Selesai di v0.1.0
 
@@ -78,6 +78,12 @@ Versi aktif: **v0.4.1**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.4.2
+
+- [x] HUD Steel Plates dengan gambar senjata dan kemampuan
+- [x] Model meriam yang berbeda untuk setiap mobil
+- [x] Laut yang lebih hidup, dan kapal di kejauhan
+
 ## Selesai di v0.4.1
 
 - [x] Satu slot item, angka baru, dan item hanya di alas
@@ -95,13 +101,21 @@ Versi aktif: **v0.4.1**
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.4.1
-- [ ] v0.4.2: HUD A (Steel Plates), gambar setiap senjata dan kemampuan, model meriam yang berbeda, dan laut yang lebih hidup
+- [ ] Pemilik mencoba v0.4.2 dan menjalankan FPS TEST dengan charger terpasang
+- [ ] v0.4.3: perapian kode, tanpa mengubah cara bermain (lihat di bawah)
 - [ ] v0.5.0: TALON, empat bot, dan 4 difficulty
+
+## Perapian kode di v0.4.3
+
+Permintaan pemilik. Isi permainan tidak berubah, dan semua tes harus tetap lulus.
+
+- [ ] Merapikan skrip di `tools/blender/`: satu gaya penulisan, nama yang jelas, dan membuang bagian konsep yang tidak dipakai
+- [ ] Memecah berkas GDScript yang terlalu panjang dan membuang kode yang tidak dipakai
+- [ ] Memecah `tests/run_tests.gd` menurut topik
+- [ ] Menyamakan dokumen dengan kode
 
 ## Perapian sebelum v1.0.0
 
-- [ ] Merapikan skrip di `tools/blender/`
 - [ ] Memperbaiki bendera antena EMBER
 
 ## Ide

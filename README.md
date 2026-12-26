@@ -6,7 +6,7 @@ Game pertarungan kendaraan 3D untuk browser, dibuat dengan Godot 4.8. Setiap law
 
 > Gambar di atas adalah gambar konsep, bukan tangkapan layar game.
 
-![Tangkapan layar v0.3.0](docs/images/game-v0-3-0-cars.jpg)
+![Tangkapan layar v0.4.2](docs/images/game-v0-4-2-hud.jpg)
 
 > Gambar kedua adalah tangkapan layar game v0.3.0: pilihan mobil dan ketiga kemampuan khusus.
 

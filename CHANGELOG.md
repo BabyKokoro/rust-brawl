@@ -2,6 +2,21 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.4.2: Steel plates and open sea
+
+Baru:
+
+- HUD **Steel Plates**: foto mobil, HP dalam blok, turbo, dan kecepatan di kiri; kemampuan khusus di tengah; meriam, panas, dan satu slot item di kanan. HP yang baru hilang terlihat putih sebentar.
+- Gambar untuk setiap senjata dan kemampuan khusus, di HUD dan di menu pilih mobil.
+- Model meriam yang berbeda: Machine Gun dengan dua laras panjang dan sabuk peluru, Scattergun dengan empat laras lebar, Pulse Blaster dengan kumparan menyala.
+- Laut baru: ombak, pantulan langit dan matahari, garis cahaya, dan buih di tepi dermaga.
+- Dua kapal kontainer dan dua kapal tunda berlayar mengelilingi Sunset Docks.
+
+Diubah:
+
+- Peluru keluar tepat dari ujung laras setiap meriam.
+- Gambar loading screen diperbarui.
+
 ## v0.4.1: One slot and real bullet marks
 
 Diubah:

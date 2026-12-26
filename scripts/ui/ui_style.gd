@@ -14,6 +14,15 @@ const MUTED := Color("a7a1e0")
 const BOLD := preload("res://assets/fonts/chakra_petch_bold.woff2")
 const MEDIUM := preload("res://assets/fonts/chakra_petch_medium.woff2")
 
+static var _icons: Dictionary = {}
+
+
+## A picture from assets/ui. They are kept, because a canvas does not hold on to what it draws.
+static func icon(name: String) -> Texture2D:
+	if not _icons.has(name):
+		_icons[name] = load("res://assets/ui/%s.png" % name)
+	return _icons[name]
+
 
 static func label(text: String, size: int, color := Color.WHITE, bold := true) -> Label:
 	var node := Label.new()
