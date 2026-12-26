@@ -9,6 +9,7 @@ const COMFORT_COST := 2.5
 var _grid := AStarGrid2D.new()
 var _half: float
 var _count: int
+var _floor: Array[Rect2] = []  ## Everywhere a car can stand: the ground and the crossings.
 
 
 func _init(map: Dictionary, kinds: Dictionary) -> void:
@@ -22,21 +23,49 @@ func _init(map: Dictionary, kinds: Dictionary) -> void:
 	_grid.update()
 	var margin: float = rules["route_margin"]
 	var comfort: float = rules["route_comfort"]
-	var edge := int((margin + 1.0) / CELL)
-	for i in _count:
-		for e in edge:
-			for cell: Vector2i in [Vector2i(i, e), Vector2i(i, _count - 1 - e), Vector2i(e, i), Vector2i(_count - 1 - e, i)]:
-				_grid.set_point_solid(cell)
+	_grid.fill_solid_region(_grid.region, true)
+	for piece in rects(map, "grounds"):
+		_grid.fill_solid_region(_cells(piece.grow(-floorf(margin + 1.0))), false)
+		_floor.append(piece)
 	for prop: Array in map["props"]:
 		var info: Dictionary = kinds[prop[0]]
 		if prop[2] > 0.1 or (info.has("loose") and not info["loose"].has("topple_kmh")):
 			continue
 		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(prop[4])), Vector3(prop[1], 0.0, prop[3]))
+		if info.has("round"):
+			var radius: float = info["round"][0]
+			_mark(at, Vector3.ZERO, Vector2.ZERO, radius + margin, radius + comfort)
 		if info.has("ramp"):
 			var ramp: Array = info["ramp"]
 			_mark(at, Vector3(0.0, 0.0, ramp[0] * 0.5), Vector2(ramp[1], ramp[0]) * 0.5, margin, comfort)
 		for box: Array in info.get("box", []):
-			_mark(at, Vector3(box[0], 0.0, box[2]), Vector2(box[3], box[5]) * 0.5, margin, comfort)
+			if box[1] - box[4] * 0.5 < 3.0:  # Higher parts, such as a lintel, are no obstacle.
+				_mark(at, Vector3(box[0], 0.0, box[2]), Vector2(box[3], box[5]) * 0.5, margin, comfort)
+	# Bridges, and the crane deck with its ramps.
+	for passage in rects(map, "passes"):
+		_grid.fill_solid_region(_cells(passage), false)
+		_floor.append(passage.grow(margin))
+
+
+## Lists of [x from, z from, x to, z to] in a map file. Without "grounds" the whole square is ground.
+static func rects(map: Dictionary, key: String) -> Array[Rect2]:
+	var half: float = map["half_size"]
+	var result: Array[Rect2] = []
+	for edge: Array in map.get(key, [[-half, -half, half, half]] if key == "grounds" else []):
+		result.append(Rect2(edge[0], edge[1], edge[2] - edge[0], edge[3] - edge[1]))
+	return result
+
+
+func _cells(area: Rect2) -> Rect2i:
+	return Rect2i(Vector2i(area.position + Vector2.ONE * _half), Vector2i(area.size))
+
+
+## True where there is only water below.
+func is_void(at: Vector3) -> bool:
+	for piece in _floor:
+		if piece.has_point(Vector2(at.x, at.z)):
+			return false
+	return true
 
 
 func _mark(at: Transform3D, center: Vector3, half: Vector2, margin: float, comfort: float) -> void:

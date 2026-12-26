@@ -17,6 +17,7 @@ var _exhaust: Node3D
 var _tail_angle: float = 0.0
 var _kick: float = 0.0
 var _wrecked: bool = false
+var _wreck_floor: float = 0.0  ## Where the lost wheels bounce.
 var _flying: Array[Vector3] = []
 var _wheel_places: Array[Transform3D] = []
 
@@ -71,7 +72,7 @@ func _process(delta: float) -> void:
 		_set_wrecked(not car.health.alive)
 	if _wrecked:
 		_fly_wheels(delta)
-		_blob.global_position = Vector3(transform_now.origin.x, 0.03, transform_now.origin.z)
+		_place_shadow(transform_now.origin)
 		return
 	# Blink while protected after a respawn.
 	visible = get_tree().paused or car.health.protection <= 0.0 or fmod(car.health.protection, 0.24) > 0.09
@@ -92,8 +93,20 @@ func _process(delta: float) -> void:
 		puff.emitting = car.drifting and Graphics.effects
 	for flame in _flames:
 		flame.burning = car.turbo.active
-	_blob.visible = transform_now.origin.y < 3.0
-	_blob.global_position = Vector3(transform_now.origin.x, transform_now.origin.y + 0.03, transform_now.origin.z)
+	_place_shadow(transform_now.origin)
+
+
+## The soft shadow stays on the ground below the car, also during a jump and on the crane deck.
+func _place_shadow(at: Vector3) -> void:
+	var ground := _floor_height(at)
+	_blob.visible = at.y - ground < 4.0
+	_blob.global_position = Vector3(at.x, (at.y if at.y - ground < 0.4 else ground) + 0.03, at.z)
+
+
+func _floor_height(at: Vector3) -> float:
+	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP, at + Vector3.DOWN * 9.0, 1, [car.get_rid()])
+	var hit := car.get_world_3d().direct_space_state.intersect_ray(query)
+	return at.y - 20.0 if hit.is_empty() else hit.position.y
 
 
 ## The tail sways while driving, winds up for the warning and then strikes forward.
@@ -114,6 +127,7 @@ func _move_tail(delta: float) -> void:
 
 func _set_wrecked(now: bool) -> void:
 	_wrecked = now
+	_wreck_floor = _floor_height(car.global_position)
 	visible = true
 	ModelTools.repaint(_body, car.data.body_texture, car.paint_hue, now)
 	ModelTools.repaint(_gun, car.data.gun_texture, car.paint_hue, now)
@@ -145,8 +159,8 @@ func _fly_wheels(delta: float) -> void:
 		speed.y -= 20.0 * delta
 		var at := _wheel_places[i]
 		at.origin += speed * delta
-		if at.origin.y < car.data.wheel_radius and speed.y < 0.0:
-			at.origin.y = car.data.wheel_radius
+		if at.origin.y < _wreck_floor + car.data.wheel_radius and speed.y < 0.0:
+			at.origin.y = _wreck_floor + car.data.wheel_radius
 			speed = Vector3(speed.x * 0.7, -speed.y * 0.45, speed.z * 0.7)
 		var flat := Vector3(speed.x, 0.0, speed.z)
 		if flat.length() > 0.3:

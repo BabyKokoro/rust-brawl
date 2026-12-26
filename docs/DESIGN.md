@@ -137,7 +137,7 @@ Slot senjata: [Disepakati]
 
 - Setiap mobil memiliki 2 slot. Satu slot berisi satu jenis senjata.
 - Mengambil jenis yang sama menambah amunisi di slot tersebut.
-- Jika kedua slot penuh, tekan **E** di dekat item untuk menukar slot yang aktif.
+- Jika kedua slot penuh, tekan **E** di dekat item untuk menukar slot yang aktif. Senjata lama tertinggal di alas itu.
 - Repair Kit dan Turbo Cell langsung terpakai dan tidak memakan slot.
 
 Aturan kemunculan:
@@ -145,7 +145,10 @@ Aturan kemunculan:
 - Titik item terisi lagi 25 detik setelah diambil.
 - Selalu ada minimal 1 Repair Kit di map.
 - Maksimal 1 Heavy Rocket di map pada saat yang sama.
-- Item tampil sebagai model 3D yang berputar di atas alas bercahaya, tanpa bingkai sudut di sekitarnya. [Disepakati]
+- Item tampil sebagai model 3D yang berputar tepat di tengah alas bercahaya, tanpa bingkai sudut di sekitarnya. Warna cahaya mengikuti jenis item. [Disepakati]
+- Mobil yang hancur menjatuhkan satu item acak selama 15 detik dan kehilangan isi slotnya.
+- Homing Missile mengunci mobil di dekat bidikan (14 derajat) yang terlihat. Tanpa kuncian, misil terbang lurus. Mobil yang dikejar mendapat peringatan di layar dan suara.
+- Mine berlaku untuk semua mobil setelah aktif, termasuk pemasangnya.
 
 ### 6.3 Tabrakan
 
@@ -239,21 +242,27 @@ Luas tiap map boleh berbeda dari acuan sesuai kebutuhan. S, M, dan L memiliki ke
 
 ### 8.2 Map pertama: Sunset Docks (S)
 
-Dermaga kontainer 240 x 240 m saat matahari terbenam, dikelilingi laut.
+Dermaga kontainer 240 x 240 m saat matahari terbenam, dikelilingi laut. Layout **Broken Canal**: kanal selebar 21 m membelah map menjadi dermaga utara dan selatan. [Disepakati]
+
+Cara menyeberang:
+
+- Dua jembatan besi di barat dan timur.
+- Crane Deck di tengah, lewat ramp dari utara atau selatan.
+- Dua lompatan di samping Crane Deck, dengan jalan ancang-ancang sekitar 50 m.
 
 | Zona | Letak | Fungsi | Cocok untuk |
 |---|---|---|---|
-| Crane Deck | Tengah | Tempat tinggi dengan 2 titik item, terbuka dari semua arah | Semua, berisiko tinggi |
+| Crane Deck | Tengah, di atas kanal | Tempat tinggi 4,5 m dengan 2 titik item, terbuka dari semua arah | Semua, berisiko tinggi |
 | Container Alley | Barat laut | Jalur sempit untuk penyergapan dan Mine | STINGER, SLICK |
 | Warehouse | Timur laut | Ruang tertutup dengan 4 pintu | IRONHORN, RAZE |
 | Fuel Depot | Barat daya | Tangki sebagai pelindung, drum merah dapat meledak (20 kerusakan) | EMBER, WARDEN |
 | Jump Yard | Tenggara | Ramp untuk lompatan, satu item di tengah udara | STINGER |
 
-Dinding tepi memiliki celah. Mobil dapat jatuh atau didorong ke laut lewat celah tersebut.
+Pagar tepi memiliki celah, ditandai garis merah di lantai. Mobil yang jatuh ke air kehilangan 15 HP, lalu kembali ke tempat aman terakhir. Jika mobil baru saja diserang (5 detik terakhir), penyerang mendapat kreditnya. Drum merah yang meledak kembali setelah 40 detik, dan drum di dekatnya ikut meledak.
 
 ### 8.3 Map Training [Disepakati]
 
-Arena uji sekarang tetap ada di game sebagai map Training. Di sini pemain dapat mencoba semua mobil, termasuk mobil yang belum terbuka, melawan mobil sasaran dan nanti bot latihan. Bermain di Training tidak memberi hadiah.
+Arena uji tetap ada di game sebagai map Training dan dapat dipilih di menu sejak v0.4.0. Di sini pemain dapat mencoba semua mobil, termasuk mobil yang belum terbuka, melawan mobil sasaran dan nanti bot latihan. Bermain di Training tidak memberi hadiah.
 
 ## 9. Kontrol laptop
 
@@ -265,7 +274,7 @@ Arena uji sekarang tetap ada di game sebagai map Training. Di sini pemain dapat 
 | Membidik | Mouse, sampai 30 derajat dari depan mobil |
 | Senjata bawaan | Klik kiri |
 | Menembak tanpa mouse | J, lurus ke depan |
-| Senjata di slot aktif | Klik kanan |
+| Senjata di slot aktif | Klik kanan, atau K |
 | Pindah slot | Q atau roda mouse |
 | Tukar item saat slot penuh | E |
 | Kemampuan khusus | F |

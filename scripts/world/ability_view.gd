@@ -167,7 +167,7 @@ func _on_stampede_hit(victim: Car) -> void:
 	audio.play("stampede_hit", at)
 	shake.call(0.9)
 	effects.crash(at, 1.0)
-	effects.add(Effects.Kind.RING, Vector3(at.x, 0.12, at.z), Vector3.ZERO, 0.5, Vector2(1.0, 9.0), _main_color())
+	effects.add(Effects.Kind.RING, effects.floor_under(at) + Vector3.UP * 0.12, Vector3.ZERO, 0.5, Vector2(1.0, 9.0), _main_color())
 	effects.add(Effects.Kind.FLASH, at, Vector3.ZERO, 0.18, Vector2(3.0, 5.5), _main_color())
 	for i in 3:
 		effects.add(Effects.Kind.HOOP, at, -car.global_transform.basis.z * (4.0 + i * 7.0), 0.5, Vector2(0.8, 3.4 + i), CYAN if i % 2 == 0 else VIOLET)
@@ -175,7 +175,7 @@ func _on_stampede_hit(victim: Car) -> void:
 
 ## Everything around the crash is pushed away.
 func _on_wave(at: Vector3) -> void:
-	var floor_spot := Vector3(at.x, 0.14, at.z)
+	var floor_spot := effects.floor_under(at) + Vector3.UP * 0.14
 	var reach: float = car.ability.rules["wave_radius"]
 	effects.add(Effects.Kind.RING, floor_spot, Vector3.ZERO, 0.55, Vector2(1.0, reach * 1.1), CYAN)
 	effects.add(Effects.Kind.RING, floor_spot, Vector3.ZERO, 0.75, Vector2(0.5, reach), VIOLET)
@@ -222,7 +222,7 @@ func _on_sting(from: Vector3, to: Vector3, victim: Car) -> void:
 	var path := to - from
 	effects.add(Effects.Kind.FLASH, from, car.linear_velocity, 0.2, Vector2(1.6, 2.6), ACID)
 	effects.add(Effects.Kind.FLASH, to, Vector3.ZERO, 0.24, Vector2(2.2, 3.8), ACID)
-	effects.add(Effects.Kind.RING, Vector3(to.x, 0.12, to.z), Vector3.ZERO, 0.5, Vector2(0.5, 5.0), ACID)
+	effects.add(Effects.Kind.RING, effects.floor_under(to) + Vector3.UP * 0.12, Vector3.ZERO, 0.5, Vector2(0.5, 5.0), ACID)
 	effects.add(Effects.Kind.SPARK, from + path * 0.1, path * 5.0, 0.17, Vector2(0.42, 0.42), ACID, 7.0)
 	# Drops fall out of the jet along the way.
 	for i in 12:

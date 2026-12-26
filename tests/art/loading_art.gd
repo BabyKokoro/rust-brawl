@@ -1,7 +1,7 @@
 extends Node
-## Takes the two pictures of the loading screen from the running game.
+## Takes the pictures of the loading screen from the running game.
 ## Usage: godot --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 --path . res://tests/art/loading_art.tscn -- action aerial
-## Then save both as JPG: tools/web/loading_start.jpg and tools/web/loading_map.jpg.
+## For Sunset Docks use "-- docks". Then save them as JPG in tools/web: loading_start, loading_test_arena, loading_sunset_docks.
 
 class Still extends Driver:
 	var steer := 0.0
@@ -22,6 +22,7 @@ func shoot(name: String) -> void:
 	get_viewport().get_texture().get_image().save_png("user://loading_%s.png" % name)
 func _ready() -> void:
 	Graphics.apply("high"); get_viewport().msaa_3d = Viewport.MSAA_4X
+	Maps.chosen = "sunset_docks" if "docks" in OS.get_cmdline_user_args() else "test_arena"
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	await main.loaded
 	main.practice.stop(); main._menu.hide_menu(); main._hud.visible = false; get_tree().paused = false
@@ -56,3 +57,12 @@ func aerial() -> void:
 	await ticks(40)
 	fx.explosion(Vector3(6, 0, 33)); await ticks(14)
 	await shoot("aerial")
+func docks() -> void:
+	main.player.place(Transform3D(Basis.IDENTITY, Vector3(110, 0.3, 110)))
+	cam.fov = 50; cam.look_at_from_position(Vector3(43, 19, 67), Vector3(-1, 5.5, 4))
+	for c in [["ember", Vector3(27, 0, 41), 0.1], ["ironhorn", Vector3(14, 0, 47), 0.5], ["stinger", Vector3(4, 4.55, 6), 0.9], ["ironhorn", Vector3(-34, 0, 38), -1.2]]:
+		car(c[0], c[1], c[2])
+	await ticks(40)
+	fx.explosion(Vector3(-20, 0, 40)); await ticks(5)
+	fx.explosion(Vector3(38, 0, 26)); await ticks(10)
+	await shoot("docks")

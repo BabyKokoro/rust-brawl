@@ -37,3 +37,12 @@
 
 - Gambar konsep dan screenshot game selalu dibedakan.
 - Tes yang gagal atau belum dijalankan ditulis apa adanya.
+
+## 7. Web dan PWA
+
+Semua aplikasi pemilik di GitHub Pages berbagi satu alamat, sehingga penyimpanannya juga bersama.
+
+- Nama cache dan kunci `localStorage` diawali `rust-brawl-`. Game hanya menghapus cache miliknya sendiri.
+- Tidak memakai `localStorage.clear()` dan tidak menyarankan "hapus data situs".
+- `scope` di manifest adalah `./`. `id` tidak ditulis, sehingga identitasnya `/rust-brawl/play/index.html`. Jangan menambah atau mengubah `id` tanpa bertanya, karena aplikasi yang sudah terpasang akan dianggap aplikasi baru.
+- `user://` milik Godot di web memakai penyimpanan bersama. Pengaturan dan data simpanan nanti disimpan di `localStorage` dengan awalan `rust-brawl-`.

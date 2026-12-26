@@ -12,6 +12,7 @@ const MOST_SPEED := 175.0
 const MOST_HANDLING := 5.0
 
 var _cars: Array[CarData]
+var _first: CarData
 var _buttons: Array[Button] = []
 var _name: Label
 var _class: Label
@@ -22,8 +23,9 @@ var _move: Label
 var _move_text: Label
 
 
-func _init(cars: Array[CarData]) -> void:
+func _init(cars: Array[CarData], first: CarData) -> void:
 	_cars = cars
+	_first = first
 	add_theme_constant_override(&"separation", 10)
 
 
@@ -53,7 +55,7 @@ func _ready() -> void:
 	_weapon_text = _add_text()
 	_move = _add_heading(UiStyle.CYAN)
 	_move_text = _add_text()
-	show_car(_cars[0])
+	show_car(_first)
 
 
 func _pick(data: CarData) -> void:

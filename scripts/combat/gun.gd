@@ -123,6 +123,9 @@ func _strike(hit: Dictionary, from: Vector3, direction: Vector3, damage: float) 
 		car.deal_damage(victim, amount * victim.health.bullet_guard)
 	elif target is RigidBody3D:
 		var body := target as RigidBody3D
+		if body is LooseBody and (body as LooseBody).explodes:
+			(body as LooseBody).explode(car)
+			return
 		body.apply_impulse(direction * 60.0 + Vector3.UP * 14.0, hit.position - body.global_position)
 
 

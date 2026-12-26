@@ -3,7 +3,8 @@
 | Aset | Pembuat | Lisensi | Sumber |
 |---|---|---|---|
 | Model dan tekstur di `models/` dan `textures/` | Buatan sendiri | Milik proyek | `tools/blender/` |
-| `turbo_loop.wav` | Buatan sendiri | Milik proyek | `tools/audio/make_sounds.py` |
+| `turbo_loop.wav`, serta suara item, misil, mine, dan air | Buatan sendiri, sebagian dengan rekaman di bawah | Milik proyek | `tools/audio/make_sounds.py` |
+| Musik menu `music_menu.ogg`, "Rust" | Buatan sendiri, seluruhnya sintetis | Milik proyek | `tools/audio/make_music.py` |
 | Impact Sounds 1.0 (semua `impact_*`, sebagian `shot_*`, `bullet_*`, `explosion_*`, `hit_marker`, `overheat`) | Kenney | CC0 | https://kenney.nl |
 | Clank Car Crash Collision (`impact_car_*`, `explosion_*`) | qubodup, diolah dari suara pengguna Freesound lain | CC0 | https://freesound.org/people/qubodup/sounds/151624/ |
 | Scrap metal dropping crashing (`impact_metal_*`, `impact_car_*`, `impact_concrete_*`, `impact_debris_*`, `explosion_*`) | SamsterBirdies | CC0 | https://freesound.org/people/SamsterBirdies/sounds/587443/ |

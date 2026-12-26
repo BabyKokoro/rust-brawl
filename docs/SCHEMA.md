@@ -129,7 +129,7 @@ Pengisian meteran berlaku untuk semua mobil: 0.04 per detik, 0.006 per kerusakan
 | `turbo_cell` | 15 | `refill_turbo` | 1.0 |
 | `heavy_rocket` | 10 | `weapon` | `heavy_rocket` |
 
-Kolom tambahan: `min_on_map` (repair_kit 1) dan `max_on_map` (heavy_rocket 1).
+Berkas: `data/items.json`. Aturan umum (`slots`, `respawn_time`, `pickup_radius`, `drop_time`, `min_on_map`, `max_on_map`) ada di bagian atas, lalu setiap jenis di `kinds`. Jenis yang memiliki `gives` dan `most` adalah senjata slot. Jenis dengan `heals` atau `refills_turbo` langsung terpakai. Senjata juga memuat angkanya sendiri, misalnya `damage`, `speed_kmh`, `lock_time`, dan `trigger_radius`.
 
 ### 2.6 BotData
 
@@ -193,9 +193,13 @@ Objek yang memiliki `loose` di `data/props.json` dapat terpental: `mass` (kilogr
 
 Cara bot mengemudi diatur di `data/driving.json`: jarak pandang, kapan dianggap tersangkut, seberapa jauh mundur, dan jarak aman dari dinding.
 
+Kolom khusus map dengan tepi terbuka (Sunset Docks): `grounds` (lantai, dari x dan z sampai x dan z), `passes` (jembatan dan Crane Deck, dipakai bot), `sea_level`, `fall` (kedalaman dan kerusakan), `items` (x, z, tinggi lantai, dan tinggi tambahan untuk item di udara), serta `paint`, `words`, dan `skids` untuk gambar di lantai. Map tanpa `grounds` memakai seluruh persegi dan dikelilingi dinding.
+
+Bentuk tabrakan lain di `data/props.json`: `round` (jari-jari dan tinggi), `floor` (lantai yang dapat dilewati), `flat` (tanpa bayangan kontak), dan `loose.explodes` (drum merah).
+
 Berkas lain: `data/weapons/*.tres` (senjata), `data/combat.json` (tabrakan, respawn, ledakan), `data/practice.json` (mobil sasaran), `data/combat_sounds.json` (suara dan kerasnya).
 
-Arena uji disusun oleh `tools/maps/make_test_arena.py`. Setelah arena berubah, jalankan juga `tools/maps/bake_shadows.py test_arena` untuk melukis ulang bayangannya. Skrip itu berhenti dengan pesan kesalahan jika lorong lebih sempit dari 7 meter atau ada objek yang bertumpuk. Ubah skrip itu, bukan berkas JSON-nya.
+Arena uji disusun oleh `tools/maps/make_test_arena.py` dan Sunset Docks oleh `tools/maps/make_sunset_docks.py`. Alat bersamanya ada di `tools/maps/layout.py`. Setelah arena berubah, jalankan juga `tools/maps/bake_shadows.py <id map>` untuk melukis ulang bayangannya. Skrip itu berhenti dengan pesan kesalahan jika lorong lebih sempit dari 7 meter atau ada objek yang bertumpuk. Ubah skrip itu, bukan berkas JSON-nya.
 
 ### 2.9 ModeData
 

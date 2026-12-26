@@ -25,7 +25,7 @@ func _begin() -> void:
 	struck.emit(from, to, victim)
 	var cloud := VenomCloud.new(car, rules)
 	car.get_parent().add_child(cloud)
-	cloud.global_position = Vector3(to.x, 0.0, to.z)
+	cloud.global_position = _floor_under(to)
 	spilled.emit(cloud)
 
 
@@ -43,3 +43,9 @@ func _find_victim(from: Vector3, direction: Vector3) -> Car:
 			best = other
 			best_angle = angle
 	return best
+
+
+func _floor_under(at: Vector3) -> Vector3:
+	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.5, at + Vector3.DOWN * 14.0, 1)
+	var hit := car.get_world_3d().direct_space_state.intersect_ray(query)
+	return Vector3(at.x, 0.0, at.z) if hit.is_empty() else hit.position

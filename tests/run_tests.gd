@@ -1,17 +1,13 @@
-extends Node
+extends TestBase
 ## Runs every automated test without a screen.
 ## Usage: godot --headless --path . --fixed-fps 60 res://tests/run_tests.tscn
 
 const EMBER := "res://data/cars/ember.tres"
 const MAP := "res://data/maps/test_arena.json"
 
-var _passed: int = 0
-var _failed: int = 0
-var _world: Node3D
-var _arena: Arena
-
 
 func _ready() -> void:
+	_map = MAP
 	seed(20261225)  # the same random throws on every computer
 	_run.call_deferred()
 
@@ -48,16 +44,7 @@ func _run() -> void:
 	await _test_pilot()
 	await _test_traffic()
 	await _test_game()
-	print("\n%d passed, %d failed" % [_passed, _failed])
-	get_tree().quit(1 if _failed > 0 else 0)
-
-
-func _check(name: String, ok: bool, detail := "") -> void:
-	if ok:
-		_passed += 1
-	else:
-		_failed += 1
-	print("%s  %s  %s" % ["PASS" if ok else "FAIL", name, detail])
+	_finish()
 
 
 func _test_data() -> void:
@@ -67,7 +54,7 @@ func _test_data() -> void:
 	var broken: CarData = data.duplicate()
 	broken.turbo_speed = 50.0
 	_check("bad car data is reported", broken.validate().size() == 1)
-	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+	var map: Dictionary = _read_map()
 	var props: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/props.json"))
 	var unknown := 0
 	var outside := 0
@@ -92,20 +79,6 @@ func _test_data() -> void:
 	_check("every surface has a sound", missing.is_empty() and sounds.has("car"), ", ".join(missing))
 	var levels: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/graphics.json"))
 	_check("three graphics levels", levels.has_all(["low", "medium", "high"]))
-
-
-## Distance from a list of points to the nearest solid prop, in metres.
-func _closest(points: Array, placed: Array) -> float:
-	var props: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/props.json"))
-	var best := INF
-	for prop: Array in placed:
-		var turn := Transform3D(Basis(Vector3.UP, deg_to_rad(prop[4])), Vector3(prop[1], 0.0, prop[3])).affine_inverse()
-		for box: Array in props[prop[0]].get("box", []):
-			for point: Array in points:
-				var local := turn * Vector3(point[0], 0.0, point[1]) - Vector3(box[0], 0.0, box[2])
-				var gap := Vector2(maxf(absf(local.x) - box[3] * 0.5, 0.0), maxf(absf(local.z) - box[5] * 0.5, 0.0))
-				best = minf(best, gap.length())
-	return best
 
 
 func _test_turbo() -> void:
@@ -141,53 +114,6 @@ func _test_fps_math() -> void:
 	frames.append(0.1)
 	var stats := FpsTest.measure(frames)
 	_check("FPS average and slowest frames", absf(stats.x - 48.08) < 0.1 and absf(stats.y - 10.0) < 0.1, "%.1f / %.1f" % [stats.x, stats.y])
-
-
-class Script_ extends Driver:
-	var throttle := 0.0
-	var steer := 0.0
-	var drift := false
-	var brake := false
-	var turbo := false
-	var unstick := false
-	var fire := false
-	var ability := false
-	var aim := Vector3.INF
-
-	func drive(_car: Car, input: DriverInput, _delta: float) -> void:
-		input.throttle = throttle
-		input.steer = steer
-		input.drift = drift
-		input.brake = brake
-		input.turbo = turbo
-		input.unstick = unstick
-		input.fire = fire
-		input.ability = ability
-		input.aiming = aim != Vector3.INF
-		input.aim_point = aim
-
-
-func _build_world() -> void:
-	_world = Node3D.new()
-	get_tree().root.add_child(_world)
-	_arena = Arena.new()
-	_world.add_child(_arena)
-	_arena.load_map(MAP)
-	await get_tree().physics_frame
-
-
-func _make_car(at: Transform3D, driver: Driver, id := "ember") -> Car:
-	var car := Car.new()
-	car.data = load("res://data/cars/%s.tres" % id)
-	car.driver = driver
-	_world.add_child(car)
-	car.place(at)
-	return car
-
-
-func _wait(seconds: float) -> void:
-	for i in int(seconds * 60.0):
-		await get_tree().physics_frame
 
 
 func _test_rest() -> void:
@@ -402,42 +328,6 @@ func _test_recovery() -> void:
 	car.free()
 
 
-## A slow driver follows every marked route between the containers.
-class LaneDriver extends Driver:
-	var path: PackedVector3Array
-	var index := 0
-	var passed := 0
-
-	func drive(car: Car, input: DriverInput, _delta: float) -> void:
-		var local := car.global_transform.affine_inverse() * path[index]
-		if Vector2(local.x, local.z).length() < 3.8:
-			index = (index + 1) % path.size()
-			passed += 1
-			local = car.global_transform.affine_inverse() * path[index]
-		input.steer = clampf(atan2(local.x, -local.z) * 2.5, -1.0, 1.0)
-		input.throttle = 0.7 if car.speed_kmh() < 28.0 else 0.0
-
-
-func _test_lanes() -> void:
-	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
-	var blocked := PackedStringArray()
-	var crashes := 0
-	for lane: String in map["lanes"]:
-		var driver := LaneDriver.new()
-		for point: Array in map["lanes"][lane]:
-			driver.path.append(Vector3(point[0], 0.0, point[1]))
-		var start := Transform3D(Basis.IDENTITY, driver.path[0] + Vector3.UP * 0.3).looking_at(driver.path[1] + Vector3.UP * 0.3)
-		var car := _make_car(start, driver)
-		var hits: Array[float] = []
-		car.hit.connect(func(strength: float, _surface: String) -> void: hits.append(strength))
-		await _wait(30.0)
-		if driver.passed < driver.path.size() * 2:
-			blocked.append("%s passed %d at %s" % [lane, driver.passed, car.global_position.round()])
-		crashes += hits.size()
-		car.free()
-	_check("a car can drive through every container lane", blocked.is_empty(), ", ".join(blocked) if blocked else "%d crashes" % crashes)
-
-
 func _test_wall() -> void:
 	var driver := Script_.new()
 	driver.throttle = 1.0
@@ -494,9 +384,9 @@ func _test_combat_math() -> void:
 			if not ResourceLoader.exists("res://assets/audio/" + file):
 				missing.append(file)
 	_check("every combat sound exists", missing.is_empty(), ", ".join(missing))
-	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+	var map: Dictionary = _read_map()
 	var spots := []
-	for target: Dictionary in Rules.read("practice")["targets"]:
+	for target: Dictionary in Rules.read("practice")["targets"][map["id"]]:
 		spots.append(target["at"])
 	_check("practice targets stand in free places", _closest(spots, map["props"]) > 1.6, "%.1f m" % _closest(spots, map["props"]))
 
@@ -810,7 +700,7 @@ func _test_pilot_feelers() -> void:
 
 ## Bots start with their nose against every wall, and the road lies behind it.
 func _test_pilot() -> void:
-	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+	var map: Dictionary = _read_map()
 	var kinds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/props.json"))
 	var list: Array[Car] = []
 	for prop: Array in map["props"]:
@@ -870,6 +760,7 @@ func _test_pilot() -> void:
 func _test_game() -> void:
 	_world.free()
 	var game: Node = load("res://scenes/main.tscn").instantiate()
+	Maps.chosen = "test_arena"
 	add_child(game)
 	await game.loaded
 	_check("the game loads and waits in the menu", get_tree().paused and game._menu.visible and game.practice._targets.size() == 3)
@@ -898,27 +789,3 @@ func _test_game() -> void:
 	game.queue_free()
 
 
-func _test_traffic() -> void:
-	var list: Array[Car] = []
-	var path := _arena.loop_path
-	for i in 8:
-		var at := int(i / 8.0 * path.size())
-		var ahead := path[(at + 1) % path.size()] - path[at]
-		list.append(_make_car(Transform3D(Basis.looking_at(ahead.normalized()), path[at] + Vector3.UP * 0.4), LoopDriver.new(path, at, _arena.routes)))
-	var still := PackedFloat32Array()
-	still.resize(8)
-	var worst := 0.0
-	var traveled := PackedFloat32Array()
-	traveled.resize(8)
-	for i in 60 * 40:
-		await get_tree().physics_frame
-		for c in 8:
-			traveled[c] += list[c].linear_velocity.length() / 60.0
-			still[c] = still[c] + 1.0 / 60.0 if list[c].linear_velocity.length() < 1.0 else 0.0
-			worst = maxf(worst, still[c])
-	var least := INF
-	for c in 8:
-		least = minf(least, traveled[c])
-	_check("8 cars drive 40 seconds without getting stuck", worst < 5.0 and least > 300.0, "longest stop %.1f s, shortest trip %.0f m" % [worst, least])
-	for car in list:
-		car.free()

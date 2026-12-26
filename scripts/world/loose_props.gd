@@ -12,20 +12,26 @@ var _dying: Dictionary = {}
 var _pools: MultiMesh
 var _sun_shadows: MultiMesh
 var _topple_blast: float = INF
+var _explosion: Dictionary = {}  ## Only for fuel drums.
+var _fuses: Dictionary = {}  ## Drums that are about to go off, with the car that caused it.
+var _returns: Dictionary = {}
 
 const FLICKER_TIME := 0.7
 
 signal toppled(at: Vector3, speed: float)
+signal exploded(at: Vector3, rules: Dictionary, attacker: Car)
 
 
 func _init(info: Dictionary, places: Array) -> void:
 	var box: Array = info["box"][0]
 	_shadow_size = Vector3(box[3] * 1.35 + 0.5, 1.0, box[5] * 1.35 + 0.5)
 	_topple_blast = info["loose"].get("topple_blast", INF)
+	_explosion = info["loose"].get("explodes", {})
 	for at: Transform3D in places:
 		var body := LooseBody.new(info, at)
 		body.toppled.connect(_on_toppled.bind(_bodies.size()))
 		body.sleeping_state_changed.connect(_on_sleep_changed.bind(_bodies.size()))
+		body.exploded.connect(_on_exploded.bind(_bodies.size()))
 		_bodies.append(body)
 		add_child(body)
 
@@ -62,11 +68,43 @@ func _on_toppled(speed: float, index: int) -> void:
 
 func _on_sleep_changed(index: int) -> void:
 	# A body that fell asleep is drawn one last time at its resting place.
+	if _bodies[index].gone:
+		return
 	if _bodies[index].sleeping:
 		_awake.erase(index)
 		show_at(index, _bodies[index].global_transform)
 	else:
 		_awake[index] = true
+
+
+func _on_exploded(attacker: Car, index: int) -> void:
+	_awake.erase(index)
+	_fuses.erase(index)
+	_returns[index] = _explosion["return_time"]
+	var at := _bodies[index].global_position
+	show_at(index, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), at + Vector3.DOWN * 20.0))
+	exploded.emit(at, _explosion, attacker)
+
+
+func _physics_process(delta: float) -> void:
+	for index: int in _fuses.keys():
+		_fuses[index][0] -= delta
+		if _fuses[index][0] <= 0.0:
+			var cause: Variant = _fuses[index][1]
+			_bodies[index].explode(cause if is_instance_valid(cause) else null)
+	for index: int in _returns.keys():
+		_returns[index] -= delta
+		if _returns[index] <= 0.0 and _is_empty(_bodies[index]):
+			_returns.erase(index)
+			_bodies[index].bring_back()
+			show_at(index, _bodies[index].global_transform)
+
+
+func _is_empty(body: LooseBody) -> bool:
+	for car: Car in get_tree().get_nodes_in_group(&"cars"):
+		if car.global_position.distance_to(body.home()) < 12.0:
+			return false
+	return true
 
 
 func _process(delta: float) -> void:
@@ -95,13 +133,19 @@ func is_lit(index: int) -> bool:
 
 
 ## Pushes everything near an explosion.
-func blast(at: Vector3, radius: float, push: float) -> void:
-	for body in _bodies:
+func blast(at: Vector3, radius: float, push: float, attacker: Car = null) -> void:
+	for index in _bodies.size():
+		var body := _bodies[index]
+		if body.gone:
+			continue
 		var offset := body.global_position + Vector3.UP * 0.5 - at
 		var distance := offset.length()
 		if distance > radius:
 			continue
 		var power := push * (1.0 - distance / radius)
+		if body.explodes and not _fuses.has(index):
+			# Neighbours follow one after another.
+			_fuses[index] = [_explosion["fuse"] * randf_range(0.6, 1.8), attacker]
 		if body.standing:
 			if power / push >= _topple_blast:
 				body.topple(offset.normalized() * power)

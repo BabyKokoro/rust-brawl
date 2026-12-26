@@ -3,28 +3,40 @@ extends Node3D
 ## Shows and plays everything that happens in a fight. Never changes gameplay.
 
 var arena: Arena
+var items: ItemField
 var camera: ChaseCamera
-var player: Car
+var player: Car:
+	set(value):
+		player = value
+		item_view.player = value
 var effects := Effects.new()
 var audio := CombatAudio.new()
+var item_view: ItemView
 
 var _smoke_wait: Dictionary = {}
 var _moves: Dictionary = {}
 
 
-func _init(world: Arena, view: ChaseCamera) -> void:
+func _init(world: Arena, field: ItemField, view: ChaseCamera) -> void:
 	arena = world
+	items = field
 	camera = view
+	item_view = ItemView.new(items, effects, audio, func(power: float) -> void: camera.shake(power))
 
 
 func _ready() -> void:
 	add_child(effects)
 	arena.prop_toppled.connect(_on_toppled)
+	arena.prop_exploded.connect(_on_prop_exploded)
+	if arena.water:
+		arena.water.splashed.connect(_on_splashed)
 	add_child(audio)
+	add_child(item_view)
 
 
 func watch(car: Car) -> void:
 	_smoke_wait[car] = 0.0
+	item_view.watch(car)
 	if car.ability:
 		_moves[car] = AbilityView.new(car, effects, audio, func(power: float) -> void:
 			camera.shake(power * clampf(1.3 - car.global_position.distance_to(camera.global_position) / 40.0, 0.0, 1.0)))
@@ -45,11 +57,23 @@ func _forget(car: Car) -> void:
 	_moves.erase(car)
 
 
+func _on_prop_exploded(at: Vector3, radius: float) -> void:
+	effects.explosion(at, radius / 9.0)
+	audio.play("explosion", at)
+	camera.shake(0.7 - at.distance_to(player.global_position) / 40.0)
+
+
+func _on_splashed(at: Vector3, speed: float) -> void:
+	effects.splash(at, clampf(speed / 9.0, 0.6, 1.3))
+	audio.play("splash", at)
+	camera.shake(0.5 - at.distance_to(player.global_position) / 30.0)
+
+
 func explode(car: Car) -> void:
 	var at := car.global_position
 	effects.explosion(at)
 	audio.play("explosion", at)
-	arena.blast(at, Rules.combat("blast_radius"), Rules.combat("blast_push"))
+	arena.blast(at, Rules.combat("blast_radius"), Rules.combat("blast_push"), car)
 	camera.shake(1.0 - at.distance_to(camera.global_position) / 55.0)
 
 

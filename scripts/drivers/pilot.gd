@@ -210,7 +210,7 @@ func _can_turn(car: Car, heading: float) -> bool:
 		var corner := at * (center + Vector3(-side * width, 0.0, -nose).rotated(Vector3.UP, -side * angle))
 		var query := PhysicsRayQueryParameters3D.create(last, corner, 3, [car.get_rid()])
 		var hit := space.intersect_ray(query)
-		if not hit.is_empty() and hit.normal.y < 0.7:
+		if not hit.is_empty() and hit.normal.y < 0.7 or (routes and routes.is_void(corner)):
 			return false
 		last = corner
 	return true
@@ -233,7 +233,19 @@ func _look(car: Car, angle: float, distance: float) -> float:
 		if hit.collider is Car:
 			free += maxf((hit.collider as Car).linear_velocity.dot(direction), 0.0) * 0.8
 		nearest = minf(nearest, free)
-	return minf(nearest, distance)
+	return minf(nearest, _floor_ahead(car.global_position, direction, distance))
+
+
+## Distance to the edge of the dock.
+func _floor_ahead(from: Vector3, direction: Vector3, distance: float) -> float:
+	if routes == null or not routes.covers(from):
+		return distance
+	var far := 1.0
+	while far < distance:
+		if routes.is_void(from + direction * far):
+			return far
+		far += 1.0
+	return distance
 
 
 func _angle_to(car: Car, place: Vector3) -> float:

@@ -5,12 +5,14 @@ extends RefCounted
 
 const RULES_FILE := "res://data/recovery.json"
 const UPRIGHT_LIMIT := 0.35
-const FALL_HEIGHT := -8.0
+const LOWEST := -8.0
 const SAFE_SPOT_INTERVAL := 0.5
 const DIRECTIONS := 12
 const CLEARANCE := 0.75
 
 static var _rules: Dictionary = {}
+static var _routes: RouteMap  ## Only for a map with open edges.
+static var _fall_height: float = LOWEST
 
 signal freed
 
@@ -29,6 +31,11 @@ func _init(owner_car: Car) -> void:
 	car = owner_car
 	if _rules.is_empty():
 		_rules = JSON.parse_string(FileAccess.get_file_as_string(RULES_FILE))
+
+
+static func use_map(routes: RouteMap, fall_height: float) -> void:
+	_routes = routes
+	_fall_height = fall_height
 
 
 func reset(at: Transform3D) -> void:
@@ -58,8 +65,8 @@ func needs_help() -> bool:
 
 func update(delta: float) -> void:
 	cooldown = maxf(cooldown - delta, 0.0)
-	if car.global_position.y < FALL_HEIGHT:
-		_move_to(_safe_spot)
+	if car.global_position.y < _fall_height:
+		_move_to(_find_free_spot(_safe_spot))
 		return
 	_remember_safe_spot(delta)
 	var braking := car.input.drift or car.input.brake
@@ -87,7 +94,7 @@ func _remember_safe_spot(delta: float) -> void:
 	if _safe_timer < SAFE_SPOT_INTERVAL:
 		return
 	_safe_timer = 0.0
-	if car.grounded_wheels == 4 and car.global_transform.basis.y.y > 0.97:
+	if car.grounded_wheels == 4 and car.global_transform.basis.y.y > 0.97 and (_routes == null or _routes.is_free(car.global_position)):
 		_safe_spot = Transform3D(_level_heading(), car.global_position + Vector3.UP * 0.3)
 
 
@@ -98,25 +105,27 @@ func _level_heading() -> Basis:
 
 
 ## Looks for room in growing circles around the car and never behind a wall.
-func _find_free_spot() -> Transform3D:
-	var facing := _level_heading()
+func _find_free_spot(around := Transform3D(_level_heading(), car.global_position)) -> Transform3D:
+	var facing := around.basis
 	var radius := 0.0
 	while radius <= _rules["search_radius"]:
 		for i in (DIRECTIONS if radius > 0.0 else 1):
 			var offset := Vector3.BACK.rotated(Vector3.UP, TAU * i / DIRECTIONS) * radius
-			var spot: Variant = _check_spot(car.global_position + facing * offset, facing)
+			var spot: Variant = _check_spot(around.origin, around.origin + facing * offset, facing)
 			if spot != null:
 				return spot
 		radius += 1.0
 	return _safe_spot
 
 
-func _check_spot(at: Vector3, facing: Basis) -> Variant:
+func _check_spot(center: Vector3, at: Vector3, facing: Basis) -> Variant:
 	var space := car.get_world_3d().direct_space_state
 	var skip: Array[RID] = [car.get_rid()]
-	var eye := car.global_position + Vector3.UP
+	if _routes and _routes.is_void(at):
+		return null
+	var eye := center + Vector3.UP
 	var path := PhysicsRayQueryParameters3D.create(eye, at + Vector3.UP, 1, skip)
-	if at.distance_to(car.global_position) > 0.1 and not space.intersect_ray(path).is_empty():
+	if at.distance_to(center) > 0.1 and not space.intersect_ray(path).is_empty():
 		return null
 	var down := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.5, at + Vector3.DOWN * 4.0, 1, skip)
 	var ground := space.intersect_ray(down)

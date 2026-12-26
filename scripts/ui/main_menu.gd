@@ -5,6 +5,7 @@ extends CanvasLayer
 signal drive_pressed
 signal test_pressed
 signal car_picked(data: CarData)
+signal map_picked(id: String)
 
 enum Page { CAR, CONTROLS, REPORT }
 
@@ -14,6 +15,9 @@ const CONTROLS := [
 	["W A S D or arrows", "Drive"],
 	["Mouse", "Aim, 30 degrees to each side"],
 	["Left click", "Fire"],
+	["Right click or K", "Fire the weapon in your slot"],
+	["Q or mouse wheel", "Switch slot"],
+	["E", "Swap your weapon for the item"],
 	["F", "Special move, when its meter is full"],
 	["J", "Fire straight ahead"],
 	["Shift", "Turbo"],
@@ -30,10 +34,12 @@ var _info_box: VBoxContainer
 var _cars: Array[CarData]
 var _car_card: CarCard
 var _controls: Button
+var _first_car: CarData
 
 
-func _init(cars: Array[CarData]) -> void:
+func _init(cars: Array[CarData], first_car: CarData) -> void:
 	_cars = cars
+	_first_car = first_car
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
@@ -86,7 +92,8 @@ func _make_left() -> Control:
 	title.add_child(UiStyle.label("BRAWL", 60, UiStyle.CYAN))
 	column.add_child(title)
 	var version: String = ProjectSettings.get_setting("application/config/version")
-	column.add_child(UiStyle.label("Version %s: three cars" % version, 22, UiStyle.MUTED, false))
+	column.add_child(UiStyle.label("Version %s: Sunset Docks" % version, 22, UiStyle.MUTED, false))
+	column.add_child(_make_maps())
 	_drive = UiStyle.button("DRIVE", 44, true)
 	_drive.pressed.connect(drive_pressed.emit)
 	column.add_child(_drive)
@@ -110,11 +117,23 @@ func _make_left() -> Control:
 	return column
 
 
+func _make_maps() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 8)
+	for id in Maps.IDS:
+		var button := UiStyle.button(Maps.title(id), 22)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		UiStyle.paint_button(button, id == Maps.chosen)
+		button.pressed.connect(map_picked.emit.bind(id))
+		row.add_child(button)
+	return row
+
+
 func _make_right() -> Control:
 	var panel := UiStyle.panel(22)
 	var stack := VBoxContainer.new()
 	panel.add_child(stack)
-	_car_card = CarCard.new(_cars)
+	_car_card = CarCard.new(_cars, _first_car)
 	_car_card.picked.connect(car_picked.emit)
 	stack.add_child(_car_card)
 	_info_box = VBoxContainer.new()
@@ -124,7 +143,7 @@ func _make_right() -> Control:
 	for line: Array in CONTROLS:
 		var row := HBoxContainer.new()
 		var key := UiStyle.label(line[0], 19, UiStyle.YELLOW)
-		key.custom_minimum_size.x = 168
+		key.custom_minimum_size.x = 176
 		row.add_child(key)
 		row.add_child(UiStyle.label(line[1], 19, Color.WHITE, false))
 		_info_box.add_child(row)

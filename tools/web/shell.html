@@ -12,14 +12,16 @@ body { color: #fff; background: #0a0822; overflow: hidden; touch-action: none; f
 #canvas { display: block; }
 #canvas:focus { outline: none; }
 #screen { position: fixed; inset: 0; z-index: 2; overflow: hidden; background: #0a0822; transition: opacity .45s; }
+#screen[hidden] { display: none; }
 #screen.done { opacity: 0; pointer-events: none; }
+#screen.instant, .instant .art { transition: none; }
 .art { position: absolute; inset: 0; background-size: cover; animation: drift 24s ease-out both; transition: opacity .7s; }
 #art-start { background-image: url(loading_start.jpg); background-position: 45% 40%; }
-#art-map { background-image: url(loading_map.jpg); background-position: 50% 50%; opacity: 0; }
+#art-map { background-position: 50% 50%; opacity: 0; }
 .map #art-start { opacity: 0; }
 .map #art-map { opacity: 1; }
 @keyframes drift { from { transform: scale(1); } to { transform: scale(1.07); } }
-.shade { position: absolute; inset: 0; background: linear-gradient(180deg, #0a082200 48%, #0a0822d8 80%, #0a0822 98%); }
+.shade { position: absolute; inset: 0; background: linear-gradient(180deg, #0a0822a8 0%, #0a082200 34%), linear-gradient(180deg, #0a082200 48%, #0a0822d8 80%, #0a0822 98%); }
 .name { position: absolute; font-weight: 700; line-height: .88; }
 #title { left: 3.8vw; bottom: max(118px, 15.5vh); font-size: clamp(46px, 9.4vw, 170px); transition: opacity .4s; }
 #title b { color: #27e6ff; }
@@ -46,7 +48,7 @@ $GODOT_HEAD_INCLUDE
 	<div class="art" id="art-start"></div>
 	<div class="shade"></div>
 	<div class="name" id="title">RUST <b>BRAWL</b></div>
-	<div class="name" id="place">TEST<br>ARENA<small>Target practice</small></div>
+	<div class="name" id="place"></div>
 	<div id="info"><div id="tip"></div><div id="step">Loading 0%</div></div>
 	<div id="bar"><div id="fill"></div></div>
 	<div id="notice"></div>
@@ -68,7 +70,18 @@ const TIPS = [
 	'Stay 6 metres away from EMBER during Bullet Storm.',
 	'Your special move charges faster when you deal damage.',
 	'Hold R when your car is stuck. It does not work under attack.',
+	'Turn sharply or hide behind a wall to lose a Homing Missile.',
+	'You carry two weapons. Press Q to switch and right click to fire.',
+	'Drop Mines behind you in narrow lanes.',
+	'Red drums explode. Do not park next to them.',
+	'Red stripes on the ground mean a rail is missing.',
+	'Falling into the water costs 15 HP. Push others in.',
 ];
+const MAPS = {
+	sunset_docks: ['SUNSET', 'DOCKS', 'Two docks and one deep canal', 'loading_sunset_docks.jpg'],
+	test_arena: ['TRAINING', 'ARENA', 'Target practice', 'loading_test_arena.jpg'],
+};
+const FIRST_MAP = 'sunset_docks'; // The same as in scripts/data/maps.gd.
 const DOWNLOAD_PART = 0.72;
 const TIP_TIME = 5000;
 const MAP_TIME = 2000; // Long enough to read a tip.
@@ -79,6 +92,8 @@ window.rustBrawl = (function () {
 	let last = -1;
 	let shown = 0;
 	let mapSince = 0;
+	let timer = 0;
+	let base = DOWNLOAD_PART; // Another map needs no download, so its bar starts empty.
 
 	function nextTip() {
 		let pick = last;
@@ -98,8 +113,18 @@ window.rustBrawl = (function () {
 		find('fill').style.transform = 'scaleX(' + shown + ')';
 		find('step').textContent = text + ' ' + Math.round(shown * 100) + '%';
 	}
-	nextTip();
-	const timer = setInterval(nextTip, TIP_TIME);
+	function showTips() {
+		nextTip();
+		timer = setInterval(nextTip, TIP_TIME);
+	}
+	function pickMap(id) {
+		const [top, bottom, text, picture] = MAPS[id];
+		find('place').replaceChildren(top, document.createElement('br'), bottom, document.createElement('small'));
+		find('place').lastChild.textContent = text;
+		find('art-map').style.backgroundImage = 'url(' + picture + ')';
+	}
+	pickMap(FIRST_MAP);
+	showTips();
 	return {
 		download(current, total) {
 			progress(total > 0 ? current / total * DOWNLOAD_PART : 0, 'Loading');
@@ -109,14 +134,26 @@ window.rustBrawl = (function () {
 				mapSince = performance.now();
 				screen.classList.add('map');
 			}
-			progress(DOWNLOAD_PART + part * (1 - DOWNLOAD_PART), text);
+			progress(base + part * (1 - base), text);
+		},
+		open(id) {
+			pickMap(id);
+			base = 0;
+			shown = 0;
+			mapSince = performance.now();
+			screen.classList.add('map', 'instant');
+			screen.classList.remove('done');
+			screen.hidden = false;
+			showTips();
+			progress(0, 'Loading');
 		},
 		finish() {
 			progress(1, 'Ready');
 			setTimeout(() => {
 				clearInterval(timer);
+				screen.classList.remove('instant');
 				screen.classList.add('done');
-				setTimeout(() => screen.remove(), 500);
+				setTimeout(() => { screen.hidden = screen.classList.contains('done'); }, 500);
 				find('canvas').focus();
 			}, Math.max(MAP_TIME - (performance.now() - mapSince), 0));
 		},

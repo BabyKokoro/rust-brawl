@@ -4,6 +4,7 @@
   "ram_max_damage": 30.0,
   "ram_repeat_delay": 0.6,
   "recent_attack": 3.0,
+  "credit_time": 5.0,
   "respawn_delay": 3.0,
   "spawn_protection": 2.0,
   "smoke_below": 0.6,
