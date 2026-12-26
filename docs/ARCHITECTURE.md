@@ -76,7 +76,7 @@ rust-brawl/
 | `Health` | HP, armor, tahap kerusakan, hancur |
 | `Turbo` | Pemakaian dan pengisian |
 | `AbilityMeter` | Pengisian, tanda peringatan, aktivasi |
-| `WeaponSlots` | Senjata bawaan, panas, dan 2 slot |
+| `WeaponSlot` | Slot untuk satu item serang |
 | `CarVisual` | Model, roda, asap, api, cahaya |
 
 `DriverInput` berisi: `throttle`, `steer`, `drift`, `turbo`, `fire_basic`, `fire_slot`, `switch_slot`, `swap_item`, `ability`, `aim_point`.

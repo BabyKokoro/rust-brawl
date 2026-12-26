@@ -243,7 +243,7 @@ else:
         hi = flatten([o for o in meshes(None, before) if o is not low], "hi", strip=False); hi_ob = hi[False]
         export_asset({False: low}, ASSET, SIZE, hi_ob, ao=.6, margin=.004)
     else:
-        {"barrier": lambda: barrier2(0, 0, 0), "barrel": lambda: barrel2(0, 0, paint("br", "cf2f4e", "ff9fb4", rust=.6)), "tyre": lambda: tyres(0, 0, 1), "crate": lambda: crate(0, 0, 0, 0, 1.2),
+        {"barrier": lambda: barrier2(0, 0, 0), "tyre": lambda: tyres(0, 0, 1), "crate": lambda: crate(0, 0, 0, 0, 1.2),
          "ramp": lambda: ramp2(0, 0, -math.pi / 2, 9, 6, 2.4), "lamp": lambda: lamp(0, 0, 0, 7.5), "pallet": lambda: pallet(0, 0, 0),
          "bollard": bollard, "crane": gantry_crane, **DOCKS}[ASSET]()
         export_asset(flatten(meshes(None, before), ASSET), ASSET, SIZE)

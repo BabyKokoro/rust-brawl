@@ -14,8 +14,6 @@ const KEYS := {
 	&"ability": [KEY_F],
 	&"fire_auto": [KEY_J],
 	&"fire_slot": [KEY_K],
-	&"switch_slot": [KEY_Q],
-	&"swap": [KEY_E],
 	&"pause": [KEY_P, KEY_ESCAPE],
 }
 
@@ -23,7 +21,6 @@ const KEYS := {
 const MOUSE := {
 	&"fire": [MOUSE_BUTTON_LEFT],
 	&"fire_slot": [MOUSE_BUTTON_RIGHT],
-	&"switch_slot": [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN],
 }
 
 

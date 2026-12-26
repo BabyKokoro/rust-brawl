@@ -33,7 +33,7 @@ func _init(map: Dictionary, kinds: Dictionary) -> void:
 			continue
 		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(prop[4])), Vector3(prop[1], 0.0, prop[3]))
 		if info.has("round"):
-			var radius: float = info["round"][0]
+			var radius: float = info["round"][0][0]  # The widest part comes first.
 			_mark(at, Vector3.ZERO, Vector2.ZERO, radius + margin, radius + comfort)
 		if info.has("ramp"):
 			var ramp: Array = info["ramp"]

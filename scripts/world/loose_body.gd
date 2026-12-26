@@ -14,10 +14,9 @@ var standing: bool = false
 var topple_speed: float = 0.0  ## metres per second
 var speed_kept: float = 1.0
 var explodes: bool = false
-var gone: bool = false  ## Blown up. It comes back after a while.
+var gone: bool = false  ## Blown up. It never comes back.
 
 var _crash_speed: float = INF
-var _home: Transform3D
 
 
 func _init(info: Dictionary, at: Transform3D) -> void:
@@ -47,7 +46,6 @@ func _init(info: Dictionary, at: Transform3D) -> void:
 	node.position = Vector3(box[0], box[1], box[2])
 	add_child(node)
 	sleeping = true
-	_home = at
 	if rules.has("explodes"):
 		explodes = true
 		_crash_speed = rules["explodes"]["crash_kmh"] / Car.KMH
@@ -83,7 +81,7 @@ func center_height() -> float:
 	return (get_child(0) as Node3D).position.y
 
 
-## A fuel drum goes off when it is shot, or hit by a fast car.
+## A fuel drum goes off when it is shot, or hit by a car.
 func bump(speed: float, by: Car) -> void:
 	if explodes and speed > _crash_speed:
 		explode(by)
@@ -97,18 +95,3 @@ func explode(attacker: Car) -> void:
 	collision_mask = 0
 	set_deferred(&"freeze", true)
 	exploded.emit(attacker)
-
-
-func home() -> Vector3:
-	return _home.origin
-
-
-func bring_back() -> void:
-	gone = false
-	freeze = false
-	collision_layer = LOOSE_LAYER
-	collision_mask = 7
-	linear_velocity = Vector3.ZERO
-	angular_velocity = Vector3.ZERO
-	global_transform = _home
-	reset_physics_interpolation()

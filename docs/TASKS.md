@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.4.0**
+Versi aktif: **v0.4.1**
 
 ## Selesai di v0.1.0
 
@@ -78,6 +78,12 @@ Versi aktif: **v0.4.0**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.4.1
+
+- [x] Satu slot item, angka baru, dan item hanya di alas
+- [x] Semua tong meledak dan tidak muncul lagi
+- [x] Bekas peluru di setiap permukaan
+
 ## Selesai di v0.4.0
 
 - [x] Pemilik memilih map B, item gaya 1, dan musik 2
@@ -89,9 +95,9 @@ Versi aktif: **v0.4.0**
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.4.0 dan menjalankan FPS TEST di Sunset Docks
-- [ ] Pemilik memilih konsep mobil keempat (class Marksman)
-- [ ] v0.5.0: mobil keempat, empat bot, dan 4 difficulty
+- [ ] Pemilik mencoba v0.4.1
+- [ ] v0.4.2: HUD A (Steel Plates), gambar setiap senjata dan kemampuan, model meriam yang berbeda, dan laut yang lebih hidup
+- [ ] v0.5.0: TALON, empat bot, dan 4 difficulty
 
 ## Perapian sebelum v1.0.0
 
@@ -103,5 +109,9 @@ Versi aktif: **v0.4.0**
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
 - Bot latihan di map Training, setelah v0.5.0. Mobil yang belum terbuka tetap dapat dicoba di sana.
+- Driver untuk setiap mobil, dengan penampilan sesuai mobilnya. Terlihat di kokpit dan di HUD. Diusulkan masuk v0.7.0.
+- Cerita singkat setiap mobil di Garage. Diusulkan masuk v0.7.0.
+- Mobil bos dengan HP sampai 1000, dan kemungkinan mendapatkannya dengan angka yang disesuaikan.
+- VOLTFIN (belut listrik) dan MIRAGE (bunglon) sebagai mobil berikutnya.
 - Musik menu dipakai juga di lobby v0.7.0.
 - Mengatur volume musik dan suara, bersama Settings di v0.8.0.

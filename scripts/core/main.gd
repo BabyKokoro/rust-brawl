@@ -138,7 +138,6 @@ func make_car(at: Transform3D, driver: Driver, title: String, hue: float, watche
 	add_child(car)
 	car.place(at)
 	add_child(CarVisual.new(car))
-	items.watch(car)
 	if watched:
 		_view.watch(car)
 	return car

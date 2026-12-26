@@ -14,7 +14,6 @@ var _sun_shadows: MultiMesh
 var _topple_blast: float = INF
 var _explosion: Dictionary = {}  ## Only for fuel drums.
 var _fuses: Dictionary = {}  ## Drums that are about to go off, with the car that caused it.
-var _returns: Dictionary = {}
 
 const FLICKER_TIME := 0.7
 
@@ -80,7 +79,6 @@ func _on_sleep_changed(index: int) -> void:
 func _on_exploded(attacker: Car, index: int) -> void:
 	_awake.erase(index)
 	_fuses.erase(index)
-	_returns[index] = _explosion["return_time"]
 	var at := _bodies[index].global_position
 	show_at(index, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), at + Vector3.DOWN * 20.0))
 	exploded.emit(at, _explosion, attacker)
@@ -92,19 +90,6 @@ func _physics_process(delta: float) -> void:
 		if _fuses[index][0] <= 0.0:
 			var cause: Variant = _fuses[index][1]
 			_bodies[index].explode(cause if is_instance_valid(cause) else null)
-	for index: int in _returns.keys():
-		_returns[index] -= delta
-		if _returns[index] <= 0.0 and _is_empty(_bodies[index]):
-			_returns.erase(index)
-			_bodies[index].bring_back()
-			show_at(index, _bodies[index].global_transform)
-
-
-func _is_empty(body: LooseBody) -> bool:
-	for car: Car in get_tree().get_nodes_in_group(&"cars"):
-		if car.global_position.distance_to(body.home()) < 12.0:
-			return false
-	return true
 
 
 func _process(delta: float) -> void:

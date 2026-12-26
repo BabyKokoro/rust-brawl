@@ -18,19 +18,16 @@ var audio: CombatAudio
 var player: Car:
 	set(value):
 		player = value
-		player.slots.empty_click.connect(func() -> void: audio.play("slot_empty"))
-		_slot = 0
+		player.slot.empty_click.connect(func() -> void: audio.play("slot_empty"))
 var shake: Callable
 
 var _models: Dictionary = {}  ## Place: Node3D
 var _pads: MultiMesh
 var _rings: MultiMesh
 var _beams: MultiMesh
-var _dropped: Dictionary = {}
 var _shots: Dictionary = {}  ## Missile or mine: its trail or blink timer
 var _mine_glow: ShaderMaterial
 var _time: float = 0.0
-var _slot: int = 0
 var _lock: float = 0.0
 var _beep: float = 0.0
 
@@ -45,7 +42,7 @@ func _init(items: ItemField, view: Effects, sounds: CombatAudio, shaker: Callabl
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var scene: PackedScene = load("res://assets/models/%s.glb" % PAD)
-	var count := field.places.size() + 8
+	var count := field.places.size()
 	_pads = _multimesh(ModelTools.body_mesh(scene), ModelTools.painted(load("res://assets/textures/%s.png" % PAD), null, true), count, false)
 	_rings = _multimesh(ModelTools.glow_mesh(scene), ModelTools.glow(), count, true)
 	var column := CylinderMesh.new()
@@ -60,13 +57,12 @@ func _ready() -> void:
 	light.shader = preload("res://shaders/pad_light.gdshader")
 	_beams = _multimesh(column, light, count, true)
 	field.appeared.connect(_on_appeared)
-	field.removed.connect(_clear)
 	field.taken.connect(_on_taken)
 	_draw_pads()
 
 
 func watch(car: Car) -> void:
-	car.slots.launched.connect(_on_launched)
+	car.slot.launched.connect(_on_launched)
 
 
 func _multimesh(mesh: Mesh, material: Material, count: int, colored: bool) -> MultiMesh:
@@ -100,8 +96,6 @@ func _on_appeared(place: ItemField.Place) -> void:
 	_models[place] = root
 	_place_model(place, root)
 	_draw_pads()
-	if place.dropped:
-		effects.add(Effects.Kind.FLASH, place.at + Vector3.UP, Vector3.ZERO, 0.2, Vector2(0.8, 2.2), Items.color(place.kind))
 
 
 func _clear(place: ItemField.Place) -> void:
@@ -160,8 +154,6 @@ func _process(delta: float) -> void:
 		_time += delta
 	for place: ItemField.Place in _models:
 		_place_model(place, _models[place])
-		if place.life < 4.0:
-			(_models[place] as Node3D).visible = fmod(place.life, 0.3) > 0.1
 	if get_tree().paused or player == null:
 		return
 	_play_signals(delta)
@@ -173,20 +165,16 @@ func _process(delta: float) -> void:
 			_blink(shot)
 
 
-## Only the player hears the seeker, the slots and the alarm.
+## Only the player hears the seeker and the alarm.
 func _play_signals(delta: float) -> void:
 	_beep -= delta
-	var slots := player.slots
-	if slots.active != _slot:
-		_slot = slots.active
-		if not slots.current().kind.is_empty():
-			audio.play("slot_switch")
-	if slots.lock >= 1.0 and _lock < 1.0:
+	var slot := player.slot
+	if slot.lock >= 1.0 and _lock < 1.0:
 		audio.play("lock_on")
-	elif slots.lock > 0.0 and slots.lock < 1.0 and _beep <= 0.0:
+	elif slot.lock > 0.0 and slot.lock < 1.0 and _beep <= 0.0:
 		_beep = 0.22
 		audio.play("lock_tick")
-	_lock = slots.lock
+	_lock = slot.lock
 	for shot: Node3D in _shots:
 		if shot is Missile and (shot as Missile).is_after(player) and _beep <= 0.0:
 			_beep = clampf(shot.global_position.distance_to(player.global_position) / 90.0, 0.27, 0.6)
@@ -219,21 +207,15 @@ func _blink(mine: Mine) -> void:
 
 
 func _draw_pads() -> void:
-	var gone := Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), Vector3.ZERO)
-	for i in _pads.instance_count:
-		if i >= field.places.size():
-			for multi: MultiMesh in [_pads, _rings, _beams]:
-				multi.set_instance_transform(i, gone)
-			continue
+	for i in field.places.size():
 		var place := field.places[i]
 		var full := not place.kind.is_empty()
 		var color := Items.color(place.kind) if full else UiStyle.LINE * RESTING * 2.0
 		var at := Transform3D(Basis.IDENTITY, place.at + Vector3.UP * 0.01)
-		_pads.set_instance_transform(i, gone if place.dropped else at)
-		_rings.set_instance_transform(i, at.scaled_local(Vector3(0.6, 1.0, 0.6)) if place.dropped else at)
+		_pads.set_instance_transform(i, at)
+		_rings.set_instance_transform(i, at)
 		# The mesh is almost white, so this is the colour of the ring.
 		_rings.set_instance_color(i, color)
 		var height := place.height + BEAM_HEIGHT if place.height > 0.0 else BEAM_HEIGHT
-		var wide := 0.6 if place.dropped else 1.0
-		_beams.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(wide, height / BEAM_HEIGHT, wide)), place.at + Vector3.UP * (height * 0.5 + 0.12)))
+		_beams.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, height / BEAM_HEIGHT, 1.0)), place.at + Vector3.UP * (height * 0.5 + 0.12)))
 		_beams.set_instance_color(i, Color(color, 1.0 if full else 0.12))

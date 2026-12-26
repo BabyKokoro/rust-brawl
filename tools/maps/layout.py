@@ -38,10 +38,11 @@ def gate(x, z):
     gates.append((x, z))
 
 
-def barrels(places):
-    for x, z in places:
-        for dx, dz in ((0, 0), (.72, .12), (.3, .72), (-.42, .62)):
-            add("barrel", x + dx, z + dz, 0, random.uniform(0, 360))
+def drums(places):
+    """Explosive drums: a group of three at the first place, a single one at the next, and so on."""
+    for i, (x, z) in enumerate(places):
+        for dx, dz in ((0, 0), (.74, .1), (.32, .70))[:1 if i % 2 else 3]:
+            add("fuel_drum", x + dx, z + dz, 0, random.uniform(0, 360))
 
 
 def tyres(places):
@@ -63,7 +64,7 @@ def crates(places):
 
 def corners(prop):
     if "round" in SHAPES[prop[0]]:
-        radius = SHAPES[prop[0]]["round"][0]
+        radius = SHAPES[prop[0]]["round"][-1][0]
         return [(prop[1] + math.cos(i * math.pi / 8) * radius, prop[3] + math.sin(i * math.pi / 8) * radius) for i in range(16)]
     boxes = SHAPES[prop[0]].get("box", [])
     if not boxes:

@@ -341,7 +341,7 @@ func _test_wall() -> void:
 ## Rams one prop of each surface, far from the arena, and listens to the hit signal.
 func _test_hit_surfaces() -> void:
 	var wrong := PackedStringArray()
-	var kinds := {"container0": "metal", "barrier": "concrete", "crate": "wood", "barrel": "barrel", "tyre": "rubber"}
+	var kinds := {"container0": "metal", "barrier": "concrete", "crate": "wood", "tyre": "rubber"}
 	var place := 0.0
 	for kind: String in kinds:
 		place += 40.0
@@ -525,8 +525,8 @@ func _test_wreck() -> void:
 func _test_loose_props() -> void:
 	var places := []
 	for i in 6:
-		places.append(Transform3D(Basis.IDENTITY, Vector3(5900.0 + (i % 3) * 0.7 - 0.7, 0.0, -(i / 3) * 0.7)))
-	_arena._add_props("barrel", places)
+		places.append(Transform3D(Basis.IDENTITY, Vector3(5900.0 + (i % 3) * 1.25 - 1.25, 0.0, -(i / 3) * 1.25)))
+	_arena._add_props("crate", places)
 	var group: LooseProps = _arena._loose[-1]
 	await _wait(1.0)
 	var calm := 0.0
@@ -544,8 +544,8 @@ func _test_loose_props() -> void:
 	var moved := 0
 	for i in 6:
 		moved += 1 if group._bodies[i].global_position.distance_to(places[i].origin) > 2.0 else 0
-	_check("a car knocks barrels away", moved >= 5, "%d of 6 moved" % moved)
-	_check("barrels barely slow the car", car.speed_kmh() > before * 0.8, "%.0f then %.0f km/h" % [before, car.speed_kmh()])
+	_check("a car knocks crates away", moved >= 5, "%d of 6 moved" % moved)
+	_check("crates barely slow the car", car.speed_kmh() > before * 0.8, "%.0f then %.0f km/h" % [before, car.speed_kmh()])
 	car.free()
 	_arena._loose.erase(group)
 	group.free()

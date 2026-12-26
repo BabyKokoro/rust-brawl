@@ -19,6 +19,7 @@ func _init(map: Dictionary, pieces: Array[Rect2], open_edges: bool) -> void:
 	_material.set_shader_parameter(&"wetness", load("res://assets/textures/ground_roughness.png"))
 	var body := StaticBody3D.new()
 	body.set_meta(&"surface", "concrete")
+	body.set_meta(&"marks", true)
 	add_child(body)
 	for piece in pieces:
 		var center := Vector3(piece.get_center().x, 0.0, piece.get_center().y)

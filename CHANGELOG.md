@@ -2,6 +2,26 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.4.1: One slot and real bullet marks
+
+Diubah:
+
+- Mobil hanya membawa satu item serang. Item lain baru terambil setelah slot kosong. Repair Kit dan Turbo Cell selalu dapat diambil. Tombol Q dan E dihapus.
+- Homing Missile: 2 misil, masing-masing 15 kerusakan. Heavy Rocket: 35, ditambah 20 ke mobil lain dalam 5 m. Mine: 1 per item, 22 kerusakan.
+- Heavy Rocket lebih sering muncul (bobot 15%), dan selalu ada 1 atau 2 di map.
+- Item hanya muncul di alasnya. Mobil yang hancur tidak lagi menjatuhkan item.
+- Semua tong meledak saat ditembak atau ditabrak mulai 15 km/jam, berdiri bertiga atau sendiri, dan tidak muncul lagi. Kerusakan per tong 15.
+
+Baru:
+
+- Bekas peluru di setiap permukaan: lubang di logam, pecahan dan debu di beton, luka bakar dari Pulse Blaster, serpihan cat dari mobil, dan percikan di air.
+- Selongsong dan asap keluar dari meriam saat menembak.
+
+Diperbaiki:
+
+- Percikan air saat mobil jatuh ke laut kini naik dari permukaan air, bukan setinggi dermaga.
+- Tabrakan peluru dengan tangki dan kaki crane mengikuti bentuk yang terlihat.
+
 ## v0.4.0: Sunset Docks
 
 Baru:

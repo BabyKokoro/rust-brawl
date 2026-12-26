@@ -299,7 +299,6 @@ def items():
         click = soften(fade(noise(gen, .05, 500, 2400), 85), 2600)
         ratchet[int(at * R):int(at * R) + len(click)] += click
     finish("repair.wav", mix((ratchet, .8, 0), (tone(294, .5, 8), .7, .20), (tone(440, .6, 7), .8, .28)), .6, 1.2)
-    finish("slot_switch.wav", mix((soften(fade(noise(gen, .06, 400, 2200), 75), 2200), 1, 0), (tone(196, .10, 38), .6, 0)), .4, 1.2)
     finish("slot_empty.wav", mix((tone(110, .12, 30), 1, 0), (soften(fade(noise(gen, .05, 300, 1200), 80), 1200), .5, 0)), .4, 1.2)
     finish("lock_tick.wav", tone(523, .07, 45, .15), .3, 1.1)
     finish("lock_on.wav", mix((tone(523, .11, 22, .2), 1, 0), (tone(698, .22, 14, .2), 1, .09)), .42, 1.1)

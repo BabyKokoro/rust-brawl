@@ -12,9 +12,11 @@ var player: Car:
 var effects := Effects.new()
 var audio := CombatAudio.new()
 var item_view: ItemView
+var impacts := BulletImpacts.new(effects)
 
 var _smoke_wait: Dictionary = {}
 var _moves: Dictionary = {}
+var _shot_tick: Dictionary = {}  ## The pellets of one shot share one muzzle flash.
 
 
 func _init(world: Arena, field: ItemField, view: ChaseCamera) -> void:
@@ -25,6 +27,7 @@ func _init(world: Arena, field: ItemField, view: ChaseCamera) -> void:
 
 
 func _ready() -> void:
+	add_child(impacts)
 	add_child(effects)
 	arena.prop_toppled.connect(_on_toppled)
 	arena.prop_exploded.connect(_on_prop_exploded)
@@ -53,6 +56,7 @@ func watch(car: Car) -> void:
 func _forget(car: Car) -> void:
 	if _moves.has(car):
 		(_moves[car] as AbilityView).close()
+	_shot_tick.erase(car)
 	_smoke_wait.erase(car)
 	_moves.erase(car)
 
@@ -90,23 +94,41 @@ func _on_fired(from: Vector3, to: Vector3, hit: Dictionary, car: Car) -> void:
 	if storm:
 		(_moves[car] as AbilityView).storm_shot(from, to)
 	else:
-		var weapon := car.data.weapon
-		effects.muzzle(from, (to - from).normalized(), weapon.shot_color, weapon.flash_size)
-		effects.tracer(from, to, weapon.shot_color, weapon.tracer_width)
+		if _shot_tick.get(car, -1) != Engine.get_physics_frames():
+			_shot_tick[car] = Engine.get_physics_frames()
+			_draw_muzzle(car, from, (to - from).normalized())
+		effects.tracer(from, to, car.data.weapon.shot_color, car.data.weapon.tracer_width)
 	audio.play("shot" if storm else car.data.weapon.sound, from)
 	if car == player:
 		camera.shake(0.05)
+	if _hits_water(from, to):
+		var part := (from.y - arena.sea_level()) / (from.y - to.y)
+		impacts.splash(from.lerp(to, part), car.data.weapon.mark_size)
+		return
 	if hit.is_empty():
 		return
 	var target: Object = hit.collider
 	var surface: String = "car" if target is Car else target.get_meta(&"surface", "concrete")
-	effects.sparks(to, hit.normal, surface)
+	impacts.strike(from, hit, car.data.weapon)
 	if target is Car and (target as Car).health.bullet_guard < 1.0:
 		# The spinning brass knocks bullets away before they arrive.
 		effects.sparks(to + (from - to).normalized() * 1.4, (from - to).normalized(), "metal")
 	audio.play("bullet_metal" if surface in ["car", "metal", "barrel"] else "bullet_hard", to)
 	if car == player and target is Car:
 		audio.play("hit_marker")
+
+
+func _draw_muzzle(car: Car, from: Vector3, ahead: Vector3) -> void:
+	var weapon := car.data.weapon
+	effects.muzzle(from, ahead, weapon.shot_color, weapon.flash_size)
+	if weapon.throws_casings:
+		effects.gun_smoke(from, ahead, car.linear_velocity, weapon.flash_size)
+		var side := car.global_transform.basis.x
+		effects.casing(car.gun.pivot() + Vector3.UP * 0.15 + side * 0.25, side, car.linear_velocity)
+
+
+func _hits_water(from: Vector3, to: Vector3) -> bool:
+	return arena.water != null and from.y > arena.sea_level() and to.y < arena.sea_level()
 
 
 func _process(delta: float) -> void:

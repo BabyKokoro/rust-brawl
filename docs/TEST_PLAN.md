@@ -20,7 +20,7 @@ Tes otomatis tidak dapat menilai apakah game terasa enak. Karena itu dua baris t
 | v0.1.0 | Mobil melaju, berbelok, drift, turbo, melompat dari ramp, dan pulih saat terbalik. Alat uji FPS berjalan |
 | v0.2.0 | Kerusakan, armor, dan panas senjata sesuai rumus |
 | v0.3.0 | Meteran dan ketiga kemampuan sesuai data |
-| v0.4.0 | Undian item, minimal 1 Repair Kit, maksimal 1 Heavy Rocket |
+| v0.4.0 | Undian item, minimal 1 Repair Kit, 1 sampai 2 Heavy Rocket |
 | v0.5.0 | 100 match bot tanpa error, tidak ada bot tersangkut lebih dari 5 detik, tidak ada yang menang lebih dari 50% |
 | v0.6.0 | Match selalu berakhir dengan pemenang atau seri |
 | v0.7.0 | Semua layar dapat dicapai dan tidak ada jalan buntu |

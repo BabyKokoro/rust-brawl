@@ -33,3 +33,10 @@
 | 29 | 2026-12-26 | Arena uji menjadi map Training dan tetap ada di game | Permintaan pemilik, tempat mencoba semua mobil |
 | 30 | 2026-12-26 | Nama cache web diawali `rust-brawl-`, dan game hanya menghapus cache miliknya | Semua aplikasi pemilik di GitHub Pages berbagi satu alamat. Versi lama dapat menghapus file offline aplikasi Godot lain |
 | 31 | 2026-12-26 | Repair Kit terakhir yang diambil langsung diganti di titik lain | Satu-satunya cara agar map selalu memiliki minimal 1 Repair Kit |
+| 32 | 2026-12-26 | Satu slot item serang, tanpa tukar dan tanpa item jatuh | Permintaan pemilik, mengikuti Twisted Metal. Menggantikan aturan dua slot |
+| 33 | 2026-12-26 | Heavy Rocket 35 + 20 di sekitarnya, Homing 2 x 15, Mine 1 x 22 | Disetujui pemilik. Heavy tidak mengejar, jadi satu tembakannya lebih sakit |
+| 34 | 2026-12-26 | Semua tong meledak mulai 15 km/jam dan tidak muncul lagi | Permintaan pemilik |
+| 35 | 2026-12-26 | Kerusakan tong turun dari 20 menjadi 15 | Usulan Claude, menunggu pendapat pemilik. Tiga tong sekaligus terlalu berat untuk STINGER (75 HP) |
+| 36 | 2026-12-26 | Mobil keempat adalah TALON (elang). VOLTFIN dan MIRAGE disimpan | Pilihan pemilik. Modelnya ada di `tools/blender/concepts_marksman.py` |
+| 37 | 2026-12-26 | HUD memakai sketsa A, Steel Plates | Pilihan pemilik, dikerjakan di v0.4.2 |
+| 38 | 2026-12-26 | HP 1000 hanya untuk mobil bos. Mobil bos mungkin dapat dimiliki pemain dengan angka yang disesuaikan | Pilihan pemilik |

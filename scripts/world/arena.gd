@@ -126,15 +126,16 @@ func _add_solid(info: Dictionary, places: Array) -> void:
 		_add_contact_shadows(info, places)
 	var body := StaticBody3D.new()
 	body.set_meta(&"surface", info["surface"])
+	body.set_meta(&"marks", info.get("marks", false))
 	add_child(body)
 	for at: Transform3D in places:
 		if info.has("ramp"):
 			_add_ramp_shape(body, at, info["ramp"])
 			continue
-		if info.has("round"):
+		for size: Array in info.get("round", []):
 			var tube := CylinderShape3D.new()
-			tube.radius = info["round"][0]
-			tube.height = info["round"][1]
+			tube.radius = size[0]
+			tube.height = size[1]
 			_add_shape(body, tube, at.translated_local(Vector3.UP * tube.height * 0.5))
 		for box: Array in info.get("box", []) + info.get("floor", []):
 			var shape := BoxShape3D.new()

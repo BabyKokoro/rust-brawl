@@ -52,7 +52,7 @@ func _ready() -> void:
 	_make_messages()
 	car.recovery.freed.connect(func() -> void: _freed_until = Time.get_ticks_msec() + 1500)
 	car.health.damaged.connect(func(amount: float, _attacker: Car) -> void: _hurt = minf(_hurt + amount * 0.05, 1.0))
-	car.slots.picked.connect(func(kind: String) -> void: _say(Items.info(kind)["title"], Items.color(kind).lightened(0.25)))
+	car.slot.picked.connect(func(kind: String) -> void: _say(Items.info(kind)["title"], Items.color(kind).lightened(0.25)))
 	practice.target_destroyed.connect(func(target: Car) -> void: _say("%s DESTROYED" % target.title, UiStyle.YELLOW))
 
 
@@ -257,8 +257,6 @@ func _update_move() -> void:
 	_move_key.add_theme_color_override(&"font_color", UiStyle.MUTED if waiting else color)
 	_move_text.add_theme_color_override(&"font_color", UiStyle.MUTED if waiting else color)
 	var news := PackedStringArray()
-	if items.offers.has(car):
-		news.append("E   SWAP FOR %s" % Items.info(items.offers[car])["title"])
 	if car.shocked > 0.0:
 		news.append("WEAPON AND TURBO OFF  %.1f" % car.shocked)
 	if car.poison.time > 0.0:

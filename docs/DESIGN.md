@@ -72,14 +72,14 @@ Gambar memenuhi satu layar. Di atasnya ada judul, satu tips singkat, dan bar kem
 
 | | Bulwark | Brawler | Striker | Marksman (nanti) |
 |---|---|---|---|---|
-| Mobil pertama | IRONHORN | EMBER | STINGER | Didiskusikan nanti |
+| Mobil pertama | IRONHORN | EMBER | STINGER | TALON |
 | HP | 120 | 100 | 75 | 80 |
 | Armor | 15% | 0% | 0% | 0% |
 | HP setara | 141 | 100 | 75 | 80 |
 | Kecepatan maksimal | 90 km/jam | 110 km/jam | 130 km/jam | Didiskusikan nanti |
 | Kecepatan turbo | 115 km/jam | 145 km/jam | 170 km/jam | Didiskusikan nanti |
 | Pengali tabrakan | 1,4 | 1,0 | 0,7 | Didiskusikan nanti |
-| Senjata bawaan | Scattergun | Machine Gun | Pulse Blaster | Didiskusikan nanti |
+| Senjata bawaan | Scattergun | Machine Gun | Pulse Blaster | Railgun |
 | Keunggulan class | Tahan serangan, tabrakan kuat | Meteran kemampuan terisi 20% lebih cepat | Kerusakan +25% dari belakang | Jarak tembak terjauh |
 | Kelemahan | Sulit menikung | Tidak menonjol di satu hal | Cepat hancur | Lemah dari dekat |
 
@@ -106,7 +106,7 @@ Cara kerja meteran kemampuan:
 
 - HP tidak pulih sendiri. Pemulihan hanya dari Repair Kit.
 - HP di bawah 60%: mobil berasap. Di bawah 30%: mobil terbakar dan tepi layar memerah.
-- Saat hancur, mobil meledak dan menjatuhkan satu item acak yang bertahan 15 detik.
+- Saat hancur, mobil meledak dan kehilangan isi slotnya. Tidak ada item yang jatuh.
 - Turbo: tahan **Shift**, habis dalam 3 detik, terisi penuh dalam 8 detik. Drift mempercepat pengisian dua kali.
 
 ## 6. Senjata dan item
@@ -127,26 +127,25 @@ Item muncul di titik tetap, tetapi isinya diundi setiap kali muncul.
 
 | Item | Peluang | Efek | Jumlah |
 |---|---|---|---|
-| **Homing Missile** | 30% | 18 kerusakan, mengunci 1 detik, jangkauan 70 m. Lolos dengan belokan tajam atau berlindung | +2, maksimal 4 |
-| **Mine** | 25% | 22 kerusakan, aktif setelah 1 detik, hilang setelah 25 detik, berkedip | +3, maksimal 6 |
+| **Homing Missile** | 30% | 2 misil, masing-masing 15 kerusakan, mengunci 1 detik, jangkauan 70 m. Lolos dengan belokan tajam atau berlindung | 2 |
+| **Mine** | 20% | 22 kerusakan, aktif setelah 1 detik, hilang setelah 25 detik, berkedip | 1 |
 | **Repair Kit** | 20% | Menambah 30 HP | Langsung dipakai |
 | **Turbo Cell** | 15% | Mengisi penuh turbo | Langsung dipakai |
-| **Heavy Rocket** | 10% | 32 kerusakan langsung, 16 di radius 5 m, melaju lurus | +1, maksimal 2 |
+| **Heavy Rocket** | 15% | 35 kerusakan langsung, sampai 20 untuk mobil lain dalam 5 m, melaju lurus | 1 |
 
 Slot senjata: [Disepakati]
 
-- Setiap mobil memiliki 2 slot. Satu slot berisi satu jenis senjata.
-- Mengambil jenis yang sama menambah amunisi di slot tersebut.
-- Jika kedua slot penuh, tekan **E** di dekat item untuk menukar slot yang aktif. Senjata lama tertinggal di alas itu.
-- Repair Kit dan Turbo Cell langsung terpakai dan tidak memakan slot.
+- Setiap mobil memiliki 1 slot untuk satu item serang.
+- Item serang lain tetap di alasnya sampai slot kosong.
+- Repair Kit dan Turbo Cell langsung terpakai, juga saat slot terisi.
 
 Aturan kemunculan:
 
 - Titik item terisi lagi 25 detik setelah diambil.
 - Selalu ada minimal 1 Repair Kit di map.
-- Maksimal 1 Heavy Rocket di map pada saat yang sama.
+- Selalu ada 1 atau 2 Heavy Rocket di map.
 - Item tampil sebagai model 3D yang berputar tepat di tengah alas bercahaya, tanpa bingkai sudut di sekitarnya. Warna cahaya mengikuti jenis item. [Disepakati]
-- Mobil yang hancur menjatuhkan satu item acak selama 15 detik dan kehilangan isi slotnya.
+- Item hanya muncul di alasnya.
 - Homing Missile mengunci mobil di dekat bidikan (14 derajat) yang terlihat. Tanpa kuncian, misil terbang lurus. Mobil yang dikejar mendapat peringatan di layar dan suara.
 - Mine berlaku untuk semua mobil setelah aktif, termasuk pemasangnya.
 
@@ -182,7 +181,7 @@ Setiap karakter wajib memiliki kelebihan dan kekurangan yang sepadan. Pemain yan
 |---|---|---|---|---|
 | Kepribadian | Agresif | Licik | Hati-hati | Pengumpul |
 | Mobil bawaan | IRONHORN | STINGER | EMBER | EMBER (warna lain) |
-| **Kelebihan** | Reaksi tercepat, tekanan dari dekat sulit dilawan | Serangan dari belakang dan jebakan yang tidak terduga | Akurasi tertinggi, jarang hancur di awal | Kedua slotnya hampir selalu terisi penuh, kuat di akhir match |
+| **Kelebihan** | Reaksi tercepat, tekanan dari dekat sulit dilawan | Serangan dari belakang dan jebakan yang tidak terduga | Akurasi tertinggi, jarang hancur di awal | Slotnya hampir selalu terisi, kuat di akhir match |
 | **Kekurangan** | Akurasi rendah, mudah dipancing ke Mine | Lemah dalam duel terbuka | Reaksi paling lambat, lemah saat didekati | Lemah di awal match, jalurnya mudah ditebak |
 | Cara melawannya | Jaga jarak dan pasang Mine | Ajak duel berhadapan | Dekati lewat jalur tertutup | Serang lebih awal atau tunggu di titik item |
 | Memilih target | Terdekat atau yang terakhir menyerangnya | HP paling rendah | Paling mengancam dirinya | Siapa pun yang merebut itemnya |
@@ -255,10 +254,10 @@ Cara menyeberang:
 | Crane Deck | Tengah, di atas kanal | Tempat tinggi 4,5 m dengan 2 titik item, terbuka dari semua arah | Semua, berisiko tinggi |
 | Container Alley | Barat laut | Jalur sempit untuk penyergapan dan Mine | STINGER, SLICK |
 | Warehouse | Timur laut | Ruang tertutup dengan 4 pintu | IRONHORN, RAZE |
-| Fuel Depot | Barat daya | Tangki sebagai pelindung, drum merah dapat meledak (20 kerusakan) | EMBER, WARDEN |
+| Fuel Depot | Barat daya | Tangki sebagai pelindung, drum merah meledak (15 kerusakan per drum) | EMBER, WARDEN |
 | Jump Yard | Tenggara | Ramp untuk lompatan, satu item di tengah udara | STINGER |
 
-Pagar tepi memiliki celah, ditandai garis merah di lantai. Mobil yang jatuh ke air kehilangan 15 HP, lalu kembali ke tempat aman terakhir. Jika mobil baru saja diserang (5 detik terakhir), penyerang mendapat kreditnya. Drum merah yang meledak kembali setelah 40 detik, dan drum di dekatnya ikut meledak.
+Pagar tepi memiliki celah, ditandai garis merah di lantai. Mobil yang jatuh ke air kehilangan 15 HP, lalu kembali ke tempat aman terakhir. Jika mobil baru saja diserang (5 detik terakhir), penyerang mendapat kreditnya. Semua drum meledak saat ditembak atau ditabrak mulai 15 km/jam, drum di dekatnya ikut meledak, dan drum tidak muncul lagi sampai match berikutnya.
 
 ### 8.3 Map Training [Disepakati]
 
@@ -274,9 +273,7 @@ Arena uji tetap ada di game sebagai map Training dan dapat dipilih di menu sejak
 | Membidik | Mouse, sampai 30 derajat dari depan mobil |
 | Senjata bawaan | Klik kiri |
 | Menembak tanpa mouse | J, lurus ke depan |
-| Senjata di slot aktif | Klik kanan, atau K |
-| Pindah slot | Q atau roda mouse |
-| Tukar item saat slot penuh | E |
+| Item serang di slot | Klik kanan, atau K |
 | Kemampuan khusus | F |
 | Lihat ke belakang | C |
 | Lepas dari tersangkut | Tahan R |
@@ -340,7 +337,7 @@ Semua pengaturan tersimpan di perangkat dan dapat dibuka juga saat jeda. Perubah
 Susunan HUD: kondisi mobil di kiri bawah, semua senjata dan kemampuan di kanan bawah, peta mini di kiri atas, waktu dan peringatan di tengah atas, kabar match di kanan atas.
 
 - Kondisi mobil: HP, turbo, meteran kemampuan, kecepatan.
-- Senjata: panas senjata bawaan, isi 2 slot, dan slot yang aktif.
+- Senjata: panas senjata bawaan, dan isi slot.
 - Match: sisa waktu, mobil yang tersisa atau skor kill, peta mini, kabar mobil yang hancur.
 - Lawan: nama dan HP di atas mobil, serta teks reaksi bot seperti "You again!".
 - Peringatan: dikunci rudal dan HP rendah.

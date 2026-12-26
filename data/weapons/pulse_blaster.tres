@@ -15,3 +15,6 @@ sound = "pulse"
 shot_color = Color(0.3, 0.95, 1, 1)
 tracer_width = 0.075
 flash_size = 0.8
+mark_size = 0.17
+burns = true
+throws_casings = false

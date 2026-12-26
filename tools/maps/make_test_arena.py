@@ -8,7 +8,7 @@ import math
 import os
 import random
 
-from layout import LEVEL, ROOT, add, barrels, check, crates, gap, gate, props, rows, stack, tyres
+from layout import LEVEL, ROOT, add, check, crates, drums, gap, gate, props, rows, stack, tyres
 
 OUT = os.path.join(ROOT, "maps", "test_arena.json")
 RING = 38.5      # radius of the open road used by the FPS test
@@ -80,7 +80,7 @@ def small_props():
     for x, z, yaw in ((-6.5, -26, 20), (-4.1, -26.8, 16), (8.5, -29, -30), (-51, 14, 82), (-51, 16.6, 88),
                       (50, -12, 60), (20, 50.5, 12), (-30, 47, -40)):
         add("barrier", x, z, 0, yaw)
-    barrels(((-30, 8), (10.5, -21), (51, 18), (-52, -20), (-10, -19), (28, -14), (56, -25), (-56.4, 56.2), (21, 44.5)))
+    drums(((-30, 8), (10.5, -21), (51, 18), (-52, -20), (-10, -19), (28, -14), (56, -25), (-56.4, 56.2), (21, 44.5)))
     tyres(((30.5, 11), (-29, -10), (57, -40), (-26, 43.5), (54, 45), (9.5, 11), (-56, -51)))
     crates(((-55.5, 48.5), (20, 23.5), (53, -20), (-25, -19), (-10, 24)))
 

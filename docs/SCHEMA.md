@@ -88,7 +88,7 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 | `falloff_start`, `falloff_min` | float | Scattergun: 20 dan 0.4 |
 | `heat_limit`, `cooldown` | float | Senjata bawaan: 4 dan 2 |
 | `ammo_per_pickup`, `max_ammo` | int | Khusus senjata item |
-| `splash_radius`, `splash_damage` | float | Heavy Rocket: 5 dan 16 |
+| `splash_radius`, `splash_damage` | float | Heavy Rocket: 5 dan 20 |
 | `aim_limit`, `pitch_limit`, `turn_speed` | float | Senjata bawaan, dalam derajat: 30, 20, 260 |
 | `spread_degrees` | float | Sebaran peluru |
 | `lock_time` | float | Homing Missile: 1 |
@@ -99,9 +99,9 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 | `machine_gun` | 1.25 | 8 | 60 | |
 | `scattergun` | 1.6 x 8 | 0.9 | 35 | |
 | `pulse_blaster` | 0.75 | 12 | 45 | |
-| `homing_missile` | 18 | | 70 | 2 / 4 |
-| `mine` | 22 | | | 3 / 6 |
-| `heavy_rocket` | 32 | | | 1 / 2 |
+| `homing_missile` | 15 | | 70 | 2 |
+| `mine` | 22 | | | 1 |
+| `heavy_rocket` | 35 | | | 1 |
 
 ### 2.4 AbilityData
 
@@ -124,12 +124,12 @@ Pengisian meteran berlaku untuk semua mobil: 0.04 per detik, 0.006 per kerusakan
 | `id` | `weight` | `effect` | `value` |
 |---|---|---|---|
 | `homing_missile` | 30 | `weapon` | `homing_missile` |
-| `mine` | 25 | `weapon` | `mine` |
+| `mine` | 20 | `weapon` | `mine` |
 | `repair_kit` | 20 | `heal` | 30 |
 | `turbo_cell` | 15 | `refill_turbo` | 1.0 |
-| `heavy_rocket` | 10 | `weapon` | `heavy_rocket` |
+| `heavy_rocket` | 15 | `weapon` | `heavy_rocket` |
 
-Berkas: `data/items.json`. Aturan umum (`slots`, `respawn_time`, `pickup_radius`, `drop_time`, `min_on_map`, `max_on_map`) ada di bagian atas, lalu setiap jenis di `kinds`. Jenis yang memiliki `gives` dan `most` adalah senjata slot. Jenis dengan `heals` atau `refills_turbo` langsung terpakai. Senjata juga memuat angkanya sendiri, misalnya `damage`, `speed_kmh`, `lock_time`, dan `trigger_radius`.
+Berkas: `data/items.json`. Aturan umum (`respawn_time`, `pickup_radius`, `min_on_map`, `max_on_map`) ada di bagian atas, lalu setiap jenis di `kinds`. Jenis yang memiliki `gives` adalah senjata slot. Jenis dengan `heals` atau `refills_turbo` langsung terpakai. Senjata juga memuat angkanya sendiri, misalnya `damage`, `speed_kmh`, `lock_time`, dan `trigger_radius`.
 
 ### 2.6 BotData
 
@@ -195,7 +195,7 @@ Cara bot mengemudi diatur di `data/driving.json`: jarak pandang, kapan dianggap 
 
 Kolom khusus map dengan tepi terbuka (Sunset Docks): `grounds` (lantai, dari x dan z sampai x dan z), `passes` (jembatan dan Crane Deck, dipakai bot), `sea_level`, `fall` (kedalaman dan kerusakan), `items` (x, z, tinggi lantai, dan tinggi tambahan untuk item di udara), serta `paint`, `words`, dan `skids` untuk gambar di lantai. Map tanpa `grounds` memakai seluruh persegi dan dikelilingi dinding.
 
-Bentuk tabrakan lain di `data/props.json`: `round` (jari-jari dan tinggi), `floor` (lantai yang dapat dilewati), `flat` (tanpa bayangan kontak), dan `loose.explodes` (drum merah).
+Bentuk tabrakan lain di `data/props.json`: `round` (daftar jari-jari dan tinggi, yang terlebar lebih dulu), `marks` (peluru meninggalkan bekas), `floor` (lantai yang dapat dilewati), `flat` (tanpa bayangan kontak), dan `loose.explodes` (drum merah).
 
 Berkas lain: `data/weapons/*.tres` (senjata), `data/combat.json` (tabrakan, respawn, ledakan), `data/practice.json` (mobil sasaran), `data/combat_sounds.json` (suara dan kerasnya).
 
@@ -231,9 +231,9 @@ Tips awal:
 6. RAZE holds grudges. Lure him over your Mines.
 7. STINGER deals more damage from behind.
 8. Break line of sight to lose a Homing Missile.
-9. Red barrels explode. Keep your distance, or don't.
+9. Every red drum explodes. Keep your distance, or don't.
 10. Your weapon overheats after 4 seconds. Fire in bursts.
-11. Destroyed cars drop an item. Grab it before others do.
+11. You carry one picked-up weapon. Use it to make room for the next.
 12. Watch the gaps in the wall. Someone may push you out.
 
 ## 3. Data saat match
