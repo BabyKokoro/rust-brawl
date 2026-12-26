@@ -277,6 +277,32 @@ def weapons():
 
 
 
+def talon():
+    """The Railgun and the eagle of Sky Strike. The cry stays low, so it is not shrill."""
+    gen = np.random.default_rng(510)
+    for i in range(3):
+        n = int(.55 * R)
+        t = np.arange(n) / R
+        zap = np.sin(2 * np.pi * np.cumsum(140 + (1150 - 80 * i) * np.exp(-t * 16)) / R)
+        hum = soften(np.sign(np.sin(2 * np.pi * (92 + 4 * i) * t)), 900) * np.exp(-t * 7)
+        crack = fade(noise(gen, .5, 700, 5200), 26)
+        finish(f"railgun_{i + 1}.wav", yard_echo(mix((fade(zap + .3 * np.sign(zap), 11), .8, 0), (crack, .9, 0), (boom(.5, 170, 36, 9), 1.2, 0), (hum, .35, .02)), .22, .5), .9, 2.0)
+    length = 1.25
+    n = int(length * R)
+    t = np.arange(n) / R
+    part = t / length
+    tone = 980 * np.exp(-part * .75) * (1 + .035 * np.sin(2 * np.pi * 26 * t))
+    phase = 2 * np.pi * np.cumsum(tone) / R
+    rasp = .72 + .28 * np.sign(np.sin(2 * np.pi * 61 * t))
+    cry = (np.sin(phase) + .45 * np.sin(2 * phase) + .2 * np.sin(3 * phase)) * rasp * np.minimum(1, t / .05) * np.clip((.8 - t) / .45, 0, 1)
+    dive = noise(gen, length, 150, 1700) * part ** 2.2
+    finish("eagle_cry.wav", yard_echo(mix((soften(cry, 2600), .55, 0), (dive, 1.1, 0)), .2, .4), .75, 1.4)
+    gust = noise(gen, 1.1, 120, 1300)
+    t = np.arange(len(gust)) / R
+    gust *= np.minimum(1, t / .05) * np.exp(-t * 3.2) * (1 + .4 * np.sin(2 * np.pi * 6 * t))
+    finish("eagle_hit.wav", yard_echo(mix((boom(.9, 130, 28, 5.5), 1.2, 0), (gust, .9, 0), (soften(fade(noise(gen, .4, 300, 3500), 12), 3000), .7, 0)), .2, .5), .95, 2.0)
+
+
 def items():
     """Pick-ups, missiles, mines and the sea. All of them stay below the range that hurts in headphones."""
     gen = np.random.default_rng(410)
@@ -324,3 +350,4 @@ combat()
 abilities()
 weapons()
 items()
+talon()

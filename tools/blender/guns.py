@@ -7,7 +7,7 @@ import math
 
 from mathutils import Vector
 
-from kit import BLACK, BONE, DARK, RED, add_mesh, block, empty, glowing, lathe, paint, rod
+from kit import BLACK, BONE, DARK, RED, add_mesh, block, empty, glowing, lathe, paint, rod, tube
 
 GOLD = paint("ggl", "ffb52a", "fff0a0", rust=0.35)
 BRASS = paint("gbr", "d99a2b", "ffe9a0", rust=0.15)
@@ -15,7 +15,9 @@ GUN_BLUE = paint("ggb", "4a5496", "aab4f0", rust=0.3)
 GUN_LIGHT = paint("ggs", "8f98c4", "e6ebff", rust=0.3)
 RUST_ORANGE = paint("gor", "d8602c", "ffc49a", rust=0.6)
 ACID_GREEN = paint("gac", "7fc22c", "e2ffa0", rust=0.35)
+NAVY = paint("gnv", "2b3f7c", "7f9cf0", rust=0.3)
 PULSE = glowing("gpu", "27e6ff", 6)
+RAIL = glowing("gra", "ff4fa8", 6)
 
 
 def ring(p, x, y, z, r, w, t, m, n=26):
@@ -206,4 +208,62 @@ def pulse_blaster():
     )
 
 
-GUNS = {"ember": machine_gun, "ironhorn": scattergun, "stinger": pulse_blaster}
+def railgun():
+    """Two long rails with a glowing gap, held together by coils and gold clamps, and a scope on top."""
+    p = empty((0, 0, 0))
+    gun_foot(p, 0.27, NAVY)
+    z = 0.32
+    for s in (1, -1):
+        block(p, (-0.04, s * 0.215, 0.20), (0.34, 0.055, 0.26), GUN_LIGHT, bev=0.02, ol=0.012)
+        rod(p, (-0.04, s * 0.235, z), (-0.04, s * 0.268, z), 0.070, GOLD, n=18, ol=0.006)
+        rod(p, (-0.04, s * 0.266, z), (-0.04, s * 0.276, z), 0.030, DARK, n=6, ol=0)
+    block(p, (-0.10, 0, z), (0.86, 0.36, 0.30), NAVY, bev=0.03, ol=0.014, tp=0.86)
+    block(p, (-0.10, 0, z + 0.158), (0.60, 0.16, 0.03), GOLD, bev=0.008, ol=0.008)
+    for i in range(5):
+        block(p, (-0.36 + i * 0.075, 0, z - 0.02), (0.030, 0.372, 0.17), DARK, bev=0, ol=0)
+    # The battery at the back, with two glowing cells and cables to the rails.
+    block(p, (-0.60, 0, z), (0.20, 0.32, 0.24), GUN_LIGHT, bev=0.025, ol=0.012)
+    for s in (1, -1):
+        rod(p, (-0.70, s * 0.085, z), (-0.76, s * 0.085, z), 0.066, GOLD, n=20, ol=0.006)
+        rod(p, (-0.755, s * 0.085, z), (-0.768, s * 0.085, z), 0.046, RAIL, n=16, ol=0)
+        tube(
+            [
+                (-0.62, s * 0.17, z + 0.06),
+                (-0.40, s * 0.245, z + 0.17),
+                (0.00, s * 0.235, z + 0.15),
+                (0.32, s * 0.165, z + 0.06),
+            ],
+            0.024,
+            (RED, GUN_LIGHT)[s > 0],
+            p,
+        )
+    for s in (1, -1):
+        y = s * 0.105
+        block(p, (1.42, y, z), (2.46, 0.075, 0.20), GUN_BLUE, bev=0.012, ol=0.012)
+        block(p, (1.42, y + s * 0.040, z), (2.30, 0.012, 0.045), DARK, bev=0, ol=0)
+        block(p, (1.44, s * 0.062, z), (2.44, 0.014, 0.075), RAIL, bev=0, ol=0)
+        for i in range(6):
+            block(p, (0.46 + i * 0.36, s * 0.155, z), (0.075, 0.05, 0.27), GOLD, bev=0.008, ol=0.008)
+            for q in (0.085, -0.085):
+                rod(p, (0.46 + i * 0.36, s * 0.178, z + q), (0.46 + i * 0.36, s * 0.192, z + q), 0.016, DARK, n=8, ol=0)
+        block(p, (2.60, s * 0.132, z), (0.26, 0.105, 0.29), NAVY, bev=0.015, ol=0.012)
+        block(p, (2.60, s * 0.188, z), (0.16, 0.010, 0.05), RAIL, bev=0, ol=0)
+        block(p, (2.745, s * 0.135, z), (0.04, 0.085, 0.24), GOLD, bev=0.006, ol=0.006)
+    for i in range(3):  # Coils around both rails.
+        x = 0.82 + i * 0.54
+        ring(p, x, 0, z, 0.205, 0.10, 0.045, DARK, 32)
+        ring(p, x, 0, z, 0.246, 0.036, 0.014, RAIL, 32)
+        for s in (1, -1):
+            ring(p, x + s * 0.058, 0, z, 0.205, 0.018, 0.052, GOLD, 32)
+    # The scope.
+    rod(p, (-0.24, 0, z + 0.25), (0.42, 0, z + 0.25), 0.068, DARK, n=24, ol=0.010)
+    ring(p, -0.20, 0, z + 0.25, 0.066, 0.06, 0.018, GOLD, 24)
+    ring(p, 0.39, 0, z + 0.25, 0.066, 0.09, 0.026, NAVY, 24)
+    rod(p, (0.42, 0, z + 0.25), (0.430, 0, z + 0.25), 0.062, PULSE, n=20, ol=0)
+    rod(p, (-0.24, 0, z + 0.25), (-0.250, 0, z + 0.25), 0.046, PULSE, n=16, ol=0)
+    rod(p, (0.10, 0, z + 0.30), (0.10, 0, z + 0.355), 0.030, GOLD, n=12, ol=0.004)
+    for x in (-0.08, 0.26):
+        block(p, (x, 0, z + 0.19), (0.07, 0.07, 0.07), GUN_LIGHT, bev=0.006, ol=0.006)
+
+
+GUNS = {"ember": machine_gun, "ironhorn": scattergun, "stinger": pulse_blaster, "talon": railgun}

@@ -1,7 +1,7 @@
-"""Concept models of the three Marksman ideas: TALON (chosen for v0.5.0), VOLTFIN and MIRAGE (kept for later).
+"""Concept models of VOLTFIN and MIRAGE, kept for later cars. TALON was chosen and has its own file.
 
 They are not baked for the game yet.
-Pictures: docs/images/concept-talon.jpg, concept-voltfin.jpg and concept-mirage.jpg.
+Pictures: docs/images/concept-voltfin.jpg and concept-mirage.jpg.
 """
 
 import math
@@ -14,11 +14,9 @@ from kit import (
     BLACK,
     BONE,
     CAR,
-    CYAN_LAMP,
     DARK,
     GLASS,
     HOT,
-    INK,
     METAL,
     TAIL,
     WHITE,
@@ -36,13 +34,9 @@ from kit import (
     text,
     tube,
 )
-from cars import WHEELS, add_flares, cut_wheel_arches, wheel
+from cars import WHEELS, add_flares, cut_wheel_arches, plate, set_wheels, wheel
 
 P = math.pi
-
-
-def set_wheels(r, tw, tr, rim):
-    WHEELS.radius, WHEELS.width, WHEELS.track, WHEELS.rim = r, tw, tr, rim
 
 
 def hub(x, m):
@@ -61,247 +55,6 @@ def hub(x, m):
             0.004,
             n=14,
         )
-
-
-def plate(pts, th, mat, ol=0.014, bev=0.01):
-    """a flat plate from a polygon, with thickness along its normal"""
-    pts = [Vector(p) for p in pts]
-    n = (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalized() * th / 2
-    k = len(pts)
-    return add_mesh(
-        "pl",
-        [p - n for p in pts] + [p + n for p in pts],
-        [tuple(range(k))[::-1], tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)],
-        mat,
-        bev,
-        2,
-        CAR,
-        ol,
-    )
-
-
-def talon():
-    b = set(bpy.data.objects)
-    body = paint("ta", "eee6d6", "ffffff", rust=0.35)
-    navy = paint("tn", "2b3f7c", "7f9cf0")
-    gold = paint("tg", "f4b126", "fff0a0")
-    feath = paint("tf", "6a4030", "c99a72")
-    eye = glowing("te", "ffd21a", 7)
-    rail = glowing("tr", "ff4fa8", 6)
-    # Low wedge body.
-    set_wheels(0.60, 0.50, 1.02, gold)
-    AXF, AXR = 1.42, -1.34
-    box((0, 0, 0.62), (4.0, 1.2, 0.34), DARK, ol=0)
-    shell = loft(
-        [
-            (-2.10, 0.62, 0.78, 0.60, 0.52, 0.80, 1.02),
-            (-1.6, 0.84, 0.98, 0.74, 0.48, 0.80, 1.14),
-            (-0.4, 0.86, 1.0, 0.74, 0.44, 0.76, 1.12),
-            (0.8, 0.80, 0.96, 0.64, 0.44, 0.72, 1.00),
-            (1.7, 0.62, 0.78, 0.42, 0.46, 0.68, 0.86),
-            (2.15, 0.40, 0.50, 0.26, 0.48, 0.64, 0.76),
-        ],
-        body,
-    )
-    cut_wheel_arches(shell, AXF, 0.60)
-    cut_wheel_arches(shell, AXR, 0.60)
-    add_flares(AXF, navy, 12, 168, 0.11, 20)
-    for s in (1, -1):
-        wheel(AXF, s, math.radians(-14))
-    hub(AXF, BONE)
-    set_wheels(0.68, 0.60, 1.04, gold)
-    add_flares(AXR, navy, 8, 172, 0.12, 20)
-    for s in (1, -1):
-        wheel(AXR, s, 0)
-    hub(AXR, BONE)
-    # Cockpit: a dark visor far back.
-    w, r_, l_ = frustum(-1.15, 0.72, -0.92, -0.10, 0.66, 0.46, 1.06, 1.50, navy, 0.05)
-    add_panel(w, GLASS, (0.06, 0.94, 0.10, 0.92))
-    add_panel(r_, GLASS, (0.12, 0.86, 0.18, 0.84))
-    add_panel(l_, GLASS, (0.14, 0.88, 0.18, 0.84))
-    for v in (0.40, 0.68):
-        add_panel(w, METAL, (0.03, 0.97, v, v + 0.06), 0.014, 0.03, ol=0.008)
-    # Eagle head: brow, eyes, hooked beak.
-    add_mesh(
-        "beak",
-        [
-            (2.00, -0.34, 0.92),
-            (2.00, 0.34, 0.92),
-            (2.00, 0.36, 0.60),
-            (2.00, -0.36, 0.60),
-            (2.52, -0.20, 0.88),
-            (2.52, 0.20, 0.88),
-            (2.52, 0.20, 0.56),
-            (2.52, -0.20, 0.56),
-            (2.84, -0.09, 0.70),
-            (2.84, 0.09, 0.70),
-            (2.80, 0.07, 0.42),
-            (2.80, -0.07, 0.42),
-            (2.88, 0, 0.22),
-        ],
-        [
-            (0, 1, 5, 4),
-            (1, 2, 6, 5),
-            (2, 3, 7, 6),
-            (3, 0, 4, 7),
-            (4, 5, 9, 8),
-            (5, 6, 10, 9),
-            (6, 7, 11, 10),
-            (7, 4, 8, 11),
-            (8, 9, 12),
-            (9, 10, 12),
-            (10, 11, 12),
-            (11, 8, 12),
-            (0, 3, 2, 1),
-        ],
-        gold,
-        0.02,
-        3,
-        CAR,
-        0.018,
-    )
-    add_mesh(
-        "jaw",
-        [
-            (1.98, -0.30, 0.52),
-            (1.98, 0.30, 0.52),
-            (1.98, 0.26, 0.38),
-            (1.98, -0.26, 0.38),
-            (2.56, -0.10, 0.44),
-            (2.56, 0.10, 0.44),
-            (2.56, 0.08, 0.36),
-            (2.56, -0.08, 0.36),
-        ],
-        [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (0, 3, 2, 1)],
-        feath,
-        0.015,
-        2,
-    )
-    for s in (1, -1):
-        plate([(2.34, s * 0.215, 0.80), (2.46, s * 0.200, 0.81), (2.42, s * 0.205, 0.77)], 0.02, BLACK, 0, 0)
-        # Slanted headlight eyes below angry brows.
-        q = [(2.05, s * 0.40, 0.74), (1.96, s * 0.70, 0.84), (1.88, s * 0.74, 0.72), (2.02, s * 0.46, 0.64)]
-        plate([(x + 0.035, y, z) for x, y, z in q], 0.03, BLACK, 0.012)
-        plate([(x * 0.97 + 0.105, y * 0.92 + s * 0.045, z * 0.90 + 0.074) for x, y, z in q], 0.03, eye, 0, 0.004)
-        plate(
-            [(2.20, s * 0.28, 0.90), (1.86, s * 0.84, 1.04), (1.66, s * 0.84, 1.06), (1.92, s * 0.28, 0.97)],
-            0.07,
-            gold,
-            0.014,
-        )
-        # Crest feathers over the brow.
-        for i in range(4):
-            plate(
-                [
-                    (1.62 - i * 0.20, s * (0.52 + 0.05 * i), 1.00 + 0.03 * i),
-                    (1.40 - i * 0.20, s * (0.66 + 0.05 * i), 1.00 + 0.03 * i),
-                    (1.06 - i * 0.20, s * (0.76 + 0.05 * i), 1.16 + 0.045 * i),
-                ],
-                0.035,
-                feath if i % 2 else body,
-                0.010,
-            )
-        # Talons on the front corners.
-        tube([(1.70, s * 0.60, 0.46), (2.18, s * 0.84, 0.40)], 0.06, DARK)
-        lathe([(-0.09, 0.09), (-0.05, 0.13), (0.05, 0.13), (0.09, 0.09)], (2.18, s * 0.84, 0.40), (0, 1, 0), METAL, 22)
-        for i in (-1, 0, 1):
-            curved_tube(
-                [
-                    (2.20, s * (0.84 + i * 0.11), 0.42),
-                    (2.42, s * (0.86 + i * 0.17), 0.46),
-                    (2.60, s * (0.87 + i * 0.20), 0.36),
-                    (2.66, s * (0.87 + i * 0.20), 0.18),
-                ],
-                [0.075, 0.065, 0.042, 0.004],
-                BONE,
-            )
-        # Wings: seven steel feathers each side.
-        root = Vector((-1.10, s * 0.66, 1.16))
-        tube([tuple(root), (-1.28, s * 0.98, 1.36)], 0.09, METAL)
-        lathe(
-            [(-0.08, 0.13), (-0.04, 0.17), (0.04, 0.17), (0.08, 0.13)], (-1.30, s * 0.98, 1.36), (0, 1, 0.4), gold, 28
-        )
-        for i in range(7):
-            t = i / 6
-            a = math.radians(6 + 80 * t)
-            A_ = Vector((-1, s * 0.16, 0.05))
-            B_ = Vector((-0.30, s * 0.58, 0.76))
-            d = (A_ * math.cos(a) + B_ * math.sin(a)).normalized()
-            up = (B_ * math.cos(a) - A_ * math.sin(a)).normalized() * 0.165
-            o = Vector((-1.30, s * 0.98, 1.36)) + d * 0.10 + d.cross(up).normalized() * 0.03 * i * s
-            L = 1.10 + 0.45 * math.sin(P * (0.15 + 0.55 * t))
-            plate(
-                [o - up, o + d * L * 0.72 - up * 1.15, o + d * L + up * 0.1, o + d * L * 0.78 + up * 0.95, o + up],
-                0.035,
-                (navy if i < 2 else feath if i % 2 else body),
-                0.012,
-            )
-            plate(
-                [o + d * L * 0.74 - up * 1.05, o + d * L * 0.985 + up * 0.05, o + d * L * 0.80 + up * 0.85],
-                0.042,
-                gold,
-                0,
-                0.003,
-            )
-            cylinder(
-                o + d * 0.10 + Vector((0.0, s * -0.02, 0)) - up * 0.0,
-                o + d * 0.10 + Vector((0.03, 0, 0.05)),
-                0.03,
-                BONE,
-                n=10,
-                ol=0,
-            )
-        # Intakes, side numbers, exhausts.
-        box((-0.30, s * 0.985, 0.80), (0.80, 0.05, 0.24), navy, bevel=0.012)
-        for i in range(4):
-            box((-0.56 + i * 0.17, s * 1.015, 0.80), (0.05, 0.03, 0.17), DARK, (0, 0.4, 0), 0.004, ol=0)
-        text("21", (0.52, s * 0.955, 0.80), 0.30, INK, (P / 2 + 0.05, 0, 0 if s < 0 else P), CAR)
-        tube([(-1.95, s * 0.30, 0.66), (-2.34, s * 0.32, 0.70)], 0.095, METAL)
-        cylinder((-2.33, s * 0.32, 0.70), (-2.35, s * 0.32, 0.70), 0.07, HOT, ol=0)
-        box((-2.12, s * 0.60, 0.92), (0.06, 0.34, 0.09), TAIL, (0, 0, 0), 0.01, ol=0.01)
-    # Tail feathers.
-    for i in range(5):
-        a = (i - 2) * 0.34
-        plate(
-            [
-                (-2.02, math.sin(a) * 0.10 - 0.07, 1.04),
-                (-2.02, math.sin(a) * 0.10 + 0.07, 1.04),
-                (-2.66, math.sin(a) * 0.86 + 0.11, 1.12),
-                (-2.80, math.sin(a) * 0.90, 1.13),
-                (-2.66, math.sin(a) * 0.86 - 0.11, 1.12),
-            ],
-            0.04,
-            (feath, body, navy, body, feath)[i],
-            0.012,
-        )
-    # Railgun on the roof.
-    lathe([(0, 0.30), (0.14, 0.27), (0.16, 0.18)], (-0.52, 0, 1.48), (0, 0, 1), METAL, 36)
-    box((-0.62, 0, 1.80), (0.86, 0.36, 0.30), navy, bevel=0.03, taper=0.86)
-    box((-1.02, 0, 1.80), (0.20, 0.30, 0.22), METAL)
-    for s in (1, -1):
-        box((0.92, s * 0.105, 1.80), (2.50, 0.075, 0.20), METAL, bevel=0.012)
-        box((0.92, s * 0.060, 1.80), (2.46, 0.012, 0.07), rail, bevel=0, ol=0)
-        for i in range(6):
-            box((-0.02 + i * 0.34, s * 0.155, 1.80), (0.07, 0.05, 0.27), gold, bevel=0.008, ol=0.008)
-        box((2.10, s * 0.13, 1.80), (0.24, 0.10, 0.28), navy, bevel=0.015)
-    for i in range(3):
-        lathe(
-            [(-0.05, 0.20), (-0.05, 0.245), (0.05, 0.245), (0.05, 0.20)],
-            (0.28 + i * 0.55, 0, 1.80),
-            (1, 0, 0),
-            DARK,
-            32,
-            0,
-            CAR,
-            0.010,
-            True,
-        )
-    cylinder((-0.70, 0, 2.04), (-0.10, 0, 2.04), 0.075, DARK)
-    cylinder((-0.10, 0, 2.04), (-0.08, 0, 2.04), 0.06, CYAN_LAMP, ol=0)
-    box((-0.45, 0, 1.97), (0.20, 0.06, 0.08), METAL)
-    for i in range(3):
-        text("TALON", (-2.14, 0, 0.92), 0.13, INK, (P / 2, 0, -P / 2), CAR) if i == 0 else None
-    return pack(b, "TALON")
 
 
 def voltfin():

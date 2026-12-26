@@ -74,7 +74,7 @@ func _test_marks() -> void:
 	var driver := Script_.new()
 	var results := PackedStringArray()
 	var ok := true
-	for id: String in ["ember", "ironhorn", "stinger"]:
+	for id: String in ["ember", "ironhorn", "stinger", "talon"]:
 		var car := _make_car(Transform3D(Basis.looking_at(Vector3(0.0, 0.0, -1.0)), Vector3(48.0, 0.3, -28.0)), driver, id)
 		car.gun.fired.connect(func(from: Vector3, _to: Vector3, hit: Dictionary) -> void:
 			if not hit.is_empty():
@@ -84,7 +84,8 @@ func _test_marks() -> void:
 		await _wait(0.6)
 		driver.fire = false
 		var added := impacts.count() - before
-		ok = ok and added >= 3
+		# The Railgun only fires once in this time.
+		ok = ok and added >= (1 if id == "talon" else 3)
 		results.append("%s %d" % [id, added])
 		car.free()
 		await _wait(0.1)

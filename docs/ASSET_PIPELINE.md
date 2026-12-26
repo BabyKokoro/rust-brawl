@@ -13,12 +13,12 @@ Isi `tools/blender/`:
 | Berkas | Isi |
 |---|---|
 | `kit.py` | Alat bersama: warna, cat, dan pembuat bentuk |
-| `cars.py`, `guns.py` | Mobil, knalpot, dan meriam |
+| `cars.py`, `talon.py`, `guns.py` | Mobil, knalpot, dan meriam |
 | `props.py`, `docks.py` | Benda umum, serta isi Sunset Docks dan item |
 | `baking.py`, `bake.py` | Membakar tekstur dan menyimpan model: `python3 tools/blender/bake.py ember_gun 512` |
 | `bake_all.sh` | Membuat ulang semua model, sekitar satu jam |
 | `skyline.py`, `logo.py`, `icons.py` | Kota di latar belakang dan logo |
-| `concepts_marksman.py` | Konsep TALON, VOLTFIN, dan MIRAGE |
+| `concepts_marksman.py` | Konsep VOLTFIN dan MIRAGE |
 
 Pembakaran boleh memakan waktu lama, karena hanya dilakukan sekali saat pembuatan.
 

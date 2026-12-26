@@ -9,8 +9,8 @@ Names: ember_body, ironhorn_wheel, stinger_tail and so on for cars, and the keys
 import math
 import sys
 
-import bmesh
 import bpy
+import bmesh  # Blender's own modules only exist after bpy.
 from mathutils import Matrix, Vector
 
 import kit
@@ -19,8 +19,9 @@ from cars import TAIL_PARTS, ember, exhaust, ironhorn, stinger
 from docks import DOCKS
 from guns import GUNS
 from props import barrier, bollard, container, crate, gantry_crane, ground_material, lamp, pallet, ramp, tyres
+from talon import talon
 
-CARS = {"ember": ember, "ironhorn": ironhorn, "stinger": stinger}
+CARS = {"ember": ember, "ironhorn": ironhorn, "stinger": stinger, "talon": talon}
 PROPS = {
     "barrier": lambda: barrier(0, 0, 0),
     "tyre": lambda: tyres(0, 0, 1),

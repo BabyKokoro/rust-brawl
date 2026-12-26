@@ -24,6 +24,7 @@ static func create(id: String, owner_car: Car) -> Ability:
 		"bullet_storm": made = BulletStorm.new()
 		"stampede": made = Stampede.new()
 		"venom_sting": made = VenomSting.new()
+		"sky_strike": made = SkyStrike.new()
 		_: return null
 	made.car = owner_car
 	made._shared = Rules.read("abilities")

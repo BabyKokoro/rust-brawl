@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="CarData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/car_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/talon_body.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/talon_wheel.glb" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/talon_body.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/talon_wheel.png" id="5"]
+[ext_resource type="Resource" path="res://data/weapons/railgun.tres" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/talon_gun.glb" id="7"]
+[ext_resource type="Texture2D" path="res://assets/textures/talon_gun.png" id="8"]
+[ext_resource type="PackedScene" path="res://assets/models/talon_front_wheel.glb" id="9"]
+[ext_resource type="Texture2D" path="res://assets/textures/talon_front_wheel.png" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/talon_exhaust.glb" id="90"]
+[ext_resource type="Texture2D" path="res://assets/textures/talon_exhaust.png" id="91"]
+
+[resource]
+script = ExtResource("1")
+id = "talon"
+display_name = "TALON"
+class_id = "marksman"
+weapon = ExtResource("6")
+chip_color = Color(0.90, 0.86, 0.76, 1)
+ability_id = "sky_strike"
+body_scene = ExtResource("2")
+wheel_scene = ExtResource("3")
+body_texture = ExtResource("4")
+wheel_texture = ExtResource("5")
+gun_scene = ExtResource("7")
+gun_texture = ExtResource("8")
+max_hp = 80
+armor = 0.0
+ram_multiplier = 0.8
+top_speed = 120.0
+turbo_speed = 155.0
+handling = 3
+mass = 1150.0
+acceleration = 14.0
+turbo_acceleration = 25.5
+turn_rate = 1.95
+wheel_radius = 0.68
+wheel_base_half = 1.38
+track_half = 1.04
+front_wheel_radius = 0.6
+front_track_half = 1.02
+collision_size = Vector3(1.8, 0.75, 4.2)
+hit_size = Vector3(2.4, 1.7, 4.8)
+gun_pivot = Vector3(0, 1.48, 0.52)
+gun_muzzle = Vector3(0, 0.32, -2.78)
+front_wheel_scene = ExtResource("9")
+front_wheel_texture = ExtResource("10")
+exhaust_scene = ExtResource("90")
+exhaust_texture = ExtResource("91")
+exhaust_tips = PackedVector3Array(-0.34, 0.77, 2.58, 0.34, 0.77, 2.58)
+exhaust_aims = PackedVector3Array(0, 0.05, 0.999, 0, 0.05, 0.999)
+exhaust_radius = 0.156

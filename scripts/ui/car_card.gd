@@ -1,12 +1,12 @@
 class_name CarCard
 extends VBoxContainer
-## Car choice in the menu: three buttons, the numbers of the chosen car, its weapon and special move.
+## Car choice in the menu: one button for each, the numbers of the chosen car, its weapon and special move.
 
 signal picked(data: CarData)
 
 const WIDTH := 420.0
 const ICON := 76.0
-## The longest bar of each row, so the three cars can be compared.
+## The longest bar of each row, so the cars can be compared.
 const MOST_HP := 140.0
 const MOST_ARMOR := 0.25
 const MOST_SPEED := 175.0
@@ -85,6 +85,8 @@ func show_car(data: CarData) -> void:
 	_weapon_text.text = "%d damage per second, up to %d m." % [roundi(gun.damage * gun.pellets * gun.fire_rate), roundi(gun.max_range)]
 	if data.rear_bonus > 0.0:
 		_weapon_text.text += " %d%% more from behind." % roundi(data.rear_bonus * 100.0)
+	if gun.near_range > 0.0:
+		_weapon_text.text += " Weaker below %d m." % roundi(gun.near_range)
 	var move: Dictionary = Rules.read("abilities")[data.ability_id]
 	_move_icon.texture = UiStyle.icon("ability_%s" % data.ability_id)
 	_move.text = move["title"]

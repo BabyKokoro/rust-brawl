@@ -17,7 +17,7 @@ func _test_looks() -> void:
 	_check("cars in the lobby stand on the ground", floating.is_empty(), ", ".join(floating))
 	var missing := PackedStringArray()
 	var off := PackedStringArray()
-	for id: String in ["ember", "ironhorn", "stinger"]:
+	for id: String in ["ember", "ironhorn", "stinger", "talon"]:
 		var data: CarData = load("res://data/cars/%s.tres" % id)
 		for picture: String in ["car_%s" % id, "weapon_%s" % data.weapon.id, "ability_%s" % data.ability_id]:
 			if not ResourceLoader.exists("res://assets/ui/%s.png" % picture):

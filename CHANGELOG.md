@@ -2,6 +2,19 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.5.0: TALON takes flight
+
+Baru:
+
+- Mobil keempat **TALON**, class Marksman: 80 HP, 120 km/jam, turbo 155 km/jam.
+- Senjata **Railgun**: 12 kerusakan per tembakan sampai 90 m, dan panas berlebih setelah 4 tembakan. Kerusakannya hanya setengah di bawah 20 m.
+- Kemampuan **Sky Strike**: elang cahaya menukik ke titik yang dibidik setelah 1,2 detik. 30 kerusakan di tengah, 12 di sekitarnya, dan angin yang melempar semua mobil dalam 10 m.
+- Suara Railgun dan elang, serta gambar baru untuk menu dan HUD.
+
+Diperbaiki:
+
+- Skrip pembuat model dapat dijalankan langsung lagi (rusak sejak v0.4.4, tidak memengaruhi game).
+
 ## v0.4.4: Lighter and tidier
 
 Cara bermain dan tampilan tidak berubah.

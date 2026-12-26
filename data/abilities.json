@@ -18,5 +18,10 @@
     "title": "VENOM STING", "effect": "Turbo and weapon off for 2.5 s. Leaves a cloud that poisons every car inside.",
     "duration": 0.45, "range": 25.0, "damage": 4.0, "aim_width": 9.0, "disable": 2.5,
     "poison_per_second": 3.0, "poison_time": 4.0, "cloud_radius": 5.0, "cloud_time": 4.0
+  },
+  "sky_strike": {
+    "title": "SKY STRIKE", "effect": "An eagle of light dives where you aim: 30 damage, and a wind that throws every car.",
+    "duration": 1.6, "range": 90.0, "delay": 1.2, "core_radius": 3.0, "core_damage": 30.0, "radius": 6.0, "damage": 12.0,
+    "wind_radius": 10.0, "wind_push": 12.0, "wind_lift": 7.5, "spin": 2.4, "reach_height": 5.0
   }
 }

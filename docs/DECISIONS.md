@@ -37,7 +37,7 @@
 | 33 | 2026-12-26 | Heavy Rocket 35 + 20 di sekitarnya, Homing 2 x 15, Mine 1 x 22 | Disetujui pemilik. Heavy tidak mengejar, jadi satu tembakannya lebih sakit |
 | 34 | 2026-12-26 | Semua tong meledak mulai 15 km/jam dan tidak muncul lagi | Permintaan pemilik |
 | 35 | 2026-12-26 | Kerusakan tong turun dari 20 menjadi 15 | Usulan Claude, disetujui pemilik. Tiga tong sekaligus terlalu berat untuk STINGER (75 HP) |
-| 36 | 2026-12-26 | Mobil keempat adalah TALON (elang). VOLTFIN dan MIRAGE disimpan | Pilihan pemilik. Modelnya ada di `tools/blender/concepts_marksman.py` |
+| 36 | 2026-12-26 | Mobil keempat adalah TALON (elang). VOLTFIN dan MIRAGE disimpan | Pilihan pemilik. Konsep VOLTFIN dan MIRAGE ada di `tools/blender/concepts_marksman.py` |
 | 37 | 2026-12-26 | HUD memakai sketsa A, Steel Plates | Pilihan pemilik, dikerjakan di v0.4.2 |
 | 38 | 2026-12-26 | HP 1000 hanya untuk mobil bos. Mobil bos mungkin dapat dimiliki pemain dengan angka yang disesuaikan | Pilihan pemilik |
 | 39 | 2026-12-26 | Perapian kode menjadi patch sendiri, v0.4.4, sebelum v0.5.0 | Permintaan pemilik. Kode lebih mudah dirapikan sebelum bot ditambahkan |
@@ -45,3 +45,8 @@
 | 41 | 2026-12-26 | Panas dihitung per tembakan, dan meriam baru mendingin setelah siap menembak lagi | Temuan pemilik: klik satu-satu dengan Scattergun memberi kerusakan 35% lebih banyak tanpa pernah panas berlebih |
 | 42 | 2026-12-26 | Ketajaman v0.4.2 menjadi patokan visual berikutnya | Permintaan pemilik |
 | 43 | 2026-12-26 | Mengubah satu baris mesin web Godot setelah export | Baris itu bertanya ke kartu grafis di setiap frame dan membuat game menunggu. Skrip berhenti dengan pesan jika versi Godot baru mengubah bagian ini |
+| 44 | 2026-12-26 | Sky Strike memakai sketsa A, Eagle Dive | Pilihan pemilik. Satu titik yang jelas, dengan waktu 1,2 detik untuk menghindar |
+| 45 | 2026-12-26 | WARDEN mengemudikan TALON, bukan EMBER, dengan jarak bertarung 40 sampai 75 m | Disetujui pemilik. Setiap bot memiliki mobil sendiri, dan TALON cocok untuk bot yang menjaga jarak |
+| 46 | 2026-12-26 | v0.5.0 berisi TALON, dan v0.5.1 berisi empat bot | Disetujui pemilik. Setiap bagian dapat dicoba sendiri |
+| 47 | 2026-12-26 | Di v0.5.1, pemain melawan 3 bot acak di Sunset Docks. Mobil hancur kembali setelah 3 detik, dan kill dihitung tanpa pemenang | Disetujui pemilik. Match lengkap ada di v0.6.0 |
+| 48 | 2026-12-26 | Railgun hanya memberi setengah kerusakan di bawah 20 m | Kelemahan class Marksman: lemah dari dekat |

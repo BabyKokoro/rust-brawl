@@ -46,6 +46,27 @@ from kit import (
 )
 
 
+def set_wheels(r, tw, tr, rim):
+    WHEELS.radius, WHEELS.width, WHEELS.track, WHEELS.rim = r, tw, tr, rim
+
+
+def plate(pts, th, mat, ol=0.014, bev=0.01):
+    """A flat plate from a polygon, with its thickness along its normal."""
+    pts = [Vector(p) for p in pts]
+    n = (pts[1] - pts[0]).cross(pts[2] - pts[0]).normalized() * th / 2
+    k = len(pts)
+    return add_mesh(
+        "pl",
+        [p - n for p in pts] + [p + n for p in pts],
+        [tuple(range(k))[::-1], tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)],
+        mat,
+        bev,
+        2,
+        CAR,
+        ol,
+    )
+
+
 def add_flares(x, mat, t0=-4, t1=184, th=0.13, n=26, w0=0.45, w1=0.42):
     """The curved plates over the wheels."""
     for s in (1, -1):
@@ -700,7 +721,6 @@ def ember(num="07", plate="EMBER"):
         rod(P0, (0.33, s * 0.80, 1.33), (0.33, s * 0.92, 1.38), 0.018, METAL, n=8)
     block(P0, (2.03, 0, 1.09), (0.014, 0.40, 0.13), BLACK, ol=0)
     text(plate, (2.04, 0, 1.09), 0.105, WHITE, (math.pi / 2, 0, math.pi / 2), P0)
-    None
     block(P0, (-0.62, 0, 1.625), (0.34, 0.42, 0.03), METAL, ol=0.01)
     return P0
 
@@ -902,8 +922,6 @@ def stinger():
     block(p, (-0.42, 0, 1.02), (0.40, 0.40, 0.10), BLACK, ol=0)
     block(p, (0.35, 0, 1.115), (0.34, 0.10, 0.018), PU, (0, 0.12, 0), 0.004, 0)
     block(p, (0.92, 0, 0.965), (0.52, 0.12, 0.016), PU, (0, 0.24, 0), 0.004, 0)
-    for x_ in (0.48, 0.84, 1.2):
-        None
     _tail = set(bpy.data.objects)
     P = [(-1.50, 1.20), (-1.88, 1.50), (-2.02, 1.92), (-1.88, 2.32), (-1.52, 2.60), (-1.06, 2.68)]
     for i in range(5):  # Cables and rings of the tail.
@@ -1025,7 +1043,53 @@ def exhaust(name):
             [(-0.022, r), (-0.022, r + 0.022), (0.022, r + 0.022), (0.022, r)], at, way, DARK, 26, 0, None, 0.006, True
         )
 
-    if name == "ember":
+    if name == "talon":
+        # Jet: two afterburners with steel petals, like the engines of a fighter plane.
+        for s in (1, -1):
+            y = s * 0.34
+            tube([(-1.45, s * 0.30, 0.72), (-1.95, y, 0.74), (-2.16, y, 0.75)], 0.135, METAL, None)
+            clamp((-1.72, s * 0.32, 0.73), (1, 0, 0), 0.135)
+            lathe(
+                [(-0.10, 0.150), (-0.08, 0.176), (0.10, 0.176), (0.12, 0.155)],
+                (-2.06, y, 0.75),
+                (1, 0, 0),
+                chrome,
+                34,
+                0,
+                None,
+                0.010,
+            )
+            for i in range(8):
+                a = 2 * math.pi * i / 8
+                n = Vector((0, math.cos(a), math.sin(a)))
+                rod(
+                    None,
+                    Vector((-2.06, y, 0.75)) + n * 0.172,
+                    Vector((-2.06, y, 0.75)) + n * 0.190,
+                    0.014,
+                    DARK,
+                    n=8,
+                    ol=0,
+                )
+            tip((-2.18, y, 0.75), (-1, 0, 0.05), 0.142, 0.40)
+            for i in range(9):
+                a = 2 * math.pi * i / 9
+                n = Vector((0, math.cos(a), math.sin(a)))
+                side = Vector((0, -math.sin(a), math.cos(a))) * 0.052
+                o = Vector((-2.30, y, 0.755)) + n * 0.170
+                e = Vector((-2.64, y, 0.772)) + n * 0.158
+                petal = [o - side, o + side, e + side * 0.62, e - side * 0.62]
+                add_mesh(
+                    "petal",
+                    petal + [q + n * 0.022 for q in petal],
+                    [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
+                    chrome if i % 2 else burnt,
+                    0.004,
+                    1,
+                    None,
+                    0.006,
+                )
+    elif name == "ember":
         # Muscle car: one wide muffler and four fat tips below the bumper.
         lathe(
             [(-0.62, 0.06), (-0.60, 0.13), (0.60, 0.13), (0.62, 0.06)],
