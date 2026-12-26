@@ -40,9 +40,10 @@ rust-brawl/
   data/            cars, weapons, maps, dan berkas angka (abilities, items, props, combat, driving, graphics)
   scenes/          main.tscn. Isi lainnya dibuat lewat skrip
   scripts/
-    core/          Main, Graphics, Music, Controls, Rules, Practice, FpsTest, WebPage
+    core/          Main, Graphics, Music, Controls, Rules, Session, Practice, Brawl, FpsTest, WebPage
     car/           Car, CarMotion, CarVisual, WheelSet, Turbo, TurboFlame, Recovery, PropKicker
     drivers/       Driver, DriverInput, PlayerDriver, LoopDriver, Pilot
+    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotAim, BotTricks, BotDodge
     combat/        Gun, CarHealth, Ability dan ketiga kemampuan, Blast, Poison
     items/         Items, ItemField, WeaponSlot, Missile, Mine
     world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, Effects, CombatView, ItemView
@@ -120,12 +121,15 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 
 | Lapisan | Tugas | Frekuensi |
 |---|---|---|
-| `Perception` | Mendata mobil dan item yang benar-benar terlihat atau terdengar | 5 kali per detik |
-| `Memory` | Posisi terakhir lawan, dendam, siapa mengambil item | Saat ada kejadian |
-| `UtilityBrain` | Memberi nilai setiap aksi sesuai kepribadian, lalu memilih | 4 kali per detik |
+| `BotSenses` | Mendata mobil dan item yang benar-benar terlihat atau terdengar, dan posisi terakhirnya | 5 kali per detik |
+| `BotMemory` | Kerusakan yang diterima, dendam, siapa mengambil item | Saat ada kejadian |
+| `BotBrain` | Memberi nilai setiap aksi sesuai kepribadian, lalu memilih | 4 kali per detik |
+| `BotMoves` | Mengubah aksi menjadi tujuan. Setiap gaya bertarung punya cara sendiri | Setiap langkah fisika |
+| `BotAim`, `BotTricks`, `BotDodge` | Membidik dengan jeda dan kesalahan, memakai kemampuan dan item, serta menghindar | Setiap langkah fisika |
 | `Pilot` | Mengubah tujuan menjadi `DriverInput`, mencari jalan memutar lewat `RouteMap`, mundur saat buntu | Setiap langkah fisika |
 
 - Giliran berpikir setiap bot dibuat bergantian agar beban tidak menumpuk di satu frame.
+- `Brawl` mengatur pertarungan bebas, dan `Practice` mengatur mobil sasaran. Keduanya memakai `Session` untuk mengembalikan mobil yang hancur.
 - Waktu reaksi dan akurasi diterapkan sebelum `DriverInput` dikirim.
 - Aksi yang dipilih juga menghasilkan teks niat untuk mode menonton, misalnya "Hunting WARDEN".
 - Jalur dicari dengan peta navigasi bawaan Godot. Bot yang tersangkut lebih dari 2 detik akan mundur dan mencari jalur baru.

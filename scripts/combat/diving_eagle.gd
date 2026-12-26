@@ -25,6 +25,7 @@ func _init(owner_car: Car, rules: Dictionary) -> void:
 	core_radius = rules["core_radius"]
 	radius = rules["radius"]
 	wind_radius = rules["wind_radius"]
+	add_to_group(&"ground_dangers")
 
 
 func _physics_process(delta: float) -> void:

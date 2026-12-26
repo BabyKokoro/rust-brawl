@@ -101,7 +101,7 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 | `machine_gun` | 1.25 | 8 | 60 | |
 | `scattergun` | 1.6 x 8 | 0.9 | 35 | |
 | `pulse_blaster` | 0.75 | 12 | 45 | |
-| `railgun` | 12 | 0.8 | 90 | |
+| `railgun` | 16 | 0.8 | 90 | |
 | `homing_missile` | 15 | | 70 | 2 |
 | `mine` | 22 | | | 1 |
 | `heavy_rocket` | 35 | | | 1 |
@@ -136,16 +136,21 @@ Berkas: `data/items.json`. Aturan umum (`respawn_time`, `pickup_radius`, `min_on
 
 ### 2.6 BotData
 
+Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, dan aturan bersama (jarak pandang, lama ingatan, jeda berpikir) di bagian atas.
+
 | Kolom | Tipe | RAZE | SLICK | WARDEN | MAGPIE |
 |---|---|---|---|---|---|
 | `id` | String | `raze` | `slick` | `warden` | `magpie` |
-| `default_car_id` | String | `ironhorn` | `stinger` | `talon` | `ember` |
+| `car` | String | `ironhorn` | `stinger` | `talon` | `ember` |
 | `reaction_time` | float | 0.25 | 0.35 | 0.45 | 0.40 |
 | `accuracy` | float | 0.35 | 0.45 | 0.55 | 0.45 |
 | `retreat_hp` | float | 0.15 | 0.35 | 0.50 | 0.40 |
 | `range_min`, `range_max` | float | 0, 20 | 10, 35 | 40, 75 | 20, 50 |
 | `grudge_time` | float | 30 | 10 | 15 | 5 |
 | `item_grudge_time` | float | 30 | 10 | 15 | 20 |
+| `style` | enum | `ram` | `backstab` | `snipe` | `circle` |
+| `mine_care` | float | 0.3 | 1.0 | 1.0 | 1.0 |
+| `color`, `paint_hue` | String, float | Warna nama, dan pergeseran warna cat | | | |
 | `target_rule` | enum | `nearest_or_attacker` | `weakest` | `biggest_threat` | `item_thief` |
 | `weight_chase` | float | 1.0 | 0.5 | 0.2 | 0.3 |
 | `weight_attack` | float | 1.0 | 0.7 | 0.7 | 0.5 |
@@ -155,7 +160,7 @@ Berkas: `data/items.json`. Aturan umum (`respawn_time`, `pickup_radius`, `min_on
 | `weight_trap` | float | 0.2 | 1.0 | 0.4 | 0.5 |
 | `lines` | Dictionary | Teks reaksi per kejadian | | | |
 
-Kunci di `lines`: `grudge`, `kill`, `low_hp`, `win`, `rival`. Setiap kunci berisi minimal 3 kalimat agar tidak berulang.
+Kunci di `lines`: `grudge`, `kill`, `low_hp`, dan `rival`. Kunci `win` ditambahkan bersama match di v0.6.0. Setiap kunci berisi minimal 3 kalimat agar tidak berulang.
 
 ### 2.7 DifficultyData
 
@@ -200,7 +205,7 @@ Kolom khusus map dengan tepi terbuka (Sunset Docks): `grounds` (lantai, dari x d
 
 Bentuk tabrakan lain di `data/props.json`: `round` (daftar jari-jari dan tinggi, yang terlebar lebih dulu), `marks` (peluru meninggalkan bekas), `floor` (lantai yang dapat dilewati), `flat` (tanpa bayangan kontak), dan `loose.explodes` (drum merah).
 
-Berkas lain: `data/weapons/*.tres` (senjata), `data/combat.json` (tabrakan, respawn, ledakan), `data/practice.json` (mobil sasaran), `data/combat_sounds.json` (suara dan kerasnya).
+Berkas lain: `data/weapons/*.tres` (senjata), `data/combat.json` (tabrakan, respawn, ledakan), `data/practice.json` (mobil sasaran di map Training), `data/combat_sounds.json` (suara dan kerasnya).
 
 Arena uji disusun oleh `tools/maps/make_test_arena.py` dan Sunset Docks oleh `tools/maps/make_sunset_docks.py`. Alat bersamanya ada di `tools/maps/layout.py`. Setelah arena berubah, jalankan juga `tools/maps/bake_shadows.py <id map>` untuk melukis ulang bayangannya. Skrip itu berhenti dengan pesan kesalahan jika lorong lebih sempit dari 7 meter atau ada objek yang bertumpuk. Ubah skrip itu, bukan berkas JSON-nya.
 

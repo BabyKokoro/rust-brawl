@@ -20,7 +20,7 @@
   "commit_time": 1.3,
   "new_place_distance": 10.0,
   "tries_per_side": 4,
-  "tries_before_unstick": 8,
+  "tries_before_unstick": 6,
   "route_margin": 1.7,
   "route_comfort": 3.0
 }

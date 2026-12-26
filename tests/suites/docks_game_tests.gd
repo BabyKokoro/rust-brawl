@@ -45,6 +45,7 @@ func _test_game() -> void:
 	add_child(game)
 	await game.loaded
 	_check("the game starts on Sunset Docks with music", game.arena.map["id"] == "sunset_docks" and Music._wanted and game.items.places.size() == 14 and game.items.count("repair_kit") >= 1)
+	await _test_brawl(game)
 	var driver := Script_.new()
 	game._start_driving()
 	game.player.driver = driver
@@ -68,3 +69,37 @@ func _test_game() -> void:
 	_check("all three weapons can be fired in the game", wrong.is_empty(), ", ".join(wrong))
 	_check("the music stops while driving", not Music._wanted and not Music.is_audible())
 	game.queue_free()
+
+
+## Three bots, their return, the count of kills and another difficulty.
+func _test_brawl(game: Node) -> void:
+	var brawl: Brawl = game.session
+	var names := {}
+	for car in brawl.rivals:
+		names[car.title] = true
+	_check("three different bots wait for the player", brawl.rivals.size() == 3 and names.size() == 3, ", ".join(names.keys()))
+	var gap := INF
+	for car in brawl.rivals:
+		for other: Car in get_tree().get_nodes_in_group(&"cars"):
+			if other != car:
+				gap = minf(gap, car.global_position.distance_to(other.global_position))
+	_check("everyone starts far apart", gap >= 55.0, "%.0f m" % gap)
+	game._start_driving()
+	await _wait(0.2)
+	var victim := brawl.rivals[0]
+	victim.health.protection = 0.0
+	victim.health.take(500.0, game.player)
+	_check("a kill counts for the player", brawl.kills.get(game.player, 0) == 1 and brawl.deaths.get(victim, 0) == 1 and brawl.score().begins_with("KILLS  1"), brawl.score())
+	await _wait(2.5)
+	var gone := not victim.health.alive
+	await _wait(0.8)
+	_check("a destroyed bot comes back after 3 seconds with full HP", gone and victim.health.alive and victim.health.hp == victim.health.max_hp)
+	var leaving := brawl.rivals[1]
+	leaving.health.protection = 0.0
+	game._change_difficulty("insane")
+	leaving.health.take(500.0, null)
+	_check("a car that leaves the game does not come back", brawl._waiting.is_empty() and brawl.deaths.is_empty())
+	var level: Dictionary = (brawl.rivals[0].driver as BotDriver).level
+	_check("another difficulty brings new bots", brawl.rivals.size() == 3 and level["title"] == "INSANE" and brawl.kills.is_empty())
+	game._change_difficulty("normal")
+	await _wait(0.2)

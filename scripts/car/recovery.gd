@@ -9,6 +9,8 @@ const LOWEST := -8.0
 const SAFE_SPOT_INTERVAL := 0.5
 const DIRECTIONS := 12
 const CLEARANCE := 0.75
+const SAME_PLACE := 5.0
+const WAY_OUT := 25.0
 
 static var _rules: Dictionary = {}
 static var _routes: RouteMap  ## Only for a map with open edges.
@@ -25,6 +27,7 @@ var _flipped_time: float = 0.0
 var _safe_timer: float = 0.0
 var _safe_spot := Transform3D.IDENTITY
 var _released: bool = true
+var _freed_at := Vector3.INF  ## Where the button was used last.
 
 
 func _init(owner_car: Car) -> void:
@@ -44,6 +47,7 @@ func reset(at: Transform3D) -> void:
 	cooldown = 0.0
 	stuck_time = 0.0
 	_flipped_time = 0.0
+	_freed_at = Vector3.INF
 
 
 func is_flipped() -> bool:
@@ -81,7 +85,9 @@ func update(delta: float) -> void:
 	if car.input.unstick and _released and cooldown == 0.0 and is_slow() and not is_locked():
 		progress += delta / float(_rules["hold_time"])
 		if progress >= 1.0:
-			_move_to(_find_free_spot())
+			var again := car.global_position.distance_to(_freed_at) < SAME_PLACE
+			_move_to(_find_way_out() if again else _find_free_spot())
+			_freed_at = car.global_position
 			cooldown = _rules["cooldown"]
 			_released = false
 			freed.emit()
@@ -116,6 +122,30 @@ func _find_free_spot(around := Transform3D(_level_heading(), car.global_position
 				return spot
 		radius += 1.0
 	return _safe_spot
+
+
+## The button did not help here before, so this time the nose turns to the side with the most room.
+func _find_way_out() -> Transform3D:
+	var spot := _find_free_spot()
+	var space := car.get_world_3d().direct_space_state
+	var best := spot
+	var best_room := 0.0
+	for i in DIRECTIONS:
+		var facing := Basis(Vector3.UP, TAU * i / DIRECTIONS)
+		if _check_spot(spot.origin, spot.origin, facing) == null:
+			continue
+		var from := spot.origin + Vector3.UP * 0.5
+		var ahead := -facing.z
+		var room := 0.0
+		while room < WAY_OUT and not (_routes and _routes.is_void(spot.origin + ahead * (room + 1.0))):
+			room += 1.0
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + ahead * (room + 0.1), 1, [car.get_rid()]))
+		if not hit.is_empty():
+			room = from.distance_to(hit.position)
+		if room > best_room:
+			best_room = room
+			best = Transform3D(facing, spot.origin)
+	return best
 
 
 func _check_spot(center: Vector3, at: Vector3, facing: Basis) -> Variant:

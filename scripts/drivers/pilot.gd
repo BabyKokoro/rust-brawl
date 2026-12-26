@@ -13,6 +13,7 @@ enum Mode { DRIVE, BACK }
 
 var routes: RouteMap  ## Without a map the pilot only uses what is right in front of it.
 var speed_limit: float = INF  ## km/h
+var prey: Car = null  ## A car it wants to hit, so it is no obstacle.
 var mode := Mode.DRIVE
 var tries: int = 0  ## How often it had to back up at this place.
 
@@ -24,8 +25,10 @@ var _sense_wait: float = randf() * 0.1
 var _heading: float = 0.0  ## The chosen direction, in radians to the right of the nose.
 var _room: float = INF
 var _ahead: float = INF  ## Free distance straight in front of the nose.
+var _shore: float = INF  ## Free distance to the water in the direction it moves.
 var _turn_open: bool = true  ## The car can turn to its heading without backing up.
 var _still: float = 0.0
+var _hanging: float = 0.0
 var _side: float = 1.0
 var _commit: float = 0.0
 var _backing: float = 0.0
@@ -40,6 +43,11 @@ func drive_to(car: Car, input: DriverInput, goal: Vector3, delta: float) -> void
 	if _trouble_at != Vector3.INF and _flat(car.global_position).distance_to(_trouble_at) > _rules["new_place_distance"]:
 		tries = 0
 		_trouble_at = Vector3.INF
+	# Hanging on an edge with its wheels in the air, only the button helps.
+	_hanging = _hanging + delta if car.grounded_wheels < 2 and car.linear_velocity.length() < 1.0 else 0.0
+	if _hanging > 1.5:
+		tries = maxi(tries, int(_rules["tries_before_unstick"]))
+		_trouble_at = _flat(car.global_position)
 	if tries >= int(_rules["tries_before_unstick"]) and _call_for_help(car, input):
 		return
 	var wanted := _angle_to(car, _next_point(car, goal))
@@ -114,6 +122,12 @@ func _choose_heading(car: Car, wanted: float) -> void:
 		if degrees == 0.0 and room >= need and _commit <= 0.0:
 			break
 	_ahead = _look(car, 0.0, _rules["room_to_go"])
+	var way := _flat(car.linear_velocity)
+	_shore = INF
+	if way.length() > 4.0:
+		var reach := way.length() * 1.6 + 4.0
+		var free := _floor_ahead(car.global_position, way.normalized(), reach)
+		_shore = free if free < reach else INF
 	_turn_open = absf(_heading) < 0.5 or _can_turn(car, _heading)
 
 
@@ -131,6 +145,8 @@ func _go(car: Car, input: DriverInput) -> void:
 		limit = minf(limit, float(_rules["slowest_turn_kmh"]) / Car.KMH)
 		space_left = minf(space_left, maxf(_ahead - float(_rules["nose_length"]) - 0.2, 0.0))
 	limit = minf(limit, 2.5 + sqrt(2.0 * car.data.brake_deceleration * 0.55 * space_left))
+	if _shore < INF:
+		limit = minf(limit, 2.0 + sqrt(2.0 * car.data.brake_deceleration * 0.6 * maxf(_shore - 4.0, 0.0)))
 	if speed > limit * 1.2 + 0.5:
 		input.throttle = -1.0
 	elif speed > limit:
@@ -174,7 +190,8 @@ func _back_up(car: Car, input: DriverInput, wanted: float, delta: float) -> void
 	var done: bool = far > enough and _look(car, way_out, _rules["room_to_go"]) >= _rules["room_to_go"]
 	if done and absf(wanted) > 0.5:
 		done = _can_turn(car, minf(absf(wanted), PI / 2.0) * _side)
-	var blocked: bool = _backing > 0.2 and _look(car, PI, 6.0) < float(_rules["nose_length"]) + minf(_gap(), 0.7)
+	var blocked: bool = _backing > 0.2 and _floor_ahead(car.global_position, _flat(car.global_transform.basis.z).normalized(), 6.0) < 5.0
+	blocked = blocked or _backing > 0.2 and _look(car, PI, 6.0) < float(_rules["nose_length"]) + minf(_gap(), 0.7)
 	if done or blocked or _still > 0.35 or _backing > _rules["back_time"]:
 		mode = Mode.DRIVE
 		_still = 0.0
@@ -202,13 +219,14 @@ func _can_turn(car: Car, heading: float) -> bool:
 	var radius := speed / (car.data.turn_rate * 0.95 * clampf(speed / 7.0, 0.0, 1.0))
 	var at := Transform3D(Basis.looking_at(_flat(-car.global_transform.basis.z).normalized()), car.global_position + Vector3.UP * FEELER_HEIGHT)
 	var space := car.get_world_3d().direct_space_state
+	var ignored := _ignored(car)
 	var last := at.origin
 	var steps := ceili(minf(absf(heading), PI / 2.0) / 0.4)
 	for i in steps + 1:
 		var angle := minf(absf(heading), PI / 2.0) * i / steps
 		var center := Vector3(side * radius * (1.0 - cos(angle)), 0.0, -radius * sin(angle))
 		var corner := at * (center + Vector3(-side * width, 0.0, -nose).rotated(Vector3.UP, -side * angle))
-		var query := PhysicsRayQueryParameters3D.create(last, corner, 3, [car.get_rid()])
+		var query := PhysicsRayQueryParameters3D.create(last, corner, 3, ignored)
 		var hit := space.intersect_ray(query)
 		if not hit.is_empty() and hit.normal.y < 0.7 or (routes and routes.is_void(corner)):
 			return false
@@ -222,10 +240,11 @@ func _look(car: Car, angle: float, distance: float) -> float:
 	var direction := forward.rotated(Vector3.UP, -angle)
 	var side := direction.cross(Vector3.UP) * float(_rules["car_half_width"])
 	var space := car.get_world_3d().direct_space_state
+	var ignored := _ignored(car)
 	var nearest := INF
 	for edge: float in [-1.0, 1.0]:
 		var from := car.global_position + Vector3.UP * FEELER_HEIGHT + side * edge
-		var query := PhysicsRayQueryParameters3D.create(from, from + direction * distance, 3, [car.get_rid()])
+		var query := PhysicsRayQueryParameters3D.create(from, from + direction * distance, 3, ignored)
 		var hit := space.intersect_ray(query)
 		if hit.is_empty() or hit.normal.y > 0.7:
 			continue
@@ -240,9 +259,12 @@ func _look(car: Car, angle: float, distance: float) -> float:
 func _floor_ahead(from: Vector3, direction: Vector3, distance: float) -> float:
 	if routes == null or not routes.covers(from):
 		return distance
+	var side := direction.cross(Vector3.UP) * float(_rules["car_half_width"])
 	var far := 1.0
 	while far < distance:
-		if routes.is_void(from + direction * far):
+		var at := from + direction * far
+		# Close to the edge only the middle of the car counts, or it could not get away from there.
+		if routes.is_void(at) or (far > 2.5 and (routes.is_void(at + side) or routes.is_void(at - side))):
 			return far
 		far += 1.0
 	return distance
@@ -251,6 +273,38 @@ func _floor_ahead(from: Vector3, direction: Vector3, distance: float) -> float:
 func _angle_to(car: Car, place: Vector3) -> float:
 	var local := car.global_transform.affine_inverse() * place
 	return atan2(local.x, -local.z)
+
+
+## Free distance straight ahead. The other car does not count.
+func room_ahead(car: Car, distance: float, without: Car) -> float:
+	var before := prey
+	prey = without
+	var room := _look(car, 0.0, distance)
+	prey = before
+	return room
+
+
+## True when a car that cannot stop would end up in the water, with no wall before it.
+func leads_into_water(car: Car, distance: float) -> bool:
+	var forward := _flat(-car.global_transform.basis.z).normalized()
+	var edge := _floor_ahead(car.global_position, forward, distance)
+	if edge >= distance:
+		return false
+	var from := car.global_position + Vector3.UP * FEELER_HEIGHT
+	return car.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + forward * edge, 1)).is_empty()
+
+
+## Free distance at an angle, in radians to the right of the nose.
+func room_to_side(car: Car, angle: float, distance: float) -> float:
+	return _look(car, angle, distance)
+
+
+## What the feelers ignore: the car itself and its prey.
+func _ignored(car: Car) -> Array[RID]:
+	var list: Array[RID] = [car.get_rid()]
+	if is_instance_valid(prey):
+		list.append(prey.get_rid())
+	return list
 
 
 func _flat(value: Vector3) -> Vector3:

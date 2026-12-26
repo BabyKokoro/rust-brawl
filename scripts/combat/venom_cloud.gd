@@ -18,6 +18,7 @@ func _init(owner_car: Car, rules: Dictionary) -> void:
 	radius = rules["cloud_radius"]
 	total_time = rules["cloud_time"]
 	time_left = total_time
+	add_to_group(&"ground_dangers")
 
 
 func _physics_process(delta: float) -> void:
