@@ -1,9 +1,9 @@
 class_name WeaponPanel
 extends VBoxContainer
-## The two weapon slots, and the heat of the car's own gun below them.
+## The weapon slot, and the heat of the car's own gun below them.
 
 var car: Car
-var _slots: Array[SlotBox] = []
+var _slot := SlotBox.new()
 var _slot_name: Label
 var _heat: Meter
 var _heat_text: Label
@@ -18,13 +18,7 @@ func _ready() -> void:
 	_slot_name = UiStyle.label("", 20, UiStyle.MUTED)
 	_slot_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_slot_name)
-	var boxes := HBoxContainer.new()
-	boxes.add_theme_constant_override(&"separation", 8)
-	add_child(boxes)
-	for slot in car.slots.slots:
-		var box := SlotBox.new()
-		boxes.add_child(box)
-		_slots.append(box)
+	add_child(_slot)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 24)
 	add_child(row)
@@ -42,14 +36,13 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		return
-	_show_slots()
+	_show_slot()
 	_show_heat()
 
 
-func _show_slots() -> void:
-	for i in _slots.size():
-		_slots[i].show_slot(car.slots.slots[i], i == car.slots.active)
-	var kind := car.slots.current().kind
+func _show_slot() -> void:
+	_slot.show_slot(car.slot)
+	var kind := car.slot.kind
 	_slot_name.text = "NO WEAPON PICKED UP" if kind.is_empty() else "RIGHT CLICK   %s" % Items.info(kind)["title"]
 	_slot_name.add_theme_color_override(&"font_color", UiStyle.MUTED if kind.is_empty() else Items.color(kind).lightened(0.25))
 

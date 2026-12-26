@@ -235,7 +235,7 @@ def buoy():
 
 
 def fuel_drum():
-    """An explosive drum. Its flame sign and yellow rings tell it apart from a normal barrel."""
+    """An explosive drum. A flame sign and yellow rings warn the player."""
     m = paint('fdr', 'ef2b2b', 'ffb0a0', rust=.35); p = E_((0, 0, 0))
     lathe([(0, .28), (.015, .305), (.04, .305), (.055, .285), (.27, .285), (.285, .31), (.315, .31), (.33, .285), (.57, .285), (.585, .31), (.615, .31), (.63, .285), (.85, .285), (.865, .305), (.89, .305), (.90, .285), (.90, .26), (.875, .255)], (0, 0, 0), (0, 0, 1), m, 40, 0, p, .012)
     for z in (.285, .585): lathe([(z, .313), (z + .03, .313)], (0, 0, 0), (0, 0, 1), YEL, 40, 0, p, 0)

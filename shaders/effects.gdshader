@@ -29,9 +29,12 @@ void vertex() {
 		float travel = rules.y > 0.001 ? (1.0 - slowed) / rules.y : time;
 		vec3 place = MODEL_MATRIX[3].xyz + velocity * travel;
 		place.y -= 0.5 * GRAVITY * rules.z * time * time;
-		place.y = max(place.y, 0.04);
+		// Things stop at the ground, except those that start below it, over the water.
+		if (MODEL_MATRIX[3].y > -0.1) {
+			place.y = max(place.y, 0.04);
+		}
 		float size = mix(sizes.x, sizes.y, 1.0 - (1.0 - part) * (1.0 - part));
-		if (info.x < 3.5) {
+		if (info.x < 3.5 || info.x > 6.5) {
 			vec3 center = (VIEW_MATRIX * vec4(place, 1.0)).xyz;
 			vec2 up = vec2(sin(info.z * 6.283), cos(info.z * 6.283));
 			if (info.x < 0.5) {
@@ -41,7 +44,14 @@ void vertex() {
 				info.w *= clamp(length(along), 0.15, 1.0);
 				up = length(along) > 0.0001 ? normalize(along) : vec2(0.0, 1.0);
 			}
-			vec2 right = vec2(up.y, -up.x);
+			float thin = 1.0;
+			if (info.x > 6.5) {
+				// A chip tumbles through the air.
+				float turn = info.z * 6.283 + time * (9.0 + info.z * 12.0);
+				up = vec2(sin(turn), cos(turn));
+				thin = 0.35 + 0.65 * abs(cos(time * 17.0 + info.z * 9.0));
+			}
+			vec2 right = vec2(up.y, -up.x) * thin;
 			center.xy += (right * at.x + up * at.y * info.w) * size;
 			POSITION = PROJECTION_MATRIX * vec4(center, 1.0);
 		} else {
@@ -69,7 +79,12 @@ void fragment() {
 	vec3 color = tint.rgb;
 	float cover = 0.0;
 	float glow = 0.0;
-	if (info.x < 0.5) {
+	if (info.x > 6.5) {
+		// A solid piece with a dark edge and one lit side.
+		float shape = max(max(at.x + at.y * 0.35 * info.z, -at.x * 0.9 + at.y * 0.4), max(-at.y, at.y * 0.8 + at.x * (info.z - 0.5)));
+		cover = step(shape, 0.92) * (1.0 - smoothstep(0.85, 1.0, age));
+		color = shape > 0.62 ? color * 0.12 : color * (at.x + at.y > 0.0 ? 1.15 : 0.62);
+	} else if (info.x < 0.5) {
 		// Spark or tracer: a thin line with a white core.
 		float side = abs(at.x);
 		float ends = 1.0 - smoothstep(0.7, 1.0, abs(at.y));

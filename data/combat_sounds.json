@@ -14,7 +14,6 @@
   "venom": {"volume": -5, "gap": 0.2, "range": 80, "files": ["venom.wav"]},
   "pickup": {"volume": -9, "gap": 0.1, "range": 45, "files": ["pickup.wav"]},
   "repair": {"volume": -8, "gap": 0.1, "range": 45, "files": ["repair.wav"]},
-  "slot_switch": {"volume": -12, "gap": 0.05, "range": 200, "files": ["slot_switch.wav"]},
   "slot_empty": {"volume": -12, "gap": 0.15, "range": 200, "files": ["slot_empty.wav"]},
   "lock_tick": {"volume": -14, "gap": 0.08, "range": 200, "files": ["lock_tick.wav"]},
   "lock_on": {"volume": -11, "gap": 0.2, "range": 200, "files": ["lock_on.wav"]},

@@ -39,7 +39,7 @@ Game pertarungan kendaraan 3D yang dimainkan di browser laptop atau PC dan dapat
 - 1 map ukuran S: Sunset Docks, 240 x 240 m, maksimal 4 mobil.
 - 3 mobil dari 3 class: EMBER (Brawler), IRONHORN (Bulwark), STINGER (Striker). Masing-masing memiliki 1 kemampuan khusus dengan sistem meteran.
 - 3 senjata bawaan, satu untuk tiap mobil: Machine Gun, Scattergun, dan Pulse Blaster.
-- 3 senjata dari item di map: Homing Missile, Mine, dan Heavy Rocket, dengan 2 slot per mobil.
+- 3 senjata dari item di map: Homing Missile, Mine, dan Heavy Rocket, dengan 1 slot per mobil.
 - 2 item pendukung: Repair Kit dan Turbo Cell.
 - Item muncul di titik tetap dengan isi acak.
 - 4 karakter bot: RAZE, SLICK, WARDEN, dan MAGPIE.

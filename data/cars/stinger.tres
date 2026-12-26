@@ -21,6 +21,7 @@ id = "stinger"
 display_name = "STINGER"
 class_id = "striker"
 weapon = ExtResource("6")
+chip_color = Color(0.56, 0.78, 0.14, 1)
 ability_id = "venom_sting"
 body_scene = ExtResource("2")
 wheel_scene = ExtResource("3")

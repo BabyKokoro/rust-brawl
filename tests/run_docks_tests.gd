@@ -34,7 +34,8 @@ func _run() -> void:
 	await _test_rocket()
 	await _test_mine()
 	await _test_mine_on_slope()
-	await _test_drop()
+	await _test_no_drop()
+	await _test_marks()
 	await _test_traffic()
 	await _test_game()
 	_finish()
@@ -156,28 +157,60 @@ func _test_edge_pilot() -> void:
 func _test_fuel_drums() -> void:
 	var seen: Array[Vector3] = []
 	_arena.prop_exploded.connect(func(at: Vector3, _radius: float) -> void: seen.append(at))
-	var spot := Vector3.INF
+	var spots: Array[Vector3] = []
 	for prop: Array in _read_map()["props"]:
-		if prop[0] == "fuel_drum" and prop[1] < -98.0 and prop[3] > 60.0:
-			spot = Vector3(prop[1], 0.0, prop[3])
+		if prop[0] == "fuel_drum":
+			spots.append(Vector3(prop[1], 0.0, prop[3]))
+	var group := spots.filter(func(at: Vector3) -> bool: return at.x < -98.0 and at.z > 60.0) as Array
+	var spot: Vector3 = group[0]
+	var sizes := {}
+	for at in spots:
+		var near_by := spots.filter(func(other: Vector3) -> bool: return other.distance_to(at) < 3.0).size()
+		sizes[near_by] = sizes.get(near_by, 0) + 1
+	_check("drums stand alone or in groups of three", sizes.keys().all(func(size: int) -> bool: return size in [1, 3]), str(sizes))
 	var near := _make_car(Transform3D(Basis.IDENTITY, spot + Vector3(-3.4, 0.3, 0.0)), Script_.new())
 	var driver := Script_.new()
-	driver.fire = true
 	driver.aim = spot + Vector3.UP * 0.5
 	var shooter := _make_car(Transform3D(Basis.IDENTITY, spot + Vector3(0.0, 0.3, 22.0)), driver)
+	await _wait(0.5)
+	driver.fire = true
 	await _wait(1.2)
 	var lost := near.health.max_hp - near.health.hp
-	_check("shooting a red drum blows up the whole group", seen.size() == 3, "%d drums" % seen.size())
-	_check("a drum deals up to 20 damage to cars nearby", lost > 20.0 and lost <= 60.0 and near.health.last_attacker() == shooter, "%.0f from three drums" % lost)
+	_check("shooting a drum blows up the whole group", seen.size() == group.size(), "%d drums" % seen.size())
+	_check("a drum deals up to 15 damage to cars nearby", lost > 5.0 and lost <= 15.0 * group.size() and near.health.last_attacker() == shooter, "%.0f from %d drums" % [lost, group.size()])
 	_check("the shooter far away is unhurt", shooter.health.hp == shooter.health.max_hp)
 	near.free()
 	shooter.free()
-	await _wait(41.0)
+	await _test_drum_touch()
+	await _wait(45.0)
 	var back := 0
-	for group: LooseProps in _arena._loose:
-		for body: LooseBody in group._bodies:
+	for props: LooseProps in _arena._loose:
+		for body: LooseBody in props._bodies:
 			back += int(body.explodes and not body.gone)
-	_check("the drums come back", back == 24, "%d drums" % back)
+	_check("exploded drums never come back", back == spots.size() - group.size(), "%d of %d left" % [back, spots.size()])
+
+
+## Parking against a drum is safe. From 15 km/h it goes off.
+func _test_drum_touch() -> void:
+	var results := PackedStringArray()
+	var ok := true
+	for kmh: float in [10.0, 20.0, 60.0]:
+		_arena._add_props("fuel_drum", [Transform3D(Basis.IDENTITY, FLOOR + Vector3(300.0, 0.0, 0.0))])
+		var props: LooseProps = _arena._loose[-1]
+		var car := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(300.0, 0.3, 8.0)), Script_.new())
+		await _wait(0.3)
+		for i in 60 * 3:
+			car.linear_velocity = -car.global_transform.basis.z * kmh / Car.KMH + Vector3.UP * car.linear_velocity.y
+			await get_tree().physics_frame
+			if props._bodies[0].gone or car.global_position.z < FLOOR.z - 4.0:
+				break
+		var gone := props._bodies[0].gone
+		ok = ok and gone == (kmh > 15.0)
+		results.append("%.0f km/h %s" % [kmh, "explodes" if gone else "safe"])
+		car.free()
+		_arena._loose.erase(props)
+		props.free()
+	_check("a drum goes off from 15 km/h", ok, ", ".join(results))
 
 
 func _test_item_luck() -> void:
@@ -186,7 +219,7 @@ func _test_item_luck() -> void:
 	var seen := {}
 	var rounds := 1500
 	var no_kit := 0
-	var many_rockets := 0
+	var bad_rockets := 0
 	for i in rounds:
 		for place in field.places:
 			place.kind = ""
@@ -194,12 +227,12 @@ func _test_item_luck() -> void:
 			place.kind = field.draw_kind()
 			seen[place.kind] = seen.get(place.kind, 0) + 1
 		no_kit += int(field.count("repair_kit") < 1)
-		many_rockets += int(field.count("heavy_rocket") > 1)
-	_check("there is always a Repair Kit and never a second Heavy Rocket", no_kit == 0 and many_rockets == 0)
+		bad_rockets += int(field.count("heavy_rocket") < 1 or field.count("heavy_rocket") > 2)
+	_check("there is always a Repair Kit, and one or two Heavy Rockets", no_kit == 0 and bad_rockets == 0)
 	var total := float(rounds * field.places.size())
 	var missiles: float = seen["homing_missile"] / total
 	var mines: float = seen["mine"] / total
-	_check("common items come more often", missiles > mines and mines > seen["turbo_cell"] / total and seen["turbo_cell"] > seen["heavy_rocket"], "missile %.0f%%, mine %.0f%%, kit %.0f%%, turbo %.0f%%, rocket %.0f%%" % [
+	_check("common items come more often", missiles > mines and mines > seen["heavy_rocket"] / total, "missile %.0f%%, mine %.0f%%, kit %.0f%%, turbo %.0f%%, rocket %.0f%%" % [
 		missiles * 100.0, mines * 100.0, seen["repair_kit"] / total * 100.0, seen["turbo_cell"] / total * 100.0, seen["heavy_rocket"] / total * 100.0])
 	field.free()
 
@@ -256,29 +289,22 @@ func _test_air_item() -> void:
 func _test_slots() -> void:
 	var driver := Script_.new()
 	var car := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.3, 0.0)), driver)
-	var slots := car.slots
-	_check("a weapon gives its ammunition", slots.take("homing_missile") and slots.current().ammo == 2)
-	slots.take("homing_missile")
-	_check("the same weapon adds up to its limit", slots.current().ammo == 4 and not slots.take("homing_missile"))
-	slots.take("mine")
-	_check("a third weapon does not fit", not slots.take("heavy_rocket") and slots.needs_swap("heavy_rocket") and not slots.needs_swap("mine"))
-	driver.switch_slot = true
-	await _wait(0.3)
-	_check("one press switches one slot", slots.current().kind == "mine")
-	driver.switch_slot = false
-	var field := _make_field([[FLOOR.x, FLOOR.z, 0.0]])
+	var slot := car.slot
+	_check("a Homing Missile item holds two missiles", slot.take("homing_missile") and slot.ammo == 2)
+	_check("a car carries only one weapon", not slot.take("homing_missile") and not slot.take("mine") and slot.kind == "homing_missile" and slot.ammo == 2)
+	car.health.take(50.0, null)
+	car.turbo.charge = 0.1
+	_check("Repair Kit and Turbo Cell work with a full slot", slot.take("repair_kit") and slot.take("turbo_cell") and absf(car.health.hp - 80.0) < 0.1 and car.turbo.charge == 1.0)
+	var field := _make_field([[FLOOR.x, FLOOR.z, 0.0], [FLOOR.x + 90.0, FLOOR.z, 0.0], [FLOOR.x - 90.0, FLOOR.z, 0.0]])
 	field.start()
 	field.places[0].kind = "heavy_rocket"
-	await _wait(0.2)
-	_check("a full car is offered a swap", field.offers.get(car, "") == "heavy_rocket" and field.places[0].kind == "heavy_rocket")
-	driver.swap = true
 	await _wait(0.3)
-	_check("E swaps the active weapon and leaves the old one", slots.current().kind == "heavy_rocket" and slots.current().ammo == 1 and field.places[0].kind == "mine" and field.places[0].ammo == 3)
+	_check("a weapon stays on its pad while the slot is full", field.places[0].kind == "heavy_rocket")
+	slot.clear()
+	await _wait(0.2)
+	_check("and is taken when the slot is empty", slot.kind == "heavy_rocket" and slot.ammo == 1 and field.places[0].kind.is_empty())
+	_check("another pad gets a Heavy Rocket at once", field.count("heavy_rocket") >= 1 and field.count("repair_kit") >= 1)
 	field.free()
-	slots.take("turbo_cell")
-	car.turbo.charge = 0.1
-	slots.take("turbo_cell")
-	_check("a Turbo Cell fills the turbo", car.turbo.charge == 1.0)
 	car.free()
 
 
@@ -286,16 +312,16 @@ func _test_missile() -> void:
 	var driver := Script_.new()
 	var shooter := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.3, 0.0)), driver)
 	var target := _make_car(Transform3D(Basis.IDENTITY.rotated(Vector3.UP, PI / 2.0), FLOOR + Vector3(5.0, 0.3, -45.0)), Script_.new())
-	shooter.slots.take("homing_missile")
+	shooter.slot.take("homing_missile")
 	await _wait(0.7)
-	_check("the lock needs a second", shooter.slots.target == target and shooter.slots.lock > 0.4 and shooter.slots.lock < 1.0)
+	_check("the lock needs a second", shooter.slot.target == target and shooter.slot.lock > 0.4 and shooter.slot.lock < 1.0)
 	await _wait(0.6)
 	(target.driver as Script_).throttle = 1.0
 	await _wait(0.4)
 	driver.fire_slot = true
 	await _wait(2.5)
-	_check("a locked missile hits a car that drives straight on", absf(target.health.max_hp - target.health.hp - 18.0) < 0.1, "%.0f HP" % target.health.hp)
-	_check("one click fires one missile", shooter.slots.current().ammo == 1)
+	_check("a locked missile hits a car that drives straight on", absf(target.health.max_hp - target.health.hp - 15.0) < 0.1, "%.0f HP" % target.health.hp)
+	_check("one click fires one missile", shooter.slot.ammo == 1)
 	shooter.free()
 	target.free()
 
@@ -306,11 +332,11 @@ func _test_escape() -> void:
 	var dodger := Script_.new()
 	var shooter := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.3, 0.0)), driver)
 	var target := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.3, -30.0)), dodger, "stinger")
-	shooter.slots.take("homing_missile")
+	shooter.slot.take("homing_missile")
 	dodger.throttle = 1.0
 	driver.throttle = 1.0
 	await _wait(2.6)
-	var locked := shooter.slots.lock >= 1.0
+	var locked := shooter.slot.lock >= 1.0
 	driver.fire_slot = true
 	var escaped := true
 	for i in 60 * 4:
@@ -330,14 +356,14 @@ func _test_rocket() -> void:
 	var target := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.3, -35.0)), Script_.new())
 	var beside := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(4.0, 0.3, -34.0)), Script_.new())
 	var far := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(12.0, 0.3, -35.0)), Script_.new())
-	shooter.slots.take("heavy_rocket")
+	shooter.slot.take("heavy_rocket")
 	await _wait(0.4)
 	driver.fire_slot = true
 	await _wait(1.5)
 	var side := beside.health.max_hp - beside.health.hp
-	_check("a Heavy Rocket deals 32 damage", absf(target.health.max_hp - target.health.hp - 32.0) < 0.1, "%.0f HP" % target.health.hp)
-	_check("and up to 16 to cars within 5 m", side >= 8.0 and side <= 16.0 and far.health.hp == far.health.max_hp, "%.0f damage" % side)
-	_check("the slot is empty afterwards", shooter.slots.current().kind.is_empty())
+	_check("a Heavy Rocket deals 35 damage", absf(target.health.max_hp - target.health.hp - 35.0) < 0.1, "%.0f HP" % target.health.hp)
+	_check("and up to 20 to cars within 5 m", side >= 10.0 and side <= 20.0 and far.health.hp == far.health.max_hp, "%.0f damage" % side)
+	_check("the slot is empty afterwards", shooter.slot.kind.is_empty())
 	for car: Car in [shooter, target, beside, far]:
 		car.free()
 
@@ -345,7 +371,7 @@ func _test_rocket() -> void:
 func _test_mine() -> void:
 	var driver := Script_.new()
 	var car := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.3, 0.0)), driver)
-	car.slots.take("mine")
+	car.slot.take("mine")
 	driver.throttle = 1.0
 	await _wait(1.0)
 	driver.fire_slot = true
@@ -373,7 +399,7 @@ func _test_mine() -> void:
 func _test_mine_on_slope() -> void:
 	var driver := Script_.new()
 	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(0.0, 5.0, 4.0)), driver)
-	car.slots.take("mine")
+	car.slot.take("mine")
 	await _wait(0.6)
 	driver.fire_slot = true
 	await _wait(1.2)
@@ -384,19 +410,46 @@ func _test_mine_on_slope() -> void:
 	car.free()
 
 
-func _test_drop() -> void:
-	var field := _make_field([])
+func _test_no_drop() -> void:
+	var field := _make_field([[FLOOR.x + 60.0, FLOOR.z, 0.0], [FLOOR.x + 90.0, FLOOR.z, 0.0]])
 	field.start()
 	var car := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.3, 0.0)), Script_.new())
-	field.watch(car)
-	car.slots.take("mine")
+	car.slot.take("mine")
 	await _wait(0.3)
 	car.health.take(999.0, null)
-	_check("a destroyed car leaves one item and loses its weapons", field.places.size() == 1 and field.places[0].dropped and car.slots.current().kind.is_empty())
+	await _wait(0.5)
+	_check("a destroyed car loses its weapon and leaves no item behind", field.places.size() == 2 and car.slot.is_empty())
 	car.free()
-	await _wait(15.3)
-	_check("the dropped item disappears after 15 seconds", field.places.is_empty())
 	field.free()
+
+
+func _test_marks() -> void:
+	var effects := Effects.new()
+	var impacts := BulletImpacts.new(effects)
+	_world.add_child(effects)
+	_world.add_child(impacts)
+	var driver := Script_.new()
+	var results := PackedStringArray()
+	var ok := true
+	for id: String in ["ember", "ironhorn", "stinger"]:
+		var car := _make_car(Transform3D(Basis.looking_at(Vector3(0.0, 0.0, -1.0)), Vector3(48.0, 0.3, -28.0)), driver, id)
+		car.gun.fired.connect(func(from: Vector3, _to: Vector3, hit: Dictionary) -> void:
+			if not hit.is_empty():
+				impacts.strike(from, hit, car.data.weapon))
+		var before := impacts.count()
+		driver.fire = true
+		await _wait(0.6)
+		driver.fire = false
+		var added := impacts.count() - before
+		ok = ok and added >= 3
+		results.append("%s %d" % [id, added])
+		car.free()
+		await _wait(0.1)
+	_check("bullets leave marks on the warehouse wall", ok, ", ".join(results))
+	await _wait(BulletImpacts.LIFE + 0.5)
+	_check("marks fade away", impacts.count() == 0)
+	impacts.free()
+	effects.free()
 
 
 ## The real game on this map: drive, collect, fire and change the map.
@@ -413,8 +466,8 @@ func _test_game() -> void:
 	game.player.driver = driver
 	var wrong := PackedStringArray()
 	for kind: String in ["homing_missile", "mine", "heavy_rocket"]:
-		game.player.slots.clear()
-		game.player.slots.take(kind)
+		game.player.slot.clear()
+		game.player.slot.take(kind)
 		driver.fire_slot = true
 		await _wait(0.2)
 		driver.fire_slot = false

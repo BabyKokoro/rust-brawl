@@ -17,3 +17,4 @@ sound = "scattergun"
 shot_color = Color(1, 0.55, 0.16, 1)
 tracer_width = 0.035
 flash_size = 1.9
+mark_size = 0.085

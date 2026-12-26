@@ -3,7 +3,7 @@ extends MultiMeshInstance3D
 ## A fixed pool of sparks, flames, smoke and rings. The oldest one is reused when the pool is full.
 ## See shaders/effects.gdshader for their movement.
 
-enum Kind { SPARK, FIRE, SMOKE, FLASH, RING, SCORCH, HOOP }
+enum Kind { SPARK, FIRE, SMOKE, FLASH, RING, SCORCH, HOOP, CHIP }
 
 const CAPACITY := 720
 
@@ -72,6 +72,15 @@ func tracer(from: Vector3, to: Vector3, color: Color, width: float) -> void:
 	var speed := 190.0
 	var stretch := minf(length * 0.22, 3.2) / width
 	add(Kind.SPARK, from + path * 0.06, path / length * speed, length * 0.86 / speed, Vector2(width, width), color, stretch)
+
+
+## A brass case jumps out of the side of the gun.
+func casing(at: Vector3, side: Vector3, move: Vector3) -> void:
+	add(Kind.CHIP, at, move + side * randf_range(2.0, 3.6) + Vector3.UP * randf_range(2.0, 3.4), randf_range(0.6, 0.9), Vector2(0.055, 0.05), Color(1.0, 0.72, 0.24), 2.0, 0.2, 1.0)
+
+
+func gun_smoke(at: Vector3, direction: Vector3, move: Vector3, size: float) -> void:
+	add(Kind.SMOKE, at + direction * 0.2, move * 0.6 + direction * 2.2 + Vector3.UP * 0.5, 0.42, Vector2(0.07, 0.30) * size, Color(0.62, 0.56, 0.72, 0.5), 1.0, 3.0)
 
 
 func sparks(at: Vector3, normal: Vector3, surface: String) -> void:

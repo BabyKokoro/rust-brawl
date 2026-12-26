@@ -61,8 +61,8 @@ func _draw() -> void:
 	for other: Variant in _seen:
 		if is_instance_valid(other) and (other as Car).health.alive:
 			_draw_tag(camera, other)
-	if car.health.alive and is_instance_valid(car.slots.target):
-		_draw_lock(camera, car.slots.target)
+	if car.health.alive and is_instance_valid(car.slot.target):
+		_draw_lock(camera, car.slot.target)
 	if car.health.alive and not Input.is_action_pressed(&"look_back"):
 		_draw_crosshair(camera)
 
@@ -93,7 +93,7 @@ func _draw_lock(camera: Camera3D, other: Car) -> void:
 	if camera.is_position_behind(at):
 		return
 	var spot := camera.unproject_position(at)
-	var part := car.slots.lock
+	var part := car.slot.lock
 	var locked := part >= 1.0
 	var radius := clampf(1500.0 / camera.global_position.distance_to(at), 26.0, 120.0) * lerpf(1.5, 1.0, part)
 	var color := UiStyle.PINK if locked else UiStyle.YELLOW

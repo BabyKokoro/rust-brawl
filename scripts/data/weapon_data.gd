@@ -21,6 +21,10 @@ extends Resource
 @export var shot_color: Color = Color(1.0, 0.70, 0.18)
 @export var tracer_width: float = 0.05
 @export var flash_size: float = 1.0
+## Radius of the mark a bullet leaves, in metres.
+@export var mark_size: float = 0.12
+@export var burns: bool = false  ## Energy leaves burns instead of holes.
+@export var throws_casings: bool = true
 
 @export_group("Heat in seconds")
 @export var heat_limit: float = 4.0

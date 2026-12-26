@@ -16,6 +16,9 @@ extends Resource
 @export var ability_id: String = ""
 @export var ability_charge_multiplier: float = 1.0
 
+## Paint that flies off when the car is hit.
+@export var chip_color: Color = Color(0.62, 0.64, 0.80)
+
 @export_group("Speed in km/h")
 @export var top_speed: float = 110.0
 @export var turbo_speed: float = 145.0

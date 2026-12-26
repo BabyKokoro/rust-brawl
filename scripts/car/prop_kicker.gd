@@ -7,6 +7,7 @@ const PROP_LAYERS := LooseBody.LOOSE_LAYER | LooseBody.FALLEN_LAYER
 const REACH := Vector3(1.3, 1.5, 2.9)
 const FRONT := -1.4
 const UNDER := 0.75
+const DRUM_GAP := 0.4  ## Radius of a drum and a little room.
 
 var car: Car
 var _query := PhysicsShapeQueryParameters3D.new()
@@ -41,13 +42,14 @@ func update() -> void:
 			continue
 		var local := here.affine_inverse() * body.global_position
 		var ahead := local.z * signf(car.forward_speed()) < FRONT
+		if body.explodes:
+			if absf(local.x) < car.data.collision_size.x * 0.5 + DRUM_GAP:
+				body.bump(speed, car)
+			continue
 		if (not ahead and local.y > UNDER) or (ahead and speed < 5.0):
 			continue
 		if body.linear_velocity.length() < speed * 0.5:
 			car.bumped.emit(speed, body.get_meta(&"surface"))
-		body.bump(speed, car)
-		if body.gone:
-			continue
 		var side := here.basis.x * (1.0 if local.x >= 0.0 else -1.0)
 		body.linear_velocity = car.linear_velocity * (1.08 if ahead else 0.7) + side * (1.5 + speed * randf_range(0.10, 0.30)) + Vector3.UP * (1.5 + speed * randf_range(0.10, 0.24))
 		body.angular_velocity = Vector3(randf_range(-6.0, 6.0), randf_range(-4.0, 4.0), randf_range(-6.0, 6.0))

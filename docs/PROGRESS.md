@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.4.0 siap dicoba pemilik. Map Sunset Docks dan lima item sudah dapat dimainkan dengan tiga mobil. Tiga mobil sasaran tersedia di kedua map, tetapi belum menembak balik. Bot dan mobil keempat dikerjakan di v0.5.0.
+v0.4.1 siap dicoba pemilik. Aturan item, tong, dan efek peluru sudah diperbarui. Berikutnya v0.4.2 (HUD dan laut), lalu v0.5.0 (TALON dan bot).
 
 ## Selesai
 
@@ -143,8 +143,27 @@ Jeda: High 0,8 detik dan 1,4 detik. FPS TEST kini memuat kemampuan khusus.
 - Dimainkan di Chrome: ganti map (sekitar 5 detik di komputer tanpa kartu grafis), FPS TEST sampai selesai, dan musik berhenti saat mengemudi.
 - Pemeriksaan PWA: identitas aplikasi berada di dalam folder game, dan cache palsu milik aplikasi lain tetap utuh.
 - Jumlah gambar (draw call) di Sunset Docks rata-rata 179 dan paling banyak 228 dengan 4 mobil. Di Training 145 dan 199. Batas di ARCHITECTURE.md adalah 200, jadi beberapa tempat sedikit di atasnya.
-- FPS v0.4.0 **belum diuji** di laptop acuan. Map ini lebih berat daripada Training.
-- Musik dan suara baru diperiksa lewat pengukuran, belum dinilai lewat pendengaran manusia.
+- Map, musik, dan suara disetujui pemilik.
+
+### FPS di laptop acuan (diuji pemilik, v0.4.0, Sunset Docks, charger terpasang, 1309 x 644)
+
+| Grafis | Mobil | Rata-rata | Paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 60 | 46 |
+| Low | 8 menembak | 60 | 44 |
+| Medium | 4 | 60 | 53 |
+| Medium | 4 menembak | 60 | 46 |
+| Medium | 8 menembak | 57 | 28 |
+| High | 4 | 60 | 53 |
+| High | 4 menembak | 58 | 32 |
+
+Jeda: tidak ada. Tes sebelumnya pada hari yang sama hanya 34 sampai 46, kemungkinan karena laptop memakai baterai. FPS TEST selanjutnya dijalankan dengan charger terpasang.
+
+## Hasil tes v0.4.1
+
+- 152 tes otomatis lulus.
+- Dimainkan di Chrome, dan FPS TEST berjalan sampai selesai.
+- FPS v0.4.1 **belum diuji** di laptop acuan.
 
 ## Diketahui belum sempurna
 
@@ -155,6 +174,4 @@ Jeda: High 0,8 detik dan 1,4 detik. FPS TEST kini memuat kemampuan khusus.
 
 ## Menunggu pemilik
 
-- Hasil FPS TEST v0.4.0 di Sunset Docks.
-- Pendapat tentang map, item, serta suara dan musik baru.
-- Pilihan konsep mobil keempat.
+- Pendapat tentang item, tong, dan efek peluru v0.4.1, termasuk kerusakan tong 15.

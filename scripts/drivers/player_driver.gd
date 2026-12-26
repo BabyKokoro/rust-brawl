@@ -24,8 +24,6 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 	input.turbo = Input.is_action_pressed(&"turbo")
 	input.ability = _tapped(&"ability")
 	input.fire_slot = _tapped(&"fire_slot")
-	input.switch_slot = _tapped(&"switch_slot")
-	input.swap = _tapped(&"swap")
 	input.unstick = Input.is_action_pressed(&"unstick")
 	_aim(car, input)
 

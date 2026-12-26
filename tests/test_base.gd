@@ -35,7 +35,7 @@ func _closest(points: Array, placed: Array) -> float:
 		var info: Dictionary = props[prop[0]]
 		if info.has("round"):
 			for point: Array in points:
-				best = minf(best, maxf(Vector2(point[0] - prop[1], point[1] - prop[3]).length() - info["round"][0], 0.0))
+				best = minf(best, maxf(Vector2(point[0] - prop[1], point[1] - prop[3]).length() - info["round"][0][0], 0.0))
 		for box: Array in info.get("box", []):
 			if box[1] - box[4] * 0.5 > 3.0:
 				continue
@@ -56,8 +56,6 @@ class Script_ extends Driver:
 	var fire := false
 	var ability := false
 	var fire_slot := false
-	var switch_slot := false
-	var swap := false
 	var aim := Vector3.INF
 
 	func drive(_car: Car, input: DriverInput, _delta: float) -> void:
@@ -70,8 +68,6 @@ class Script_ extends Driver:
 		input.fire = fire
 		input.ability = ability
 		input.fire_slot = fire_slot
-		input.switch_slot = switch_slot
-		input.swap = swap
 		input.aiming = aim != Vector3.INF
 		input.aim_point = aim
 

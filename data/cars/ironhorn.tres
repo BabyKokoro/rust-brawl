@@ -17,6 +17,7 @@ id = "ironhorn"
 display_name = "IRONHORN"
 class_id = "bulwark"
 weapon = ExtResource("6")
+chip_color = Color(0.22, 0.52, 0.66, 1)
 ability_id = "stampede"
 body_scene = ExtResource("2")
 wheel_scene = ExtResource("3")
