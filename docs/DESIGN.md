@@ -122,7 +122,7 @@ Setiap mobil memiliki senjata bawaan sendiri. Semuanya tanpa batas peluru, tetap
 | EMBER | **Machine Gun** | 1,25 per peluru, 8 peluru per detik | 10 | 60 m |
 | IRONHORN | **Scattergun** | 8 butir x 1,6 per tembakan, 0,9 tembakan per detik | 11,5 | Penuh sampai 20 m, turun menjadi 40% pada 35 m |
 | STINGER | **Pulse Blaster** | 0,75 per tembakan, 12 tembakan per detik | 9 (11,3 dari belakang) | 45 m |
-| TALON | **Railgun** | 12 per tembakan, 0,8 tembakan per detik | 9,6 (setengahnya di bawah 20 m) | 90 m |
+| TALON | **Railgun** | 16 per tembakan, 0,8 tembakan per detik | 12,8 (setengahnya di bawah 20 m) | 90 m |
 
 Kerusakan Railgun setengah sampai jarak 20 m, lalu naik dan penuh mulai 28 m.
 
@@ -218,7 +218,8 @@ Pilihan saat ini mendapat sedikit nilai tambahan agar bot tidak bolak-balik beru
 - **Oportunis:** SLICK masuk ketika dua mobil lain sedang bertarung.
 - **Ragu:** WARDEN mengintip dari balik kontainer sebelum menyeberangi area terbuka.
 - **Salah:** bot dapat meleset, terlambat mengerem, atau terpancing.
-- **Ekspresi:** klakson, lampu berkedip, dan teks pendek seperti "You again!" saat melihat musuh yang diingatnya.
+- **Ekspresi:** klakson dan balon ucapan seperti "You again!" saat melihat musuh yang diingatnya. Lampu berkedip belum dibuat.
+- **Menghindar:** semua bot selain RAZE menjauh dari mobil yang melaju ke arahnya. Bot juga menghindari misil, Mine, racun, lingkaran Sky Strike, dan Stampede.
 
 ### 7.5 Difficulty
 
@@ -230,6 +231,14 @@ Pilihan saat ini mendapat sedikit nilai tambahan agar bot tidak bolak-balik beru
 | Taktik | Dasar | Sesuai sifat | Mengincar item dan memakai map | Merencanakan beberapa langkah |
 
 HP dan kerusakan bot tidak pernah ditambah pada difficulty mana pun.
+
+### 7.6 Yang diketahui bot
+
+- Melihat 95 m ke depan dalam sudut 110 derajat, kira-kira seluas layar pemain, dan tidak menembus dinding.
+- Mendengar mobil dalam 22 m di segala arah, selama tidak terhalang dinding.
+- Mengetahui HP mobil lain hanya saat melihatnya.
+- Mengetahui letak alas item, tetapi isinya harus dilihat dulu.
+- Melupakan mobil yang tidak terlihat selama 9 detik.
 
 ## 8. Map
 

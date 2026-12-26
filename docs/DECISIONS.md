@@ -50,3 +50,7 @@
 | 46 | 2026-12-26 | v0.5.0 berisi TALON, dan v0.5.1 berisi empat bot | Disetujui pemilik. Setiap bagian dapat dicoba sendiri |
 | 47 | 2026-12-26 | Di v0.5.1, pemain melawan 3 bot acak di Sunset Docks. Mobil hancur kembali setelah 3 detik, dan kill dihitung tanpa pemenang | Disetujui pemilik. Match lengkap ada di v0.6.0 |
 | 48 | 2026-12-26 | Railgun hanya memberi setengah kerusakan di bawah 20 m | Kelemahan class Marksman: lemah dari dekat |
+| 49 | 2026-12-26 | Kerusakan Railgun 16, bukan 12 | Permintaan pemilik setelah mencoba v0.5.0 |
+| 50 | 2026-12-26 | Kapal tetap bergerak | Pemilik khawatir kapal membuat game berat. Hasil ukur: hampir tidak ada beban |
+| 51 | 2026-12-26 | Pembatas jalan di depan titik awal Sunset Docks dibiarkan | Pilihan pemilik |
+| 52 | 2026-12-26 | Bot hanya menembak sampai 1,2 kali jarak bertarungnya, dan RAZE baru memakai Stampede dari jarak 15 m | Simulasi pertama menunjukkan RAZE menang lebih dari 50%, dan pengemudi lain perlu waktu untuk menghindar |

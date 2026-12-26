@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.5.0**
+Versi aktif: **v0.5.1**
 
 ## Selesai di v0.1.0
 
@@ -78,6 +78,14 @@ Versi aktif: **v0.5.0**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.5.1
+
+- [x] Pemilik mencoba v0.5.0
+- [x] Railgun 16 kerusakan
+- [x] Empat bot dengan sifat sendiri, dan 4 difficulty
+- [x] Pertarungan bebas melawan 3 bot acak
+- [x] 100 simulasi tanpa error
+
 ## Selesai di v0.5.0
 
 - [x] Pemilik mencoba v0.4.4 dan membandingkan FPS dengan v0.4.2
@@ -127,8 +135,8 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.5.0
-- [ ] v0.5.1: RAZE (IRONHORN), SLICK (STINGER), WARDEN (TALON), dan MAGPIE (EMBER biru), dengan 4 difficulty. Konsepnya di `docs/images/concept-bots.jpg`
+- [ ] Pemilik mencoba v0.5.1
+- [ ] v0.6.0: Last Car Standing dan Deathmatch, HUD match, layar hasil, dan mode menonton
 
 ## Perapian sebelum v1.0.0
 
@@ -138,7 +146,6 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
-- Pembatas jalan di Sunset Docks berada lurus di depan titik awal pemain (sekitar 40 m). Bisa digeser agar awal permainan lebih lancar.
 - Bot latihan di map Training, setelah v0.5.1. Mobil yang belum terbuka tetap dapat dicoba di sana.
 - Driver untuk setiap mobil, dengan penampilan sesuai mobilnya. Terlihat di kokpit dan di HUD. Diusulkan masuk v0.7.0.
 - Cerita singkat setiap mobil di Garage. Diusulkan masuk v0.7.0.

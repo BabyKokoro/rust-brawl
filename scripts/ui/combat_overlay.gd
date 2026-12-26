@@ -7,12 +7,14 @@ const TAG_RANGE := 75.0
 const TAG_HEIGHT := 3.0
 const TAG_SIZE := Vector2(96.0, 9.0)
 const HIT_TIME := 0.18
+const TALK_TIME := 2.4
 
 var car: Car
 var _hit: float = 0.0
 var _kill: float = 0.0
 var _seen: Dictionary = {}
 var _look_wait: float = 0.0
+var _talk: Dictionary = {}  ## Car to {"text", "left"}.
 
 
 func _init(owner_car: Car) -> void:
@@ -30,11 +32,20 @@ func _ready() -> void:
 				_kill = 0.45)
 
 
+## A short remark beside the name of a bot.
+func say(speaker: Car, text: String) -> void:
+	_talk[speaker] = {"text": text, "left": TALK_TIME}
+
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	_hit = maxf(_hit - delta, 0.0)
 	_kill = maxf(_kill - delta, 0.0)
+	for speaker: Variant in _talk.keys():
+		_talk[speaker]["left"] -= delta
+		if not is_instance_valid(speaker) or _talk[speaker]["left"] <= 0.0:
+			_talk.erase(speaker)
 	_look_wait -= delta
 	if _look_wait <= 0.0:
 		_look_wait = 0.15
@@ -80,11 +91,24 @@ func _draw_tag(camera: Camera3D, other: Car) -> void:
 	var ratio := other.health.ratio()
 	draw_rect(Rect2(corner, Vector2(bar.x * ratio, bar.y)), UiStyle.PINK if ratio < 0.3 else (UiStyle.YELLOW if ratio < 0.6 else UiStyle.GREEN))
 	var font_size := int(19.0 * scale_now)
+	if _talk.has(other):
+		_draw_talk(corner - Vector2(0.0, 6.0), _talk[other]["text"], maxi(font_size, 15))
 	if font_size >= 12:
 		var width := UiStyle.BOLD.get_string_size(other.title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		var text_at := Vector2(spot.x - width * 0.5, corner.y - 6.0)
 		draw_string_outline(UiStyle.BOLD, text_at, other.title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, UiStyle.INK)
-		draw_string(UiStyle.BOLD, text_at, other.title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
+		draw_string(UiStyle.BOLD, text_at, other.title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, KillFeed.color_of(other))
+
+
+## A white bubble to the left of the name.
+func _draw_talk(at: Vector2, text: String, font_size: int) -> void:
+	var width := UiStyle.BOLD.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var box := Rect2(at.x - width - 30.0, at.y - font_size - 6.0, width + 20.0, font_size + 12.0)
+	draw_rect(box.grow(3.0), UiStyle.INK)
+	draw_rect(box, Color.WHITE)
+	var tip := Vector2(box.end.x, box.position.y + box.size.y * 0.5)
+	draw_colored_polygon(PackedVector2Array([tip + Vector2(-1.0, -6.0), tip + Vector2(10.0, 2.0), tip + Vector2(-1.0, 7.0)]), Color.WHITE)
+	draw_string(UiStyle.BOLD, Vector2(box.position.x + 10.0, box.end.y - 0.32 * font_size), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UiStyle.INK)
 
 
 ## The ring closes around the target while the seeker looks at it.

@@ -57,7 +57,7 @@ func _test_game() -> void:
 	Maps.chosen = "test_arena"
 	add_child(game)
 	await game.loaded
-	_check("the game loads and waits in the menu", get_tree().paused and game._menu.visible and game.practice._targets.size() == 3)
+	_check("the game loads and waits in the menu", get_tree().paused and game._menu.visible and game.session.rivals.size() == 3)
 	var wrong := PackedStringArray()
 	for data: CarData in game.CARS:
 		game._menu._car_card._pick(data)

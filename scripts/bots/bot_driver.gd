@@ -1,0 +1,116 @@
+class_name BotDriver
+extends Driver
+## A bot with its own character. It gives the same commands as a player and has the same limits.
+## Senses -> memory -> brain -> moves, aim and tricks. The driving itself is done by Pilot.
+
+signal spoke(text: String, kind: String)
+
+var id: String
+var info: Dictionary
+var level: Dictionary
+var field: ItemField  ## Where the pads are. What lies on them it has to see.
+var senses: BotSenses
+var memory: BotMemory
+var brain: BotBrain
+var aim: BotAim
+var moves: BotMoves
+var tricks: BotTricks
+var dodge: BotDodge
+var pilot := Pilot.new()
+
+var _car: Car
+var _think_wait: float = randf() * 0.25
+var _quiet: float = 0.0  ## Seconds until it may speak again.
+var _cried: bool = false
+
+
+func _init(bot_id: String, difficulty: String, items: ItemField, routes: RouteMap) -> void:
+	id = bot_id
+	info = Bots.info(id)
+	level = Bots.levels()[difficulty]
+	field = items
+	pilot.routes = routes
+
+
+func drive(car: Car, input: DriverInput, delta: float) -> void:
+	if car != _car:
+		_take_seat(car)
+	_quiet -= delta
+	memory.update(delta)
+	senses.update(delta, field)
+	_think_wait -= delta
+	if _think_wait <= 0.0:
+		_think_wait += Bots.rule("think_interval")
+		brain.think(field)
+		dodge.look_around()
+		_greet()
+	moves.drive(input, delta)
+	dodge.update(input, delta)
+	aim.update(input, brain.target if brain.action != BotBrain.Action.FLEE or _in_front(brain.target) else null, delta)
+	tricks.update(input, delta)
+
+
+func say(kind: String, chance := 1.0) -> void:
+	if _quiet > 0.0 or randf() > chance:
+		return
+	_quiet = Bots.rule("line_gap")
+	spoke.emit((info["lines"][kind] as Array).pick_random(), kind)
+
+
+## The car came back after it was destroyed.
+func start_over() -> void:
+	senses.forget_everything()
+	moves.reset()
+	tricks.reset()
+	brain.target = null
+	brain.action = BotBrain.Action.ROAM
+	_cried = false
+
+
+func _take_seat(car: Car) -> void:
+	_car = car
+	senses = BotSenses.new(car)
+	memory = BotMemory.new(info)
+	brain = BotBrain.new(car, info, level, senses, memory)
+	aim = BotAim.new(car, info, level)
+	moves = BotMoves.new(car, info, level, brain, pilot, senses, field)
+	tricks = BotTricks.new(car, level, brain, aim, pilot, senses, field)
+	dodge = BotDodge.new(car, info, level, senses, pilot, aim.reaction)
+	memory.angered.connect(func(_at: Car) -> void: say("grudge"))
+	car.health.damaged.connect(_on_damaged)
+	if field:
+		field.taken.connect(_on_taken)
+
+
+func _on_damaged(amount: float, attacker: Car) -> void:
+	if attacker == null or attacker == _car:
+		return
+	memory.on_hurt(attacker, amount)
+	senses.feel(attacker)
+	if not _cried and _car.health.ratio() < 0.35 and _car.health.alive:
+		_cried = true
+		say("low_hp")
+
+
+## Someone else took the item this bot was driving to, and it saw that.
+func _on_taken(place: ItemField.Place, thief: Car, _kind: String) -> void:
+	if thief == _car or brain.action != BotBrain.Action.ITEM or place != brain.place or not is_instance_valid(_car):
+		return
+	if senses.known.has(thief) and (senses.known[thief] as BotSenses.Sighting).age < 1.0:
+		memory.on_robbed(thief)
+
+
+func on_kill(victim: Car) -> void:
+	memory.settle(victim)
+	say("kill")
+
+
+## A short remark when a rival shows up.
+func _greet() -> void:
+	var target := brain.target
+	if target and target.age < 0.3 and target.seen_for > 0.0 and target.seen_for < 0.5 and _car.global_position.distance_to(target.place) < 45.0:
+		say("grudge" if memory.grudge_against(target.car) else "rival", 0.35)
+
+
+func _in_front(sighting: BotSenses.Sighting) -> bool:
+	return sighting != null and absf(BotMoves.angle_to(_car, sighting.place)) < 0.6

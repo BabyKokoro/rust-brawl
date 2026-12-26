@@ -6,6 +6,7 @@ signal drive_pressed
 signal test_pressed
 signal car_picked(data: CarData)
 signal map_picked(id: String)
+signal difficulty_picked(id: String)
 
 enum Page { CAR, CONTROLS, REPORT }
 
@@ -26,6 +27,7 @@ const CONTROLS := [
 ]
 
 var _level_buttons: Dictionary = {}
+var _difficulty_buttons: Dictionary = {}
 var _drive: Button
 var _report_box: VBoxContainer
 var _info_box: VBoxContainer
@@ -83,24 +85,27 @@ func _side_shade() -> GradientTexture2D:
 func _make_left() -> Control:
 	var column := VBoxContainer.new()
 	column.custom_minimum_size.x = 372
-	column.add_theme_constant_override(&"separation", 14)
+	column.add_theme_constant_override(&"separation", 12)
 	var title := HBoxContainer.new()
 	title.add_theme_constant_override(&"separation", 16)
 	title.add_child(UiStyle.label("RUST", 60))
 	title.add_child(UiStyle.label("BRAWL", 60, UiStyle.CYAN))
 	column.add_child(title)
 	var version: String = ProjectSettings.get_setting("application/config/version")
-	column.add_child(UiStyle.label("Version %s: Sunset Docks" % version, 22, UiStyle.MUTED, false))
+	column.add_child(UiStyle.label("Version %s: Four bots" % version, 22, UiStyle.MUTED, false))
 	column.add_child(_make_maps())
 	_drive = UiStyle.button("DRIVE", 44, true)
 	_drive.pressed.connect(drive_pressed.emit)
 	column.add_child(_drive)
-	var test := UiStyle.button("FPS TEST (70 seconds)", 26)
+	var test := UiStyle.button("FPS TEST (80 seconds)", 26)
 	test.pressed.connect(test_pressed.emit)
 	column.add_child(test)
 	_controls = UiStyle.button("CONTROLS", 26)
 	_controls.pressed.connect(func() -> void: _show_page(Page.CONTROLS if _car_card.visible else Page.CAR))
 	column.add_child(_controls)
+	if not Practice.has_targets(Maps.chosen):
+		column.add_child(UiStyle.label("Bots", 22, UiStyle.MUTED, false))
+		column.add_child(_make_difficulties())
 	column.add_child(UiStyle.label("Graphics", 22, UiStyle.MUTED, false))
 	var levels := HBoxContainer.new()
 	levels.add_theme_constant_override(&"separation", 8)
@@ -125,6 +130,29 @@ func _make_maps() -> Control:
 		button.pressed.connect(map_picked.emit.bind(id))
 		row.add_child(button)
 	return row
+
+
+func _make_difficulties() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 6)
+	for id: String in Bots.levels():
+		var button := UiStyle.button(Bots.levels()[id]["title"], 19)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_pick_difficulty.bind(id))
+		row.add_child(button)
+		_difficulty_buttons[id] = button
+	_refresh_difficulties()
+	return row
+
+
+func _pick_difficulty(id: String) -> void:
+	difficulty_picked.emit(id)
+	_refresh_difficulties()
+
+
+func _refresh_difficulties() -> void:
+	for id: String in _difficulty_buttons:
+		UiStyle.paint_button(_difficulty_buttons[id], id == Bots.difficulty)
 
 
 func _make_right() -> Control:
