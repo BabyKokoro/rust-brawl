@@ -76,6 +76,14 @@ PAGE_CHECK = """<script>
 </script>
 """
 
+# After every frame the engine asked the graphics card whether SCISSOR_TEST (3089) is on, and waited until the
+# card had read all commands of the frame. The answer is already known here, so nobody has to wait.
+ENGINE_CHANGES = [
+    ("_emscripten_glEnable=x0=>GLctx.enable(x0)", "_emscripten_glEnable=x0=>{if(x0===3089)GLctx.scissorIsOn=true;GLctx.enable(x0)}"),
+    ("_emscripten_glDisable=x0=>GLctx.disable(x0)", "_emscripten_glDisable=x0=>{if(x0===3089)GLctx.scissorIsOn=false;GLctx.disable(x0)}"),
+    ("var prevScissorTest=gl.getParameter(3089)", "var prevScissorTest=gl.scissorIsOn===true"),
+]
+
 
 def patch(name, changes):
     path = os.path.join(FOLDER, name)
@@ -94,6 +102,7 @@ with open(os.path.join(FOLDER, "index.service.worker.js")) as f:
 for path in LOADING:
     shutil.copy(path, FOLDER)
 patch("index.service.worker.js", WORKER_CHANGES)
+patch("index.js", ENGINE_CHANGES)
 patch("index.html", [("</head>", PAGE_CHECK % {"build": json.dumps(build), "files": json.dumps(FILES + LOADING_NAMES)} + "</head>")])
 # The scope keeps the installed app inside its own folder. The id stays what it always was, see docs/RULES.md.
 path = os.path.join(FOLDER, "index.manifest.json")

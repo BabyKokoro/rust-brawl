@@ -1,5 +1,5 @@
 extends Node3D
-## v0.4.x: pick a map and one of three cars, collect items and fight practice targets.
+## The running game: loads the map, and switches between the menu, the test drive and the FPS test.
 
 signal loaded
 

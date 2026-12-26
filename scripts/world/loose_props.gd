@@ -2,6 +2,13 @@ class_name LooseProps
 extends Node3D
 ## All light props of one kind: many physics bodies, drawn together in one go.
 
+signal toppled(at: Vector3, speed: float)
+signal exploded(at: Vector3, rules: Dictionary, attacker: Car)
+
+const FLICKER_TIME := 0.7
+## Presses anything onto the ground along the sunlight.
+const SUN_FLATTEN := Transform3D(Vector3(1.0, 0.0, 0.0), Vector3(-12.0 / 26.0, 0.0, 34.0 / 26.0), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 0.025, 0.0))
+
 var _bodies: Array[LooseBody] = []
 var _drawn: Array[MultiMesh] = []
 var _shadows: MultiMesh
@@ -14,11 +21,6 @@ var _sun_shadows: MultiMesh
 var _topple_blast: float = INF
 var _explosion: Dictionary = {}  ## Only for fuel drums.
 var _fuses: Dictionary = {}  ## Drums that are about to go off, with the car that caused it.
-
-const FLICKER_TIME := 0.7
-
-signal toppled(at: Vector3, speed: float)
-signal exploded(at: Vector3, rules: Dictionary, attacker: Car)
 
 
 func _init(info: Dictionary, places: Array) -> void:
@@ -107,7 +109,7 @@ func show_at(index: int, at: Transform3D) -> void:
 	if _glow:
 		_glow.set_instance_transform(index, at if is_lit(index) else Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), at.origin))
 	if _sun_shadows:
-		_sun_shadows.set_instance_transform(index, Arena.SUN_FLATTEN * at)
+		_sun_shadows.set_instance_transform(index, SUN_FLATTEN * at)
 	if _shadows:
 		var spot := Transform3D(Basis.IDENTITY.scaled(_shadow_size * clampf(1.4 - at.origin.y * 0.35, 0.0, 1.0)), Vector3(at.origin.x, 0.02, at.origin.z))
 		_shadows.set_instance_transform(index, spot)

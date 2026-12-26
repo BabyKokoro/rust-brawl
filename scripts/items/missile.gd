@@ -7,7 +7,6 @@ signal burst(at: Vector3)
 
 const RADIUS := 0.35
 const START := Vector3(0.75, 1.55, -1.2)
-const SAFE_TIME := 0.15  ## It cannot hit its own car just after the launch.
 
 static var _left: bool = false
 

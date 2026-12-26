@@ -44,3 +44,4 @@
 | 40 | 2026-12-26 | Setiap blok HP bernilai 10, atau lebih besar untuk mobil dengan HP di atas 140 | Panjang bilah menunjukkan jumlah HP sebenarnya, dan tetap terbaca untuk bos 1000 HP |
 | 41 | 2026-12-26 | Panas dihitung per tembakan, dan meriam baru mendingin setelah siap menembak lagi | Temuan pemilik: klik satu-satu dengan Scattergun memberi kerusakan 35% lebih banyak tanpa pernah panas berlebih |
 | 42 | 2026-12-26 | Ketajaman v0.4.2 menjadi patokan visual berikutnya | Permintaan pemilik |
+| 43 | 2026-12-26 | Mengubah satu baris mesin web Godot setelah export | Baris itu bertanya ke kartu grafis di setiap frame dan membuat game menunggu. Skrip berhenti dengan pesan jika versi Godot baru mengubah bagian ini |

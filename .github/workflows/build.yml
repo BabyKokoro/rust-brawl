@@ -49,9 +49,7 @@ jobs:
         run: ~/godot/godot --headless --path . --import
 
       - name: Run tests
-        run: |
-          ~/godot/godot --headless --path . --fixed-fps 60 res://tests/run_tests.tscn
-          ~/godot/godot --headless --path . --fixed-fps 60 res://tests/run_docks_tests.tscn
+        run: tests/run_all.sh ~/godot/godot
 
       - name: Export for web
         run: |

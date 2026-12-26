@@ -37,26 +37,32 @@ flowchart LR
 ```text
 rust-brawl/
   project.godot
-  data/            cars, abilities, weapons, items, bots, maps, modes, difficulties
-  scenes/          car, weapons, items, maps, ui
+  data/            cars, weapons, maps, dan berkas angka (abilities, items, props, combat, driving, graphics)
+  scenes/          main.tscn. Isi lainnya dibuat lewat skrip
   scripts/
-    core/          Game, Events, SaveStore, SettingsStore, Registry
-    car/           Car, Suspension, Health, Turbo, AbilityMeter, WeaponSlots
-    drivers/       DriverInput, PlayerDriver, BotDriver, Pilot
-    ai/            Perception, Memory, UtilityBrain, actions
-    combat/        DamageInfo, DamageSystem, Projectile, Mine
-    match/         MatchDirector, rules, Spawner, ItemSpawner, MatchStats
-    ui/  audio/
-  assets/          models, textures, audio, fonts
-  tools/blender/   skrip pembuat model
-  tests/           unit, simulation
+    core/          Main, Graphics, Music, Controls, Rules, Practice, FpsTest, WebPage
+    car/           Car, CarMotion, CarVisual, WheelSet, Turbo, TurboFlame, Recovery, PropKicker
+    drivers/       Driver, DriverInput, PlayerDriver, LoopDriver, Pilot
+    combat/        Gun, CarHealth, Ability dan ketiga kemampuan, Blast, Poison
+    items/         Items, ItemField, WeaponSlot, Missile, Mine
+    world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, Effects, CombatView, ItemView
+    ui/            Hud dan pelatnya, MainMenu, CarCard, UiStyle
+    data/ audio/   CarData, WeaponData, Maps, dan pemutar suara
+  shaders/         tampilan cat, garis tepi, tanah, laut, bayangan, api
+  assets/          models, textures, audio, fonts, ui
+  tools/           blender (model), maps, audio, ui, web
+  tests/           suites (tes menurut topik), run_all.sh, art (pengambil gambar)
   docs/            semua dokumen proyek dan gambar acuan
   .github/workflows/
 ```
 
+Belum ada dan menyusul: `ai/` di v0.5.0, `match/` di v0.6.0, serta `SaveStore` dan `SettingsStore` di v0.8.0.
+
 ## 4. Komponen inti
 
 ### 4.1 Layanan global (autoload)
+
+Yang sudah ada: `Graphics` (tingkat grafis) dan `Music`. Tabel ini berisi rencana untuk versi berikutnya.
 
 | Nama | Tugas |
 |---|---|
@@ -72,14 +78,15 @@ rust-brawl/
 
 | Bagian | Tugas |
 |---|---|
-| `Suspension` | Pegas, cengkeraman ban, drift |
-| `Health` | HP, armor, tahap kerusakan, hancur |
+| `CarMotion` | Pegas, mesin, rem, cengkeraman ban, drift, kemudi |
+| `CarHealth` | HP, armor, tahap kerusakan, hancur |
 | `Turbo` | Pemakaian dan pengisian |
-| `AbilityMeter` | Pengisian, tanda peringatan, aktivasi |
+| `Ability` | Pengisian, tanda peringatan, aktivasi |
 | `WeaponSlot` | Slot untuk satu item serang |
-| `CarVisual` | Model, roda, asap, api, cahaya |
+| `CarVisual` | Model, asap, api, bayangan |
+| `WheelSet` | Keempat roda, digambar sekaligus |
 
-`DriverInput` berisi: `throttle`, `steer`, `drift`, `turbo`, `fire_basic`, `fire_slot`, `switch_slot`, `swap_item`, `ability`, `aim_point`.
+`DriverInput` berisi: `throttle`, `steer`, `drift`, `brake`, `turbo`, `unstick`, `fire`, `ability`, `fire_slot`, `aim_point`, dan `aiming`.
 
 ### 4.3 Kerusakan
 
@@ -151,6 +158,12 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | Resolusi gambar 3D | 1280 x 720 di Medium, diperbesar ke ukuran layar |
 | Waktu AI untuk semua bot | 2 ms per frame |
 | Unduhan awal | 100 MB |
+
+Cara menjaga draw call tetap rendah:
+
+- Benda yang sama digambar bersama lewat `MultiMesh`: keempat roda mobil, dan setiap jenis benda di map.
+- Sebuah jenis benda dibagi empat menurut wilayah map hanya jika seluruhnya lebih dari 15.000 segitiga.
+- `tools/web/patch_web_build.py` menghapus satu pertanyaan ke kartu grafis di akhir setiap frame. Pertanyaan itu membuat game menunggu sampai semua perintah gambar terbaca.
 
 Batas ini disesuaikan dengan laptop acuan di PRD.md bagian 7, yang memakai GPU terintegrasi dan berbagi RAM dengan sistem.
 

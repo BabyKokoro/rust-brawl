@@ -2,6 +2,22 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.4.4: Lighter and tidier
+
+Cara bermain dan tampilan tidak berubah.
+
+Lebih ringan:
+
+- Game web tidak lagi menunggu kartu grafis di akhir setiap frame.
+- Keempat roda mobil digambar sekaligus, dan benda yang sama di map lebih banyak digambar bersama. Pada tampilan dengan banyak mobil, jumlah gambar per frame turun dari 220 menjadi 164.
+- Pemeriksaan item dan bayangan mobil lebih hemat.
+
+Dirapikan:
+
+- Kode mobil, arena, dan tes dipecah menurut tugasnya.
+- Skrip pembuat model ditulis ulang menjadi modul yang rapi. Bentuk dan cat ke-55 model terbukti sama.
+- Tes otomatis kini juga gagal jika sebuah skrip rusak di tengah jalan.
+
 ## v0.4.3: Fair heat
 
 Diubah:

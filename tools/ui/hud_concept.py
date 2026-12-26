@@ -1,4 +1,4 @@
-from icons import I, K, S
+from icons import I, K
 def ico(n,s,x=0,y=0,extra=''): return f'<svg x="{x}" y="{y}" width="{s}" height="{s}" viewBox="0 0 100 100" {extra}>{I[n]}</svg>'
 HEAD='''<!doctype html><meta charset=utf8><style>@font-face{font-family:C;src:url(chakra_petch_bold.woff2)}@font-face{font-family:M;src:url(chakra_petch_medium.woff2)}*{margin:0;box-sizing:border-box}body{width:1280px;font-family:C;color:#fff;background:#14103a}.f{position:relative;width:1280px;height:720px;overflow:hidden;background:url(bg.png)}svg text{font-family:C}.tag{position:absolute;left:0;top:0;background:#0d0a26;padding:8px 18px;font-size:24px}</style>'''
 def img(n,x,y,s): return f'<image href="{n}.png" x="{x}" y="{y}" width="{s}" height="{s}"/>'

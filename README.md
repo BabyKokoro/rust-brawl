@@ -21,7 +21,7 @@ Versi terbaru: https://babykokoro.github.io/rust-brawl/play/
 ## Menjalankan dari kode
 
 1. Buka folder ini dengan Godot 4.8 (edisi standar), lalu tekan F5.
-2. Menjalankan tes: `godot --headless --path . --fixed-fps 60 res://tests/run_tests.tscn`, lalu `res://tests/run_docks_tests.tscn`
+2. Menjalankan tes: `tests/run_all.sh`
 
 ## Dokumen
 
