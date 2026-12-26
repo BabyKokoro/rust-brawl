@@ -28,7 +28,7 @@ func _test_car_shadow() -> void:
 ## The turbo flames must come out of the pipes at the back of the car, and only while it is used.
 func _test_exhausts() -> void:
 	var wrong := PackedStringArray()
-	for id: String in ["ember", "ironhorn", "stinger"]:
+	for id: String in ["ember", "ironhorn", "stinger", "talon"]:
 		var driver := Script_.new()
 		driver.throttle = 1.0
 		var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(5780.0, 0.2, 0.0)), driver, id)

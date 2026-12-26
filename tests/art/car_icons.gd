@@ -3,11 +3,11 @@ extends Node3D
 ## Usage: godot --rendering-driver opengl3 --resolution 640x360 --path . res://tests/art/car_icons.tscn
 ## Then copy user://car_*.png to assets/ui/ and import again.
 
-const CARS: Array[String] = ["ember", "ironhorn", "stinger"]
+const CARS: Array[String] = ["ember", "ironhorn", "stinger", "talon"]
 const SIZE := 256
 const FROM := Vector3(-4.4, 2.5, -6.4)
-const ZOOM := {"ember": 4.5, "ironhorn": 5.4, "stinger": 4.2}
-const HEIGHT := {"ember": 1.05, "ironhorn": 1.45, "stinger": 1.15}
+const ZOOM := {"ember": 4.5, "ironhorn": 5.4, "stinger": 4.2, "talon": 5.0}
+const HEIGHT := {"ember": 1.05, "ironhorn": 1.45, "stinger": 1.15, "talon": 1.15}
 
 
 func _ready() -> void:

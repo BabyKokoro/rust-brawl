@@ -2,6 +2,8 @@ class_name WeaponData
 extends Resource
 ## Every number that describes a weapon. See docs/SCHEMA.md, section 2.3.
 
+const NEAR_BLEND := 8.0
+
 @export var id: String = ""
 @export var display_name: String = ""
 
@@ -13,6 +15,9 @@ extends Resource
 ## Damage starts to drop at this distance, down to falloff_min at max_range.
 @export var falloff_start: float = 60.0
 @export_range(0.0, 1.0) var falloff_min: float = 1.0
+## Closer than this a long weapon only does near_share of its damage. 8 metres further it does all of it.
+@export var near_range: float = 0.0
+@export_range(0.0, 1.0) var near_share: float = 1.0
 @export var spread_degrees: float = 0.7
 
 @export_group("Look and sound")
@@ -20,6 +25,8 @@ extends Resource
 @export var sound: String = "shot"
 @export var shot_color: Color = Color(1.0, 0.70, 0.18)
 @export var tracer_width: float = 0.05
+## A line of light that stays in the air for a moment, instead of a flying bullet.
+@export var beam: bool = false
 @export var flash_size: float = 1.0
 ## Radius of the mark a bullet leaves, in metres.
 @export var mark_size: float = 0.12
@@ -46,6 +53,8 @@ func validate() -> PackedStringArray:
 		problems.append("damage, fire_rate and max_range must be positive")
 	if falloff_start > max_range:
 		problems.append("falloff_start is beyond max_range")
+	if near_range > 0.0 and near_range + NEAR_BLEND > falloff_start:
+		problems.append("near_range is too close to falloff_start")
 	if heat_limit <= 0.0 or cooldown <= 0.0:
 		problems.append("heat times must be positive")
 	if aim_limit <= 0.0 or aim_limit > 180.0:
@@ -58,6 +67,8 @@ func heat_per_shot() -> float:
 
 
 func damage_at(distance: float) -> float:
+	if distance < near_range + NEAR_BLEND and near_range > 0.0:
+		return damage * lerpf(near_share, 1.0, clampf((distance - near_range) / NEAR_BLEND, 0.0, 1.0))
 	if distance <= falloff_start or max_range <= falloff_start:
 		return damage
 	return damage * lerpf(1.0, falloff_min, clampf((distance - falloff_start) / (max_range - falloff_start), 0.0, 1.0))

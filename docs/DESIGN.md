@@ -61,7 +61,7 @@ Isi yang disepakati: mode, map, jumlah mobil, difficulty, mobil, pengemudi, dan 
 
 ### 3.2 Loading screen [Disepakati]
 
-Gambar memenuhi satu layar. Di atasnya ada judul, satu tips singkat, dan bar kemajuan di tepi bawah. Ada dua gambar: tiga mobil yang bertarung saat game dibuka, dan map dari udara beserta namanya saat map disiapkan.
+Gambar memenuhi satu layar. Di atasnya ada judul, satu tips singkat, dan bar kemajuan di tepi bawah. Ada dua gambar: keempat mobil yang bertarung saat game dibuka, dan map dari udara beserta namanya saat map disiapkan.
 
 - Bar mengikuti proses yang sebenarnya, bukan animasi palsu.
 - Tips berganti setiap 5 detik dan tidak mengulang tips yang baru saja tampil.
@@ -70,15 +70,15 @@ Gambar memenuhi satu layar. Di atasnya ada judul, satu tips singkat, dan bar kem
 
 ## 4. Class dan mobil
 
-| | Bulwark | Brawler | Striker | Marksman (nanti) |
+| | Bulwark | Brawler | Striker | Marksman |
 |---|---|---|---|---|
 | Mobil pertama | IRONHORN | EMBER | STINGER | TALON |
 | HP | 120 | 100 | 75 | 80 |
 | Armor | 15% | 0% | 0% | 0% |
 | HP setara | 141 | 100 | 75 | 80 |
-| Kecepatan maksimal | 90 km/jam | 110 km/jam | 130 km/jam | Didiskusikan nanti |
-| Kecepatan turbo | 115 km/jam | 145 km/jam | 170 km/jam | Didiskusikan nanti |
-| Pengali tabrakan | 1,4 | 1,0 | 0,7 | Didiskusikan nanti |
+| Kecepatan maksimal | 90 km/jam | 110 km/jam | 130 km/jam | 120 km/jam |
+| Kecepatan turbo | 115 km/jam | 145 km/jam | 170 km/jam | 155 km/jam |
+| Pengali tabrakan | 1,4 | 1,0 | 0,7 | 0,8 |
 | Senjata bawaan | Scattergun | Machine Gun | Pulse Blaster | Railgun |
 | Keunggulan class | Tahan serangan, tabrakan kuat | Meteran kemampuan terisi 20% lebih cepat | Kerusakan +25% dari belakang | Jarak tembak terjauh |
 | Kelemahan | Sulit menikung | Tidak menonjol di satu hal | Cepat hancur | Lemah dari dekat |
@@ -92,6 +92,8 @@ Armor memotong kerusakan yang masuk. Contoh: serangan 20 terhadap IRONHORN menja
 | EMBER | **Bullet Storm** | Meriam atap menembak 12 kali per detik selama 3 detik, 1 kerusakan per peluru, paling banyak 36. **Efek:** pusaran selongsong melukai mobil lain dalam 6 m (6 kerusakan per detik) dan menahan setengah kerusakan peluru yang datang | Menjauh lebih dari 6 m dan berlindung di balik dinding |
 | IRONHORN | **Stampede** | Melaju lurus selama 1,5 detik, 35 kerusakan dan lawan terpental. Kerusakan dari depan berkurang setengah. **Efek:** tabrakannya mengirim gelombang sejauh 8 m yang melempar mobil lain di sekitarnya, 8 kerusakan | Berbelok ke samping dan tidak berkumpul |
 | STINGER | **Venom Sting** | Semburan racun sejauh 25 m, 4 kerusakan. Turbo dan senjata lawan yang terkena langsung mati selama 2,5 detik. **Efek:** awan racun selebar 5 m selama 4 detik. Setiap mobil di dalamnya keracunan: 3 kerusakan per detik, sampai 4 detik setelah keluar | Menjaga jarak saat ekornya menyala, dan segera keluar dari awan |
+
+| TALON | **Sky Strike** | Menandai satu titik sampai 90 m. 1,2 detik kemudian elang cahaya menukik ke sana: 30 kerusakan dalam 3 m, 12 sampai 6 m. **Efek:** angin sayapnya melempar setiap mobil dalam 10 m | Keluar dari lingkaran di tanah, atau rebut jarak dekat |
 
 Setiap kemampuan khusus wajib memiliki efek pada mobil di sekitarnya. [Disepakati] Rincian efek Bullet Storm dan angka-angkanya: [Usulan]
 
@@ -120,6 +122,9 @@ Setiap mobil memiliki senjata bawaan sendiri. Semuanya tanpa batas peluru, tetap
 | EMBER | **Machine Gun** | 1,25 per peluru, 8 peluru per detik | 10 | 60 m |
 | IRONHORN | **Scattergun** | 8 butir x 1,6 per tembakan, 0,9 tembakan per detik | 11,5 | Penuh sampai 20 m, turun menjadi 40% pada 35 m |
 | STINGER | **Pulse Blaster** | 0,75 per tembakan, 12 tembakan per detik | 9 (11,3 dari belakang) | 45 m |
+| TALON | **Railgun** | 12 per tembakan, 0,8 tembakan per detik | 9,6 (setengahnya di bawah 20 m) | 90 m |
+
+Kerusakan Railgun setengah sampai jarak 20 m, lalu naik dan penuh mulai 28 m.
 
 ### 6.2 Item di map
 
@@ -180,12 +185,12 @@ Setiap karakter wajib memiliki kelebihan dan kekurangan yang sepadan. Pemain yan
 | | RAZE | SLICK | WARDEN | MAGPIE |
 |---|---|---|---|---|
 | Kepribadian | Agresif | Licik | Hati-hati | Pengumpul |
-| Mobil bawaan | IRONHORN | STINGER | EMBER | EMBER (warna lain) |
+| Mobil bawaan | IRONHORN | STINGER | TALON | EMBER (warna lain) |
 | **Kelebihan** | Reaksi tercepat, tekanan dari dekat sulit dilawan | Serangan dari belakang dan jebakan yang tidak terduga | Akurasi tertinggi, jarang hancur di awal | Slotnya hampir selalu terisi, kuat di akhir match |
 | **Kekurangan** | Akurasi rendah, mudah dipancing ke Mine | Lemah dalam duel terbuka | Reaksi paling lambat, lemah saat didekati | Lemah di awal match, jalurnya mudah ditebak |
 | Cara melawannya | Jaga jarak dan pasang Mine | Ajak duel berhadapan | Dekati lewat jalur tertutup | Serang lebih awal atau tunggu di titik item |
 | Memilih target | Terdekat atau yang terakhir menyerangnya | HP paling rendah | Paling mengancam dirinya | Siapa pun yang merebut itemnya |
-| Jarak bertarung | 0 sampai 20 m | 10 sampai 35 m, dari belakang | 35 sampai 65 m | 20 sampai 50 m |
+| Jarak bertarung | 0 sampai 20 m | 10 sampai 35 m, dari belakang | 40 sampai 75 m | 20 sampai 50 m |
 | Mulai mundur | HP di bawah 15% | HP di bawah 35% | HP di bawah 50% | HP di bawah 40% |
 | Senjata favorit | Tabrakan, Heavy Rocket | Mine, serangan belakang | Homing Missile | Semua item |
 | Waktu reaksi | 0,25 detik | 0,35 detik | 0,45 detik | 0,40 detik |

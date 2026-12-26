@@ -7,6 +7,7 @@ const CARS: Array[CarData] = [
 	preload("res://data/cars/ember.tres"),
 	preload("res://data/cars/ironhorn.tres"),
 	preload("res://data/cars/stinger.tres"),
+	preload("res://data/cars/talon.tres"),
 ]
 
 static var _car_index: int = 0

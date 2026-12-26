@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.4.4 siap dicoba pemilik: gambar lebih ringan dan kode lebih rapi, tanpa mengubah cara bermain. Berikutnya v0.5.0 (TALON dan bot).
+v0.5.0 siap dicoba pemilik: mobil keempat TALON dengan Railgun dan Sky Strike. Berikutnya v0.5.1 (empat bot dan 4 difficulty).
 
 ## Selesai
 
@@ -205,7 +205,25 @@ Kedua versi hampir sama, jadi v0.4.2 tidak lebih berat. v0.4.0 sendiri turun dar
 | Kerja utama per frame, Medium 8 menembak | 12,8 ms | 10,1 ms |
 | Menunggu kartu grafis | 2 sampai 3 ms | 0 |
 
-- FPS v0.4.4 **belum diuji** di laptop acuan.
+### FPS di laptop acuan (diuji pemilik berurutan, Sunset Docks, charger terpasang, 1309 x 644)
+
+| Grafis | Mobil | v0.4.2 rata-rata / paling lambat | v0.4.4 rata-rata / paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 44 / 27 | 60 / 46 |
+| Low | 8 menembak | 33 / 14 | 60 / 35 |
+| Medium | 4 | 50 / 27 | 60 / 50 |
+| Medium | 4 menembak | 43 / 25 | 60 / 46 |
+| Medium | 8 menembak | 37 / 22 | 56 / 29 |
+| High | 4 | 47 / 26 | 58 / 29 |
+| High | 4 menembak | 44 / 27 | 52 / 29 |
+
+## Hasil tes v0.5.0
+
+- 183 tes otomatis lulus, termasuk kerusakan Railgun dari dekat dan jauh, serta titik, jeda, kerusakan, dan angin Sky Strike.
+- Dimainkan di Chrome dengan TALON, dan FPS TEST berjalan sampai selesai. Kecepatan terukur: 120 km/jam, dan 154 km/jam dengan turbo.
+- Mobil keempat di FPS TEST kini TALON, sebelumnya EMBER. Hasilnya tidak sepenuhnya sebanding dengan versi lama.
+- Suara baru diukur (tidak ada nada melengking), tetapi belum dinilai lewat pendengaran manusia.
+- FPS v0.5.0 **belum diuji** di laptop acuan.
 
 ## Diketahui belum sempurna
 
@@ -215,4 +233,4 @@ Kedua versi hampir sama, jadi v0.4.2 tidak lebih berat. v0.4.0 sendiri turun dar
 
 ## Menunggu pemilik
 
-- Hasil FPS TEST v0.4.4, berurutan dengan v0.4.2.
+- Mencoba v0.5.0: rasa Railgun, Sky Strike, dan suaranya.

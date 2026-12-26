@@ -37,7 +37,8 @@ func action() -> void:
 	cam.fov = 54; cam.look_at_from_position(o + Vector3(0.2, 0.62, 0), o + Vector3(0.1, 2.0, -10)); cam.rotate_object_local(Vector3.BACK, deg_to_rad(-4.0))
 	var ember := car("ember", o + Vector3(0.2, 0.05, -6.3), PI - 0.45, -0.9, 0.0, 0.05)
 	car("ironhorn", o + Vector3(-5.6, 0.0, -9.6), PI + 0.36, 0.3)
-	car("stinger", o + Vector3(5.7, 0.9, -10.0), PI - 0.55, 0.2, 0.2, -0.08)
+	car("talon", o + Vector3(5.5, 0.95, -9.8), PI - 0.42, 0.2, 0.17, -0.07)
+	car("stinger", o + Vector3(3.7, 3.5, -16.0), PI - 0.75, 0.2, 0.22, -0.12)
 	await ticks(40)
 	for b in [Vector3(-3.5, 0, -22), Vector3(4.5, 0, -25), Vector3(0.5, 2.5, -24)]:
 		fx.explosion(o + b); await ticks(3)
@@ -52,7 +53,7 @@ func action() -> void:
 	await shoot("action")
 func aerial() -> void:
 	cam.fov = 46; cam.look_at_from_position(Vector3(-42, 33, 82), Vector3(-6, 4.0, 0))
-	for c in [["ember", Vector3(-28, 0, 26), -0.6], ["ironhorn", Vector3(-17, 0, 36), -1.0], ["stinger", Vector3(-2, 0, 42), -1.4], ["ember", Vector3(36, 0, 6), 0.2]]:
+	for c in [["ember", Vector3(-28, 0, 26), -0.6], ["ironhorn", Vector3(-17, 0, 36), -1.0], ["stinger", Vector3(-2, 0, 42), -1.4], ["talon", Vector3(-9, 0, 26), -0.9]]:
 		car(c[0], c[1], c[2])
 	await ticks(40)
 	fx.explosion(Vector3(6, 0, 33)); await ticks(14)
@@ -60,7 +61,7 @@ func aerial() -> void:
 func docks() -> void:
 	main.player.place(Transform3D(Basis.IDENTITY, Vector3(110, 0.3, 110)))
 	cam.fov = 50; cam.look_at_from_position(Vector3(43, 19, 67), Vector3(-1, 5.5, 4))
-	for c in [["ember", Vector3(27, 0, 41), 0.1], ["ironhorn", Vector3(14, 0, 47), 0.5], ["stinger", Vector3(4, 4.55, 6), 0.9], ["ironhorn", Vector3(-34, 0, 38), -1.2]]:
+	for c in [["ember", Vector3(27, 0, 41), 0.1], ["ironhorn", Vector3(14, 0, 47), 0.5], ["stinger", Vector3(4, 4.55, 6), 0.9], ["talon", Vector3(20, 0, 34), 0.35]]:
 		car(c[0], c[1], c[2])
 	await ticks(40)
 	fx.explosion(Vector3(-20, 0, 40)); await ticks(5)

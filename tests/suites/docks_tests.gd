@@ -51,7 +51,7 @@ func _test_routes() -> void:
 func _test_jump() -> void:
 	var results := PackedStringArray()
 	var ok := true
-	for id: String in ["ember", "ironhorn", "stinger"]:
+	for id: String in ["ember", "ironhorn", "stinger", "talon"]:
 		var driver := Script_.new()
 		driver.throttle = 1.0
 		driver.turbo = true

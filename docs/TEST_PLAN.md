@@ -26,7 +26,8 @@ Semua tes dijalankan dengan `tests/run_all.sh`. Isinya dibagi menurut topik di `
 | v0.4.2 | Setiap mobil, senjata, kemampuan, dan item memiliki gambar. Peluru keluar dari ujung laras. Kapal di luar jangkauan |
 | v0.4.3 | Klik cepat membuat ketiga meriam panas berlebih, dan mobil di lobby menapak tanah |
 | v0.4.4 | Semua tes lama tetap lulus, dan gambar sama dengan v0.4.3 |
-| v0.5.0 | 100 match bot tanpa error, tidak ada bot tersangkut lebih dari 5 detik, tidak ada yang menang lebih dari 50% |
+| v0.5.0 | Kerusakan Railgun dari dekat dan jauh. Sky Strike: titik, jeda 1,2 detik, kerusakan, dan angin |
+| v0.5.1 | 100 match bot tanpa error, tidak ada bot tersangkut lebih dari 5 detik, tidak ada yang menang lebih dari 50% |
 | v0.6.0 | Match selalu berakhir dengan pemenang atau seri |
 | v0.7.0 | Semua layar dapat dicapai dan tidak ada jalan buntu |
 | v0.8.0 | Setiap pengaturan berfungsi dan tersimpan |

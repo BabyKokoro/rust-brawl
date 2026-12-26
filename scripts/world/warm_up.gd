@@ -13,6 +13,8 @@ var _frame: int = 0
 var _swirl := BrassSwirl.new()
 var _flame := TurboFlame.new(Vector3.ZERO, Vector3.BACK, 0.1)
 var _level := Graphics.level
+var _rules: Dictionary = Rules.read("abilities")["sky_strike"]
+var _eagle := DivingEagle.new(null, _rules)
 
 
 func _init(effects: Effects) -> void:
@@ -24,6 +26,8 @@ func _ready() -> void:
 	_effects.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_swirl)
 	add_child(_flame)
+	_eagle.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(_eagle)
 	_flame.burning = true
 
 
@@ -35,7 +39,11 @@ func _process(_delta: float) -> void:
 	_flame.global_position = spot
 	if _frame == HIGH_FROM:
 		Graphics.apply("high")
+	add_child(RailBeam.new(spot, spot + camera.global_transform.basis.x))
 	if _frame == 1:
+		_eagle.global_position = spot + Vector3.DOWN * 2.0
+		_eagle.time_left = 0.01
+		add_child(EagleView.new(_eagle, camera.global_position))
 		for kind: int in Effects.Kind.values():
 			_effects.add(kind, spot, Vector3.UP * 0.1, 0.05, Vector2(0.2, 0.2), Color.WHITE)
 	if _frame > FRAMES:

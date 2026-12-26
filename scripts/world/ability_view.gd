@@ -36,6 +36,8 @@ func _init(owner_car: Car, view: Effects, sounds: CombatAudio, shaker: Callable)
 	elif move is VenomSting:
 		(move as VenomSting).struck.connect(_on_sting)
 		(move as VenomSting).spilled.connect(_on_spilled)
+	elif move is SkyStrike:
+		(move as SkyStrike).marked.connect(_on_marked)
 
 
 ## The part of the car that glows during the warning.
@@ -45,6 +47,8 @@ func _source() -> Vector3:
 		return at * Vector3(0.0, 1.1, -3.0)
 	if car.ability is VenomSting:
 		return at * VenomSting.TAIL_TIP
+	if car.ability is SkyStrike:
+		return car.gun.pivot() + Vector3.UP * 0.57 + car.gun.direction() * 0.6
 	return car.gun.pivot() + Vector3.UP * 0.3 + car.gun.direction() * 1.5
 
 
@@ -111,6 +115,9 @@ func _draw_warning() -> void:
 	# Sparks are pulled into the glowing part.
 	var from := Vector3(randf_range(-1.0, 1.0), randf_range(-0.6, 1.0), randf_range(-1.0, 1.0)).normalized() * 1.9
 	effects.add(Effects.Kind.SPARK, at + from, move - from * 5.0, 0.18, Vector2(0.05, 0.02), color, 6.0)
+	if car.ability is SkyStrike:
+		# Shows where the eagle would dive, as long as the aim can still change.
+		effects.add(Effects.Kind.RING, (car.ability as SkyStrike).find_spot() + Vector3.UP * 0.12, Vector3.ZERO, 0.08, Vector2(3.2, 2.6), color)
 
 
 ## Called for every bullet of Bullet Storm instead of the normal shot.
@@ -183,6 +190,30 @@ func _on_wave(at: Vector3) -> void:
 		var away := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 14.0 + randf() * 0.3)
 		effects.add(Effects.Kind.SMOKE, floor_spot + away * 1.5, away * randf_range(9.0, 14.0) + Vector3.UP * 0.6, randf_range(0.5, 0.8), Vector2(0.35, 1.15), Color(0.66, 0.50, 0.78, 0.55), 1.0, 2.6)
 	shake.call(0.8)
+
+
+func _on_marked(eagle: DivingEagle) -> void:
+	audio.play("eagle_cry", eagle.global_position)
+	effects.get_parent().add_child(EagleView.new(eagle, car.global_position))
+	eagle.landed.connect(_on_landed.bind(eagle.wind_radius))
+
+
+## The impact and the wind of the wings.
+func _on_landed(at: Vector3, reach: float) -> void:
+	audio.play("eagle_hit", at)
+	shake.call(1.0)
+	var ground := at + Vector3.UP * 0.12
+	effects.add(Effects.Kind.FLASH, at + Vector3.UP * 1.2, Vector3.ZERO, 0.20, Vector2(3.5, 7.0), GOLD)
+	effects.add(Effects.Kind.SCORCH, at + Vector3.UP * 0.05, Vector3.ZERO, 12.0, Vector2(2.6, 3.0), Color(0.06, 0.02, 0.05, 0.75))
+	for i in 3:
+		effects.add(Effects.Kind.RING, ground + Vector3.UP * 0.02 * i, Vector3.ZERO, 0.45 + i * 0.16, Vector2(1.0, reach * (1.12 - i * 0.2)), GOLD if i != 1 else Color(1.0, 0.95, 0.80))
+	for i in 22:
+		var away := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 22.0 + randf() * 0.25)
+		effects.add(Effects.Kind.SMOKE, ground + away * 2.0, away * randf_range(11.0, 19.0) + away.cross(Vector3.UP) * 4.0 + Vector3.UP * 0.8, randf_range(0.5, 0.9), Vector2(0.4, 1.4), Color(0.80, 0.58, 0.62, 0.50), 1.0, 2.4)
+		effects.add(Effects.Kind.SPARK, ground + away * 1.5 + Vector3.UP * randf_range(0.2, 1.6), away * randf_range(14.0, 24.0) + away.cross(Vector3.UP) * 8.0, randf_range(0.3, 0.55), Vector2(0.07, 0.02), GOLD, 14.0, 1.6)
+	# Feathers of light that float away.
+	for i in 16:
+		effects.add(Effects.Kind.CHIP, at + Vector3(randf_range(-3.0, 3.0), randf_range(1.0, 5.0), randf_range(-3.0, 3.0)), Vector3(randf_range(-5.0, 5.0), randf_range(1.0, 5.0), randf_range(-5.0, 5.0)), randf_range(0.9, 1.6), Vector2(0.16, 0.10), Color(1.0, 0.72, 0.22), 2.4, 1.4, 0.25)
 
 
 func _on_spilled(cloud: VenomCloud) -> void:

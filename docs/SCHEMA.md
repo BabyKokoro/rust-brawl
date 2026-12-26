@@ -44,20 +44,20 @@ erDiagram
 
 ### 2.2 CarData
 
-| Kolom | Tipe | Batas | EMBER | IRONHORN | STINGER |
-|---|---|---|---|---|---|
-| `id` | String | unik | `ember` | `ironhorn` | `stinger` |
-| `class_id` | String | ada di ClassData | `brawler` | `bulwark` | `striker` |
-| `max_hp` | int | 1 sampai 500 | 100 | 120 | 75 |
-| `armor` | float | 0 sampai 0.5 | 0 | 0.15 | 0 |
-| `top_speed` | float | lebih dari 0 | 110 | 90 | 130 |
-| `turbo_speed` | float | di atas `top_speed` | 145 | 115 | 170 |
-| `handling` | int | 1 sampai 5 | 3 | 2 | 5 |
-| `ram_multiplier` | float | 0 sampai 3 | 1.0 | 1.4 | 0.7 |
-| `basic_weapon_id` | String | ada di WeaponData | `machine_gun` | `scattergun` | `pulse_blaster` |
-| `ability_id` | String | ada di AbilityData | `bullet_storm` | `stampede` | `venom_sting` |
-| `scene` | PackedScene | wajib | | | |
-| `color_variants` | Array | minimal 2 | | | |
+| Kolom | Tipe | Batas | EMBER | IRONHORN | STINGER | TALON |
+|---|---|---|---|---|---|---|
+| `id` | String | unik | `ember` | `ironhorn` | `stinger` | `talon` |
+| `class_id` | String | ada di ClassData | `brawler` | `bulwark` | `striker` | `marksman` |
+| `max_hp` | int | 1 sampai 500 | 100 | 120 | 75 | 80 |
+| `armor` | float | 0 sampai 0.5 | 0 | 0.15 | 0 | 0 |
+| `top_speed` | float | lebih dari 0 | 110 | 90 | 130 | 120 |
+| `turbo_speed` | float | di atas `top_speed` | 145 | 115 | 170 | 155 |
+| `handling` | int | 1 sampai 5 | 3 | 2 | 5 | 3 |
+| `ram_multiplier` | float | 0 sampai 3 | 1.0 | 1.4 | 0.7 | 0.8 |
+| `basic_weapon_id` | String | ada di WeaponData | `machine_gun` | `scattergun` | `pulse_blaster` | `railgun` |
+| `ability_id` | String | ada di AbilityData | `bullet_storm` | `stampede` | `venom_sting` | `sky_strike` |
+| `scene` | PackedScene | wajib | | | | |
+| `color_variants` | Array | minimal 2 | | | | |
 
 Kolom cara berkendara (nilai EMBER, dapat disetel):
 
@@ -86,6 +86,8 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 | `fire_rate` | float | Tembakan per detik |
 | `max_range` | float | Jarak maksimal |
 | `falloff_start`, `falloff_min` | float | Scattergun: 20 dan 0.4 |
+| `near_range`, `near_share` | float | Railgun: 20 dan 0.5. Lebih dekat dari `near_range`, kerusakan hanya sebagian. Penuh lagi 8 m lebih jauh |
+| `beam` | bool | Tembakan berupa garis cahaya, bukan peluru |
 | `heat_limit`, `cooldown` | float | Senjata bawaan: 4 dan 2. Panas per tembakan adalah 1 / (`fire_rate` x `heat_limit`) |
 | `ammo_per_pickup`, `max_ammo` | int | Khusus senjata item |
 | `splash_radius`, `splash_damage` | float | Heavy Rocket: 5 dan 20 |
@@ -99,6 +101,7 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 | `machine_gun` | 1.25 | 8 | 60 | |
 | `scattergun` | 1.6 x 8 | 0.9 | 35 | |
 | `pulse_blaster` | 0.75 | 12 | 45 | |
+| `railgun` | 12 | 0.8 | 90 | |
 | `homing_missile` | 15 | | 70 | 2 |
 | `mine` | 22 | | | 1 |
 | `heavy_rocket` | 35 | | | 1 |
@@ -107,13 +110,13 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 
 Berkas: `data/abilities.json`. `title` dan `effect` adalah teks yang tampil di menu.
 
-| Kolom | Bullet Storm (`bullet_storm`) | Stampede (`stampede`) | Venom Sting (`venom_sting`) |
-|---|---|---|---|
-| `duration` | 3 | 1.5 | 0.45 |
-| `damage` | 1 per peluru | 35 | 4 |
-| Jangkauan | jarak senjata | | `range` 25 |
-| Lain | `fire_rate` 12 | `speed_kmh` 150, `front_damage` 0.5 | `disable` 2.5 |
-| Efek sekitar | `whirl_radius` 6, `whirl_per_second` 6, `bullet_guard` 0.5 | `wave_radius` 8, `wave_damage` 8, `wave_push` 11, `wave_lift` 5.5 | `cloud_radius` 5, `cloud_time` 4, `poison_per_second` 3, `poison_time` 4 |
+| Kolom | Bullet Storm (`bullet_storm`) | Stampede (`stampede`) | Venom Sting (`venom_sting`) | Sky Strike (`sky_strike`) |
+|---|---|---|---|---|
+| `duration` | 3 | 1.5 | 0.45 | 1.6 |
+| `damage` | 1 per peluru | 35 | 4 | `core_damage` 30, `damage` 12 |
+| Jangkauan | jarak senjata | | `range` 25 | `range` 90 |
+| Lain | `fire_rate` 12 | `speed_kmh` 150, `front_damage` 0.5 | `disable` 2.5 | `delay` 1.2, `core_radius` 3, `radius` 6 |
+| Efek sekitar | `whirl_radius` 6, `whirl_per_second` 6, `bullet_guard` 0.5 | `wave_radius` 8, `wave_damage` 8, `wave_push` 11, `wave_lift` 5.5 | `cloud_radius` 5, `cloud_time` 4, `poison_per_second` 3, `poison_time` 4 | `wind_radius` 10, `wind_push` 12, `wind_lift` 7.5, `spin` 2.4 |
 
 Tanda peringatan (`warning`) semua kemampuan adalah 0.4 detik.
 
@@ -136,11 +139,11 @@ Berkas: `data/items.json`. Aturan umum (`respawn_time`, `pickup_radius`, `min_on
 | Kolom | Tipe | RAZE | SLICK | WARDEN | MAGPIE |
 |---|---|---|---|---|---|
 | `id` | String | `raze` | `slick` | `warden` | `magpie` |
-| `default_car_id` | String | `ironhorn` | `stinger` | `ember` | `ember` |
+| `default_car_id` | String | `ironhorn` | `stinger` | `talon` | `ember` |
 | `reaction_time` | float | 0.25 | 0.35 | 0.45 | 0.40 |
 | `accuracy` | float | 0.35 | 0.45 | 0.55 | 0.45 |
 | `retreat_hp` | float | 0.15 | 0.35 | 0.50 | 0.40 |
-| `range_min`, `range_max` | float | 0, 20 | 10, 35 | 35, 65 | 20, 50 |
+| `range_min`, `range_max` | float | 0, 20 | 10, 35 | 40, 75 | 20, 50 |
 | `grudge_time` | float | 30 | 10 | 15 | 5 |
 | `item_grudge_time` | float | 30 | 10 | 15 | 20 |
 | `target_rule` | enum | `nearest_or_attacker` | `weakest` | `biggest_threat` | `item_thief` |

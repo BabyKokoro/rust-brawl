@@ -2,6 +2,8 @@ class_name CombatView
 extends Node3D
 ## Shows and plays everything that happens in a fight. Never changes gameplay.
 
+const RAIL_PINK := Color(1.0, 0.36, 0.72)
+
 var arena: Arena
 var items: ItemField
 var camera: ChaseCamera
@@ -43,6 +45,8 @@ func watch(car: Car) -> void:
 	if car.ability:
 		_moves[car] = AbilityView.new(car, effects, audio, func(power: float) -> void:
 			camera.shake(power * clampf(1.3 - car.global_position.distance_to(camera.global_position) / 40.0, 0.0, 1.0)))
+	if car.ability is SkyStrike:
+		(car.ability as SkyStrike).marked.connect(func(eagle: DivingEagle) -> void: eagle.landed.connect(_on_wind.bind(eagle.wind_radius, car)))
 	car.gun.fired.connect(_on_fired.bind(car))
 	car.gun.overheated.connect(func() -> void: audio.play("overheat", car.global_position))
 	car.health.destroyed.connect(func(_attacker: Car) -> void: explode(car))
@@ -97,10 +101,13 @@ func _on_fired(from: Vector3, to: Vector3, hit: Dictionary, car: Car) -> void:
 		if _shot_tick.get(car, -1) != Engine.get_physics_frames():
 			_shot_tick[car] = Engine.get_physics_frames()
 			_draw_muzzle(car, from, (to - from).normalized())
-		effects.tracer(from, to, car.data.weapon.shot_color, car.data.weapon.tracer_width)
+		if car.data.weapon.beam:
+			_draw_beam(from, to, not hit.is_empty())
+		else:
+			effects.tracer(from, to, car.data.weapon.shot_color, car.data.weapon.tracer_width)
 	audio.play("shot" if storm else car.data.weapon.sound, from)
 	if car == player:
-		camera.shake(0.05)
+		camera.shake(0.30 if car.data.weapon.beam else 0.05)
 	if _hits_water(from, to):
 		var part := (from.y - arena.sea_level()) / (from.y - to.y)
 		impacts.splash(from.lerp(to, part), car.data.weapon.mark_size)
@@ -116,6 +123,24 @@ func _on_fired(from: Vector3, to: Vector3, hit: Dictionary, car: Car) -> void:
 	audio.play("bullet_metal" if surface in ["car", "metal", "barrel"] else "bullet_hard", to)
 	if car == player and target is Car:
 		audio.play("hit_marker")
+
+
+## The shot of the Railgun, with sparks where it lands.
+func _draw_beam(from: Vector3, to: Vector3, has_hit: bool) -> void:
+	add_child(RailBeam.new(from, to))
+	var ahead := (to - from).normalized()
+	effects.add(Effects.Kind.HOOP, from + ahead * 0.3, ahead * 5.0, 0.24, Vector2(0.2, 1.1), RAIL_PINK)
+	if not has_hit:
+		return
+	effects.add(Effects.Kind.FLASH, to - ahead * 0.2, Vector3.ZERO, 0.14, Vector2(1.0, 1.9), RAIL_PINK)
+	effects.add(Effects.Kind.HOOP, to - ahead * 0.3, -ahead * 2.0, 0.30, Vector2(0.3, 1.8), RAIL_PINK)
+	for i in 8:
+		effects.add(Effects.Kind.SPARK, to - ahead * 0.1, -ahead * randf_range(3.0, 9.0) + Vector3(randf_range(-6.0, 6.0), randf_range(0.0, 6.0), randf_range(-6.0, 6.0)), randf_range(0.2, 0.45), Vector2(0.05, 0.015), RAIL_PINK, 7.0, 1.0, 1.0)
+
+
+## The wind of the eagle also throws loose things.
+func _on_wind(at: Vector3, reach: float, car: Car) -> void:
+	arena.props.blast(at, reach, Rules.combat("blast_push"), car if is_instance_valid(car) else null)
 
 
 func _draw_muzzle(car: Car, from: Vector3, ahead: Vector3) -> void:

@@ -46,7 +46,7 @@ func _test_crosshair() -> void:
 
 ## Clicking must not beat holding the button, for any gun.
 func _test_heat() -> void:
-	for id: String in ["ember", "ironhorn", "stinger"]:
+	for id: String in ["ember", "ironhorn", "stinger", "talon"]:
 		var driver := Script_.new()
 		var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(5700.0, 0.2, 0.0)), driver, id)
 		var shots := {"held": 0, "clicked": 0, "slow": 0}

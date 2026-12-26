@@ -12,7 +12,7 @@ func run() -> void:
 
 
 func _test_abilities() -> void:
-	for id: String in ["ironhorn", "stinger"]:
+	for id: String in ["ironhorn", "stinger", "talon"]:
 		var data: CarData = load("res://data/cars/%s.tres" % id)
 		_check("%s data is valid" % id, data.validate().is_empty() and data.weapon.validate().is_empty(), ", ".join(data.validate() + data.weapon.validate()))
 

@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.4.4**
+Versi aktif: **v0.5.0**
 
 ## Selesai di v0.1.0
 
@@ -78,6 +78,14 @@ Versi aktif: **v0.4.4**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.5.0
+
+- [x] Pemilik mencoba v0.4.4 dan membandingkan FPS dengan v0.4.2
+- [x] Konsep Sky Strike dan empat bot dipilih pemilik
+- [x] Mobil TALON dengan model, knalpot, dan foto sendiri
+- [x] Railgun yang lemah dari dekat
+- [x] Sky Strike dengan elang cahaya dan angin
+
 ## Selesai di v0.4.4
 
 Isi permainan tidak berubah, dan semua tes lama tetap lulus.
@@ -119,8 +127,8 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.4.4 dan menjalankan FPS TEST, berurutan dengan v0.4.2
-- [ ] v0.5.0: TALON, empat bot, dan 4 difficulty
+- [ ] Pemilik mencoba v0.5.0
+- [ ] v0.5.1: RAZE (IRONHORN), SLICK (STINGER), WARDEN (TALON), dan MAGPIE (EMBER biru), dengan 4 difficulty. Konsepnya di `docs/images/concept-bots.jpg`
 
 ## Perapian sebelum v1.0.0
 
@@ -130,7 +138,8 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
-- Bot latihan di map Training, setelah v0.5.0. Mobil yang belum terbuka tetap dapat dicoba di sana.
+- Pembatas jalan di Sunset Docks berada lurus di depan titik awal pemain (sekitar 40 m). Bisa digeser agar awal permainan lebih lancar.
+- Bot latihan di map Training, setelah v0.5.1. Mobil yang belum terbuka tetap dapat dicoba di sana.
 - Driver untuk setiap mobil, dengan penampilan sesuai mobilnya. Terlihat di kokpit dan di HUD. Diusulkan masuk v0.7.0.
 - Cerita singkat setiap mobil di Garage. Diusulkan masuk v0.7.0.
 - Mobil bos dengan HP sampai 1000, dan kemungkinan mendapatkannya dengan angka yang disesuaikan.

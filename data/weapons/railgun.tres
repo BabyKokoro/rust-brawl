@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "railgun"
+display_name = "RAILGUN"
+damage = 12.0
+fire_rate = 0.8
+max_range = 90.0
+falloff_start = 90.0
+near_range = 20.0
+near_share = 0.5
+spread_degrees = 0.0
+sound = "railgun"
+shot_color = Color(1, 0.42, 0.78, 1)
+tracer_width = 0.09
+beam = true
+flash_size = 2.0
+mark_size = 0.26
+burns = true
+throws_casings = false
+turn_speed = 150.0
