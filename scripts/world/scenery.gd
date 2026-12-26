@@ -2,18 +2,25 @@ class_name Scenery
 extends Node3D
 ## Sun, sky and sea around an arena.
 
+const PANORAMA := "res://assets/textures/skyline.png"
 const BACKDROP_RADIUS := 420.0
 const BACKDROP_LOW := -5.0
 const BACKDROP_HIGH := 40.0
 ## The sun stands low behind the arena, so contact shadows lean towards +Z.
 const SUN := Vector3(12.0, 26.0, -34.0)
 
+const MOST_LAND := 4
+
 var _sea_level: float
+var _land: Array[Rect2]
+var _water := ShaderMaterial.new()
 var _backdrop: MeshInstance3D
 
 
-func _init(sea_level: float) -> void:
+## The sea makes foam along the edges of the land.
+func _init(sea_level: float, land: Array[Rect2]) -> void:
 	_sea_level = sea_level
+	_land = land.slice(0, MOST_LAND)
 
 
 func _ready() -> void:
@@ -31,12 +38,25 @@ func _process(_delta: float) -> void:
 func _add_sea() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * BACKDROP_RADIUS * 2.0
-	plane.material = ShaderMaterial.new()
-	(plane.material as ShaderMaterial).shader = preload("res://shaders/sea.gdshader")
+	_water.shader = preload("res://shaders/sea.gdshader")
+	_water.set_shader_parameter(&"panorama", load(PANORAMA))
+	var edges := PackedVector4Array()
+	for rect in _land:
+		edges.append(Vector4(rect.position.x, rect.position.y, rect.end.x, rect.end.y))
+	edges.resize(MOST_LAND)
+	_water.set_shader_parameter(&"land", edges)
+	_water.set_shader_parameter(&"land_count", _land.size())
+	plane.material = _water
+	Graphics.changed.connect(_apply_graphics)
+	_apply_graphics()
 	var sea := MeshInstance3D.new()
 	sea.mesh = plane
 	sea.position.y = _sea_level
 	add_child(sea)
+
+
+func _apply_graphics() -> void:
+	_water.set_shader_parameter(&"fine", Graphics.props_detail)
 
 
 func _add_light() -> void:
@@ -48,7 +68,7 @@ func _add_light() -> void:
 
 
 func _add_backdrop() -> void:
-	var texture: Texture2D = load("res://assets/textures/skyline.png")
+	var texture: Texture2D = load(PANORAMA)
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/backdrop.gdshader")
 	material.set_shader_parameter(&"panorama", texture)

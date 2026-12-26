@@ -190,24 +190,23 @@ def mgun(x, y, z, g=1):
 def bake_car(name, part):
     """part is body, wheel, front_wheel, gun, tail or exhaust. Blender +X is the front of a car, Godot uses -Z."""
     turn = Matrix.Rotation(math.pi / 2, 4, "Z")
-    if part == "exhaust":
-        seen = set(bpy.data.objects); exhaust(name); bpy.context.view_layer.update()
+    if part in ("exhaust", "gun"):
+        seen = set(bpy.data.objects); GUNS[name]() if part == "gun" else exhaust(name); bpy.context.view_layer.update()
         parts = flatten(meshes(None, seen), part)
         for ob in parts.values(): ob.data.transform(turn)
         export_asset(parts, f"{name}_{part}", SIZE)
         return
     car = {"ember": ember, "ironhorn": ironhorn, "stinger": stinger}[name](); bpy.context.view_layer.update()
-    gun, base = (TURRET, TURRET_BASE) if name == "ember" else (GUN, GUN_BASE[0])
+    gun = TURRET if name == "ember" else GUN  # the plain gun of the concept, replaced by guns.py
     tail = TAIL_PARTS if name == "stinger" else set()
     wheels = [o for o in bpy.data.objects if o.name.startswith("w") and o.type == "EMPTY" and o.parent]
     wheel_parts = {m for w in wheels for m in w.children_recursive}
     if part == "body":
         car.rotation_euler = (0, 0, math.pi / 2)
         chosen = [o for o in meshes(car) if o not in wheel_parts and o not in gun and o not in tail]; move = None
-    elif part in ("gun", "tail"):
-        pivot = base if part == "gun" else Vector((-1.35, 0, 1.05))
-        print(name, part, "pivot in Godot axes", [round(v, 3) for v in (-pivot.y, pivot.z, -pivot.x)])
-        chosen = [o for o in (gun if part == "gun" else tail) if o.type in ("MESH", "FONT") and not o.hide_render]; move = turn @ Matrix.Translation(-pivot)
+    elif part == "tail":
+        pivot = Vector((-1.35, 0, 1.05))
+        chosen = [o for o in tail if o.type in ("MESH", "FONT") and not o.hide_render]; move = turn @ Matrix.Translation(-pivot)
     else:
         left = sorted((w for w in wheels if w.matrix_world.translation.y > 0), key=lambda w: w.matrix_world.translation.x)
         w = left[-1] if part == "front_wheel" or name == "ember" else left[0]
@@ -218,7 +217,8 @@ def bake_car(name, part):
         for ob in parts.values(): ob.data.transform(move)
     export_asset(parts, f"{name}_{part}", SIZE)
 
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docks.py")).read())
+for file in ("docks.py", "guns.py"):
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), file)).read())
 
 before = set(bpy.data.objects)
 CAR_PART = ASSET.split("_", 1)

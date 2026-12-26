@@ -26,6 +26,7 @@ func _run() -> void:
 	await _test_edge_pilot()
 	await _test_fuel_drums()
 	_test_item_luck()
+	_test_looks()
 	await _test_item_field()
 	await _test_air_item()
 	await _test_slots()
@@ -211,6 +212,28 @@ func _test_drum_touch() -> void:
 		_arena._loose.erase(props)
 		props.free()
 	_check("a drum goes off from 15 km/h", ok, ", ".join(results))
+
+
+func _test_looks() -> void:
+	var missing := PackedStringArray()
+	var off := PackedStringArray()
+	for id: String in ["ember", "ironhorn", "stinger"]:
+		var data: CarData = load("res://data/cars/%s.tres" % id)
+		for picture: String in ["car_%s" % id, "weapon_%s" % data.weapon.id, "ability_%s" % data.ability_id]:
+			if not ResourceLoader.exists("res://assets/ui/%s.png" % picture):
+				missing.append(picture)
+		var tip := -ModelTools.body_mesh(data.gun_scene).get_aabb().position.z
+		if absf(tip + data.gun_muzzle.z) > 0.12:
+			off.append("%s %.2f" % [id, tip])
+	for kind: String in Items.kinds():
+		if not ResourceLoader.exists("res://assets/ui/item_%s.png" % kind):
+			missing.append(kind)
+	_check("every car, weapon, special move and item has a picture", missing.is_empty(), ", ".join(missing))
+	_check("bullets leave at the end of the barrels", off.is_empty(), ", ".join(off))
+	var blocks := [75.0, 100.0, 140.0, 1000.0].map(func(hp: float) -> float: return hp / CarPlate.block_size(hp))
+	_check("the HP bar has readable blocks up to 1000 HP", blocks.all(func(count: float) -> bool: return count >= 5.0 and count <= 14.0), str(blocks))
+	var nearest: float = _arena.map["boats"].map(func(boat: Array) -> float: return boat[1]).min()
+	_check("the boats stay out of reach of the docks", nearest > _arena.half_size * sqrt(2.0) + 5.0, "%.0f m" % nearest)
 
 
 func _test_item_luck() -> void:

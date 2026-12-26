@@ -5,6 +5,7 @@ extends VBoxContainer
 signal picked(data: CarData)
 
 const WIDTH := 420.0
+const ICON := 76.0
 ## The longest bar of each row, so the three cars can be compared.
 const MOST_HP := 140.0
 const MOST_ARMOR := 0.25
@@ -17,8 +18,10 @@ var _buttons: Array[Button] = []
 var _name: Label
 var _class: Label
 var _bars: Dictionary = {}
+var _weapon_icon: TextureRect
 var _weapon: Label
 var _weapon_text: Label
+var _move_icon: TextureRect
 var _move: Label
 var _move_text: Label
 
@@ -51,10 +54,14 @@ func _ready() -> void:
 	_add_bar("ARMOR", UiStyle.MUTED)
 	_add_bar("SPEED", UiStyle.CYAN)
 	_add_bar("HANDLING", UiStyle.PINK)
-	_weapon = _add_heading(UiStyle.YELLOW)
-	_weapon_text = _add_text()
-	_move = _add_heading(UiStyle.CYAN)
-	_move_text = _add_text()
+	var gun := _add_pictured()
+	_weapon_icon = gun[0]
+	_weapon = _add_heading(gun[1], UiStyle.YELLOW)
+	_weapon_text = _add_text(gun[1])
+	var move := _add_pictured()
+	_move_icon = move[0]
+	_move = _add_heading(move[1], UiStyle.CYAN)
+	_move_text = _add_text(move[1])
 	show_car(_first)
 
 
@@ -73,11 +80,13 @@ func show_car(data: CarData) -> void:
 	_set_bar("SPEED", data.turbo_speed / MOST_SPEED, "%d" % roundi(data.turbo_speed))
 	_set_bar("HANDLING", data.handling / MOST_HANDLING, "%d/5" % data.handling)
 	var gun := data.weapon
+	_weapon_icon.texture = UiStyle.icon("weapon_%s" % gun.id)
 	_weapon.text = gun.display_name
 	_weapon_text.text = "%d damage per second, up to %d m." % [roundi(gun.damage * gun.pellets * gun.fire_rate), roundi(gun.max_range)]
 	if data.rear_bonus > 0.0:
 		_weapon_text.text += " %d%% more from behind." % roundi(data.rear_bonus * 100.0)
 	var move: Dictionary = Rules.read("abilities")[data.ability_id]
+	_move_icon.texture = UiStyle.icon("ability_%s" % data.ability_id)
 	_move.text = "F   %s" % move["title"]
 	_move_text.text = move["effect"]
 
@@ -104,15 +113,35 @@ func _set_bar(title: String, part: float, text: String) -> void:
 	(_bars[title][1] as Label).text = text
 
 
-func _add_heading(color: Color) -> Label:
+## A picture on the left and room for text beside it. Gives back both.
+func _add_pictured() -> Array:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 14)
+	add_child(row)
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override(&"panel", UiStyle.box(UiStyle.BUTTON.lightened(0.06), UiStyle.LINE.darkened(0.3), 2, 5))
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(frame)
+	var picture := TextureRect.new()
+	picture.custom_minimum_size = Vector2.ONE * (ICON - 10.0)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	frame.add_child(picture)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 0)
+	row.add_child(column)
+	return [picture, column]
+
+
+func _add_heading(parent: Control, color: Color) -> Label:
 	var label := UiStyle.label("", 23, color)
-	add_child(label)
+	parent.add_child(label)
 	return label
 
 
-func _add_text() -> Label:
+func _add_text(parent: Control) -> Label:
 	var label := UiStyle.label("", 18, Color.WHITE, false)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = WIDTH
-	add_child(label)
+	label.custom_minimum_size.x = WIDTH - ICON - 14.0
+	parent.add_child(label)
 	return label

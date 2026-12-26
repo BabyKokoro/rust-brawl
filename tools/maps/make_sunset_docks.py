@@ -174,6 +174,10 @@ def sea():
         add("buoy", x, z, -2.5)
 
 
+# Ships that sail around the map: [model, metres from the middle, degrees where it starts, km/h].
+BOATS = [["ship", 275, 200, 11], ["ship", 262, 20, 11], ["tug", 178, 135, -16], ["tug", 196, 320, 19]]
+
+
 def markings():
     for i in range(-10, 11):
         for side in (-1, 1):
@@ -232,6 +236,7 @@ items = [[-8, 0, 4.52], [8, 0, 4.52], [-92, 0, .16], [92, 0, .16], [-60, -98, 0]
 with open(OUT, "w") as f:
     f.write('{\n  "id": "sunset_docks",\n  "display_name": "SUNSET DOCKS",\n  "half_size": 120.0,\n  "size": "S",\n  "max_cars": 4,\n')
     f.write('  "min_spawn_distance": 60,\n  "sea_level": -2.5,\n  "fall": {"depth": -5.5, "damage": 15},\n')
+    f.write(f'  "boats": {json.dumps(BOATS)},\n')
     f.write('  "grounds": [[-120, -120, 120, -10.5], [-120, 10.5, 120, 120]],\n')
     f.write('  "passes": [[-13, -18, 13, 18], [-4, -42, 4, -17], [-4, 17, 4, 42], [-97, -15, -87, 15], [87, -15, 97, 15]],\n')
     f.write(f'  "spawns": {json.dumps(spawns)},\n  "items": {json.dumps(items)},\n  "loop_path": {json.dumps(path)},\n  "lanes": {json.dumps(lanes)},\n')

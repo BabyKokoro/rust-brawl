@@ -40,3 +40,5 @@
 | 36 | 2026-12-26 | Mobil keempat adalah TALON (elang). VOLTFIN dan MIRAGE disimpan | Pilihan pemilik. Modelnya ada di `tools/blender/concepts_marksman.py` |
 | 37 | 2026-12-26 | HUD memakai sketsa A, Steel Plates | Pilihan pemilik, dikerjakan di v0.4.2 |
 | 38 | 2026-12-26 | HP 1000 hanya untuk mobil bos. Mobil bos mungkin dapat dimiliki pemain dengan angka yang disesuaikan | Pilihan pemilik |
+| 39 | 2026-12-26 | Perapian kode menjadi patch sendiri, v0.4.3, sebelum v0.5.0 | Permintaan pemilik. Kode lebih mudah dirapikan sebelum bot ditambahkan |
+| 40 | 2026-12-26 | Setiap blok HP bernilai 10, atau lebih besar untuk mobil dengan HP di atas 140 | Panjang bilah menunjukkan jumlah HP sebenarnya, dan tetap terbaca untuk bos 1000 HP |

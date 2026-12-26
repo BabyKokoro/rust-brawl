@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.4.1 siap dicoba pemilik. Aturan item, tong, dan efek peluru sudah diperbarui. Berikutnya v0.4.2 (HUD dan laut), lalu v0.5.0 (TALON dan bot).
+v0.4.2 siap dicoba pemilik: HUD Steel Plates, gambar setiap senjata, tiga model meriam, dan laut baru. Berikutnya v0.4.3 (perapian kode), lalu v0.5.0 (TALON dan bot).
 
 ## Selesai
 
@@ -163,15 +163,23 @@ Jeda: tidak ada. Tes sebelumnya pada hari yang sama hanya 34 sampai 46, kemungki
 
 - 152 tes otomatis lulus.
 - Dimainkan di Chrome, dan FPS TEST berjalan sampai selesai.
-- FPS v0.4.1 **belum diuji** di laptop acuan.
+
+## Hasil tes v0.4.2
+
+- 156 tes otomatis lulus.
+- Dimainkan di Chrome pada dua map, dan FPS TEST berjalan sampai selesai.
+- Laut baru lebih berat dari yang lama. Pada tampilan yang separuhnya laut, waktu gambar naik sekitar 15% di komputer uji tanpa kartu grafis. Di LOW, garis cahaya di air dimatikan.
+- FPS v0.4.1 dan v0.4.2 **belum diuji** di laptop acuan.
 
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
 - Suara turbo, serta sebagian besar suara tembakan dan ledakan, masih buatan komputer.
 - Mobil sasaran tidak menembak balik. Bot dikerjakan di versi berikutnya.
-- Dokumen `tools/blender/` masih berupa skrip padat yang perlu dirapikan sebelum v1.0.0.
+- Dokumen `tools/blender/` masih berupa skrip padat yang dirapikan di v0.4.3.
 
 ## Menunggu pemilik
 
+- Pendapat tentang HUD, model meriam, dan laut v0.4.2.
 - Pendapat tentang item, tong, dan efek peluru v0.4.1, termasuk kerusakan tong 15.
+- Hasil FPS TEST dengan charger terpasang.

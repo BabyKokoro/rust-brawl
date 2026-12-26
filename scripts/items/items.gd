@@ -5,7 +5,6 @@ extends RefCounted
 const MODEL := "res://assets/models/item_%s.glb"
 const TEXTURE := "res://assets/textures/item_%s.png"
 
-static var _icons: Dictionary = {}
 
 
 static func rule(key: String) -> float:
@@ -36,11 +35,8 @@ static func model_offsets(kind: String) -> Array[Vector3]:
 	return [Vector3.ZERO]
 
 
-## The pictures are kept, because a canvas does not hold on to what it draws.
 static func icon(kind: String) -> Texture2D:
-	if not _icons.has(kind):
-		_icons[kind] = load("res://assets/ui/item_%s.png" % kind)
-	return _icons[kind]
+	return UiStyle.icon("item_%s" % kind)
 
 
 static func build_model(kind: String) -> Node3D:

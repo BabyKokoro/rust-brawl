@@ -291,7 +291,7 @@ Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari de
 | 2 | Casual: pra-match | Selesai: tata letak Map, acuan [`prematch-3-map.jpg`](images/prematch-3-map.jpg) |
 | 2b | Loading screen | Selesai: acuan [`loading.jpg`](images/loading.jpg) |
 | 3 | Garage (mobil dan class) | Selesai: gaya Blueprint, acuan [`garage-3-blueprint.jpg`](images/garage-3-blueprint.jpg) |
-| 4 | HUD | Tata letak Corners disepakati, versi rapi: [`hud-1-corners.jpg`](images/hud-1-corners.jpg) |
+| 4 | HUD | Tata letak Corners dengan gaya Steel Plates: [`game-v0-4-2-hud.jpg`](images/game-v0-4-2-hud.jpg) |
 | 4b | Mode menonton | Isi disepakati, pratinjau: [`spectate.jpg`](images/spectate.jpg) |
 | 5 | Pause dan layar hasil | Isi disepakati, pratinjau: [`pause.jpg`](images/pause.jpg) dan [`result.jpg`](images/result.jpg) |
 | 6 | Settings | Selesai: acuan [`settings-graphics.jpg`](images/settings-graphics.jpg) dan [`settings-controls.jpg`](images/settings-controls.jpg) |
@@ -334,7 +334,7 @@ Semua pengaturan tersimpan di perangkat dan dapat dibuka juga saat jeda. Perubah
 
 ### 10.5 HUD, pause, hasil, dan mode menonton [Isi disepakati]
 
-Susunan HUD: kondisi mobil di kiri bawah, semua senjata dan kemampuan di kanan bawah, peta mini di kiri atas, waktu dan peringatan di tengah atas, kabar match di kanan atas.
+Susunan HUD: kondisi mobil di kiri bawah, kemampuan khusus di tengah bawah, meriam dan item di kanan bawah, peta mini di kiri atas, waktu dan peringatan di tengah atas, kabar match di kanan atas.
 
 - Kondisi mobil: HP, turbo, meteran kemampuan, kecepatan.
 - Senjata: panas senjata bawaan, dan isi slot.
