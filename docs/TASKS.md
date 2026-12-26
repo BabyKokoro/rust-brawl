@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.4.2**
+Versi aktif: **v0.4.3**
 
 ## Selesai di v0.1.0
 
@@ -78,6 +78,13 @@ Versi aktif: **v0.4.2**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.4.3
+
+- [x] Pemilik mencoba v0.4.2 dan membandingkan FPS dengan v0.4.0
+- [x] Panas meriam dihitung per tembakan
+- [x] Mobil di lobby menapak tanah
+- [x] Tulisan "F" di kartu mobil dihapus
+
 ## Selesai di v0.4.2
 
 - [x] HUD Steel Plates dengan gambar senjata dan kemampuan
@@ -101,11 +108,11 @@ Versi aktif: **v0.4.2**
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.4.2 dan menjalankan FPS TEST dengan charger terpasang
-- [ ] v0.4.3: perapian kode, tanpa mengubah cara bermain (lihat di bawah)
+- [ ] Pemilik mencoba v0.4.3
+- [ ] v0.4.4: perapian kode, tanpa mengubah cara bermain (lihat di bawah)
 - [ ] v0.5.0: TALON, empat bot, dan 4 difficulty
 
-## Perapian kode di v0.4.3
+## Perapian kode di v0.4.4
 
 Permintaan pemilik. Isi permainan tidak berubah, dan semua tes harus tetap lulus.
 

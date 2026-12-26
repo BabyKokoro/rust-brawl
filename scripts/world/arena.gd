@@ -33,7 +33,7 @@ func load_map(file: String) -> void:
 	half_size = map["half_size"]
 	for spawn: Array in map["spawns"]:
 		var angle := deg_to_rad(spawn[2])
-		spawns.append(Transform3D(Basis(Vector3.UP, angle), Vector3(spawn[0], 0.4, spawn[1])))
+		spawns.append(Transform3D(Basis(Vector3.UP, angle), Vector3(spawn[0], 0.0, spawn[1])))
 	for point: Array in map["loop_path"]:
 		loop_path.append(Vector3(point[0], 0.0, point[1]))
 	routes = RouteMap.new(map, _props)

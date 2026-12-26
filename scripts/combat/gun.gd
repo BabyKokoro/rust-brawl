@@ -11,6 +11,8 @@ const HIT_LAYERS := 13
 const BUMPER_HEIGHT := 0.9
 ## The crosshair limit is measured at 25 m. Closer things need a slightly wider turn.
 const CLOSE_EXTRA := 6.0
+## Many small steps of heat may add up to just below 1.
+const HEAT_MARGIN := 0.001
 
 var car: Car
 var data: WeaponData
@@ -84,17 +86,20 @@ func _turn_towards(offset: Vector3, delta: float) -> void:
 
 
 func _update_trigger(delta: float, wanted: bool, from: Vector3, direction: Vector3) -> void:
-	_wait = maxf(_wait - delta, 0.0)
+	# What is left of a tick counts for the next shot, so the fire rate is exact.
+	_wait = maxf(_wait - delta, -delta)
 	firing = wanted and not cooling
+	if _wait > 0.0:
+		return
+	# The gun only cools down once it could have fired again, so quick single clicks heat it as much as holding.
 	if not firing:
 		heat = maxf(heat - delta / data.cooldown, 0.0)
 		cooling = cooling and heat > 0.0
 		return
-	heat += delta / data.heat_limit
-	if _wait <= 0.0:
-		_wait += 1.0 / data.fire_rate
-		_shoot(from, direction, 0.0)
-	if heat >= 1.0:
+	_wait += 1.0 / data.fire_rate
+	heat += data.heat_per_shot()
+	_shoot(from, direction, 0.0)
+	if heat >= 1.0 - HEAT_MARGIN:
 		heat = 1.0
 		cooling = true
 		overheated.emit()

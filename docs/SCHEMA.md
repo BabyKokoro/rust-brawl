@@ -86,7 +86,7 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 | `fire_rate` | float | Tembakan per detik |
 | `max_range` | float | Jarak maksimal |
 | `falloff_start`, `falloff_min` | float | Scattergun: 20 dan 0.4 |
-| `heat_limit`, `cooldown` | float | Senjata bawaan: 4 dan 2 |
+| `heat_limit`, `cooldown` | float | Senjata bawaan: 4 dan 2. Panas per tembakan adalah 1 / (`fire_rate` x `heat_limit`) |
 | `ammo_per_pickup`, `max_ammo` | int | Khusus senjata item |
 | `splash_radius`, `splash_damage` | float | Heavy Rocket: 5 dan 20 |
 | `aim_limit`, `pitch_limit`, `turn_speed` | float | Senjata bawaan, dalam derajat: 30, 20, 260 |
@@ -232,7 +232,7 @@ Tips awal:
 7. STINGER deals more damage from behind.
 8. Break line of sight to lose a Homing Missile.
 9. Every red drum explodes. Keep your distance, or don't.
-10. Your weapon overheats after 4 seconds. Fire in bursts.
+10. Every shot heats your gun. Slow down before it overheats.
 11. You carry one picked-up weapon. Use it to make room for the next.
 12. Watch the gaps in the wall. Someone may push you out.
 

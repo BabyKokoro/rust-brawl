@@ -2,7 +2,6 @@ class_name CarVisual
 extends Node3D
 ## Draws a car: body, wheels, sparks of turbo and tyre smoke. Never changes gameplay.
 
-const BLOB_SIZE := Vector2(3.9, 6.4)
 
 var car: Car
 var _wheels: Array[Node3D] = []
@@ -10,6 +9,7 @@ var _spin: float = 0.0
 var _smoke: Array[CPUParticles3D] = []
 var _flames: Array[TurboFlame] = []
 var _blob: MeshInstance3D
+var _contact: float = 1.0
 var _body: Node3D
 var _gun: Node3D
 var _tail: Node3D
@@ -61,7 +61,7 @@ func _ready() -> void:
 		var flame := TurboFlame.new(data.exhaust_tips[i], data.exhaust_aims[i], data.exhaust_radius)
 		_flames.append(flame)
 		add_child(flame)
-	_blob = ModelTools.blob_shadow(BLOB_SIZE)
+	_blob = ModelTools.car_shadow(data)
 	add_child(_blob)
 
 
@@ -101,6 +101,10 @@ func _place_shadow(at: Vector3) -> void:
 	var ground := _floor_height(at)
 	_blob.visible = at.y - ground < 4.0
 	_blob.global_position = Vector3(at.x, (at.y if at.y - ground < 0.4 else ground) + 0.03, at.z)
+	var contact := snappedf(clampf(1.0 - (at.y - ground) * 2.0, 0.0, 1.0), 0.05)
+	if contact != _contact:
+		_contact = contact
+		((_blob.mesh as PlaneMesh).material as ShaderMaterial).set_shader_parameter(&"contact", contact)
 
 
 func _floor_height(at: Vector3) -> float:

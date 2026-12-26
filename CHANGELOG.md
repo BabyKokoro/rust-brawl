@@ -2,6 +2,19 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.4.3: Fair heat
+
+Diubah:
+
+- Panas meriam dihitung dari setiap tembakan, bukan dari lama tombol ditahan. Klik cepat satu-satu kini juga membuat meriam panas berlebih, untuk ketiga mobil.
+- Meriam mulai mendingin setelah siap menembak lagi. IRONHORN panas berlebih setelah 4 tembakan beruntun.
+- Tulisan "F" di kartu mobil pada menu dihapus.
+
+Diperbaiki:
+
+- Mobil di lobby menapak tanah, tidak lagi melayang. Bayangan di bawah setiap ban juga lebih tegas.
+- Jarak antar tembakan kini tepat sesuai data.
+
 ## v0.4.2: Steel plates and open sea
 
 Baru:

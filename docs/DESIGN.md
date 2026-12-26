@@ -113,7 +113,7 @@ Cara kerja meteran kemampuan:
 
 ### 6.1 Senjata bawaan
 
-Setiap mobil memiliki senjata bawaan sendiri. Semuanya tanpa batas peluru, tetapi panas berlebih setelah 4 detik menembak terus dan mendingin selama 2 detik.
+Setiap mobil memiliki senjata bawaan sendiri. Semuanya tanpa batas peluru, tetapi setiap tembakan menambah panas. Menembak terus selama sekitar 4 detik membuatnya panas berlebih, lalu perlu 2 detik untuk dingin. Meriam baru mulai mendingin setelah siap menembak lagi, sehingga klik cepat satu-satu tidak lebih untung daripada menahan tombol.
 
 | Mobil | Senjata | Kerusakan | Kerusakan per detik | Jarak |
 |---|---|---|---|---|

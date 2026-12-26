@@ -32,6 +32,7 @@ func _run() -> void:
 	await _test_wall()
 	await _test_hit_surfaces()
 	await _test_gun()
+	await _test_heat()
 	await _test_gun_limits()
 	await _test_ram()
 	await _test_car_shadow()
@@ -389,6 +390,34 @@ func _test_combat_math() -> void:
 	for target: Dictionary in Rules.read("practice")["targets"][map["id"]]:
 		spots.append(target["at"])
 	_check("practice targets stand in free places", _closest(spots, map["props"]) > 1.6, "%.1f m" % _closest(spots, map["props"]))
+
+
+## Clicking must not beat holding the button, for any gun.
+func _test_heat() -> void:
+	for id: String in ["ember", "ironhorn", "stinger"]:
+		var driver := Script_.new()
+		var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(5700.0, 0.2, 0.0)), driver, id)
+		var shots := {"held": 0, "clicked": 0, "slow": 0}
+		var hot := {"held": 0, "clicked": 0, "slow": 0}
+		var interval := 1.0 / car.data.weapon.fire_rate
+		var slow := interval * (1.0 + car.data.weapon.cooldown / car.data.weapon.heat_limit) * 1.15
+		for way: String in shots:
+			car.gun.reset()
+			await _wait(interval)
+			var count := func(_from: Vector3, _to: Vector3, _hit: Dictionary) -> void: shots[way] += 1
+			var burn := func() -> void: hot[way] += 1
+			car.gun.fired.connect(count)
+			car.gun.overheated.connect(burn)
+			var pause := maxi(ceili((interval if way == "clicked" else slow) * 60.0), 2)
+			for tick in 60 * 20:
+				driver.fire = way == "held" or tick % pause == 0
+				await get_tree().physics_frame
+			car.gun.fired.disconnect(count)
+			car.gun.overheated.disconnect(burn)
+		_check("%s: clicking fast overheats the gun too" % id, hot["held"] > 0 and hot["clicked"] > 0, str(hot))
+		_check("%s: clicking is no better than holding" % id, shots["clicked"] <= shots["held"] * 1.08 and shots["slow"] <= shots["held"] * 1.08, str(shots))
+		_check("%s: slow shots never overheat the gun" % id, hot["slow"] == 0)
+		car.free()
 
 
 func _test_gun() -> void:

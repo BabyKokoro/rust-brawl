@@ -87,7 +87,7 @@ func show_car(data: CarData) -> void:
 		_weapon_text.text += " %d%% more from behind." % roundi(data.rear_bonus * 100.0)
 	var move: Dictionary = Rules.read("abilities")[data.ability_id]
 	_move_icon.texture = UiStyle.icon("ability_%s" % data.ability_id)
-	_move.text = "F   %s" % move["title"]
+	_move.text = move["title"]
 	_move_text.text = move["effect"]
 
 
