@@ -215,6 +215,13 @@ func _test_drum_touch() -> void:
 
 
 func _test_looks() -> void:
+	var floating := PackedStringArray()
+	var space := _arena.get_world_3d().direct_space_state
+	for spawn in _arena.spawns:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(spawn.origin + Vector3.UP, spawn.origin + Vector3.DOWN * 3.0, 1))
+		if hit.is_empty() or absf(hit.position.y - spawn.origin.y) > 0.02:
+			floating.append(str(spawn.origin))
+	_check("cars in the lobby stand on the ground", floating.is_empty(), ", ".join(floating))
 	var missing := PackedStringArray()
 	var off := PackedStringArray()
 	for id: String in ["ember", "ironhorn", "stinger"]:

@@ -120,6 +120,7 @@ func teleport(at: Transform3D) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_last_velocity = Vector3.ZERO
+	wheel_drop.fill(0.0)
 	reset_physics_interpolation()
 
 

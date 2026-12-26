@@ -27,6 +27,7 @@ extends Resource
 @export var throws_casings: bool = true
 
 @export_group("Heat in seconds")
+## How long the gun fires without a break before it overheats. Every shot adds its part.
 @export var heat_limit: float = 4.0
 @export var cooldown: float = 2.0
 
@@ -50,6 +51,10 @@ func validate() -> PackedStringArray:
 	if aim_limit <= 0.0 or aim_limit > 180.0:
 		problems.append("aim_limit is out of range")
 	return problems
+
+
+func heat_per_shot() -> float:
+	return 1.0 / (fire_rate * heat_limit)
 
 
 func damage_at(distance: float) -> float:

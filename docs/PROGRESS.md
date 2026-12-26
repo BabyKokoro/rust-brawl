@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.4.2 siap dicoba pemilik: HUD Steel Plates, gambar setiap senjata, tiga model meriam, dan laut baru. Berikutnya v0.4.3 (perapian kode), lalu v0.5.0 (TALON dan bot).
+v0.4.3 siap dicoba pemilik: panas meriam per tembakan dan perbaikan lobby. Berikutnya v0.4.4 (perapian kode), lalu v0.5.0 (TALON dan bot).
 
 ## Selesai
 
@@ -169,17 +169,34 @@ Jeda: tidak ada. Tes sebelumnya pada hari yang sama hanya 34 sampai 46, kemungki
 - 156 tes otomatis lulus.
 - Dimainkan di Chrome pada dua map, dan FPS TEST berjalan sampai selesai.
 - Laut baru lebih berat dari yang lama. Pada tampilan yang separuhnya laut, waktu gambar naik sekitar 15% di komputer uji tanpa kartu grafis. Di LOW, garis cahaya di air dimatikan.
-- FPS v0.4.1 dan v0.4.2 **belum diuji** di laptop acuan.
+- HUD, meriam, laut, dan kerusakan tong 15 disetujui pemilik.
+
+### FPS di laptop acuan (diuji pemilik berurutan, Sunset Docks, charger terpasang, 1309 x 644)
+
+| Grafis | Mobil | v0.4.0 rata-rata / paling lambat | v0.4.2 rata-rata / paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 54 / 30 | 54 / 32 |
+| Low | 8 menembak | 42 / 24 | 42 / 22 |
+| Medium | 4 | 53 / 29 | 54 / 32 |
+| Medium | 4 menembak | 49 / 28 | 47 / 27 |
+| Medium | 8 menembak | 37 / 18 | 39 / 19 |
+| High | 4 | 45 / 27 | 52 / 32 |
+| High | 4 menembak | 46 / 26 | 43 / 24 |
+
+Kedua versi hampir sama, jadi v0.4.2 tidak lebih berat. v0.4.0 sendiri turun dari 57 sampai 60 pada pagi harinya, sehingga penurunannya berasal dari keadaan laptop (penyebab pastinya belum diketahui). Hasil FPS hanya boleh dibandingkan jika kedua versi diuji berurutan.
+
+## Hasil tes v0.4.3
+
+- 166 tes otomatis lulus.
+- Dibuka dan dimainkan di Chrome. Identitas aplikasi dan cache milik aplikasi lain tetap aman.
 
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
 - Suara turbo, serta sebagian besar suara tembakan dan ledakan, masih buatan komputer.
 - Mobil sasaran tidak menembak balik. Bot dikerjakan di versi berikutnya.
-- Dokumen `tools/blender/` masih berupa skrip padat yang dirapikan di v0.4.3.
+- Dokumen `tools/blender/` masih berupa skrip padat yang dirapikan di v0.4.4.
 
 ## Menunggu pemilik
 
-- Pendapat tentang HUD, model meriam, dan laut v0.4.2.
-- Pendapat tentang item, tong, dan efek peluru v0.4.1, termasuk kerusakan tong 15.
-- Hasil FPS TEST dengan charger terpasang.
+- Pendapat tentang panas meriam v0.4.3.

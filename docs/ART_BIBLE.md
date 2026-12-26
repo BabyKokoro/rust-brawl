@@ -8,6 +8,8 @@
 
 Semua konten baru (mobil, map, rintangan, item, dan tampilan) wajib memiliki tingkat detail minimal setara gambar acuan. Konten yang belum setara tidak digabung ke `main`.
 
+Ketajaman v0.4.2 disetujui pemilik sebagai patokan untuk pembaruan berikutnya: meriam dengan bentuk yang berbeda dan bagian yang dapat dikenali ([`game-v0-4-2-guns.jpg`](images/game-v0-4-2-guns.jpg)), laut ([`game-v0-4-2-sea.jpg`](images/game-v0-4-2-sea.jpg)), serta gambar dan HUD ([`game-v0-4-2-hud.jpg`](images/game-v0-4-2-hud.jpg)).
+
 Pemeriksaan sebelum disetujui:
 
 1. Memiliki ketiga lapis detail di bagian 1.

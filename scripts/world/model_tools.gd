@@ -110,9 +110,22 @@ static func flat_shadow() -> StandardMaterial3D:
 	return material
 
 
-static func blob_shadow(size: Vector2) -> MeshInstance3D:
+## The soft shadow of a car, with a firm patch below every tyre.
+static func car_shadow(data: CarData) -> MeshInstance3D:
+	var body := Vector2(data.track_half + 0.12, data.wheel_base_half + 0.75)
+	var reach := body + Vector2.ONE * 0.7
+	var look := ShaderMaterial.new()
+	look.shader = preload("res://shaders/car_shadow.gdshader")
+	look.set_shader_parameter(&"reach", reach)
+	look.set_shader_parameter(&"body", body)
+	for wheel: Array in [[&"front", 1], [&"rear", 3]]:
+		var at := data.wheel_place(wheel[1])
+		look.set_shader_parameter(wheel[0], Vector2(absf(at.x), at.z))
+	var plane := PlaneMesh.new()
+	plane.size = reach * 2.0
+	plane.material = look
 	var node := MeshInstance3D.new()
-	node.mesh = blob_mesh(size)
+	node.mesh = plane
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
