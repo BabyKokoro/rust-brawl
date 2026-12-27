@@ -170,6 +170,8 @@ Kunci di `lines`: `grudge`, `kill`, `low_hp`, dan `rival`. Kunci `win` ditambahk
 | `accuracy_bonus` | -0.15 | 0 | 0.10 | 0.20 |
 | `dodge_chance` | 0.10 | 0.35 | 0.65 | 0.90 |
 | `tactics_level` | 0 | 1 | 2 | 3 |
+| `driving` | | | `follow_time`, `plans_corners` | Juga `sense_interval`, `look_time`, `look_max` |
+| `wits` | | | `grab_range` 24, `retreat_will` 0.6, `retreat_bonus` 0.08, `weave` 0.5, `uses_cover`, `times_pads` | 30, 0.75, 0.12, 0.6, ditambah `weighs_odds` dan `guesses_plans` |
 
 Tidak ada kolom HP atau kerusakan, supaya difficulty tidak pernah dapat dipakai untuk curang. Akurasi akhir dibatasi antara 0.05 dan 0.95.
 
@@ -201,7 +203,7 @@ Objek yang memiliki `loose` di `data/props.json` dapat terpental: `mass` (kilogr
 
 Cara bot mengemudi diatur di `data/driving.json`: jarak pandang, kapan dianggap tersangkut, seberapa jauh mundur, dan jarak aman dari dinding.
 
-Kolom khusus map dengan tepi terbuka (Sunset Docks): `grounds` (lantai, dari x dan z sampai x dan z), `passes` (jembatan dan Crane Deck, dipakai bot), `sea_level`, `boats` (model, jarak dari tengah, sudut awal, km/jam; minus berarti arah sebaliknya), `fall` (kedalaman dan kerusakan), `items` (x, z, tinggi lantai, dan tinggi tambahan untuk item di udara), serta `paint`, `words`, dan `skids` untuk gambar di lantai. Map tanpa `grounds` memakai seluruh persegi dan dikelilingi dinding.
+Kolom khusus map dengan tepi terbuka (Sunset Docks): `grounds` (lantai, dari x dan z sampai x dan z), `passes` (jembatan dan Crane Deck, dipakai bot), `avoid` (sudut buntu yang dihindari bot), `sea_level`, `boats` (model, jarak dari tengah, sudut awal, km/jam; minus berarti arah sebaliknya), `fall` (kedalaman dan kerusakan), `items` (x, z, tinggi lantai, dan tinggi tambahan untuk item di udara), serta `paint`, `words`, dan `skids` untuk gambar di lantai. Map tanpa `grounds` memakai seluruh persegi dan dikelilingi dinding.
 
 Bentuk tabrakan lain di `data/props.json`: `round` (daftar jari-jari dan tinggi, yang terlebar lebih dulu), `marks` (peluru meninggalkan bekas), `floor` (lantai yang dapat dilewati), `flat` (tanpa bayangan kontak), dan `loose.explodes` (drum merah).
 

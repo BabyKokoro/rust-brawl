@@ -2,6 +2,20 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.5.2: Smarter bots
+
+Diubah:
+
+- **Hard dan Insane kini punya taktik sendiri:** mengambil item di tengah pertarungan, tahu kapan alas terisi lagi, mundur dan mencari Repair Kit saat HP menipis, berlindung, dan berkelok saat dibidik.
+- **Insane** juga pergi saat ditembak dua mobil, mengejar mobil yang hampir hancur, dan menunggu lawan yang terluka di Repair Kit.
+- Hard dan Insane melihat lebih jauh dan mengatur kecepatan sebelum tikungan, sehingga lebih jarang menabrak.
+- **SLICK** menempel di belakang, lalu menghilang begitu ketahuan. **WARDEN** mengintip, menembak, lalu bersembunyi saat meriamnya mendingin. **MAGPIE** merebut item yang sedang kamu tuju.
+
+Diperbaiki:
+
+- Bot di semua tingkat tidak lagi berputar-putar mengelilingi item yang terlalu dekat.
+- Bot tidak lagi masuk ke sudut buntu di dekat crane.
+
 ## v0.5.1: Four bots
 
 Baru:

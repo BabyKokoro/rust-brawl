@@ -8,6 +8,8 @@
   "nose_gap": 1.1,
   "nose_gap_tight": 0.4,
   "follow_distance": 9.0,
+  "follow_time": 0.0,
+  "plans_corners": false,
   "route_interval": 0.4,
   "leave_route_distance": 6.0,
   "slowest_turn_kmh": 20.0,

@@ -46,6 +46,10 @@ func _init(map: Dictionary, kinds: Dictionary) -> void:
 		for box: Array in info.get("box", []):
 			if box[1] - box[4] * 0.5 < 3.0:  # Higher parts, such as a lintel, are no obstacle.
 				_mark(at, Vector3(box[0], 0.0, box[2]), Vector2(box[3], box[5]) * 0.5, margin, comfort)
+	# Dead ends where a car can hardly turn.
+	if map.has("avoid"):
+		for corner in rects(map, "avoid"):
+			_grid.fill_solid_region(_cells(corner), true)
 	# Bridges, and the crane deck with its ramps.
 	for passage in rects(map, "passes"):
 		_grid.fill_solid_region(_cells(passage), false)

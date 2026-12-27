@@ -24,7 +24,7 @@ const WALLS := 1
 const EYES := Vector3(0.0, 1.6, 0.0)
 
 var known: Dictionary = {}  ## Car to Sighting.
-var items: Dictionary = {}  ## ItemField.Place to {"kind", "age"}, as last seen.
+var items: Dictionary = {}  ## ItemField.Place to {"kind", "age", "empty_for"}, as last seen.
 
 var _car: Car
 var _wait: float = randf() * 0.2
@@ -40,6 +40,7 @@ func update(delta: float, field: ItemField) -> bool:
 		sighting.age += delta
 	for place: Variant in items:
 		items[place]["age"] += delta
+		items[place]["empty_for"] += delta
 	_wait -= delta
 	if _wait > 0.0:
 		return false
@@ -112,7 +113,8 @@ func _note(other: Car, step: float) -> void:
 func _look_for_items(field: ItemField) -> void:
 	for place in field.places:
 		if _notices(place.item_spot() + Vector3.UP, Bots.rule("sight_range") * 0.8):
-			items[place] = {"kind": place.kind, "age": 0.0}
+			var empty_for: float = items[place]["empty_for"] if items.has(place) and items[place]["kind"] == "" else 0.0
+			items[place] = {"kind": place.kind, "age": 0.0, "empty_for": empty_for}
 
 
 func _notices(point: Vector3, reach: float) -> bool:

@@ -54,3 +54,5 @@
 | 50 | 2026-12-26 | Kapal tetap bergerak | Pemilik khawatir kapal membuat game berat. Hasil ukur: hampir tidak ada beban |
 | 51 | 2026-12-26 | Pembatas jalan di depan titik awal Sunset Docks dibiarkan | Pilihan pemilik |
 | 52 | 2026-12-26 | Bot hanya menembak sampai 1,2 kali jarak bertarungnya, dan RAZE baru memakai Stampede dari jarak 15 m | Simulasi pertama menunjukkan RAZE menang lebih dari 50%, dan pengemudi lain perlu waktu untuk menghindar |
+| 53 | 2026-12-27 | Hard dan Insane dibedakan lewat taktik, bukan hanya reaksi dan akurasi | Permintaan pemilik setelah mencoba v0.5.1 |
+| 54 | 2026-12-27 | Kekuatan RAZE dibiarkan, dan tiga bot lain dibuat lebih menyebalkan | Pemilik menganggap serudukan RAZE sebagai tantangan |

@@ -15,8 +15,12 @@
   "difficulties": {
     "easy": {"title": "EASY", "reaction_multiplier": 2.0, "accuracy_bonus": -0.15, "dodge_chance": 0.10, "tactics_level": 0},
     "normal": {"title": "NORMAL", "reaction_multiplier": 1.0, "accuracy_bonus": 0.0, "dodge_chance": 0.35, "tactics_level": 1},
-    "hard": {"title": "HARD", "reaction_multiplier": 0.8, "accuracy_bonus": 0.10, "dodge_chance": 0.65, "tactics_level": 2},
-    "insane": {"title": "INSANE", "reaction_multiplier": 0.6, "accuracy_bonus": 0.20, "dodge_chance": 0.90, "tactics_level": 3}
+    "hard": {"title": "HARD", "reaction_multiplier": 0.8, "accuracy_bonus": 0.10, "dodge_chance": 0.65, "tactics_level": 2,
+      "driving": {"follow_time": 0.55, "plans_corners": true},
+      "wits": {"grab_range": 24.0, "retreat_will": 0.6, "retreat_bonus": 0.08, "weave": 0.5, "uses_cover": true, "times_pads": true}},
+    "insane": {"title": "INSANE", "reaction_multiplier": 0.6, "accuracy_bonus": 0.20, "dodge_chance": 0.90, "tactics_level": 3,
+      "driving": {"follow_time": 0.7, "plans_corners": true, "sense_interval": 0.06, "look_time": 1.4, "look_max": 28.0},
+      "wits": {"grab_range": 30.0, "retreat_will": 0.75, "retreat_bonus": 0.12, "weave": 0.6, "uses_cover": true, "times_pads": true, "weighs_odds": true, "guesses_plans": true}}
   },
   "bots": {
     "raze": {
@@ -64,7 +68,8 @@
         "grudge": ["THAT WAS MINE!", "GIVE IT BACK!", "THIEF!"],
         "kill": ["I'LL TAKE THAT.", "FINDERS KEEPERS!", "SHINY!"],
         "low_hp": ["NOT MY PAINT!", "WAIT, WAIT!", "I NEED PARTS!"],
-        "rival": ["GOT ANYTHING NICE?", "OOH, SHINY.", "HANDS OFF!"]
+        "rival": ["GOT ANYTHING NICE?", "OOH, SHINY.", "HANDS OFF!"],
+        "steal": ["TOO SLOW!", "MINE NOW!", "THANKS FOR WAITING!"]
       }
     }
   }

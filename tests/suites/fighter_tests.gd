@@ -9,6 +9,8 @@ func run() -> void:
 	await _test_sight()
 	await _test_aim()
 	await _test_characters()
+	await _test_no_circles()
+	await _test_tactics()
 	await _test_fight()
 
 
@@ -104,6 +106,77 @@ func _test_characters() -> void:
 		bot.free()
 		target.free()
 	_check("RAZE fights close and WARDEN from far away", middle["raze"] < 30.0 and middle["warden"] > 34.0, "%.0f m and %.0f m" % [middle["raze"], middle["warden"]])
+
+
+## A place right beside the car lies inside its turning circle. It must not drive around it forever.
+func _test_no_circles() -> void:
+	var times := PackedStringArray()
+	var slowest := 0.0
+	for id: String in ["ember", "ironhorn", "stinger", "talon"]:
+		for spot: Vector3 in [Vector3(5.0, 0.0, 0.0), Vector3(-3.0, 0.0, 6.0)]:
+			var start := FLOOR + Vector3(0.0, 0.2, 30.0)
+			var driver := LoopDriver.new(PackedVector3Array([start + spot]), 0)
+			var car := _make_car(Transform3D(Basis.IDENTITY, start), driver, id)
+			car.linear_velocity = Vector3(0.0, 0.0, -14.0)
+			await _wait(0.4)
+			var time := 0.0
+			while Vector2(car.global_position.x - start.x - spot.x, car.global_position.z - start.z - spot.z).length() > 2.4 and time < 20.0:
+				await get_tree().physics_frame
+				time += 1.0 / 60.0
+			slowest = maxf(slowest, time)
+			times.append("%.1f" % time)
+			car.free()
+	_check("a car reaches a place right beside it", slowest < 12.0, "seconds: " + ", ".join(times))
+
+
+## What Hard and Insane do and Normal does not.
+func _test_tactics() -> void:
+	var field := ItemField.new(_arena.map["items"])
+	_world.add_child(field)
+	var pads := field.places.filter(func(pad: ItemField.Place) -> bool: return pad.height == 0.0)
+	var pad: ItemField.Place = pads[5]
+	# A hurt bot drives to the repair kit it has seen, although an enemy stands there too.
+	var healed := {}
+	for level: String in ["hard", "insane"]:
+		pad.kind = "repair_kit"
+		var bot := _make_car(Transform3D(Basis.IDENTITY, pad.at + Vector3(0.0, 0.3, -24.0)).looking_at(pad.at + Vector3.UP * 0.3), BotDriver.new("warden", level, field, _arena.routes), "talon")
+		await _wait(0.3)
+		bot.health.take(55.0, null)
+		(bot.driver as BotDriver).senses.items[pad] = {"kind": "repair_kit", "age": 0.0, "empty_for": 0.0}
+		await _wait(1.0)
+		healed[level] = (bot.driver as BotDriver).brain.action == BotBrain.Action.REPAIR
+		bot.free()
+	_check("a hurt bot goes for a repair kit first", healed["hard"] and healed["insane"], str(healed))
+	# Two bots know the same empty pad. Only the better one knows that it will be full in a moment.
+	var worth := {}
+	for level: String in ["normal", "hard"]:
+		var bot := _make_car(Transform3D(Basis.IDENTITY, pad.at + Vector3(0.0, 0.3, -20.0)), BotDriver.new("magpie", level, field, _arena.routes))
+		await _wait(0.1)
+		var driver: BotDriver = bot.driver
+		driver.senses.items[pad] = {"kind": "", "age": 1.0, "empty_for": 24.0}
+		worth[level] = driver.brain._worth(pad)
+		bot.free()
+	_check("a good bot knows when a pad is filled again", worth["normal"] == 0.0 and worth["hard"] > 0.3, str(worth))
+	# MAGPIE sees a car on its way to an item and wants it even more.
+	pad.kind = "homing_missile"
+	var thief := _make_car(Transform3D(Basis.IDENTITY, pad.at + Vector3(0.0, 0.3, -20.0)), BotDriver.new("magpie", "hard", field, _arena.routes))
+	await _wait(0.1)
+	var brain: BotBrain = (thief.driver as BotDriver).brain
+	var eyes: BotSenses = (thief.driver as BotDriver).senses
+	eyes.items[pad] = {"kind": "homing_missile", "age": 0.0, "empty_for": 0.0}
+	var other := _make_car(Transform3D(Basis.IDENTITY, pad.at + Vector3(28.0, 0.3, 0.0)), Script_.new())
+	var seen := BotSenses.Sighting.new()
+	seen.car = other
+	seen.place = other.global_position
+	seen.velocity = Vector3(-15.0, 0.0, 0.0)
+	seen.age = 0.0
+	eyes.known[other] = seen
+	var steals := brain._can_steal(pad)
+	seen.velocity = Vector3(15.0, 0.0, 0.0)
+	_check("MAGPIE steals an item from a car that drives to it", steals and not brain._can_steal(pad))
+	thief.free()
+	other.free()
+	field.free()
 
 
 ## All four on the docks for a minute.

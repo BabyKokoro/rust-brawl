@@ -1,10 +1,10 @@
 # PROGRESS: RUST BRAWL
 
-**Terakhir diperbarui:** 26 Desember 2026
+**Terakhir diperbarui:** 27 Desember 2026
 
 ## Status
 
-v0.5.1 siap dicoba pemilik: pertarungan bebas melawan 3 bot acak dengan 4 difficulty. Berikutnya v0.6.0 (match lengkap).
+v0.5.2 siap dicoba pemilik: bot Hard dan Insane yang lebih cerdik. Berikutnya v0.6.0 (match lengkap).
 
 ## Selesai
 
@@ -249,7 +249,32 @@ Jeda: tidak ada. Medium dengan 8 mobil turun dari 56/29, dan penyebabnya **belum
 - Tiga bot berpikir rata-rata 0,14 ms per frame di komputer uji.
 - Kapal di luar map: gerakannya 0,002 ms per frame, dan gambarnya 3 sampai 5% dari segitiga yang terlihat. Kapal tetap bergerak.
 - Dimainkan di Chrome, dan FPS TEST berjalan sampai selesai.
-- FPS v0.5.1 **belum diuji** di laptop acuan, dan kesulitan melawan manusia belum dinilai.
+- Dinilai pemilik: sifat keempat bot terasa berbeda, RAZE paling menyebalkan, dan logika Hard dan Insane terasa sama.
+
+### FPS di laptop acuan (diuji pemilik, v0.5.1, Sunset Docks, 1309 x 644)
+
+| Grafis | Mobil | Rata-rata | Paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 60 | 29 |
+| Low | 8 menembak | 60 | 46 |
+| Medium | 4 | 60 | 54 |
+| Medium | 4 menembak | 60 | 49 |
+| Medium | 8 menembak | 59 | 36 |
+| Medium | 4 bot | 60 | 42 |
+| High | 4 | 60 | 55 |
+| High | 4 menembak | 59 | 38 |
+
+Jeda: tidak ada. Penurunan Medium 8 mobil di v0.5.0 (42/12) tidak muncul lagi, jadi kemungkinan besar berasal dari luar game.
+
+## Hasil tes v0.5.2
+
+- 201 tes otomatis lulus. Dimainkan di Chrome pada Insane, dan FPS TEST berjalan sampai selesai.
+- Uji menyetir (96 tujuan, empat mobil). Waktu total: semua tingkat di v0.5.1 sekitar 1.750 detik. Sekarang Easy dan Normal 1.385, Hard 1.216, dan Insane 1.103 detik. Tabrakan: 82 sampai 87 di v0.5.1, sekarang 50, 20, dan 22.
+- 100 match campuran. Kill dibanding hancur per match: Easy 1,1 / 1,7, Normal 1,4 / 1,5, Hard 1,7 / 1,4, Insane 1,8 / 1,3.
+- 80 match Insane tanpa error. RAZE menang 36%, dan SLICK 22%. Bot terlama berhenti 3 detik.
+- 90 match Normal tanpa error. RAZE menang 44%.
+- Tiga bot Insane berpikir rata-rata 0,21 ms per frame di komputer uji (Normal 0,14 ms di v0.5.1).
+- FPS v0.5.2 **belum diuji** di laptop acuan, dan taktik barunya belum dinilai oleh manusia.
 
 ## Diketahui belum sempurna
 
@@ -259,4 +284,4 @@ Jeda: tidak ada. Medium dengan 8 mobil turun dari 56/29, dan penyebabnya **belum
 
 ## Menunggu pemilik
 
-- Mencoba v0.5.1: rasa keempat bot, dan difficulty yang terasa pas.
+- Mencoba v0.5.2: beda Hard dan Insane, serta rasa SLICK, WARDEN, dan MAGPIE.

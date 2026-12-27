@@ -28,6 +28,7 @@ Semua tes dijalankan dengan `tests/run_all.sh`. Isinya dibagi menurut topik di `
 | v0.4.4 | Semua tes lama tetap lulus, dan gambar sama dengan v0.4.3 |
 | v0.5.0 | Kerusakan Railgun dari dekat dan jauh. Sky Strike: titik, jeda 1,2 detik, kerusakan, dan angin |
 | v0.5.1 | 100 match bot tanpa error, tidak ada bot tersangkut lebih dari 5 detik, tidak ada yang menang lebih dari 50%. Alatnya `tests/sim/bot_sim.tscn` |
+| v0.5.2 | Sama seperti v0.5.1, ditambah perbandingan keempat difficulty (`level=mixed`) dan uji menyetir `tests/sim/driving_course.tscn` |
 | v0.6.0 | Match selalu berakhir dengan pemenang atau seri |
 | v0.7.0 | Semua layar dapat dicapai dan tidak ada jalan buntu |
 | v0.8.0 | Setiap pengaturan berfungsi dan tersimpan |
