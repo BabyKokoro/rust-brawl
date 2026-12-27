@@ -172,6 +172,7 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
+- Suara driver (voice over), misalnya dengan ElevenLabs. Untuk game yang menghasilkan uang diperlukan paket berbayar.
 - WARDEN paling jarang menang dalam simulasi v0.6.1 (sekitar 12%). TALON sendiri dinilai pemilik sudah pas, jadi yang disetel cara bermain botnya.
 - Kecerdasan dan kemampuan bot ditingkatkan lagi di versi-versi mendatang (permintaan pemilik).
 - Satu bot baru untuk setiap mobil baru.
