@@ -9,12 +9,10 @@ const ROW := 30.0
 const FONT_SIZE := 21
 const WIDTH := 360.0
 
-var player: Car
 var _rows: Array[Dictionary] = []
 
 
-func _init(own_car: Car) -> void:
-	player = own_car
+func _init() -> void:
 	custom_minimum_size = Vector2(WIDTH, ROW * MOST)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -22,16 +20,16 @@ func _init(own_car: Car) -> void:
 func add(victim: Car, attacker: Car) -> void:
 	var has_killer := attacker != null and attacker != victim
 	_rows.push_front({"killer": attacker.title if has_killer else "", "killer_color": color_of(attacker) if has_killer else Color.WHITE,
-		"victim": victim.title, "victim_color": color_of(victim), "mine": attacker == player or victim == player, "left": TIME})
+		"victim": victim.title, "victim_color": color_of(victim), "mine": victim.is_mine or (has_killer and attacker.is_mine), "left": TIME})
 	if _rows.size() > MOST:
 		_rows.pop_back()
 
 
-## Every bot has its own color. The player is cyan, like the crosshair.
+## Every bot has its own color. Your own car is cyan, like the crosshair.
 static func color_of(car: Car) -> Color:
-	if car.driver is BotDriver:
-		return Bots.color((car.driver as BotDriver).id)
-	return UiStyle.CYAN if car.title == "PLAYER" else Color.WHITE
+	if car.is_mine:
+		return UiStyle.CYAN
+	return Bots.color((car.driver as BotDriver).id) if car.driver is BotDriver else Color.WHITE
 
 
 func _process(delta: float) -> void:

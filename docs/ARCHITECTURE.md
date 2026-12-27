@@ -40,14 +40,15 @@ rust-brawl/
   data/            cars, weapons, maps, dan berkas angka (abilities, items, props, combat, driving, graphics)
   scenes/          main.tscn. Isi lainnya dibuat lewat skrip
   scripts/
-    core/          Main, Graphics, Music, Controls, Rules, Session, Practice, Brawl, FpsTest, WebPage
+    core/          Main, Graphics, Music, Controls, Rules, FpsTest, WebPage
+    match/         Session, Practice, Match, MatchSetup, Tally, Spectator
     car/           Car, CarMotion, CarVisual, WheelSet, Turbo, TurboFlame, Recovery, PropKicker
     drivers/       Driver, DriverInput, PlayerDriver, LoopDriver, Pilot
     bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotAim, BotTricks, BotDodge
     combat/        Gun, CarHealth, Ability dan ketiga kemampuan, Blast, Poison
     items/         Items, ItemField, WeaponSlot, Missile, Mine
     world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, Effects, CombatView, ItemView
-    ui/            Hud dan pelatnya, MainMenu, CarCard, UiStyle
+    ui/            Hud (mobil sendiri), MatchHud (match), layar (MainMenu, SetupScreen, PauseScreen, ResultScreen), UiStyle
     data/ audio/   CarData, WeaponData, Maps, dan pemutar suara
   shaders/         tampilan cat, garis tepi, tanah, laut, bayangan, api
   assets/          models, textures, audio, fonts, ui
@@ -57,7 +58,7 @@ rust-brawl/
   .github/workflows/
 ```
 
-Belum ada dan menyusul: `ai/` di v0.5.0, `match/` di v0.6.0, serta `SaveStore` dan `SettingsStore` di v0.8.0.
+Belum ada dan menyusul: `SaveStore` dan `SettingsStore` di v0.8.0.
 
 ## 4. Komponen inti
 
@@ -129,7 +130,8 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | `Pilot` | Mengubah tujuan menjadi `DriverInput`, mencari jalan memutar lewat `RouteMap`, mundur saat buntu | Setiap langkah fisika |
 
 - Giliran berpikir setiap bot dibuat bergantian agar beban tidak menumpuk di satu frame.
-- `Brawl` mengatur pertarungan bebas, dan `Practice` mengatur mobil sasaran. Keduanya memakai `Session` untuk mengembalikan mobil yang hancur.
+- `Match` menjalankan hitungan mundur, waktu, dan akhir match. `Tally` menghitung kill, assist, kerusakan, dan peringkat untuk semua mode. Pilihan sebelum match disimpan di `MatchSetup`. `Practice` mengatur mobil sasaran di Training.
+- `Spectator` mengatur kamera dan kecepatan saat menonton. Kecepatan 2x menjalankan langkah fisika dua kali lebih banyak, bukan langkah yang lebih panjang, sehingga mobil bergerak sama persis.
 - Waktu reaksi dan akurasi diterapkan sebelum `DriverInput` dikirim.
 - Aksi yang dipilih juga menghasilkan teks niat untuk mode menonton, misalnya "Hunting WARDEN".
 - Jalur dicari dengan peta navigasi bawaan Godot. Bot yang tersangkut lebih dari 2 detik akan mundur dan mencari jalur baru.
@@ -137,7 +139,7 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 ### 4.6 Tampilan dan suara
 
 - Setiap layar adalah satu scene di `scenes/ui/`, dengan satu berkas tema Neon bersama.
-- HUD hanya membaca keadaan mobil yang sedang diikuti kamera, sehingga sama untuk bermain dan menonton.
+- `Hud` menampilkan mobil sendiri dan hanya ada saat bermain. `MatchHud` menampilkan match, dan sama untuk bermain dan menonton.
 - `AudioDirector` mengatur prioritas suara, variasi, dan jumlah suara yang berbunyi bersamaan.
 
 ## 5. Batasan web

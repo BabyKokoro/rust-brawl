@@ -5,6 +5,8 @@ extends Driver
 
 signal spoke(text: String, kind: String)
 
+const STYLES := {"ram": "Ramming", "backstab": "Sneaking up on", "snipe": "Sniping at", "circle": "Fighting"}
+
 var id: String
 var info: Dictionary
 var level: Dictionary
@@ -58,6 +60,27 @@ func say(kind: String, chance := 1.0) -> void:
 		return
 	_quiet = Bots.rule("line_gap")
 	spoke.emit((info["lines"][kind] as Array).pick_random(), kind)
+
+
+## The match is decided, so nothing else matters.
+func say_now(kind: String) -> void:
+	_quiet = 0.0
+	say(kind)
+
+
+## What it is up to, for people who watch.
+func intent() -> String:
+	if brain == null:
+		return "Getting ready"
+	var name := brain.target.car.title if brain.target and is_instance_valid(brain.target.car) else ""
+	match brain.action:
+		BotBrain.Action.CHASE: return "Hunting %s" % name
+		BotBrain.Action.ATTACK: return "%s %s" % [STYLES[info["style"]], name]
+		BotBrain.Action.ITEM: return "Stealing an item" if brain.is_stealing else "Going for an item"
+		BotBrain.Action.REPAIR: return "Looking for repairs"
+		BotBrain.Action.FLEE: return "Running from %s" % name
+		BotBrain.Action.TRAP: return "Setting a trap"
+	return "Looking around"
 
 
 ## The car came back after it was destroyed.

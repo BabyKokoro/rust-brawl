@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.5.2**
+Versi aktif: **v0.6.0**
 
 ## Selesai di v0.1.0
 
@@ -78,6 +78,15 @@ Versi aktif: **v0.5.2**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.6.0
+
+- [x] Pemilik mencoba v0.5.2 dan memilih tampilan HUD match
+- [x] Last Car Standing dan Deathmatch dari hitungan mundur sampai layar hasil
+- [x] Layar pra-match, jeda, dan hasil
+- [x] Jam baja, peta mini, tabel Tab, dan FPS kecil. Jeda hanya dengan Esc
+- [x] Mode menonton, dan bot sebagai pengemudi mobil pemain
+- [x] Perhitungan assist, siap dipakai di mode tim
+
 ## Selesai di v0.5.2
 
 - [x] Pemilik mencoba v0.5.1 dan mengirim hasil FPS TEST
@@ -142,9 +151,9 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.5.2
-- [ ] Pemilik memutuskan: satu bot baru untuk setiap mobil baru, atau 4 bot untuk semua mobil
-- [ ] v0.6.0: Last Car Standing dan Deathmatch, HUD match, layar hasil, dan mode menonton
+- [ ] Pemilik mencoba v0.6.0
+- [ ] v0.7.0: lobby gaya Neon, garage, driver, dan cerita mobil. Konsepnya dibahas dulu
+- [ ] Hanya memuat mobil yang ikut match, sebelum mobil kelima ditambahkan
 
 ## Perapian sebelum v1.0.0
 
@@ -154,7 +163,9 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
-- Bot latihan di map Training, setelah v0.5.1. Mobil yang belum terbuka tetap dapat dicoba di sana.
+- Kecerdasan dan kemampuan bot ditingkatkan lagi di versi-versi mendatang (permintaan pemilik).
+- Satu bot baru untuk setiap mobil baru.
+- Bot latihan di map Training. Mobil yang belum terbuka tetap dapat dicoba di sana.
 - Driver untuk setiap mobil, dengan penampilan sesuai mobilnya. Terlihat di kokpit dan di HUD. Diusulkan masuk v0.7.0.
 - Cerita singkat setiap mobil di Garage. Diusulkan masuk v0.7.0.
 - Mobil bos dengan HP sampai 1000, dan kemungkinan mendapatkannya dengan angka yang disesuaikan.

@@ -1,7 +1,9 @@
 extends Node3D
-## The running game: loads the map, and switches between the menu, the fight and the FPS test.
+## The running game: loads the map, and switches between the menus, the fight and the FPS test.
 
 signal loaded
+
+enum State { LOADING, MENU, FIGHT, PAUSED, RESULT, TEST }
 
 const CARS: Array[CarData] = [
 	preload("res://data/cars/ember.tres"),
@@ -9,8 +11,12 @@ const CARS: Array[CarData] = [
 	preload("res://data/cars/stinger.tres"),
 	preload("res://data/cars/talon.tres"),
 ]
+const RESULT_SIDE := 2.9  ## The car stands on the left of the result.
+const MENU_SIDE := 0.45
+const PLAYER_NAME := "PLAYER"
 
 static var _car_index: int = 0
+static var _after_loading: String = ""  ## What to open when another map is ready: "setup" or "fight".
 
 var arena: Arena
 var items: ItemField
@@ -18,13 +24,19 @@ var player: Car
 var camera: ChaseCamera
 var cars: Array[Car] = []
 var session: Session
-var is_loaded: bool = false
+var state := State.LOADING
 
 var _view: CombatView
 var _menu: MainMenu
+var _setup: SetupScreen
+var _pause: PauseScreen
+var _result: ResultScreen
 var _hud: Hud
+var _match_hud: MatchHud
+var _spectator: Spectator
 var _car_audio: CarAudio
 var _fps_test: FpsTest
+var _wreck_time: float = 0.0
 
 
 func _ready() -> void:
@@ -44,10 +56,10 @@ func _ready() -> void:
 	await _step(0.45, "Rolling out the cars")
 	session = Session.create(self)
 	add_child(session)
-	player = make_car(arena.spawns[0], null, "PLAYER", 0.0, true, CARS[_car_index])
-	cars.append(player)
-	_attach_player()
-	session.start()
+	if session is Match:
+		(session as Match).finished.connect(_show_result)
+		(session as Match).counted.connect(func(number: int) -> void: _view.audio.play("lock_tick" if number > 0 else "lock_on"))
+	_renew_player(CARS[_car_index])
 	items.start()
 	get_tree().paused = true
 	await _step(0.7, "Loading the guns")
@@ -55,18 +67,8 @@ func _ready() -> void:
 	add_child(warm_up)
 	await warm_up.finished
 	await _step(0.95, "Almost there")
-	_menu = MainMenu.new(CARS, player.data)
-	_menu.drive_pressed.connect(_start_driving)
-	_menu.test_pressed.connect(_start_test)
-	_menu.car_picked.connect(_change_car)
-	_menu.map_picked.connect(_change_map)
-	_menu.difficulty_picked.connect(_change_difficulty)
-	add_child(_menu)
-	_fps_test = FpsTest.new(self)
-	_fps_test.finished.connect(_on_test_finished)
-	add_child(_fps_test)
-	_show_menu()
-	is_loaded = true
+	_add_screens()
+	_open_first_screen()
 	WebPage.finish()
 	loaded.emit()
 
@@ -77,48 +79,91 @@ func _step(part: float, text: String) -> void:
 		await get_tree().process_frame
 
 
-## Everything that belongs to the player's own car. It is made again for every new car.
-func _attach_player() -> void:
-	camera.follow(player)
-	_view.player = player
+func _add_screens() -> void:
+	_menu = MainMenu.new(CARS, player.data)
+	_menu.play_pressed.connect(_open_mode.bind("setup"))
+	_menu.training_pressed.connect(_open_mode.bind("fight"))
+	_menu.test_pressed.connect(_start_test)
+	_menu.car_picked.connect(_change_car)
+	_setup = SetupScreen.new(CARS)
+	_setup.back_pressed.connect(_show_menu)
+	_setup.start_pressed.connect(start_fight)
+	_setup.car_picked.connect(_change_car)
+	_setup.map_picked.connect(func(id: String) -> void: _change_map(id, "setup"))
+	_pause = PauseScreen.new()
+	_pause.resume_pressed.connect(_resume)
+	_pause.restart_pressed.connect(start_fight)
+	_pause.quit_pressed.connect(_show_menu)
+	_result = ResultScreen.new()
+	_result.lobby_pressed.connect(_show_menu)
+	_result.setup_pressed.connect(_show_setup)
+	_result.again_pressed.connect(start_fight)
+	_fps_test = FpsTest.new(self)
+	_fps_test.finished.connect(_on_test_finished)
+	for screen: Node in [_menu, _setup, _pause, _result, _fps_test]:
+		add_child(screen)
+
+
+func _open_first_screen() -> void:
+	var next := _after_loading
+	_after_loading = ""
+	match next:
+		"setup": _show_setup()
+		"fight": start_fight()
+		_: _show_menu()
+
+
+## PLAY needs a map for matches and TRAINING needs the map with the targets.
+func _open_mode(next: String) -> void:
+	var wants_targets := next == "fight"
+	if Practice.has_targets(Maps.chosen) != wants_targets:
+		_change_map(Maps.first(wants_targets), next)
+	elif wants_targets:
+		start_fight()
+	else:
+		_show_setup()
+
+
+## A fresh car for the player, so nothing of the last match is left in it.
+func _renew_player(data: CarData, driver: Driver = null, title := PLAYER_NAME) -> void:
+	var old := player
+	player = make_car(arena.spawns[0], driver, title, 0.0, true, data)
+	player.is_mine = true
 	session.watch_player(player)
-	if _hud:
-		_hud.queue_free()
+	follow(player)
+	if cars.is_empty():
+		cars.append(player)
+	cars[0] = player
+	if old:
+		session.forget(old)
+		remove_car(old)
+
+
+## The camera, the sounds and the effects belong to the car that is on the screen.
+func follow(car: Car) -> void:
+	camera.follow(car)
+	_view.player = car
+	if _car_audio:
 		_car_audio.queue_free()
-	_car_audio = CarAudio.new(player)
+	_car_audio = CarAudio.new(car)
 	add_child(_car_audio)
-	_hud = Hud.new(player, session)
-	_hud.visible = false
-	add_child(_hud)
 
 
 func _change_car(data: CarData) -> void:
 	if data == player.data:
 		return
 	_car_index = CARS.find(data)
-	var old := player
-	player = make_car(arena.spawns[0], null, "PLAYER", 0.0, true, data)
-	cars[0] = player
-	_attach_player()
-	session.forget(old)
-	remove_car(old)
-
-
-func _change_difficulty(id: String) -> void:
-	if id == Bots.difficulty:
-		return
-	Bots.difficulty = id
-	if session is Brawl:
-		(session as Brawl).restart()
-		_hud.forget_rivals()
+	_renew_player(data)
+	_menu.show_car(data)
 
 
 ## Another map means building the whole scene again, behind the loading screen.
-func _change_map(id: String) -> void:
+func _change_map(id: String, next: String) -> void:
 	if id == Maps.chosen:
 		return
 	Maps.chosen = id
-	is_loaded = false
+	_after_loading = next
+	state = State.LOADING
 	WebPage.open_map(id)
 	for i in 2:
 		await get_tree().process_frame
@@ -127,17 +172,14 @@ func _change_map(id: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_loaded and event.is_action_pressed(&"pause") and not _fps_test.running:
-		if get_tree().paused:
-			_start_driving()
-		else:
-			_show_menu()
+	if event.is_action_pressed(&"pause") and state == State.FIGHT:
+		_show_pause()
 
 
 func _notification(what: int) -> void:
 	# Losing the window or leaving fullscreen must not leave the car running.
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_loaded and not _fps_test.running and not get_tree().paused:
-		_show_menu()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and state == State.FIGHT:
+		_show_pause()
 
 
 func make_car(at: Transform3D, driver: Driver, title: String, hue: float, watched := true, data: CarData = CARS[0]) -> Car:
@@ -179,31 +221,139 @@ func show_blast(car: Car) -> void:
 	_view.explode(car)
 
 
-func _start_driving() -> void:
-	if not player.driver is PlayerDriver:
-		player.driver = PlayerDriver.new()
-	(player.driver as PlayerDriver).wake()
-	_menu.hide_menu()
+## Everything starts from the beginning: the map, the items, the cars and the count.
+func start_fight() -> void:
+	_leave_fight()
+	_view.clear()
+	arena.props.restore()
+	var bot := MatchSetup.driver if session is Match else MatchSetup.PLAYER
+	if bot == MatchSetup.PLAYER:
+		_renew_player(CARS[_car_index], PlayerDriver.new())
+	else:
+		_renew_player(CARS[_car_index], (session as Match).make_driver(bot), Bots.info(bot)["name"])
+	session.start()
+	items.start()
+	_match_hud = MatchHud.new(session, arena)
+	add_child(_match_hud)
+	if player.driver is PlayerDriver:
+		_hud = Hud.new(player, session)
+		add_child(_hud)
+	else:
+		_start_watching(player)
+	_resume()
+
+
+func _resume() -> void:
+	_hide_screens()
 	Music.fade_out()
-	_hud.visible = true
-	_hud.introduce()
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	state = State.FIGHT
 	get_tree().paused = false
+	_set_huds_visible(true)
+	if player.driver is PlayerDriver:
+		(player.driver as PlayerDriver).wake()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _spectator else Input.MOUSE_MODE_HIDDEN
+
+
+## The bot drives, or the only life is over. From here on the person looks around.
+func _start_watching(car: Car) -> void:
+	if _hud:
+		_hud.queue_free()
+		_hud = null
+	_spectator = Spectator.new(session, camera, arena.half_size)
+	_spectator.turned_to.connect(func(next: Car) -> void:
+		follow(next)
+		_match_hud.car = next)
+	add_child(_spectator)
+	_spectator.watch(car)
+	_match_hud.watch_with(_spectator)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _process(delta: float) -> void:
+	if state != State.FIGHT or _spectator or not session is Match:
+		return
+	var fight := session as Match
+	_wreck_time = _wreck_time + delta if fight.is_running() and fight.tally.of(player).is_out else 0.0
+	if _wreck_time > MatchSetup.rule("watch_after"):
+		_start_watching(player)
+
+
+## Takes away everything that only exists during a fight.
+func _leave_fight() -> void:
+	for node: Node in [_hud, _match_hud, _spectator]:
+		if node:
+			node.queue_free()
+	if _spectator:
+		_spectator.set_speed(1)
+		camera.flight = null
+	_hud = null
+	_match_hud = null
+	_spectator = null
+
+
+func _set_huds_visible(on: bool) -> void:
+	for hud: CanvasLayer in [_hud, _match_hud]:
+		if hud:
+			hud.visible = on
+
+
+func _hide_screens() -> void:
+	for screen: CanvasLayer in [_menu, _setup, _pause, _result]:
+		screen.visible = false
+
+
+func _open_screen(screen: Screen, new_state: State) -> void:
+	_hide_screens()
+	state = new_state
+	camera.holds_still = state == State.PAUSED
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_set_huds_visible(false)
+	screen.open()
 
 
 func _show_menu() -> void:
-	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_hud.visible = false
+	_leave_fight()
+	session.stop()
+	if player.driver != null:
+		_renew_player(CARS[_car_index])
+	camera.orbit_side = MENU_SIDE
+	camera.orbit_distance = 10.0
 	Music.play()
-	_menu.show_menu()
+	_open_screen(_menu, State.MENU)
+
+
+func _show_setup() -> void:
+	_show_menu()
+	_setup.use_car(player.data)
+	_open_screen(_setup, State.MENU)
+
+
+func _show_pause() -> void:
+	Music.play()
+	_pause.fill(session, player)
+	_open_screen(_pause, State.PAUSED)
+
+
+func _show_result() -> void:
+	var fight := session as Match
+	var best := fight.tally.winner()
+	_result.fill(fight, player)
+	camera.flight = null
+	var first := best if best else (fight.tally.ranking()[0] as Tally.Line).car
+	camera.follow(first if first.health.alive else player)
+	camera.orbit_distance = 8.0
+	camera.orbit_side = RESULT_SIDE
+	Music.play()
+	_open_screen(_result, State.RESULT)
 
 
 func _start_test() -> void:
-	_menu.hide_menu()
+	_leave_fight()
+	_hide_screens()
 	Music.fade_out()
-	_hud.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+	state = State.TEST
 	get_tree().paused = false
 	session.stop()
 	_fps_test.start()
@@ -211,10 +361,6 @@ func _start_test() -> void:
 
 func _on_test_finished(report: String) -> void:
 	set_car_count(1)
-	player.driver = null
-	player.health.immortal = false
-	player.revive(arena.spawns[0])
-	camera.follow(player)
-	session.start()
+	_renew_player(CARS[_car_index])
 	_show_menu()
 	_menu.show_report(report, _fps_test.pauses())

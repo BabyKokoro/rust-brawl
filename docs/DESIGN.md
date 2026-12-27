@@ -301,23 +301,27 @@ Arena uji tetap ada di game sebagai map Training dan dapat dipilih di menu sejak
 | Kemampuan khusus | F |
 | Lihat ke belakang | C |
 | Lepas dari tersangkut | Tahan R |
-| Jeda | P, atau Esc di luar layar penuh |
+| Tabel pemain | Tahan Tab |
+| Jeda | Esc |
+| Menonton: pindah mobil | 1 sampai 4 |
+| Menonton: kamera bebas | V. Lalu W, A, S, D untuk terbang, Spasi dan C untuk naik dan turun, dan geser mouse sambil menekan tombolnya untuk melihat |
+| Menonton: kecepatan 2x | X |
 
 Kursor disembunyikan saat mengemudi dan hanya muncul di menu.
 
-Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Batas ini diukur pada jarak 25 meter, sehingga letaknya di layar tetap. Untuk benda yang lebih dekat, meriam boleh berputar 6 derajat lebih jauh. Bidikan selalu berada tepat di posisi mouse. Tidak ada bantuan bidik: meriam tidak pernah memilih atau mengikuti lawan sendiri. [Disepakati] Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
+Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Batas ini diukur pada jarak 25 meter, sehingga letaknya di layar tetap. Untuk benda yang lebih dekat, meriam boleh berputar 6 derajat lebih jauh. Bidikan selalu berada tepat di posisi mouse. Tidak ada bantuan bidik: meriam tidak pernah memilih atau mengikuti lawan sendiri. [Disepakati] Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Jeda hanya memakai Esc. [Disepakati]
 
 ## 10. Tampilan yang akan dibahas satu per satu
 
 | Urutan | Tampilan | Status |
 |---|---|---|
 | 1 | Lobby (menu utama) | Selesai: Showroom gaya Neon |
-| 2 | Casual: pra-match | Selesai: tata letak Map, acuan [`prematch-3-map.jpg`](images/prematch-3-map.jpg) |
+| 2 | Casual: pra-match | Selesai di v0.6.0: [`game-v0-6-0-setup.jpg`](images/game-v0-6-0-setup.jpg), acuan [`prematch-3-map.jpg`](images/prematch-3-map.jpg) |
 | 2b | Loading screen | Selesai: acuan [`loading.jpg`](images/loading.jpg) |
 | 3 | Garage (mobil dan class) | Selesai: gaya Blueprint, acuan [`garage-3-blueprint.jpg`](images/garage-3-blueprint.jpg) |
 | 4 | HUD | Tata letak Corners dengan gaya Steel Plates: [`game-v0-4-2-hud.jpg`](images/game-v0-4-2-hud.jpg) |
-| 4b | Mode menonton | Isi disepakati, pratinjau: [`spectate.jpg`](images/spectate.jpg) |
-| 5 | Pause dan layar hasil | Isi disepakati, pratinjau: [`pause.jpg`](images/pause.jpg) dan [`result.jpg`](images/result.jpg) |
+| 4b | Mode menonton | Selesai di v0.6.0: [`game-v0-6-0-watching.jpg`](images/game-v0-6-0-watching.jpg) |
+| 5 | Pause dan layar hasil | Selesai di v0.6.0: [`game-v0-6-0-pause.jpg`](images/game-v0-6-0-pause.jpg) dan [`game-v0-6-0-result.jpg`](images/game-v0-6-0-result.jpg) |
 | 6 | Settings | Selesai: acuan [`settings-graphics.jpg`](images/settings-graphics.jpg) dan [`settings-controls.jpg`](images/settings-controls.jpg) |
 | - | Pop-up update dan riwayat patch | Selesai: acuan [`update-popup.jpg`](images/update-popup.jpg) dan [`update-history.jpg`](images/update-history.jpg) |
 | 7 | Tournament, Campaign, Shop | Setelah versi pertama |
@@ -358,7 +362,12 @@ Semua pengaturan tersimpan di perangkat dan dapat dibuka juga saat jeda. Perubah
 
 ### 10.5 HUD, pause, hasil, dan mode menonton [Isi disepakati]
 
-Susunan HUD: kondisi mobil di kiri bawah, kemampuan khusus di tengah bawah, meriam dan item di kanan bawah, peta mini di kiri atas, waktu dan peringatan di tengah atas, kabar match di kanan atas.
+Susunan HUD: kondisi mobil di kiri bawah, kemampuan khusus di tengah bawah, meriam dan item di kanan bawah, FPS dan peta mini di kiri atas, jam baja dan peringatan di tengah atas, kabar mobil yang hancur di kanan atas. [Disepakati]
+
+Acuan jam baja: [`concept-match-hud.jpg`](images/concept-match-hud.jpg) sketsa A. Acuan tabel Tab: [`concept-tab-table.jpg`](images/concept-tab-table.jpg).
+
+- Jam baja menampilkan waktu tersisa. Di Last Car Standing ada satu mobil kecil untuk setiap peserta, yang menjadi abu-abu saat hancur. Di Deathmatch ada kill kita dan kill lawan terbaik. Di mode tim ada total kill kedua tim.
+- Tabel Tab berisi kill dan hancur. Assist hanya ada di mode tim.
 
 - Kondisi mobil: HP, turbo, meteran kemampuan, kecepatan.
 - Senjata: panas senjata bawaan, dan isi slot.

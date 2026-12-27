@@ -160,7 +160,7 @@ Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, 
 | `weight_trap` | float | 0.2 | 1.0 | 0.4 | 0.5 |
 | `lines` | Dictionary | Teks reaksi per kejadian | | | |
 
-Kunci di `lines`: `grudge`, `kill`, `low_hp`, dan `rival`. Kunci `win` ditambahkan bersama match di v0.6.0. Setiap kunci berisi minimal 3 kalimat agar tidak berulang.
+Kunci di `lines`: `grudge`, `kill`, `low_hp`, `rival`, `win`, dan `lose`. Kolom `trait` berisi satu kata sifat untuk layar pra-match. Setiap kunci berisi minimal 3 kalimat agar tidak berulang.
 
 ### 2.7 DifficultyData
 
@@ -213,14 +213,24 @@ Arena uji disusun oleh `tools/maps/make_test_arena.py` dan Sunset Docks oleh `to
 
 ### 2.9 ModeData
 
-| Kolom | `last_car_standing` | `deathmatch` |
-|---|---|---|
-| `respawn` | false | true |
-| `respawn_delay` | 0 | 3 |
-| `spawn_protection` | 0 | 2 |
-| `win_rule` | `last_alive` | `most_kills` |
-| `timeout_rule` | `highest_hp_ratio` | `most_kills` |
-| `tie_rule` | `draw` | `fewest_deaths_then_draw` |
+Berkas: `data/modes.json`
+
+| Kunci | Keterangan |
+|---|---|
+| `durations` | Pilihan waktu dalam detik: 180, 300, 600 |
+| `countdown` | Hitungan mundur sebelum mulai, 3 detik |
+| `assist_time` | Assist dihitung jika melukai dalam waktu ini, 10 detik |
+| `end_time`, `watch_after` | Jeda sebelum layar hasil, dan sebelum menonton setelah hancur |
+| `hurry_at` | Jam berkedip merah muda mulai sisa waktu ini, 30 detik |
+| `modes` | Satu kunci per mode, lihat tabel di bawah |
+
+| Kolom | `last_car_standing` | `deathmatch` | `team_deathmatch` |
+|---|---|---|---|
+| `ready` | true | true | false |
+| `respawns` | false | true | true |
+| `teams` | false | false | true |
+
+`title` dan `rule` adalah teks di layar pra-match. Urutan pemenang mengikuti `respawns`: tanpa respawn memakai persentase HP lalu lama bertahan, dan dengan respawn memakai kill lalu jumlah hancur. Waktu respawn dan perlindungan ada di `data/combat.json`.
 
 ### 2.10 TipData
 
@@ -247,6 +257,8 @@ Tips awal:
 12. Watch the gaps in the wall. Someone may push you out.
 
 ## 3. Data saat match
+
+Di v0.6.0, pilihan match disimpan di `MatchSetup` dan hasilnya di `Tally`. Tabel di bawah adalah bentuk lengkap yang dituju.
 
 ### 3.1 MatchConfig
 

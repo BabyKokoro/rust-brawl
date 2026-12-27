@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.5.2 siap dicoba pemilik: bot Hard dan Insane yang lebih cerdik. Berikutnya v0.6.0 (match lengkap).
+v0.6.0 siap dicoba pemilik: match lengkap dengan dua mode, dan mode menonton. Berikutnya v0.7.0 (lobby dan garage).
 
 ## Selesai
 
@@ -274,7 +274,17 @@ Jeda: tidak ada. Penurunan Medium 8 mobil di v0.5.0 (42/12) tidak muncul lagi, j
 - 80 match Insane tanpa error. RAZE menang 36%, dan SLICK 22%. Bot terlama berhenti 3 detik.
 - 90 match Normal tanpa error. RAZE menang 44%.
 - Tiga bot Insane berpikir rata-rata 0,21 ms per frame di komputer uji (Normal 0,14 ms di v0.5.1).
-- FPS v0.5.2 **belum diuji** di laptop acuan, dan taktik barunya belum dinilai oleh manusia.
+- FPS v0.5.2 **belum diuji** di laptop acuan. Gambar layar pemilik saat bermain menunjukkan 102 FPS di High.
+- Dinilai pemilik: beda Hard dan Insane sudah terasa, serta SLICK, WARDEN, dan MAGPIE sudah menyebalkan.
+
+## Hasil tes v0.6.0
+
+- 245 tes otomatis lulus, termasuk hitungan mundur, pemenang setiap mode, waktu habis, seri, assist, jeda, tabel Tab, peta mini, match ulang, dan menonton.
+- 32 match Last Car Standing yang seluruhnya dimainkan bot, 8 untuk setiap tingkat, berjalan dari awal sampai layar hasil tanpa error. Semuanya selesai dengan pemenang sebelum waktu habis. Lamanya 38 sampai 240 detik.
+- 420 tindakan acak berurutan (mulai, jeda, ulang, keluar, pindah kamera, hancur) tanpa error di dalam game.
+- 10 match Deathmatch di Hard: tidak ada bot yang menang lebih dari 38%.
+- Dimainkan di Chrome: pra-match, match, Tab, Esc, menonton, kamera bebas, 2x, Training, dan FPS TEST sampai selesai.
+- FPS v0.6.0 **belum diuji** di laptop acuan. HUD baru, layar baru, dan mode menonton belum dinilai pemilik.
 
 ## Diketahui belum sempurna
 
@@ -284,4 +294,5 @@ Jeda: tidak ada. Penurunan Medium 8 mobil di v0.5.0 (42/12) tidak muncul lagi, j
 
 ## Menunggu pemilik
 
-- Mencoba v0.5.2: beda Hard dan Insane, serta rasa SLICK, WARDEN, dan MAGPIE.
+- Mencoba v0.6.0: kedua mode, HUD baru, dan mode menonton.
+- FPS TEST v0.6.0 dengan charger terpasang.

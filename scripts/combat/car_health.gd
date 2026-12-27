@@ -15,6 +15,7 @@ var immortal: bool = false
 var front_guard: float = 1.0  ## Share of the damage from the front that still counts.
 var bullet_guard: float = 1.0  ## Share of the bullet damage that still gets through.
 var car: Car
+var wrecked_by: Car = null
 var _attacker: Car
 var _since_attacker: float = INF
 
@@ -66,6 +67,7 @@ func take(amount: float, attacker: Car) -> float:
 	if hp <= 0.001:
 		hp = 0.0
 		alive = false
+		wrecked_by = attacker
 		destroyed.emit(attacker)
 	return dealt
 

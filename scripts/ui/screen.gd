@@ -1,0 +1,71 @@
+class_name Screen
+extends CanvasLayer
+## A full screen that works while the game stands still, such as the pause and the result.
+
+var _first: Button  ## Gets the focus, so Enter works at once.
+
+
+func _init() -> void:
+	layer = 10
+	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func open() -> void:
+	visible = true
+	if _first:
+		_first.grab_focus()
+
+
+## Esc on this screen. The game itself hears nothing while it stands still.
+func _on_escape() -> void:
+	pass
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_on_escape()
+
+
+## Darkens the game behind the screen.
+func add_shade(color: Color) -> void:
+	var shade := ColorRect.new()
+	shade.color = color
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+
+
+## Everything stands inside this margin.
+func add_page(margin: int) -> MarginContainer:
+	var page := MarginContainer.new()
+	page.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side: StringName in [&"margin_left", &"margin_top", &"margin_right", &"margin_bottom"]:
+		page.add_theme_constant_override(side, margin)
+	add_child(page)
+	return page
+
+
+static func column(gap: int) -> VBoxContainer:
+	var node := VBoxContainer.new()
+	node.add_theme_constant_override(&"separation", gap)
+	return node
+
+
+static func row(gap: int) -> HBoxContainer:
+	var node := HBoxContainer.new()
+	node.add_theme_constant_override(&"separation", gap)
+	return node
+
+
+static func spacer() -> Control:
+	var node := Control.new()
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node
+
+
+static func clock_text(seconds: float) -> String:
+	var whole := maxi(ceili(seconds), 0)
+	return "%d:%02d" % [whole / 60, whole % 60]

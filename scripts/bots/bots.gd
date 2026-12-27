@@ -32,6 +32,11 @@ static func color(id: String) -> Color:
 	return Color(info(id)["color"])
 
 
+## The name of the picture of a bot in its car. A car in another paint has a picture of its own.
+static func picture(id: String) -> String:
+	return "bot_%s" % id if info(id)["paint_hue"] > 0.0 else "car_%s" % info(id)["car"]
+
+
 ## Different characters in a random order.
 static func draw(count: int) -> Array:
 	var all := ids()

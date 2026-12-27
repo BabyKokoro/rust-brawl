@@ -6,13 +6,13 @@ Game pertarungan kendaraan 3D untuk browser, dibuat dengan Godot 4.8. Setiap law
 
 > Gambar di atas adalah gambar konsep, bukan tangkapan layar game.
 
-![Tangkapan layar v0.4.2](docs/images/game-v0-4-2-hud.jpg)
+![Tangkapan layar v0.6.0](docs/images/game-v0-6-0-deathmatch.jpg)
 
-> Gambar kedua adalah tangkapan layar game v0.4.2.
+> Gambar kedua adalah tangkapan layar game v0.6.0.
 
 ## Status
 
-Versi saat ini: **v0.5.2**, pertarungan melawan 3 bot acak dengan empat mobil dan empat tingkat kesulitan. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
+Versi saat ini: **v0.6.0**, match lengkap (Last Car Standing dan Deathmatch) melawan empat karakter bot, dan mode menonton. Kemajuan terakhir ada di [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Mainkan
 

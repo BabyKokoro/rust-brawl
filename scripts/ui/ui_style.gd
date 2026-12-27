@@ -20,8 +20,15 @@ static var _icons: Dictionary = {}
 ## A picture from assets/ui. They are kept, because a canvas does not hold on to what it draws.
 static func icon(name: String) -> Texture2D:
 	if not _icons.has(name):
-		_icons[name] = load("res://assets/ui/%s.png" % name)
+		_icons[name] = load("res://assets/ui/%s.%s" % [name, "webp" if name.begins_with("map_") else "png"])
 	return _icons[name]
+
+
+## The picture of a car in its own paint.
+static func car_icon(car: Car) -> Texture2D:
+	if car.driver is BotDriver and not car.is_mine:
+		return icon(Bots.picture((car.driver as BotDriver).id))
+	return icon("car_%s" % car.data.id)
 
 
 static func label(text: String, size: int, color := Color.WHITE, bold := true) -> Label:

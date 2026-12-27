@@ -56,3 +56,9 @@
 | 52 | 2026-12-26 | Bot hanya menembak sampai 1,2 kali jarak bertarungnya, dan RAZE baru memakai Stampede dari jarak 15 m | Simulasi pertama menunjukkan RAZE menang lebih dari 50%, dan pengemudi lain perlu waktu untuk menghindar |
 | 53 | 2026-12-27 | Hard dan Insane dibedakan lewat taktik, bukan hanya reaksi dan akurasi | Permintaan pemilik setelah mencoba v0.5.1 |
 | 54 | 2026-12-27 | Kekuatan RAZE dibiarkan, dan tiga bot lain dibuat lebih menyebalkan | Pemilik menganggap serudukan RAZE sebagai tantangan |
+| 55 | 2026-12-27 | Tengah atas memakai sketsa A, Steel Clock, dengan waktu tersisa. Waktu berjalan ada di tabel Tab | Pilihan pemilik |
+| 56 | 2026-12-27 | Kiri atas hanya FPS dan peta mini, dan kanan atas hanya kabar mobil yang hancur | Permintaan pemilik |
+| 57 | 2026-12-27 | Jeda hanya dengan Esc | Permintaan pemilik. Di layar penuh browser, Esc juga keluar dari layar penuh |
+| 58 | 2026-12-27 | Assist hanya tampil di mode tim, dan dihitung jika melukai mobil itu dalam 10 detik terakhir | Permintaan pemilik, dengan angka 10 detik yang disetujui |
+| 59 | 2026-12-27 | Setiap mobil baru mendapat satu bot sendiri | Beban hanya berasal dari mobil yang ikut match. Pemilik tidak keberatan setelah penjelasan ini |
+| 60 | 2026-12-27 | Peta mini selalu menampilkan semua mobil | Sesuai gambar yang disetujui. Bot tidak mendapat informasi ini, jadi pemain yang diuntungkan |
