@@ -252,6 +252,7 @@ HP dan kerusakan bot tidak pernah ditambah pada difficulty mana pun.
 
 - Melihat 95 m ke depan dalam sudut 110 derajat, kira-kira seluas layar pemain, dan tidak menembus dinding.
 - Mendengar mobil dalam 22 m di segala arah, selama tidak terhalang dinding.
+- Mengetahui posisi mobil dalam 50 m lewat peta mini, sama seperti pemain. Mobil di balik dinding tidak dibidik.
 - Mengetahui HP mobil lain hanya saat melihatnya.
 - Mengetahui letak alas item, tetapi isinya harus dilihat dulu.
 - Melupakan mobil yang tidak terlihat selama 9 detik.
