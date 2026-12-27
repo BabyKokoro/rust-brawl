@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.6.0 siap dicoba pemilik: match lengkap dengan dua mode, dan mode menonton. Berikutnya v0.7.0 (lobby dan garage).
+v0.6.1 siap dicoba pemilik: bot yang lebih tajam, STINGER yang lebih kuat, dan F yang ditahan untuk mengarahkan. Berikutnya v0.7.0 (lobby dan garage).
 
 ## Selesai
 
@@ -312,7 +312,23 @@ Jeda: tidak ada. Penurunan Medium 8 mobil di v0.5.0 (42/12) tidak muncul lagi, j
 | High | 4 | 48 | 24 |
 | High | 4 menembak | 47 | 24 |
 
-Jeda: tidak ada. Penyebab turunnya dari v0.5.1 belum pasti. Kemungkinan keadaan laptop, karena beban kedua versi sama di komputer uji. FPS setelah perbaikan **belum diuji** di laptop acuan.
+Jeda: tidak ada. Penyebab turunnya dari v0.5.1 belum pasti. Kemungkinan keadaan laptop, karena beban kedua versi sama di komputer uji. Setelah perbaikan, pemilik mendapat 45 sampai 55 FPS saat bermain di Medium.
+
+## Hasil tes v0.6.1
+
+- 275 tes otomatis lulus. Yang baru: pilihan sasaran bot, rencana di lorong, F ditahan, dilepas, dan dibatalkan, serta titik di langit, dinding, dan air.
+- 3.240 titik bidik acak di Sunset Docks: tidak ada yang jatuh di air atau di dalam dinding.
+- Di Chrome: menonton tanpa 1x dan 2x, serta F ditahan, digeser ke langit, dan dilepas dengan TALON. Klik kanan dan STINGER diuji lewat tes otomatis dan build desktop.
+
+| Bot Insane, 6 match | v0.6.0 | v0.6.1 |
+|---|---|---|
+| Membidik mobil yang jelas terlihat di depannya | 81% | 95% |
+| Tetap membidik saat mengambil item | 79% | 96% |
+| Tetap membidik saat kabur | 69% | 95% |
+| Mundur-mundur di lorong saat ada lawan | 22% | 10% |
+
+- 80 match (Normal dan Insane) dengan angka akhir: RAZE menang 35%, SLICK 34%, MAGPIE 20%, WARDEN 12%. Ditambah 24 match campuran. Semua tanpa error, dan tidak ada bot yang berhenti lebih dari 5 detik.
+- FPS di laptop acuan **belum diuji** untuk v0.6.1.
 
 ## Diketahui belum sempurna
 
@@ -322,4 +338,4 @@ Jeda: tidak ada. Penyebab turunnya dari v0.5.1 belum pasti. Kemungkinan keadaan 
 
 ## Menunggu pemilik
 
-- Mencoba v0.6.0 lagi: bot, STINGER, Sky Strike, lama match, dan FPS saat bermain.
+- Mencoba v0.6.1: bot, STINGER, dan mengarahkan Sky Strike serta Venom Sting.

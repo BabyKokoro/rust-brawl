@@ -4,6 +4,7 @@ extends TestBase
 
 func run() -> void:
 	_test_looks()
+	await _test_aimed_spots()
 	await _test_game()
 
 
@@ -34,6 +35,21 @@ func _test_looks() -> void:
 	_check("the HP bar has readable blocks up to 1000 HP", blocks.all(func(count: float) -> bool: return count >= 5.0 and count <= 14.0), str(blocks))
 	var nearest: float = _arena.map["boats"].map(func(boat: Array) -> float: return boat[1]).min()
 	_check("the boats stay out of reach of the docks", nearest > _arena.half_size * sqrt(2.0) + 5.0, "%.0f m" % nearest)
+
+
+## A special move always lands on the ground, also when the crosshair is on the water or the quay below.
+func _test_aimed_spots() -> void:
+	var car := _make_car(Transform3D(Basis(Vector3.UP, PI), Vector3(24.3, 0.2, -37.0)), Script_.new(), "talon")
+	car.freeze = true
+	await _wait(0.1)
+	var move := car.ability as AimedAbility
+	var wet := PackedStringArray()
+	for point: Vector3 in [Vector3(12.4, -2.0, 10.3), Vector3(26.0, -3.0, 0.0), Vector3(30.0, -2.5, 6.0), Vector3(40.0, 300.0, 900.0), Vector3(-300.0, 0.0, 900.0)]:
+		var spot := move.find_spot(point)
+		if spot.at.y < -0.1 or spot.at.distance_to(car.global_position) < 8.0:
+			wet.append("%s -> %s" % [point, spot.at])
+	_check("aimed at the water, a special move lands on the edge of the quay", wet.is_empty(), "; ".join(wet))
+	car.free()
 
 
 ## The real game on this map: drive, collect, fire and change the map.

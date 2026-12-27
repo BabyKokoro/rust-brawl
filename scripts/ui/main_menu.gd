@@ -73,7 +73,7 @@ func _make_left() -> Control:
 	title.add_child(UiStyle.label("BRAWL", 60, UiStyle.CYAN))
 	column.add_child(title)
 	var version: String = ProjectSettings.get_setting("application/config/version")
-	column.add_child(UiStyle.label("Version %s: Matches" % version, 22, UiStyle.MUTED, false))
+	column.add_child(UiStyle.label("Version %s: Sharper bots" % version, 22, UiStyle.MUTED, false))
 	_first = _add_button(column, "PLAY", 46, play_pressed.emit, true)
 	_add_button(column, "TRAINING", 28, training_pressed.emit)
 	_settings_button = _add_button(column, "SETTINGS", 28, func() -> void: _show_page(Page.SETTINGS if _car_card.visible else Page.CAR))

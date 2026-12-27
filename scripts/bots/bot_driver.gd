@@ -1,7 +1,7 @@
 class_name BotDriver
 extends Driver
 ## A bot with its own character. It gives the same commands as a player and has the same limits.
-## Senses -> memory -> brain -> moves, aim and tricks. The driving itself is done by Pilot.
+## Senses -> memory -> brain -> moves, marks, aim and tricks. The driving itself is done by Pilot.
 
 signal spoke(text: String, kind: String)
 
@@ -15,6 +15,7 @@ var senses: BotSenses
 var memory: BotMemory
 var brain: BotBrain
 var aim: BotAim
+var marks: BotMarks
 var moves: BotMoves
 var tricks: BotTricks
 var dodge: BotDodge
@@ -49,8 +50,12 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 		_greet()
 	moves.drive(input, delta)
 	dodge.update(input, delta)
-	aim.update(input, brain.target if brain.action != BotBrain.Action.FLEE or _in_front(brain.target) else null, delta)
-	tricks.update(input, delta)
+	# It drives after one car, but the gun takes whoever is in front of it.
+	var mark := marks.pick(delta)
+	if mark == null and brain.action != BotBrain.Action.FLEE:
+		mark = brain.target
+	aim.update(input, mark, delta)
+	tricks.update(input, mark, delta)
 
 
 func say(kind: String, chance := 1.0) -> void:
@@ -98,6 +103,7 @@ func _take_seat(car: Car) -> void:
 	memory = BotMemory.new(info)
 	brain = BotBrain.new(car, info, level, senses, memory)
 	aim = BotAim.new(car, info, level)
+	marks = BotMarks.new(car, senses, aim.reach)
 	moves = BotMoves.new(car, info, level, brain, pilot, senses, field)
 	tricks = BotTricks.new(car, level, brain, aim, pilot, senses, field)
 	dodge = BotDodge.new(car, info, level, senses, pilot, aim.reaction)
@@ -137,7 +143,3 @@ func _greet() -> void:
 	var target := brain.target
 	if target and target.age < 0.3 and target.seen_for > 0.0 and target.seen_for < 0.5 and _car.global_position.distance_to(target.place) < 45.0:
 		say("grudge" if memory.grudge_against(target.car) else "rival", 0.35)
-
-
-func _in_front(sighting: BotSenses.Sighting) -> bool:
-	return sighting != null and absf(BotMoves.angle_to(_car, sighting.place)) < 0.6

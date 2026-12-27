@@ -9,6 +9,7 @@ const EMBER := "res://data/cars/ember.tres"
 
 func run() -> void:
 	await _test_abilities()
+	await _test_holding_the_button()
 
 
 func _test_abilities() -> void:
@@ -109,9 +110,75 @@ func _test_abilities() -> void:
 	target.poison.clear()
 	target.place(Transform3D(Basis.IDENTITY, Vector3(6500.0, 0.2, -10.0)))
 	await _wait(0.1)
-	_check("STINGER deals 25 percent more from behind", is_equal_approx(car.deal_damage(target, 8.0), 10.0))
+	_check("STINGER deals 40 percent more from behind", is_equal_approx(car.deal_damage(target, 8.0), 11.2))
 	target.place(Transform3D(Basis(Vector3.UP, PI), Vector3(6500.0, 0.2, -10.0)))
 	await _wait(0.1)
 	_check("but not from the front", is_equal_approx(car.deal_damage(target, 8.0), 8.0))
 	car.free()
 	target.free()
+
+
+func _key(action: StringName, down: bool) -> void:
+	if down:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
+
+
+## F aims while it is held and fires when it is let go. The right mouse button cancels.
+func _test_holding_the_button() -> void:
+	var camera := ChaseCamera.new()
+	_world.add_child(camera)
+	camera.make_current()
+	for id: String in ["stinger", "talon"]:
+		var driver := PlayerDriver.new()
+		var home := Vector3(6600.0, 0.2, 300.0)
+		var car := _make_car(Transform3D(Basis.IDENTITY, home), driver, id)
+		var move := car.ability as AimedAbility
+		await _wait(0.2)
+		move.charge = 1.0
+		_key(&"ability", true)
+		await _wait(0.5)
+		var holds := move.is_ready() and car.input.is_aiming_skill
+		_key(&"fire_slot", true)
+		await _wait(0.1)
+		var cancelled := not car.input.is_aiming_skill and not car.input.fire_slot
+		_key(&"fire_slot", false)
+		_key(&"ability", false)
+		await _wait(0.3)
+		_check("%s: right click cancels and keeps the meter full" % id, holds and cancelled and move.is_ready())
+		_key(&"ability", true)
+		await _wait(0.4)
+		var still := move.is_ready()
+		_key(&"ability", false)
+		await _wait(0.1)
+		_check("%s: holding F aims, letting go fires" % id, still and move.state == Ability.State.WARNING and not car.input.is_aiming_skill)
+		var at := car.global_position
+		await _wait(0.5)
+		var spot := move.chosen_spot()
+		_check("%s: without a mouse it lands straight ahead, in reach" % id, absf(spot.x - at.x) < 0.5 and at.z - spot.z > 20.0 and at.z - spot.z < float(move.rules["range"]) + 0.5, str((spot - at).round()))
+		await _wait(2.5)
+		move.charge = 1.0
+		_key(&"ability", true)
+		await _wait(0.05)
+		_key(&"ability", false)
+		await _wait(0.1)
+		_check("%s: a short press fires at once" % id, move.state == Ability.State.WARNING)
+		car.free()
+	# A car under the crosshair is followed until the venom leaves the tail.
+	var script := Script_.new()
+	var stinger := _make_car(Transform3D(Basis.IDENTITY, Vector3(6600.0, 0.2, 500.0)), script, "stinger")
+	var prey := _make_car(Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(6600.0, 0.2, 484.0)), Script_.new())
+	await _wait(0.2)
+	prey.linear_velocity = Vector3(-14.0, 0.0, 0.0)
+	stinger.input.has_skill_point = true
+	stinger.input.skill_point = prey.global_position
+	stinger.input.skill_car = prey
+	var venom := stinger.ability as VenomSting
+	venom._on_triggered()
+	venom._enter(Ability.State.WARNING)
+	await _wait(0.6)
+	_check("a car under the crosshair is still hit while it drives", prey.shocked > 1.5 and prey.global_position.distance_to(Vector3(6600.0, 0.2, 484.0)) > 3.0, "%.1f m away" % prey.global_position.distance_to(Vector3(6600.0, 0.2, 484.0)))
+	stinger.free()
+	prey.free()
+	camera.queue_free()

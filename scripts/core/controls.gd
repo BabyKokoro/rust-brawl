@@ -17,7 +17,6 @@ const KEYS := {
 	&"pause": [KEY_ESCAPE],
 	&"scoreboard": [KEY_TAB],
 	&"free_camera": [KEY_V],
-	&"watch_speed": [KEY_X],
 	&"watch_1": [KEY_1],
 	&"watch_2": [KEY_2],
 	&"watch_3": [KEY_3],

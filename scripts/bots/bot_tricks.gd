@@ -3,6 +3,8 @@ extends RefCounted
 ## When a bot uses its special move and the weapon it picked up.
 
 const ROCKET_RANGE := Vector2(9.0, 48.0)
+const WARNING := 0.4  ## Seconds between the button and the move.
+const LONGEST_LEAD := 24.0
 const PATIENCE := 0.35  ## Seconds it aims ahead of the target before a rocket leaves.
 
 var _car: Car
@@ -27,14 +29,13 @@ func _init(car: Car, level: Dictionary, brain: BotBrain, aim: BotAim, pilot: Pil
 
 
 func reset() -> void:
-	_aim.spot = Vector3.INF
 	_aim.lead_speed = 0.0
 	_aimed = 0.0
 
 
-func update(input: DriverInput, delta: float) -> void:
+## The target is the car the gun points at.
+func update(input: DriverInput, target: BotSenses.Sighting, delta: float) -> void:
 	_wait -= delta
-	var target := _brain.target
 	var seen := target != null and target.age < 0.4 and _aim.is_ready()
 	_use_slot(input, target if seen else null, delta)
 	_use_ability(input, target if seen else null)
@@ -83,12 +84,8 @@ func _near_a_pad() -> bool:
 
 func _use_ability(input: DriverInput, target: BotSenses.Sighting) -> void:
 	var ability := _car.ability
-	if ability.state == Ability.State.CHARGING:
-		_aim.spot = Vector3.INF
 	if ability is Stampede and ability.is_active():
 		_keep_on_land(input)
-	if ability is SkyStrike and ability.state == Ability.State.WARNING and target:
-		_aim.spot = _strike_spot(target, float(ability.rules["delay"]) + 0.2)
 	if not ability.is_ready() or target == null:
 		return
 	var distance := _car.global_position.distance_to(target.place)
@@ -101,10 +98,12 @@ func _use_ability(input: DriverInput, target: BotSenses.Sighting) -> void:
 		# Not from too close, so the other driver gets a chance to turn away.
 		wants = angle < 0.16 and distance > 15.0 and distance < 36.0 and _pilot.room_ahead(_car, reach, target.car) >= reach - 1.0 and not _pilot.leads_into_water(_car, 78.0)
 	elif ability is VenomSting:
-		wants = angle < 0.45 and distance < float(ability.rules["range"]) * 0.85
+		wants = angle < 0.45 and distance < float(ability.rules["range"]) * 0.95
+		_point_at(input, target.place, target.car)
 	elif ability is SkyStrike:
 		# A car that drives fast is gone before the eagle lands.
-		wants = angle < 0.45 and distance > 14.0 and distance < 80.0 and target.velocity.length() < (22.0 if _tactics == 0 else 14.0)
+		wants = angle < 0.45 and distance > 14.0 and distance < 80.0 and target.velocity.length() < (14.0 if _tactics < 2 else 20.0)
+		_point_at(input, _strike_spot(target, WARNING + float(ability.rules["delay"])))
 	# The button has to go up first, so this may take two steps.
 	input.ability = wants
 
@@ -116,7 +115,19 @@ func _keep_on_land(input: DriverInput) -> void:
 	input.steer = 1.0 if _pilot.room_to_side(_car, 0.5, 45.0) > _pilot.room_to_side(_car, -0.5, 45.0) else -1.0
 
 
-## Where the target will be. The gun points at the ground there.
+func _point_at(input: DriverInput, at: Vector3, car: Car = null) -> void:
+	input.has_skill_point = true
+	input.skill_point = at
+	input.skill_car = car
+
+
+## Where the target will be when the eagle lands. Easy bots aim at the place where it is now.
 func _strike_spot(target: BotSenses.Sighting, time: float) -> Vector3:
-	var ahead := target.velocity * (time if _tactics > 0 else 0.0)
-	return target.place + ahead.limit_length(16.0)
+	if _tactics == 0:
+		return target.place
+	var ahead := (target.velocity * time).limit_length(LONGEST_LEAD)
+	# Nobody drives through a wall, so it will turn or stop before that.
+	var routes := _pilot.routes
+	if routes and routes.covers(target.place) and not routes.is_open(target.place, target.place + ahead):
+		ahead *= 0.4
+	return target.place + ahead

@@ -2,6 +2,26 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.6.1: Sharper bots
+
+Baru:
+
+- **Mengarahkan Sky Strike dan Venom Sting:** tahan F, geser mouse, lalu lepaskan. Hologram menunjukkan tempat jatuhnya, dan klik kanan membatalkan. F yang ditekan sebentar langsung menembak ke arah crosshair.
+- Titiknya selalu di tanah. Jika crosshair mengarah ke langit atau terlalu jauh, kemampuan jatuh di jarak penuh dan lingkarannya kuning.
+
+Diubah:
+
+- **Bot menembak siapa pun yang terlihat di depannya**, dengan HP paling tipis lebih dulu, juga saat mengejar mobil lain, mengambil item, atau kabur.
+- **Bot tegas di lorong sempit:** mendesak, menabrak, kabur ke ujung, atau mundur.
+- **STINGER:** HP 85 (sebelumnya 75) dan kerusakan dari belakang +40% (sebelumnya +25%).
+- **Venom Sting** mengenai titik yang dibidik. Mobil dalam 3 m dari titik itu kehilangan turbo dan senjata, dan awannya tetap 5 m.
+- **SLICK** menyerang begitu racunnya mengenai lawan, dan pergi sebelum senjata lawan pulih.
+- Akurasi bot disetel ulang: RAZE 32%, SLICK 36%, WARDEN 60%, MAGPIE 50%.
+
+Dihapus:
+
+- Kecepatan 1x dan 2x saat menonton, termasuk tombol X.
+
 ## v0.6.0: Matches
 
 Baru:

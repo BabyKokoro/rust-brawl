@@ -355,6 +355,7 @@ func _test_watching() -> void:
 	var intents := _fight.cars().map(func(car: Car) -> String: return (car.driver as BotDriver).intent())
 	_check("every bot tells what it is up to", intents.all(func(text: String) -> bool: return text.length() > 5 and not text.ends_with(" ")), ", ".join(intents))
 	var spectator: Spectator = _game._spectator
+	_check("time always runs at normal speed while watching", not InputMap.has_action(&"watch_speed") and Engine.time_scale == 1.0)
 	await _press(&"watch_3")
 	_check("the keys 1 to 4 choose a car", spectator.watched == _fight.rivals[1] and _game.camera.target == _fight.rivals[1] and _game._view.player == _fight.rivals[1])
 	await _press(&"free_camera")
@@ -365,17 +366,10 @@ func _test_watching() -> void:
 	var flown: float = _game.camera.global_position.distance_to(at)
 	await _press(&"free_camera")
 	_check("V lets the camera fly and come back", flown > 5.0 and not spectator.is_flying(), "%.1f m" % flown)
-	await _press(&"watch_speed")
-	var steps := Engine.get_physics_frames()
-	var clock := _fight.time_left
-	await _wait(1.0)
-	var used := (Engine.get_physics_frames() - steps) / 60.0
-	_check("double speed takes more steps, not longer ones", Engine.time_scale == 2.0 and Engine.physics_ticks_per_second == 120 and absf(clock - _fight.time_left - used) < 0.1, "%.2f s in %.2f s of steps" % [clock - _fight.time_left, used])
 	_wreck(spectator.watched, player)
 	await _wait(2.6)
 	_check("the camera leaves a car that is out", spectator.watched == player)
 	_game._show_menu()
-	_check("the menu sets the speed back", Engine.time_scale == 1.0 and Engine.physics_ticks_per_second == 60)
 	_start("last_car_standing")
 	await _run_countdown()
 	_wreck(_game.player, _fight.rivals[0])

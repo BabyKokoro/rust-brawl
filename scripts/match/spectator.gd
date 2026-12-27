@@ -1,20 +1,17 @@
 class_name Spectator
 extends Node
-## Watching a match: which car the camera follows, the free camera, and the speed of time.
+## Watching a match: which car the camera follows, and the free camera.
 
 signal turned_to(car: Car)
 
-const FAST := 2
 const KEYS: Array[StringName] = [&"watch_1", &"watch_2", &"watch_3", &"watch_4"]
 
 var fight: Match
 var watched: Car
-var speed: int = 1
 
 var _camera: ChaseCamera
 var _half_size: float
 var _wreck_time: float = 0.0
-var _ticks: int = Engine.physics_ticks_per_second
 
 
 func _init(current: Match, camera: ChaseCamera, half_size: float) -> void:
@@ -24,7 +21,6 @@ func _init(current: Match, camera: ChaseCamera, half_size: float) -> void:
 
 
 func _exit_tree() -> void:
-	set_speed(1)
 	_camera.flight = null
 
 
@@ -50,18 +46,8 @@ func is_flying() -> bool:
 	return _camera.flight != null
 
 
-## Twice as many steps, not longer ones, so the cars drive the same as always.
-func set_speed(times: int) -> void:
-	speed = times
-	Engine.time_scale = times
-	Engine.physics_ticks_per_second = _ticks * times
-	Engine.max_physics_steps_per_frame = 4 * times
-
-
 func _process(delta: float) -> void:
 	if fight.is_over():
-		if speed != 1:
-			set_speed(1)
 		return
 	# A car that is out has nothing more to show, so the camera goes to the one that wrecked it.
 	if watched and fight.tally.of(watched).is_out and not is_flying():
@@ -76,8 +62,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			watch_number(i)
 	if event.is_action_pressed(&"free_camera"):
 		toggle_free_camera()
-	elif event.is_action_pressed(&"watch_speed") and not fight.is_over():
-		set_speed(1 if speed > 1 else FAST)
 
 
 func _find_next() -> void:

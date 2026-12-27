@@ -159,9 +159,11 @@ func _update_status() -> void:
 		news.append("WEAPON AND TURBO OFF  %.1f" % car.shocked)
 	if car.poison.time > 0.0:
 		news.append("POISONED  %.1f" % car.poison.time)
+	if car.input.is_aiming_skill:
+		news = PackedStringArray(["RELEASE F: FIRE     RIGHT CLICK: CANCEL"])
 	_status.text = "   ".join(news)
 	_status.visible = not news.is_empty() and car.health.alive
-	_status.add_theme_color_override(&"font_color", UiStyle.PINK if car.shocked > 0.0 else (UiStyle.GREEN if car.poison.time > 0.0 else UiStyle.YELLOW))
+	_status.add_theme_color_override(&"font_color", UiStyle.PINK if car.shocked > 0.0 else (UiStyle.CYAN if car.input.is_aiming_skill else UiStyle.GREEN))
 
 
 func _update_help() -> void:

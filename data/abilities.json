@@ -15,8 +15,8 @@
     "wave_radius": 8.0, "wave_damage": 8.0, "wave_push": 11.0, "wave_lift": 5.5
   },
   "venom_sting": {
-    "title": "VENOM STING", "effect": "10 damage. Turbo and weapon off for 2.5 s. Leaves a cloud that poisons every car inside.",
-    "duration": 0.45, "range": 25.0, "damage": 10.0, "aim_width": 9.0, "disable": 2.5,
+    "title": "VENOM STING", "effect": "10 damage where you aim. Turbo and weapon off for 2.5 s. Leaves a cloud that poisons every car inside.",
+    "duration": 0.45, "range": 25.0, "damage": 10.0, "splash_radius": 3.0, "disable": 2.5,
     "poison_per_second": 4.0, "poison_time": 4.0, "cloud_radius": 5.0, "cloud_time": 4.0
   },
   "sky_strike": {

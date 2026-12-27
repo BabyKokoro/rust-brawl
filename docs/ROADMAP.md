@@ -33,6 +33,7 @@ Format: `vBESAR.FITUR.PERBAIKAN`
 | v0.5.1 | Empat bot berkepribadian dan 4 difficulty, melawan 3 bot acak di Sunset Docks | 100 simulasi berjalan tanpa error |
 | v0.5.2 | Hard dan Insane dengan taktik sendiri. SLICK, WARDEN, dan MAGPIE lebih menyebalkan | Semakin tinggi tingkatnya, semakin kuat botnya dalam simulasi |
 | v0.6.0 | Last Car Standing, Deathmatch, HUD, layar hasil, mode menonton | Satu match dapat dimainkan dari awal sampai akhir |
+| v0.6.1 | Bot menembak siapa pun di depannya, tegas di lorong, STINGER lebih kuat, dan F yang ditahan untuk mengarahkan | Pemilik menyetujui bot dan cara mengarahkannya |
 | v0.7.0 | Lobby, pra-match, loading screen, garage, catatan update | Semua layar tersambung |
 | v0.8.0 | Settings lengkap, musik, dan suara final | Semua pengaturan berfungsi dan tersimpan |
 | v0.9.0 | Penyeimbangan, performa, perbaikan bug | Memenuhi target FPS |

@@ -68,6 +68,7 @@ func update(delta: float) -> void:
 			if car.input.ability and _released and is_ready() and car.shocked <= 0.0:
 				_released = false
 				charge = 0.0
+				_on_triggered()
 				_enter(State.WARNING)
 				warned.emit()
 		State.WARNING:
@@ -101,6 +102,11 @@ func _cars_near(at: Vector3, radius: float) -> Array[Car]:
 		if other != car and other.health.alive and other.global_position.distance_to(at) <= radius:
 			near.append(other)
 	return near
+
+
+## The button was pressed, and the warning starts.
+func _on_triggered() -> void:
+	pass
 
 
 func _begin() -> void:

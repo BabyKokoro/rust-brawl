@@ -30,8 +30,7 @@ func move(camera: Camera3D, delta: float) -> void:
 	var look := Basis.from_euler(Vector3(_pitch, _yaw, 0.0))
 	var way := look * Vector3(Input.get_axis(&"steer_left", &"steer_right"), 0.0, Input.get_axis(&"accelerate", &"brake"))
 	way.y += Input.get_axis(&"look_back", &"drift")
-	# Watching at double speed must not make the camera faster.
-	var speed := SPEED * (FAST if Input.is_action_pressed(&"turbo") else 1.0) / Engine.time_scale
+	var speed := SPEED * (FAST if Input.is_action_pressed(&"turbo") else 1.0)
 	var at := camera.global_position + way * speed * delta
 	at = Vector3(clampf(at.x, -_reach, _reach), clampf(at.y, LOWEST, HIGHEST), clampf(at.z, -_reach, _reach))
 	camera.global_transform = Transform3D(look, at)

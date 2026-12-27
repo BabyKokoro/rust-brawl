@@ -117,7 +117,7 @@ func _draw_warning() -> void:
 	effects.add(Effects.Kind.SPARK, at + from, move - from * 5.0, 0.18, Vector2(0.05, 0.02), color, 6.0)
 	if car.ability is SkyStrike:
 		# Shows where the eagle would dive, as long as the aim can still change.
-		effects.add(Effects.Kind.RING, (car.ability as SkyStrike).find_spot() + Vector3.UP * 0.12, Vector3.ZERO, 0.08, Vector2(3.2, 2.6), color)
+		effects.add(Effects.Kind.RING, (car.ability as SkyStrike).chosen_spot() + Vector3.UP * 0.12, Vector3.ZERO, 0.08, Vector2(3.2, 2.6), color)
 
 
 ## Called for every bullet of Bullet Storm instead of the normal shot.
