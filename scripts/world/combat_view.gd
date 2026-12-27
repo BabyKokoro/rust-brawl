@@ -11,11 +11,17 @@ var player: Car:
 	set(value):
 		player = value
 		item_view.player = value
+		if is_instance_valid(_ghost):
+			_ghost.queue_free()
+		_ghost = SkillGhost.new(value.data.ability_id, value) if value.ability is AimedAbility else null
+		if _ghost:
+			add_child(_ghost)
 var effects := Effects.new()
 var audio := CombatAudio.new()
 var item_view: ItemView
 var impacts := BulletImpacts.new(effects)
 
+var _ghost: SkillGhost  ## Where the special move of the player would land.
 var _smoke_wait: Dictionary = {}
 var _moves: Dictionary = {}
 var _shot_tick: Dictionary = {}  ## The pellets of one shot share one muzzle flash.

@@ -39,7 +39,7 @@ erDiagram
 | `id` | String | `bulwark`, `brawler`, `striker`, `marksman` |
 | `display_name` | String | Nama tampil |
 | `ability_charge_multiplier` | float | Brawler 1.2, lainnya 1.0 |
-| `rear_bonus` | float | Striker 0.25, lainnya 0. Tambahan kerusakan dari belakang |
+| `rear_bonus` | float | Striker 0.4, lainnya 0. Tambahan kerusakan dari belakang |
 | `perk_text` | String | Penjelasan singkat di Garage |
 
 ### 2.2 CarData
@@ -48,7 +48,7 @@ erDiagram
 |---|---|---|---|---|---|---|
 | `id` | String | unik | `ember` | `ironhorn` | `stinger` | `talon` |
 | `class_id` | String | ada di ClassData | `brawler` | `bulwark` | `striker` | `marksman` |
-| `max_hp` | int | 1 sampai 500 | 100 | 120 | 75 | 80 |
+| `max_hp` | int | 1 sampai 500 | 100 | 120 | 85 | 80 |
 | `armor` | float | 0 sampai 0.5 | 0 | 0.15 | 0 | 0 |
 | `top_speed` | float | lebih dari 0 | 110 | 90 | 130 | 120 |
 | `turbo_speed` | float | di atas `top_speed` | 145 | 115 | 170 | 155 |
@@ -115,7 +115,7 @@ Berkas: `data/abilities.json`. `title` dan `effect` adalah teks yang tampil di m
 | `duration` | 3 | 1.5 | 0.45 | 1.6 |
 | `damage` | 1 per peluru | 35 | 10 | 30 |
 | Jangkauan | jarak senjata | | `range` 25 | `range` 90 |
-| Lain | `fire_rate` 12 | `speed_kmh` 150, `front_damage` 0.5 | `disable` 2.5 | `delay` 1.2, `radius` 6, `light_radius` 3 (hanya tampilan) |
+| Lain | `fire_rate` 12 | `speed_kmh` 150, `front_damage` 0.5 | `disable` 2.5, `splash_radius` 3 | `delay` 1.2, `radius` 6, `light_radius` 3 (hanya tampilan) |
 | Efek sekitar | `whirl_radius` 6, `whirl_per_second` 6, `bullet_guard` 0.5 | `wave_radius` 8, `wave_damage` 8, `wave_push` 11, `wave_lift` 5.5 | `cloud_radius` 5, `cloud_time` 4, `poison_per_second` 4, `poison_time` 4 | `wind_radius` 10, `wind_push` 12, `wind_lift` 7.5, `spin` 2.4 |
 
 Tanda peringatan (`warning`) semua kemampuan adalah 0.4 detik.
@@ -143,7 +143,7 @@ Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, 
 | `id` | String | `raze` | `slick` | `warden` | `magpie` |
 | `car` | String | `ironhorn` | `stinger` | `talon` | `ember` |
 | `reaction_time` | float | 0.25 | 0.35 | 0.45 | 0.40 |
-| `accuracy` | float | 0.35 | 0.45 | 0.55 | 0.45 |
+| `accuracy` | float | 0.32 | 0.36 | 0.60 | 0.50 |
 | `retreat_hp` | float | 0.15 | 0.35 | 0.50 | 0.40 |
 | `range_min`, `range_max` | float | 0, 20 | 10, 35 | 40, 75 | 20, 50 |
 | `grudge_time` | float | 30 | 10 | 15 | 5 |

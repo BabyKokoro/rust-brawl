@@ -261,6 +261,16 @@ func _back_up(car: Car, input: DriverInput, wanted: float, delta: float) -> void
 		_route_wait = 0.0
 
 
+## Straight back between two walls, with the tail towards the side that has more room.
+func back_out(car: Car, input: DriverInput) -> void:
+	mode = Mode.DRIVE
+	_still = 0.0
+	input.throttle = -1.0
+	var right := _look(car, PI - 0.3, 12.0)
+	var left := _look(car, PI + 0.3, 12.0)
+	input.steer = clampf((right - left) * 0.25, -0.6, 0.6)
+
+
 ## The same button a player has, with the same limits.
 func _call_for_help(car: Car, input: DriverInput) -> bool:
 	if car.recovery.cooldown > 0.0 or car.recovery.is_locked():

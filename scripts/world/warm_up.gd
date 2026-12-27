@@ -15,6 +15,7 @@ var _flame := TurboFlame.new(Vector3.ZERO, Vector3.BACK, 0.1)
 var _level := Graphics.level
 var _rules: Dictionary = Rules.read("abilities")["sky_strike"]
 var _eagle := DivingEagle.new(null, _rules)
+var _ghosts: Array[SkillGhost] = [SkillGhost.new("sky_strike"), SkillGhost.new("venom_sting")]
 
 
 func _init(effects: Effects) -> void:
@@ -39,11 +40,19 @@ func _process(_delta: float) -> void:
 	_flame.global_position = spot
 	if _frame == HIGH_FROM:
 		Graphics.apply("high")
+	for ghost in _ghosts:
+		if ghost.is_inside_tree():
+			var place := AimedAbility.Spot.new()
+			place.at = spot + Vector3.DOWN * 2.0
+			ghost.show_at(place, 1.0)
 	add_child(RailBeam.new(spot, spot + camera.global_transform.basis.x))
 	if _frame == 1:
 		_eagle.global_position = spot + Vector3.DOWN * 2.0
 		_eagle.time_left = 0.01
 		add_child(EagleView.new(_eagle, camera.global_position))
+		for ghost in _ghosts:
+			add_child(ghost)
+			ghost.set_process(false)
 		for kind: int in Effects.Kind.values():
 			_effects.add(kind, spot, Vector3.UP * 0.1, 0.05, Vector2(0.2, 0.2), Color.WHITE)
 	if _frame > FRAMES:

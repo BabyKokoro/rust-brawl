@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.6.0**
+Versi aktif: **v0.6.1**
 
 ## Selesai di v0.1.0
 
@@ -78,6 +78,15 @@ Versi aktif: **v0.6.0**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.6.1
+
+- [x] Pemilik mencoba v0.6.0 dan memilih hologram gaya A
+- [x] Bot menembak siapa pun yang terlihat di depannya, HP paling tipis dulu
+- [x] Aturan tegas di lorong antar kontainer
+- [x] STINGER dengan HP 85 dan bonus belakang 40%, serta SLICK yang memanfaatkan racunnya
+- [x] F ditahan untuk mengarahkan Sky Strike dan Venom Sting
+- [x] Kecepatan 1x dan 2x saat menonton dihapus
+
 ## Selesai di v0.6.0
 
 - [x] Pemilik mencoba v0.5.2 dan memilih tampilan HUD match
@@ -151,7 +160,7 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.6.0
+- [ ] Pemilik mencoba v0.6.1
 - [ ] v0.7.0: lobby gaya Neon, garage, driver, dan cerita mobil. Konsepnya dibahas dulu
 - [ ] Hanya memuat mobil yang ikut match, sebelum mobil kelima ditambahkan
 
@@ -163,6 +172,7 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
+- WARDEN paling jarang menang dalam simulasi v0.6.1 (sekitar 12%). TALON sendiri dinilai pemilik sudah pas, jadi yang disetel cara bermain botnya.
 - Kecerdasan dan kemampuan bot ditingkatkan lagi di versi-versi mendatang (permintaan pemilik).
 - Satu bot baru untuk setiap mobil baru.
 - Bot latihan di map Training. Mobil yang belum terbuka tetap dapat dicoba di sana.

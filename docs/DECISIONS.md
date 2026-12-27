@@ -67,3 +67,9 @@
 | 63 | 2026-12-27 | Sky Strike memberi 30 kerusakan di seluruh lingkaran 6 m | Pemilik mengharapkan 30. Aturan lama memberi 12 di bagian luar, dan tidak terlihat jelas |
 | 64 | 2026-12-27 | STINGER: meriam 0,95, Venom Sting 10, dan racun 4 per detik | Pemilik merasa kerusakannya terlalu kecil. Angkanya dipilih lewat simulasi |
 | 65 | 2026-12-27 | Batas FPS bawaan 60, dan resolusi otomatis hanya di Medium | Disetujui pemilik |
+| 66 | 2026-12-27 | Meriam bot terpisah dari arah mobilnya: menembak siapa pun yang terlihat di depannya, HP paling tipis dulu | Permintaan pemilik. Sebelumnya bot terpaku pada satu lawan |
+| 67 | 2026-12-27 | Di lorong sempit bot memakai tiga rencana sederhana | Pemilik melihat bot kebingungan di antara kontainer |
+| 68 | 2026-12-27 | STINGER: HP 85 dan bonus belakang 40%. Akurasi SLICK turun ke 36% | Angka mobil disetujui pemilik. Dengan angka itu SLICK menang sampai 55% di Normal, jadi akurasi botnya yang diturunkan, bukan mobilnya |
+| 69 | 2026-12-27 | F ditahan untuk mengarahkan Sky Strike dan Venom Sting dengan hologram, klik kanan membatalkan | Permintaan pemilik, sketsa A |
+| 70 | 2026-12-27 | Titik kemampuan selalu di tanah. Crosshair ke langit berarti jarak penuh, dan lingkarannya kuning | Disetujui pemilik |
+| 71 | 2026-12-27 | Kecepatan 1x dan 2x saat menonton dihapus, termasuk tombol X | Pemilik merasa tidak perlu |

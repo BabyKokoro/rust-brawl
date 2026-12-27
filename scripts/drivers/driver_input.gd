@@ -13,6 +13,10 @@ var fire: bool = false
 var ability: bool = false
 var fire_slot: bool = false  ## The weapon in the slot.
 var aim_point := Vector3.ZERO  ## Where the driver wants to shoot, in the world.
+var skill_point := Vector3.ZERO  ## Where an aimed special move should land.
+var skill_car: Car = null  ## The car under the crosshair, if there is one.
+var has_skill_point: bool = false
+var is_aiming_skill: bool = false  ## The button is held, so the driver sees where the move would land.
 var aiming: bool = false  ## Without this the gun points straight ahead.
 
 
@@ -27,3 +31,6 @@ func clear() -> void:
 	ability = false
 	fire_slot = false
 	aiming = false
+	has_skill_point = false
+	is_aiming_skill = false
+	skill_car = null

@@ -25,7 +25,6 @@ var _spectator: Spectator
 var _cards: Array[WatchCard] = []
 var _watch_line: Label
 var _camera_button: Button
-var _speeds: ChoiceRow
 var _marked: Array = []
 
 
@@ -111,7 +110,7 @@ func _announce(text: String, seconds: float, color: Color) -> void:
 	_big_left = seconds
 
 
-## From now on nobody drives here. Shows the cards, the free camera and the speed.
+## From now on nobody drives here. Shows the cards, and the free camera.
 func watch_with(spectator: Spectator) -> void:
 	_spectator = spectator
 	_tags.shows_intent = true
@@ -148,11 +147,6 @@ func _make_buttons() -> void:
 	_camera_button.focus_mode = Control.FOCUS_NONE
 	_camera_button.pressed.connect(_spectator.toggle_free_camera)
 	line.add_child(_camera_button)
-	_speeds = ChoiceRow.new([[1, "1x"], [Spectator.FAST, "2x  [X]"]], 18)
-	for speed: int in [1, Spectator.FAST]:
-		_speeds.button_of(speed).focus_mode = Control.FOCUS_NONE
-	_speeds.picked.connect(_spectator.set_speed)
-	line.add_child(_speeds)
 
 
 func _process(delta: float) -> void:
@@ -176,12 +170,11 @@ func _update_watching() -> void:
 	var watched := _spectator.watched
 	var flying := _spectator.is_flying()
 	_tags.is_flying = flying
-	if _marked != [watched, flying, _spectator.speed]:
-		_marked = [watched, flying, _spectator.speed]
+	if _marked != [watched, flying]:
+		_marked = [watched, flying]
 		for card in _cards:
 			card.mark(card.car == watched and not flying)
 		UiStyle.paint_button(_camera_button, flying)
-		_speeds.mark(_spectator.speed)
 	if flying:
 		_watch_line.text = "W A S D: fly    Space and C: up and down    Drag the mouse: look    V: back to %s" % watched.title
 		return

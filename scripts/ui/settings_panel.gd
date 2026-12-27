@@ -7,7 +7,7 @@ const KEYS := [
 	["Mouse", "Aim, 30 degrees to each side"],
 	["Left click", "Fire"],
 	["Right click or K", "Fire the weapon you picked up"],
-	["F", "Special move, when its meter is full"],
+	["F", "Special move. Hold it to aim (TALON, STINGER)"],
 	["J", "Fire straight ahead"],
 	["Shift", "Turbo"],
 	["Space", "Drift (refills turbo faster)"],

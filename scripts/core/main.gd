@@ -284,7 +284,6 @@ func _leave_fight() -> void:
 		if node:
 			node.queue_free()
 	if _spectator:
-		_spectator.set_speed(1)
 		camera.flight = null
 	_hud = null
 	_match_hud = null

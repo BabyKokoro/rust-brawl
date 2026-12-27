@@ -31,15 +31,13 @@ var _since: float = 0.0
 
 func _init(eagle: DivingEagle, shooter: Vector3) -> void:
 	_eagle = eagle
-	if _mesh == null:
-		_mesh = _build()
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var towards := shooter - eagle.global_position
 	towards.y = 0.0
 	towards = towards.normalized() if towards.length() > 0.5 else Vector3.BACK
 	_ahead = (Vector3.DOWN + towards * LEAN).normalized()
 	_feathers.shader = preload("res://shaders/eagle.gdshader")
-	_body.mesh = _mesh
+	_body.mesh = shape()
 	_body.material_override = _feathers
 	_body.basis = Basis.looking_at(_ahead, Vector3.UP)
 	_body.visible = false
@@ -92,7 +90,14 @@ func _process(delta: float) -> void:
 	_body.scale = Vector3.ONE * (1.0 + _since * 0.5)
 
 
-## Built once. X is to the side, Y is up and -Z is ahead.
+## The eagle itself, built only once.
+static func shape() -> ArrayMesh:
+	if _mesh == null:
+		_mesh = _build()
+	return _mesh
+
+
+## X is to the side, Y is up and -Z is ahead.
 static func _build() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)

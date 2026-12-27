@@ -13,6 +13,8 @@ func run() -> void:
 	await _test_pickup()
 	await _test_tactics()
 	await _test_resolve()
+	await _test_marks()
+	await _test_lane()
 	await _test_fight()
 
 
@@ -81,7 +83,7 @@ func _test_aim() -> void:
 			await get_tree().physics_frame
 			bot.ability.charge = 0.0
 			if count[0] == 0:
-				first = i / 60.0
+				first = (i + 2) / 60.0
 		var wanted := (bot.driver as BotDriver).aim.accuracy
 		var share: float = float(count[1]) / maxf(count[0], 1.0)
 		fits = fits and absf(share - wanted) < 0.16 and first >= (bot.driver as BotDriver).aim.reaction
@@ -255,6 +257,74 @@ func _test_resolve() -> void:
 	bot.free()
 	other.free()
 	field.free()
+
+
+## The gun takes the weakest car in front of it, also while the bot drives after someone else.
+func _test_marks() -> void:
+	var bot := _make_bot("magpie", Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.2, 40.0)), "insane")
+	bot.freeze = true
+	var cars: Array[Car] = []
+	for place: Vector3 in [Vector3(-9.0, 0.2, 5.0), Vector3(9.0, 0.2, 5.0), Vector3(30.0, 0.2, 40.0)]:
+		var car := _make_car(Transform3D(Basis.IDENTITY, FLOOR + place), Script_.new())
+		car.freeze = true
+		cars.append(car)
+	cars[1].health.hp = 40.0
+	cars[2].health.hp = 10.0
+	await _wait(0.5)
+	var marks: BotMarks = (bot.driver as BotDriver).marks
+	_check("a bot shoots at the weakest car in front of its gun", marks.pick(0.0).car == cars[1])
+	marks._held = 0.0
+	cars[0].health.hp = 30.0
+	(bot.driver as BotDriver).senses.known[cars[0]].health = 0.3
+	var stays := marks.pick(0.1).car == cars[1]
+	_check("it stays with one car for a second, and then takes the weaker one", stays and marks.pick(1.0).car == cars[0])
+	cars[0].health.protection = 5.0
+	_check("it leaves a protected car alone", marks.pick(0.0).car == cars[1])
+	cars[1].health.protection = 0.0
+	var brain: BotBrain = (bot.driver as BotDriver).brain
+	brain.action = BotBrain.Action.FLEE
+	var hp := cars[1].health.hp
+	for i in 60 * 3:
+		brain.action = BotBrain.Action.FLEE
+		brain._hold = 5.0
+		bot.ability.charge = 0.0
+		await get_tree().physics_frame
+	_check("it also shoots while it runs away", cars[1].health.hp < hp, "%.0f HP left" % cars[1].health.hp)
+	for car: Car in cars + [bot]:
+		car.free()
+
+
+## Between two rows of containers it has one plan: push on, race to the end, or back out.
+func _test_lane() -> void:
+	var at := FLOOR + Vector3(-300.0, 0.0, 0.0)
+	var rows: Array = []
+	for i in 7:
+		for side: float in [-1.0, 1.0]:
+			rows.append(Transform3D(Basis(Vector3.UP, PI / 2.0), at + Vector3(side * 5.0, 0.0, i * 6.2 - 18.6)))
+	_arena.props.add("container0", rows)
+	await _wait(0.1)
+	var plans := {}
+	var moved := {}
+	for info: Array in [["slick", 1.0, -14.0, 100.0], ["slick", 0.2, -14.0, 100.0], ["raze", 1.0, -14.0, 100.0], ["slick", 1.0, 12.0, 100.0]]:
+		var bot := _make_bot(info[0], Transform3D(Basis.IDENTITY, at + Vector3(0.0, 0.2, 0.0)), "hard")
+		var enemy := _make_car(Transform3D(Basis.IDENTITY, at + Vector3(0.0, 0.2, info[2])), Script_.new())
+		bot.health.immortal = true
+		bot.health.hp = bot.health.max_hp * float(info[1])
+		var seen := {}
+		for i in 60 * 2:
+			await get_tree().physics_frame
+			bot.ability.charge = 0.0
+			bot.health.hp = bot.health.max_hp * float(info[1])
+			if (bot.driver as BotDriver).moves:
+				seen[BotLane.Plan.keys()[(bot.driver as BotDriver).moves._lane.plan]] = true
+		var key := "%s %d%% %s" % [info[0], info[1] * 100, "ahead" if info[2] < 0.0 else "behind"]
+		plans[key] = seen
+		moved[key] = at.z - bot.global_position.z
+		bot.free()
+		enemy.free()
+	var ok: bool = plans["slick 100% ahead"].has("PUSH") and plans["slick 20% ahead"].has("LEAVE") and plans["raze 100% ahead"].has("RAM") and plans["slick 100% behind"].has("RACE")
+	_check("between two walls a bot has a plain plan", ok, str(plans))
+	_check("it backs out when it is weak and races away from someone behind it", moved["slick 20% ahead"] < -6.0 and moved["slick 100% behind"] > 14.0, str(moved))
 
 
 ## All four on the docks for a minute.

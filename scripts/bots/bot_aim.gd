@@ -13,11 +13,10 @@ const REST_UNTIL := 0.35
 var accuracy: float
 var reaction: float
 var tactics: int
+var reach: float
 var lead_speed: float = 0.0  ## Metres per second of a slower weapon it wants to fire. 0 is the gun.
-var spot := Vector3.INF  ## Aims at this place instead, for Sky Strike.
 
 var _car: Car
-var _reach: float
 var _target: Car = null
 var _ready_in: float = 0.0
 var _step: float = 0.0
@@ -34,7 +33,7 @@ func _init(car: Car, info: Dictionary, level: Dictionary) -> void:
 	tactics = int(level["tactics_level"])
 	reaction = float(info["reaction_time"]) * float(level["reaction_multiplier"])
 	# It does not waste shots from far outside the distance it likes.
-	_reach = minf(car.data.weapon.max_range, float(info["range_max"]) * 1.2)
+	reach = minf(car.data.weapon.max_range, float(info["range_max"]) * 1.2)
 	accuracy = clampf(float(info["accuracy"]) + float(level["accuracy_bonus"]), Bots.rule("min_accuracy"), Bots.rule("max_accuracy"))
 
 
@@ -43,10 +42,6 @@ func is_ready() -> bool:
 
 
 func update(input: DriverInput, sighting: BotSenses.Sighting, delta: float) -> void:
-	if spot != Vector3.INF:
-		input.aiming = true
-		input.aim_point = spot
-		return
 	if sighting == null or sighting.age > 0.5:
 		_target = null
 		return
@@ -74,7 +69,7 @@ func update(input: DriverInput, sighting: BotSenses.Sighting, delta: float) -> v
 func _is_on(point: Vector3, from: Vector3) -> bool:
 	var offset := point - from
 	var weapon := _car.data.weapon
-	return offset.length() < _reach and _car.gun.direction().angle_to(offset) < deg_to_rad(weapon.spread_degrees) + 0.7 / maxf(offset.length(), 8.0)
+	return offset.length() < reach and _car.gun.direction().angle_to(offset) < deg_to_rad(weapon.spread_degrees) + 0.7 / maxf(offset.length(), 8.0)
 
 
 ## Most of a miss goes to the side, like the shots of a player who follows too late.

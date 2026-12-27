@@ -74,14 +74,14 @@ Gambar memenuhi satu layar. Di atasnya ada judul, satu tips singkat, dan bar kem
 | | Bulwark | Brawler | Striker | Marksman |
 |---|---|---|---|---|
 | Mobil pertama | IRONHORN | EMBER | STINGER | TALON |
-| HP | 120 | 100 | 75 | 80 |
+| HP | 120 | 100 | 85 | 80 |
 | Armor | 15% | 0% | 0% | 0% |
-| HP setara | 141 | 100 | 75 | 80 |
+| HP setara | 141 | 100 | 85 | 80 |
 | Kecepatan maksimal | 90 km/jam | 110 km/jam | 130 km/jam | 120 km/jam |
 | Kecepatan turbo | 115 km/jam | 145 km/jam | 170 km/jam | 155 km/jam |
 | Pengali tabrakan | 1,4 | 1,0 | 0,7 | 0,8 |
 | Senjata bawaan | Scattergun | Machine Gun | Pulse Blaster | Railgun |
-| Keunggulan class | Tahan serangan, tabrakan kuat | Meteran kemampuan terisi 20% lebih cepat | Kerusakan +25% dari belakang | Jarak tembak terjauh |
+| Keunggulan class | Tahan serangan, tabrakan kuat | Meteran kemampuan terisi 20% lebih cepat | Kerusakan +40% dari belakang | Jarak tembak terjauh |
 | Kelemahan | Sulit menikung | Tidak menonjol di satu hal | Cepat hancur | Lemah dari dekat |
 
 Armor memotong kerusakan yang masuk. Contoh: serangan 20 terhadap IRONHORN menjadi 17.
@@ -92,9 +92,16 @@ Armor memotong kerusakan yang masuk. Contoh: serangan 20 terhadap IRONHORN menja
 |---|---|---|---|
 | EMBER | **Bullet Storm** | Meriam atap menembak 12 kali per detik selama 3 detik, 1 kerusakan per peluru, paling banyak 36. **Efek:** pusaran selongsong melukai mobil lain dalam 6 m (6 kerusakan per detik) dan menahan setengah kerusakan peluru yang datang | Menjauh lebih dari 6 m dan berlindung di balik dinding |
 | IRONHORN | **Stampede** | Melaju lurus selama 1,5 detik, 35 kerusakan dan lawan terpental. Kerusakan dari depan berkurang setengah. **Efek:** tabrakannya mengirim gelombang sejauh 8 m yang melempar mobil lain di sekitarnya, 8 kerusakan | Berbelok ke samping dan tidak berkumpul |
-| STINGER | **Venom Sting** | Semburan racun sejauh 25 m, 10 kerusakan. Turbo dan senjata lawan yang terkena langsung mati selama 2,5 detik. **Efek:** awan racun selebar 5 m selama 4 detik. Setiap mobil di dalamnya keracunan: 4 kerusakan per detik, sampai 4 detik setelah keluar | Menjaga jarak saat ekornya menyala, dan segera keluar dari awan |
+| STINGER | **Venom Sting** | Semburan racun ke satu titik sampai 25 m. Mobil yang paling dekat dengan titik itu, paling jauh 3 m, terkena 10 kerusakan, dan turbo serta senjatanya mati selama 2,5 detik. **Efek:** awan racun selebar 5 m selama 4 detik. Setiap mobil di dalamnya keracunan: 4 kerusakan per detik, sampai 4 detik setelah keluar | Menjaga jarak saat ekornya menyala, dan segera keluar dari awan |
 
 | TALON | **Sky Strike** | Menandai satu titik sampai 90 m. 1,2 detik kemudian elang cahaya menukik ke sana: 30 kerusakan untuk setiap mobil yang menyentuh lingkaran 6 m. **Efek:** angin sayapnya melempar setiap mobil dalam 10 m | Keluar dari lingkaran di tanah, atau rebut jarak dekat |
+
+**Mengarahkan Sky Strike dan Venom Sting** [Disepakati]
+
+- F ditekan sebentar: langsung ke titik di bawah crosshair. Jika di sana ada mobil, Venom Sting mengikuti mobil itu sampai racunnya keluar.
+- F ditahan: hologram mengikuti mouse, dan kemampuan keluar saat F dilepas. Klik kanan membatalkan, dan meteran tetap penuh. Hanya pemain yang melihat hologram itu.
+- Titiknya selalu di tanah: di kaki dinding, di tepi dermaga jika mengarah ke air, dan di jarak penuh jika mengarah ke langit. Lingkaran berwarna pink, dan kuning saat jaraknya penuh.
+- Batasnya mengikuti crosshair, yaitu 30 derajat ke kiri dan kanan.
 
 Setiap kemampuan khusus wajib memiliki efek pada mobil di sekitarnya. [Disepakati] Rincian efek Bullet Storm dan angka-angkanya: [Usulan]
 
@@ -122,7 +129,7 @@ Setiap mobil memiliki senjata bawaan sendiri. Semuanya tanpa batas peluru, tetap
 |---|---|---|---|---|
 | EMBER | **Machine Gun** | 1,25 per peluru, 8 peluru per detik | 10 | 60 m |
 | IRONHORN | **Scattergun** | 8 butir x 1,6 per tembakan, 0,9 tembakan per detik | 11,5 | Penuh sampai 20 m, turun menjadi 40% pada 35 m |
-| STINGER | **Pulse Blaster** | 0,95 per tembakan, 12 tembakan per detik | 11,4 (14,3 dari belakang) | 45 m |
+| STINGER | **Pulse Blaster** | 0,95 per tembakan, 12 tembakan per detik | 11,4 (16 dari belakang) | 45 m |
 | TALON | **Railgun** | 16 per tembakan, 0,8 tembakan per detik | 12,8 (setengahnya di bawah 20 m) | 90 m |
 
 Kerusakan Railgun setengah sampai jarak 20 m, lalu naik dan penuh mulai 28 m.
@@ -195,7 +202,7 @@ Setiap karakter wajib memiliki kelebihan dan kekurangan yang sepadan. Pemain yan
 | Mulai mundur | HP di bawah 15% | HP di bawah 35% | HP di bawah 50% | HP di bawah 40% |
 | Senjata favorit | Tabrakan, Heavy Rocket | Mine, serangan belakang | Homing Missile | Semua item |
 | Waktu reaksi | 0,25 detik | 0,35 detik | 0,45 detik | 0,40 detik |
-| Akurasi | 35% | 45% | 55% | 45% |
+| Akurasi | 32% | 36% | 60% | 50% |
 | Lama dendam | 30 detik | 10 detik | 15 detik | 5 detik, 20 detik jika itemnya direbut |
 
 ### 7.2 Empat karakter berikutnya [Usulan, belum didiskusikan]
@@ -218,6 +225,9 @@ Setelah selesai, bot memberi nilai pada setiap pilihan: kejar, serang, ambil ite
 - **Mundur adalah satu keputusan:** ke Repair Kit yang diketahui, atau bersembunyi 5 detik jika tidak ada. Setelah itu bot bertarung lagi, dan baru mundur lagi jika HP-nya turun banyak.
 - **Item:** bot hanya berangkat ke alas yang diketahui berisi. Di dekat alas bot mengerem supaya cukup berbelok sekali.
 
+- **Menyetir dan menembak terpisah:** arah mobil mengikuti keputusan bot. Meriam, item, dan kemampuan khusus dipakai pada siapa pun yang terlihat di depannya, dengan HP paling tipis lebih dulu. Satu sasaran dipegang minimal 1 detik. [Disepakati]
+- **Di lorong sempit (mulai Normal):** lawan di depan didesak sambil ditembak, atau ditabrak jika menguntungkan. Lawan di belakang ditinggal dengan gas penuh ke ujung lorong. Bot yang HP-nya jauh lebih tipis mundur lewat ujung yang kosong. [Disepakati]
+
 Pilihan saat ini mendapat sedikit nilai tambahan. Kepribadian disimpan sebagai data, sehingga karakter baru tidak memerlukan AI baru dari nol.
 
 ### 7.4 Tanda bahwa bot "hidup"
@@ -229,7 +239,7 @@ Pilihan saat ini mendapat sedikit nilai tambahan. Kepribadian disimpan sebagai d
 - **Ekspresi:** klakson dan balon ucapan seperti "You again!" saat melihat musuh yang diingatnya. Lampu berkedip belum dibuat.
 - **Menghindar:** semua bot selain RAZE menjauh dari mobil yang melaju ke arahnya. Bot juga menghindari misil, Mine, racun, lingkaran Sky Strike, dan Stampede.
 
-- **Menyebalkan:** SLICK menghilang begitu ketahuan lalu kembali dari belakang. WARDEN bersembunyi saat meriamnya mendingin (Hard dan Insane). MAGPIE merebut item yang sedang dituju mobil lain (mulai Normal).
+- **Menyebalkan:** SLICK menghilang begitu ketahuan lalu kembali dari belakang. Setelah racunnya mengenai lawan, ia langsung menyerang dari belakang dan pergi sebelum senjata lawan pulih. WARDEN bersembunyi saat meriamnya mendingin (Hard dan Insane). MAGPIE merebut item yang sedang dituju mobil lain (mulai Normal).
 
 ### 7.5 Difficulty
 
@@ -305,14 +315,13 @@ Arena uji tetap ada di game sebagai map Training dan dapat dipilih di menu sejak
 | Senjata bawaan | Klik kiri |
 | Menembak tanpa mouse | J, lurus ke depan |
 | Item serang di slot | Klik kanan, atau K |
-| Kemampuan khusus | F |
+| Kemampuan khusus | F. Tahan untuk mengarahkan Sky Strike dan Venom Sting, klik kanan untuk membatalkan |
 | Lihat ke belakang | C |
 | Lepas dari tersangkut | Tahan R |
 | Tabel pemain | Tahan Tab |
 | Jeda | Esc |
 | Menonton: pindah mobil | 1 sampai 4 |
 | Menonton: kamera bebas | V. Lalu W, A, S, D untuk terbang, Spasi dan C untuk naik dan turun, dan geser mouse sambil menekan tombolnya untuk melihat |
-| Menonton: kecepatan 2x | X |
 
 Kursor disembunyikan saat mengemudi dan hanya muncul di menu.
 
@@ -387,7 +396,7 @@ Acuan jam baja: [`concept-match-hud.jpg`](images/concept-match-hud.jpg) sketsa A
 - Peringatan: dikunci rudal dan HP rendah.
 - Pause: Resume, Settings, Restart Match, Quit to Lobby.
 - Hasil: peringkat, kill, kerusakan, waktu bertahan, dan Rival (bot yang paling banyak melukai pemain). Tombol: Play Again, Change Setup, Lobby.
-- Mode menonton: pindah mobil dengan tombol 1 sampai 4, kamera bebas dengan V, kecepatan 1x dan 2x, serta teks niat setiap bot.
+- Mode menonton: pindah mobil dengan tombol 1 sampai 4, kamera bebas dengan V, serta teks niat setiap bot.
 
 ## 11. Hadiah dan progres (setelah versi pertama)
 

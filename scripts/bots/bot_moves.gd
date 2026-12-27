@@ -7,6 +7,7 @@ const CLOSE_CALL := 11.0
 const SHOTS_PER_SPOT := 3
 const SMALL_PLACE := 7.0
 const PATIENCE := 7.0
+const GONE_BEFORE := 0.5
 
 var goal := Vector3.INF
 
@@ -33,6 +34,7 @@ var _here := Vector3.INF
 var _here_time: float = 0.0
 var _shake_time: float = 0.0
 var _shake := Vector2.ZERO  ## Steer and throttle.
+var _lane: BotLane
 
 
 func _init(car: Car, info: Dictionary, level: Dictionary, brain: BotBrain, pilot: Pilot, senses: BotSenses, field: ItemField) -> void:
@@ -43,6 +45,7 @@ func _init(car: Car, info: Dictionary, level: Dictionary, brain: BotBrain, pilot
 	_brain = brain
 	_pilot = pilot
 	_field = field
+	_lane = BotLane.new(car, info, pilot, senses)
 	_uses_cover = Bots.wit(level, "uses_cover", false)
 	_guesses_plans = Bots.wit(level, "guesses_plans", false)
 	_weave = Bots.wit(level, "weave", 0.0)
@@ -56,6 +59,7 @@ func reset() -> void:
 	_spot = Vector3.INF
 	_roam_to = Vector3.INF
 	_shots = 0
+	_lane.reset()
 
 
 func drive(input: DriverInput, delta: float) -> void:
@@ -74,10 +78,20 @@ func drive(input: DriverInput, delta: float) -> void:
 		BotBrain.Action.FLEE: goal = _hide(_brain.target)
 		BotBrain.Action.TRAP: goal = _trap()
 		_: goal = _roam()
-	if _shakes_loose(input, delta):
+	if _shakes_loose(input, delta) or (_may_use_lane() and _lane.drive(input, delta)):
 		return
 	_pilot.drive_to(_car, input, _on_map(goal), delta)
 	_swerve(input, delta)
+
+
+## An item counts more than a fight in a lane, unless someone blocks the way to it.
+func _may_use_lane() -> bool:
+	if _tactics == 0:
+		return false
+	if not _pilot.is_exact:
+		return true
+	return _senses.visible_rivals().any(func(one: BotSenses.Sighting) -> bool:
+		return _far(one.place) < minf(_far(goal), 18.0) and absf(angle_to(_car, one.place)) < 0.6)
 
 
 ## Drives in soft waves on a long way under fire, so it is harder to hit. Never close to its goal.
@@ -180,6 +194,13 @@ func _backstab(target: BotSenses.Sighting) -> Vector3:
 	var side := ahead.cross(Vector3.UP)
 	if distance < float(_info["range_min"]):
 		return _go_around(target, 18.0, 32.0, 2.6)
+	# The sting took its weapons: now or never. Shortly before they work again it is gone.
+	var helpless := target.car.shocked
+	if _tactics > 0 and helpless > GONE_BEFORE and target.age < 0.4:
+		_pilot.speed_limit = INF if distance > 16.0 else maxf(target.velocity.length() * Car.KMH, 30.0)
+		return target.guess(0.3) - ahead * 9.0
+	if _uses_cover and helpless > 0.0 and target.health > 0.3:
+		return _duck(target, 2.6)
 	# Noticed: a good SLICK is gone before the duel starts, and comes back from behind.
 	var is_noticed := ahead.dot(from_target) > 0.85 or _hurt_wait > 1.5
 	if _uses_cover and distance < 50.0 and target.health > 0.3 and is_noticed and _hide_wait <= 0.0:

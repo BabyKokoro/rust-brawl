@@ -44,7 +44,7 @@ rust-brawl/
     match/         Session, Practice, Match, MatchSetup, Tally, Spectator
     car/           Car, CarMotion, CarVisual, WheelSet, Turbo, TurboFlame, Recovery, PropKicker
     drivers/       Driver, DriverInput, PlayerDriver, LoopDriver, Pilot
-    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotAim, BotTricks, BotDodge
+    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotLane, BotMarks, BotAim, BotTricks, BotDodge
     combat/        Gun, CarHealth, Ability dan ketiga kemampuan, Blast, Poison
     items/         Items, ItemField, WeaponSlot, Missile, Mine
     world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, Effects, CombatView, ItemView
@@ -126,12 +126,15 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | `BotMemory` | Kerusakan yang diterima, dendam, siapa mengambil item | Saat ada kejadian |
 | `BotBrain` | Memilih satu aksi sesuai kepribadian, lalu memegangnya sampai selesai | 4 kali per detik |
 | `BotMoves` | Mengubah aksi menjadi tujuan. Setiap gaya bertarung punya cara sendiri | Setiap langkah fisika |
+| `BotLane` | Rencana di lorong sempit: mendesak, menabrak, kabur ke ujung, atau mundur | 5 kali per detik |
+| `BotMarks` | Memilih mobil yang ditembak: terlihat di depan meriam, HP paling tipis dulu | Setiap langkah fisika |
 | `BotAim`, `BotTricks`, `BotDodge` | Membidik dengan jeda dan kesalahan, memakai kemampuan dan item, serta menghindar | Setiap langkah fisika |
 | `Pilot` | Mengubah tujuan menjadi `DriverInput`, mencari jalan memutar lewat `RouteMap`, mundur saat buntu | Setiap langkah fisika |
 
 - Giliran berpikir setiap bot dibuat bergantian agar beban tidak menumpuk di satu frame.
 - `Match` menjalankan hitungan mundur, waktu, dan akhir match. `Tally` menghitung kill, assist, kerusakan, dan peringkat untuk semua mode. Pilihan sebelum match disimpan di `MatchSetup`. `Practice` mengatur mobil sasaran di Training.
-- `Spectator` mengatur kamera dan kecepatan saat menonton. Kecepatan 2x menjalankan langkah fisika dua kali lebih banyak, bukan langkah yang lebih panjang, sehingga mobil bergerak sama persis.
+- `Spectator` mengatur kamera saat menonton.
+- Kemampuan yang diarahkan memakai `AimedAbility`: titik di `DriverInput.skill_point` diubah menjadi titik di tanah yang terjangkau. `SkillGhost` menggambar hologramnya, hanya untuk mobil pemain.
 - Waktu reaksi dan akurasi diterapkan sebelum `DriverInput` dikirim.
 - Aksi yang dipilih juga menghasilkan teks niat untuk mode menonton, misalnya "Hunting WARDEN".
 - Jalur dicari dengan peta navigasi bawaan Godot. Bot yang tersangkut lebih dari 2 detik akan mundur dan mencari jalur baru.
