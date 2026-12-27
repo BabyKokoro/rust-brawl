@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.5.0 siap dicoba pemilik: mobil keempat TALON dengan Railgun dan Sky Strike. Berikutnya v0.5.1 (empat bot dan 4 difficulty).
+v0.5.1 siap dicoba pemilik: pertarungan bebas melawan 3 bot acak dengan 4 difficulty. Berikutnya v0.6.0 (match lengkap).
 
 ## Selesai
 
@@ -223,14 +223,40 @@ Kedua versi hampir sama, jadi v0.4.2 tidak lebih berat. v0.4.0 sendiri turun dar
 - Dimainkan di Chrome dengan TALON, dan FPS TEST berjalan sampai selesai. Kecepatan terukur: 120 km/jam, dan 154 km/jam dengan turbo.
 - Mobil keempat di FPS TEST kini TALON, sebelumnya EMBER. Hasilnya tidak sepenuhnya sebanding dengan versi lama.
 - Suara baru diukur (tidak ada nada melengking), tetapi belum dinilai lewat pendengaran manusia.
-- FPS v0.5.0 **belum diuji** di laptop acuan.
+- Railgun, Sky Strike, dan suara baru disetujui pemilik.
+
+### FPS di laptop acuan (diuji pemilik, v0.5.0, Sunset Docks, 1309 x 644)
+
+| Grafis | Mobil | Rata-rata | Paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 60 | 35 |
+| Low | 8 menembak | 60 | 48 |
+| Medium | 4 | 57 | 30 |
+| Medium | 4 menembak | 59 | 29 |
+| Medium | 8 menembak | 42 | 12 |
+| High | 4 | 55 | 29 |
+| High | 4 menembak | 55 | 29 |
+
+Jeda: tidak ada. Medium dengan 8 mobil turun dari 56/29, dan penyebabnya **belum diketahui**. Beban kerja utama per frame tidak naik (8,2 ms di komputer uji, sebelumnya 10,1 ms).
+
+## Hasil tes v0.5.1
+
+- 197 tes otomatis lulus, termasuk penglihatan, akurasi, sifat bot, dan pertarungan bebas.
+- 100 match simulasi (masing-masing 3 menit, Normal) tanpa error. Menang: RAZE 48%, SLICK 26%, MAGPIE 15%, WARDEN 11%. Bot terlama berhenti 3,7 detik. RAZE berada dekat batas 50%, jadi perlu diawasi.
+- 100 match campuran untuk membandingkan difficulty. Kill per match: Easy 0,9, Normal 1,3, Hard 1,7, Insane 1,6. Hard dan Insane belum jelas bedanya saat bot melawan bot. Satu bot sempat berhenti 6,2 detik.
+- 600 pergantian match cepat tanpa error, setelah satu error langka di sana diperbaiki.
+- Akurasi terukur sama dengan datanya: Easy 41% (data 40%) dan Insane 75% (data 75%) untuk WARDEN.
+- Tiga bot berpikir rata-rata 0,14 ms per frame di komputer uji.
+- Kapal di luar map: gerakannya 0,002 ms per frame, dan gambarnya 3 sampai 5% dari segitiga yang terlihat. Kapal tetap bergerak.
+- Dimainkan di Chrome, dan FPS TEST berjalan sampai selesai.
+- FPS v0.5.1 **belum diuji** di laptop acuan, dan kesulitan melawan manusia belum dinilai.
 
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
 - Suara turbo, serta sebagian besar suara tembakan dan ledakan, masih buatan komputer.
-- Mobil sasaran tidak menembak balik. Bot dikerjakan di versi berikutnya.
+- Bot kadang jatuh ke air sendiri, terutama RAZE saat Stampede (sekitar 0,5 kali per 3 menit).
 
 ## Menunggu pemilik
 
-- Mencoba v0.5.0: rasa Railgun, Sky Strike, dan suaranya.
+- Mencoba v0.5.1: rasa keempat bot, dan difficulty yang terasa pas.

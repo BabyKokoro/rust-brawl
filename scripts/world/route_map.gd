@@ -5,6 +5,7 @@ extends RefCounted
 
 const CELL := 1.0
 const COMFORT_COST := 2.5
+const SHORE_COMFORT := 6.0  ## Metres.
 
 var _grid := AStarGrid2D.new()
 var _half: float
@@ -26,6 +27,10 @@ func _init(map: Dictionary, kinds: Dictionary) -> void:
 	_grid.fill_solid_region(_grid.region, true)
 	for piece in rects(map, "grounds"):
 		_grid.fill_solid_region(_cells(piece.grow(-floorf(margin + 1.0))), false)
+		if map.has("grounds"):
+			# Better not along the water.
+			_grid.fill_weight_scale_region(_cells(piece), COMFORT_COST)
+			_grid.fill_weight_scale_region(_cells(piece.grow(-SHORE_COMFORT)), 1.0)
 		_floor.append(piece)
 	for prop: Array in map["props"]:
 		var info: Dictionary = kinds[prop[0]]
@@ -44,6 +49,7 @@ func _init(map: Dictionary, kinds: Dictionary) -> void:
 	# Bridges, and the crane deck with its ramps.
 	for passage in rects(map, "passes"):
 		_grid.fill_solid_region(_cells(passage), false)
+		_grid.fill_weight_scale_region(_cells(passage), 1.0)
 		_floor.append(passage.grow(margin))
 
 
@@ -91,6 +97,10 @@ func _cell(at: Vector3) -> Vector2i:
 
 func _place(cell: Vector2i) -> Vector3:
 	return Vector3((cell.x + 0.5) * CELL - _half, 0.0, (cell.y + 0.5) * CELL - _half)
+
+
+func half_size() -> float:
+	return _half
 
 
 func covers(at: Vector3) -> bool:

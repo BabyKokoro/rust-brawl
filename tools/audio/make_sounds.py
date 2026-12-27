@@ -303,6 +303,16 @@ def talon():
     finish("eagle_hit.wav", yard_echo(mix((boom(.9, 130, 28, 5.5), 1.2, 0), (gust, .9, 0), (soften(fade(noise(gen, .4, 300, 3500), 12), 3000), .7, 0)), .2, .5), .95, 2.0)
 
 
+def horns():
+    """An old truck honks twice. Low enough not to be shrill."""
+    for i, (low, high) in enumerate([(185, 233), (208, 262)]):
+        n = int(.62 * R)
+        t = np.arange(n) / R
+        tone = sum(np.sign(np.sin(2 * np.pi * f * t)) + .5 * np.sin(4 * np.pi * f * t) for f in (low, high))
+        gate = np.clip(np.minimum(t / .015, (.17 - t) / .04), 0, 1) + np.clip(np.minimum((t - .24) / .015, (.55 - t) / .06), 0, 1)
+        finish(f"horn_{i + 1}.wav", yard_echo(soften(tone, 1500) * gate, .2, .4), .7, 1.5)
+
+
 def items():
     """Pick-ups, missiles, mines and the sea. All of them stay below the range that hurts in headphones."""
     gen = np.random.default_rng(410)
@@ -351,3 +361,4 @@ abilities()
 weapons()
 items()
 talon()
+horns()

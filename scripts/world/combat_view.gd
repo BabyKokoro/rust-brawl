@@ -139,7 +139,7 @@ func _draw_beam(from: Vector3, to: Vector3, has_hit: bool) -> void:
 
 
 ## The wind of the eagle also throws loose things.
-func _on_wind(at: Vector3, reach: float, car: Car) -> void:
+func _on_wind(at: Vector3, reach: float, car: Variant) -> void:
 	arena.props.blast(at, reach, Rules.combat("blast_push"), car if is_instance_valid(car) else null)
 
 

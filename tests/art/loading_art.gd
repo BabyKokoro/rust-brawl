@@ -25,7 +25,7 @@ func _ready() -> void:
 	Maps.chosen = "sunset_docks" if "docks" in OS.get_cmdline_user_args() else "test_arena"
 	main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 	await main.loaded
-	main.practice.stop(); main._menu.hide_menu(); main._hud.visible = false; get_tree().paused = false
+	main.session.stop(); main._menu.hide_menu(); main._hud.visible = false; get_tree().paused = false
 	main.player.place(Transform3D(Basis.IDENTITY, Vector3(-20, 0.3, 50)))
 	fx = main._view.effects
 	cam = Camera3D.new(); cam.far = 900; cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; add_child(cam); cam.make_current()

@@ -4,11 +4,6 @@
       {"name": "TARGET 1", "car": "ironhorn", "at": [6.5, -18.5, 0], "drive": "parked"},
       {"name": "TARGET 2", "car": "stinger", "at": [-51, -44, 90], "drive": "parked"},
       {"name": "TARGET 3", "car": "ember", "at": [38, 4, 180], "drive": "patrol"}
-    ],
-    "sunset_docks": [
-      {"name": "TARGET 1", "car": "ironhorn", "at": [-92, -31, 180], "drive": "patrol"},
-      {"name": "TARGET 2", "car": "stinger", "at": [60, 31, -90], "drive": "patrol"},
-      {"name": "TARGET 3", "car": "ember", "at": [66, -60, 180], "drive": "parked"}
     ]
   },
   "patrol_speed_kmh": 48.0

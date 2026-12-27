@@ -2,6 +2,22 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.5.1: Four bots
+
+Baru:
+
+- Pertarungan bebas di Sunset Docks melawan **3 bot acak** dari 4 karakter: RAZE (IRONHORN), SLICK (STINGER), WARDEN (TALON), dan MAGPIE (EMBER biru). Mobil hancur kembali setelah 3 detik, dan kill dihitung.
+- Bot melihat, mengingat, menyimpan dendam, berburu item, memasang Mine, menghindar, dan saling menyerang. Mereka tidak melihat menembus dinding.
+- Empat tingkat kesulitan di menu: Easy, Normal, Hard, dan Insane. Tingkat ini hanya mengubah reaksi, akurasi, dan kecerdikan, bukan HP atau kerusakan.
+- Balon ucapan dan klakson bot, serta daftar kill di kanan atas.
+- FPS TEST memuat satu putaran dengan 4 bot, sehingga lamanya menjadi 80 detik.
+
+Diubah:
+
+- Kerusakan Railgun naik dari 12 menjadi 16 per tembakan (8 dari dekat).
+- Mobil sasaran kini hanya ada di map Training.
+- Jika tombol R dipakai dua kali di tempat yang sama, moncong mobil diputar ke arah yang paling lega.
+
 ## v0.5.0: TALON takes flight
 
 Baru:

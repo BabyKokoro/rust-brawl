@@ -1,0 +1,34 @@
+class_name Bots
+extends RefCounted
+## The characters and difficulties of data/bots.json.
+
+const RULES := "bots"
+
+static var difficulty: String = "normal"
+
+
+static func ids() -> Array:
+	return Rules.read(RULES)["bots"].keys()
+
+
+static func info(id: String) -> Dictionary:
+	return Rules.read(RULES)["bots"][id]
+
+
+static func rule(name: String) -> float:
+	return Rules.read(RULES)[name]
+
+
+static func levels() -> Dictionary:
+	return Rules.read(RULES)["difficulties"]
+
+
+static func color(id: String) -> Color:
+	return Color(info(id)["color"])
+
+
+## Different characters in a random order.
+static func draw(count: int) -> Array:
+	var all := ids()
+	all.shuffle()
+	return all.slice(0, count)

@@ -1,0 +1,125 @@
+class_name BotSenses
+extends RefCounted
+## What a bot can notice: everything in sight in front of it, and loud things close by.
+## A bot never looks through walls, and it only knows the HP of a car it can see.
+
+## What a bot knows about one other car.
+class Sighting:
+	var car: Car
+	var place := Vector3.ZERO  ## Where it was seen last.
+	var velocity := Vector3.ZERO
+	var ahead := Vector3.FORWARD
+	var health: float = 1.0
+	var age: float = INF  ## Seconds since it was seen.
+	var seen_for: float = 0.0  ## Seconds without a break.
+
+	func is_visible() -> bool:
+		return age <= 0.0
+
+	## Where it should be by now. After a moment that is only a guess.
+	func guess(more := 0.0) -> Vector3:
+		return place + velocity * minf(age + more, 1.2)
+
+const WALLS := 1
+const EYES := Vector3(0.0, 1.6, 0.0)
+
+var known: Dictionary = {}  ## Car to Sighting.
+var items: Dictionary = {}  ## ItemField.Place to {"kind", "age"}, as last seen.
+
+var _car: Car
+var _wait: float = randf() * 0.2
+
+
+func _init(car: Car) -> void:
+	_car = car
+
+
+## Returns true when it looked around.
+func update(delta: float, field: ItemField) -> bool:
+	for sighting: Sighting in known.values():
+		sighting.age += delta
+	for place: Variant in items:
+		items[place]["age"] += delta
+	_wait -= delta
+	if _wait > 0.0:
+		return false
+	var step := Bots.rule("see_interval")
+	_wait += step
+	_look_for_cars(step)
+	if field:
+		_look_for_items(field)
+	return true
+
+
+func forget_everything() -> void:
+	known.clear()
+	items.clear()
+
+
+## The cars it knows about, without wrecks and without what it has forgotten.
+func rivals() -> Array[Sighting]:
+	var list: Array[Sighting] = []
+	for sighting: Sighting in known.values():
+		if sighting.age < Bots.rule("forget_after"):
+			list.append(sighting)
+	return list
+
+
+func visible_rivals() -> Array[Sighting]:
+	return rivals().filter(func(sighting: Sighting) -> bool: return sighting.age < Bots.rule("see_interval") * 1.5)
+
+
+## A hit tells where the attacker is, like the direction of the shot tells a player.
+func feel(attacker: Car) -> void:
+	if attacker != _car and attacker.health.alive and not (known.has(attacker) and (known[attacker] as Sighting).age < 1.0):
+		_note(attacker, 0.0)
+		(known[attacker] as Sighting).age = 0.6
+
+
+func can_see(point: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(eyes(), point, WALLS)
+	return _car.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func eyes() -> Vector3:
+	return _car.global_transform * EYES
+
+
+func _look_for_cars(step: float) -> void:
+	for car: Variant in known.keys():
+		if not is_instance_valid(car) or not (car as Car).health.alive or not (car as Car).is_inside_tree():
+			known.erase(car)
+	for other: Car in _car.get_tree().get_nodes_in_group(&"cars"):
+		if other == _car or not other.health.alive:
+			continue
+		if _notices(other.global_position + Vector3.UP * 1.2, Bots.rule("sight_range")):
+			_note(other, step)
+		elif known.has(other):
+			(known[other] as Sighting).seen_for = 0.0
+
+
+func _note(other: Car, step: float) -> void:
+	var sighting: Sighting = known.get_or_add(other, Sighting.new())
+	sighting.car = other
+	sighting.seen_for = sighting.seen_for + step if sighting.age < 0.5 else 0.0
+	sighting.place = other.global_position
+	sighting.velocity = other.linear_velocity
+	sighting.ahead = -other.global_transform.basis.z
+	sighting.health = other.health.ratio()
+	sighting.age = 0.0
+
+
+func _look_for_items(field: ItemField) -> void:
+	for place in field.places:
+		if _notices(place.item_spot() + Vector3.UP, Bots.rule("sight_range") * 0.8):
+			items[place] = {"kind": place.kind, "age": 0.0}
+
+
+func _notices(point: Vector3, reach: float) -> bool:
+	var offset := point - eyes()
+	var distance := offset.length()
+	if distance > reach:
+		return false
+	if distance > Bots.rule("hear_range") and (-_car.global_transform.basis.z).angle_to(offset) > deg_to_rad(Bots.rule("sight_angle")) * 0.5:
+		return false
+	return can_see(point)

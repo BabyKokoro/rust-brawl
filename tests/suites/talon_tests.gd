@@ -20,13 +20,13 @@ func _test_railgun() -> void:
 	car.gun.fired.connect(func(_from: Vector3, _to: Vector3, _hit: Dictionary) -> void: shots.append(target.health.hp))
 	driver.fire = true
 	await _wait(0.1)
-	_check("one Railgun shot takes 12 HP from 60 metres", is_equal_approx(target.health.hp, 88.0) and shots.size() == 1, "%.1f HP left" % target.health.hp)
+	_check("one Railgun shot takes 16 HP from 60 metres", is_equal_approx(target.health.hp, 84.0) and shots.size() == 1, "%.1f HP left" % target.health.hp)
 	await _wait(5.0)
-	_check("the Railgun overheats after 4 shots", shots.size() == 4 and is_equal_approx(target.health.hp, 52.0), "%d shots, %.1f HP left" % [shots.size(), target.health.hp])
+	_check("the Railgun overheats after 4 shots", shots.size() == 4 and is_equal_approx(target.health.hp, 36.0), "%d shots, %.1f HP left" % [shots.size(), target.health.hp])
 	driver.fire = false
 	target.free()
 	var weapon := car.data.weapon
-	_check("the Railgun is weak from close by", is_equal_approx(weapon.damage_at(10.0), 6.0) and is_equal_approx(weapon.damage_at(24.0), 9.0) and is_equal_approx(weapon.damage_at(28.0), 12.0) and is_equal_approx(weapon.damage_at(90.0), 12.0))
+	_check("the Railgun is weak from close by", is_equal_approx(weapon.damage_at(10.0), 8.0) and is_equal_approx(weapon.damage_at(24.0), 12.0) and is_equal_approx(weapon.damage_at(28.0), 16.0) and is_equal_approx(weapon.damage_at(90.0), 16.0))
 	car.free()
 
 

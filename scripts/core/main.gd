@@ -1,5 +1,5 @@
 extends Node3D
-## The running game: loads the map, and switches between the menu, the test drive and the FPS test.
+## The running game: loads the map, and switches between the menu, the fight and the FPS test.
 
 signal loaded
 
@@ -17,7 +17,7 @@ var items: ItemField
 var player: Car
 var camera: ChaseCamera
 var cars: Array[Car] = []
-var practice: Practice
+var session: Session
 var is_loaded: bool = false
 
 var _view: CombatView
@@ -42,12 +42,12 @@ func _ready() -> void:
 	_view = CombatView.new(arena, items, camera)
 	add_child(_view)
 	await _step(0.45, "Rolling out the cars")
-	practice = Practice.new(self)
-	add_child(practice)
+	session = Session.create(self)
+	add_child(session)
 	player = make_car(arena.spawns[0], null, "PLAYER", 0.0, true, CARS[_car_index])
 	cars.append(player)
 	_attach_player()
-	practice.start()
+	session.start()
 	items.start()
 	get_tree().paused = true
 	await _step(0.7, "Loading the guns")
@@ -60,6 +60,7 @@ func _ready() -> void:
 	_menu.test_pressed.connect(_start_test)
 	_menu.car_picked.connect(_change_car)
 	_menu.map_picked.connect(_change_map)
+	_menu.difficulty_picked.connect(_change_difficulty)
 	add_child(_menu)
 	_fps_test = FpsTest.new(self)
 	_fps_test.finished.connect(_on_test_finished)
@@ -80,13 +81,13 @@ func _step(part: float, text: String) -> void:
 func _attach_player() -> void:
 	camera.follow(player)
 	_view.player = player
-	practice.watch_player(player)
+	session.watch_player(player)
 	if _hud:
 		_hud.queue_free()
 		_car_audio.queue_free()
 	_car_audio = CarAudio.new(player)
 	add_child(_car_audio)
-	_hud = Hud.new(player, practice, items)
+	_hud = Hud.new(player, session)
 	_hud.visible = false
 	add_child(_hud)
 
@@ -99,8 +100,17 @@ func _change_car(data: CarData) -> void:
 	player = make_car(arena.spawns[0], null, "PLAYER", 0.0, true, data)
 	cars[0] = player
 	_attach_player()
-	practice.forget(old)
+	session.forget(old)
 	remove_car(old)
+
+
+func _change_difficulty(id: String) -> void:
+	if id == Bots.difficulty:
+		return
+	Bots.difficulty = id
+	if session is Brawl:
+		(session as Brawl).restart()
+		_hud.forget_rivals()
 
 
 ## Another map means building the whole scene again, behind the loading screen.
@@ -160,6 +170,11 @@ func set_car_count(count: int) -> void:
 		cars.append(make_car(arena.spawns[cars.size() % arena.spawns.size()], null, "CAR %d" % (cars.size() + 1), fmod(cars.size() * 0.17, 1.0), true, CARS[cars.size() % CARS.size()]))
 
 
+## A bot that recognizes an enemy uses its horn.
+func honk(car: Car) -> void:
+	_view.audio.play("horn", car.global_position)
+
+
 func show_blast(car: Car) -> void:
 	_view.explode(car)
 
@@ -171,6 +186,7 @@ func _start_driving() -> void:
 	_menu.hide_menu()
 	Music.fade_out()
 	_hud.visible = true
+	_hud.introduce()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
 
@@ -189,7 +205,7 @@ func _start_test() -> void:
 	_hud.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	get_tree().paused = false
-	practice.stop()
+	session.stop()
 	_fps_test.start()
 
 
@@ -199,6 +215,6 @@ func _on_test_finished(report: String) -> void:
 	player.health.immortal = false
 	player.revive(arena.spawns[0])
 	camera.follow(player)
-	practice.start()
+	session.start()
 	_show_menu()
 	_menu.show_report(report, _fps_test.pauses())

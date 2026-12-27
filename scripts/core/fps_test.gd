@@ -9,7 +9,8 @@ const DURATION := 8.0
 ## A frame this long means the tab was hidden or the computer froze, so the run repeats.
 const BREAK_TIME := 0.7
 const MAX_RETRIES := 4
-const RUNS := [["low", 4, true], ["low", 8, true], ["medium", 4, false], ["medium", 4, true], ["medium", 8, true], ["high", 4, false], ["high", 4, true]]
+## Graphics, number of cars, and what they do.
+const RUNS := [["low", 4, "firing"], ["low", 8, "firing"], ["medium", 4, ""], ["medium", 4, "firing"], ["medium", 8, "firing"], ["medium", 4, "bots"], ["high", 4, ""], ["high", 4, "firing"]]
 ## While the cars fire, one of them explodes this often.
 const BLAST_EVERY := 2.0
 
@@ -65,7 +66,7 @@ func _process(_delta: float) -> void:
 		return
 	_time += delta
 	_blast_wait -= delta
-	if RUNS[_run][2] and _blast_wait <= 0.0:
+	if RUNS[_run][2] == "firing" and _blast_wait <= 0.0:
 		_blast_wait = BLAST_EVERY
 		_main.show_blast(_main.cars[randi() % _main.cars.size()])
 		_use_ability(_main.cars[randi() % _main.cars.size()])
@@ -73,7 +74,7 @@ func _process(_delta: float) -> void:
 		_frames.append(delta)
 	var info: Array = RUNS[_run]
 	_label.text = "FPS TEST %d/%d   %s, %d cars%s   %d FPS" % [
-		_run + 1, RUNS.size(), String(info[0]).to_upper(), info[1], ", firing" if info[2] else "", Engine.get_frames_per_second()]
+		_run + 1, RUNS.size(), String(info[0]).to_upper(), info[1], ", " + info[2] if info[2] else "", Engine.get_frames_per_second()]
 	if _time < WARM_UP + DURATION:
 		return
 	_rows.append(_make_row(info))
@@ -104,8 +105,10 @@ func _begin_run() -> void:
 		var car: Car = _main.cars[i]
 		car.place(_start_on_path(path, i, _main.cars.size()))
 		var driver := LoopDriver.new(path, int(float(i) / _main.cars.size() * path.size()), _main.arena.routes)
-		driver.fire = info[2]
+		driver.fire = info[2] == "firing"
 		car.driver = driver
+		if info[2] == "bots":
+			car.driver = BotDriver.new(Bots.ids()[i % Bots.ids().size()], "normal", _main.items, _main.arena.routes)
 		car.health.immortal = true
 	_time = 0.0
 	_last_tick = Time.get_ticks_usec()
@@ -120,7 +123,7 @@ func _start_on_path(path: PackedVector3Array, index: int, total: int) -> Transfo
 
 func _make_row(info: Array) -> String:
 	var stats := measure(_frames)
-	return "%s|%s|%d|%d" % [String(info[0]).to_upper(), "%d firing" % info[1] if info[2] else str(info[1]), roundi(stats.x), roundi(stats.y)]
+	return "%s|%s|%d|%d" % [String(info[0]).to_upper(), ("%d %s" % [info[1], info[2]]).strip_edges(), roundi(stats.x), roundi(stats.y)]
 
 
 ## Every moment the game stood still, for the report.

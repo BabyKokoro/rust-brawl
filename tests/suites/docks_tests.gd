@@ -10,7 +10,27 @@ func run() -> void:
 	await _test_fall()
 	await _test_pushed_off()
 	await _test_edge_pilot()
+	await _test_pocket()
 	await _test_traffic()
+
+
+## Between the crane deck, a crane leg and the canal there is hardly room to turn.
+func _test_pocket() -> void:
+	var times := PackedStringArray()
+	var stuck := 0
+	for id: String in ["ember", "ironhorn", "stinger", "talon"]:
+		for side: float in [-1.0, 1.0]:
+			var goal := Vector3(0.0, 0.0, 74.0)
+			var driver := LoopDriver.new(PackedVector3Array([goal, goal + Vector3(20.0, 0.0, 0.0)]), 0, _arena.routes)
+			var car := _make_car(Transform3D(Basis(Vector3.UP, side * PI / 2.0), Vector3(20.5, 0.3, 11.6)), driver, id)
+			var time := 0.0
+			while car.global_position.z < 26.0 and time < 30.0:
+				await get_tree().physics_frame
+				time += 1.0 / 60.0
+			stuck += int(time >= 30.0)
+			times.append("%.0f" % time)
+			car.free()
+	_check("every car gets out of the narrow corner at the crane", stuck == 0, "seconds: " + ", ".join(times))
 
 
 func _test_map_data() -> void:

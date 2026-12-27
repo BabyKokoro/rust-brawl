@@ -1,0 +1,71 @@
+{
+  "think_interval": 0.25,
+  "see_interval": 0.2,
+  "sight_range": 95.0,
+  "sight_angle": 110.0,
+  "hear_range": 22.0,
+  "forget_after": 9.0,
+  "item_memory": 25.0,
+  "stay_bonus": 0.18,
+  "grudge_damage": 18.0,
+  "aim_step": 0.45,
+  "line_gap": 7.0,
+  "min_accuracy": 0.05,
+  "max_accuracy": 0.95,
+  "difficulties": {
+    "easy": {"title": "EASY", "reaction_multiplier": 2.0, "accuracy_bonus": -0.15, "dodge_chance": 0.10, "tactics_level": 0},
+    "normal": {"title": "NORMAL", "reaction_multiplier": 1.0, "accuracy_bonus": 0.0, "dodge_chance": 0.35, "tactics_level": 1},
+    "hard": {"title": "HARD", "reaction_multiplier": 0.8, "accuracy_bonus": 0.10, "dodge_chance": 0.65, "tactics_level": 2},
+    "insane": {"title": "INSANE", "reaction_multiplier": 0.6, "accuracy_bonus": 0.20, "dodge_chance": 0.90, "tactics_level": 3}
+  },
+  "bots": {
+    "raze": {
+      "name": "RAZE", "car": "ironhorn", "color": "ff5a36", "paint_hue": 0.0,
+      "reaction_time": 0.25, "accuracy": 0.35, "retreat_hp": 0.15, "range_min": 0.0, "range_max": 20.0,
+      "grudge_time": 30.0, "item_grudge_time": 30.0, "target_rule": "nearest_or_attacker", "style": "ram", "mine_care": 0.3,
+      "weight_chase": 1.0, "weight_attack": 1.0, "weight_item": 0.3, "weight_repair": 0.3, "weight_flee": 0.1, "weight_trap": 0.2,
+      "lines": {
+        "grudge": ["YOU AGAIN!", "COME HERE!", "NOW I'M ANGRY!"],
+        "kill": ["CRUSHED!", "NEXT!", "FLAT AS A PLATE!"],
+        "low_hp": ["JUST A SCRATCH!", "IS THAT ALL?", "STILL STANDING!"],
+        "rival": ["COME HERE!", "OUT OF MY WAY!", "BRACE YOURSELF!"]
+      }
+    },
+    "slick": {
+      "name": "SLICK", "car": "stinger", "color": "a6e02e", "paint_hue": 0.0,
+      "reaction_time": 0.35, "accuracy": 0.45, "retreat_hp": 0.35, "range_min": 10.0, "range_max": 35.0,
+      "grudge_time": 10.0, "item_grudge_time": 10.0, "target_rule": "weakest", "style": "backstab", "mine_care": 1.0,
+      "weight_chase": 0.5, "weight_attack": 0.7, "weight_item": 0.5, "weight_repair": 0.6, "weight_flee": 0.7, "weight_trap": 1.0,
+      "lines": {
+        "grudge": ["I REMEMBER YOU.", "OH, IT'S YOU.", "WE'RE NOT DONE."],
+        "kill": ["TOO EASY.", "NEVER SAW ME.", "SLEEP TIGHT."],
+        "low_hp": ["NOT FAIR!", "TIME TO LEAVE.", "OKAY, OKAY!"],
+        "rival": ["BEHIND YOU.", "DON'T LOOK BACK.", "HELLO THERE."]
+      }
+    },
+    "warden": {
+      "name": "WARDEN", "car": "talon", "color": "ffc23a", "paint_hue": 0.0,
+      "reaction_time": 0.45, "accuracy": 0.55, "retreat_hp": 0.50, "range_min": 40.0, "range_max": 75.0,
+      "grudge_time": 15.0, "item_grudge_time": 15.0, "target_rule": "biggest_threat", "style": "snipe", "mine_care": 1.0,
+      "weight_chase": 0.2, "weight_attack": 0.7, "weight_item": 0.5, "weight_repair": 1.0, "weight_flee": 0.8, "weight_trap": 0.4,
+      "lines": {
+        "grudge": ["YOU WERE WARNED.", "STAY BACK.", "I SEE YOU."],
+        "kill": ["TARGET DOWN.", "AS PLANNED.", "ONE SHOT TOO MANY."],
+        "low_hp": ["FALLING BACK.", "NEED REPAIRS.", "TOO CLOSE!"],
+        "rival": ["NOT ONE STEP CLOSER.", "IN MY SIGHTS.", "KEEP YOUR DISTANCE."]
+      }
+    },
+    "magpie": {
+      "name": "MAGPIE", "car": "ember", "color": "5cc4ff", "paint_hue": 0.5,
+      "reaction_time": 0.40, "accuracy": 0.45, "retreat_hp": 0.40, "range_min": 20.0, "range_max": 50.0,
+      "grudge_time": 5.0, "item_grudge_time": 20.0, "target_rule": "item_thief", "style": "circle", "mine_care": 1.0,
+      "weight_chase": 0.3, "weight_attack": 0.5, "weight_item": 1.0, "weight_repair": 0.7, "weight_flee": 0.6, "weight_trap": 0.5,
+      "lines": {
+        "grudge": ["THAT WAS MINE!", "GIVE IT BACK!", "THIEF!"],
+        "kill": ["I'LL TAKE THAT.", "FINDERS KEEPERS!", "SHINY!"],
+        "low_hp": ["NOT MY PAINT!", "WAIT, WAIT!", "I NEED PARTS!"],
+        "rival": ["GOT ANYTHING NICE?", "OOH, SHINY.", "HANDS OFF!"]
+      }
+    }
+  }
+}
