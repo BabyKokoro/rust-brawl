@@ -13,11 +13,15 @@ var _waiting: Dictionary = {}
 
 
 static func create(main: Node3D) -> Session:
-	return Practice.new(main) if Practice.has_targets(main.arena.map["id"]) else Brawl.new(main)
+	return Practice.new(main) if Practice.has_targets(main.arena.map["id"]) else Match.new(main)
 
 
 func _init(main: Node3D) -> void:
 	_main = main
+
+
+func player() -> Car:
+	return _main.player
 
 
 func start() -> void:
@@ -30,11 +34,6 @@ func stop() -> void:
 	rivals.clear()
 	_places.clear()
 	_waiting.clear()
-
-
-## What the top right corner of the HUD shows.
-func score() -> String:
-	return ""
 
 
 ## The player comes back like everyone else.

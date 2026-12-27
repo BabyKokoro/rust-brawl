@@ -2,6 +2,7 @@ class_name BotSenses
 extends RefCounted
 ## What a bot can notice: everything in sight in front of it, and loud things close by.
 ## A bot never looks through walls, and it only knows the HP of a car it can see.
+## Like a player it has a minimap, which shows where cars close by are, and nothing else.
 
 ## What a bot knows about one other car.
 class Sighting:
@@ -21,6 +22,7 @@ class Sighting:
 		return place + velocity * minf(age + more, 1.2)
 
 const WALLS := 1
+const MAP_AGE := 0.7  ## A dot on the minimap is known, but not seen, so nobody aims at it.
 const EYES := Vector3(0.0, 1.6, 0.0)
 
 var known: Dictionary = {}  ## Car to Sighting.
@@ -95,8 +97,21 @@ func _look_for_cars(step: float) -> void:
 			continue
 		if _notices(other.global_position + Vector3.UP * 1.2, Bots.rule("sight_range")):
 			_note(other, step)
-		elif known.has(other):
+			continue
+		if known.has(other):
 			(known[other] as Sighting).seen_for = 0.0
+		if other.global_position.distance_to(_car.global_position) < Rules.combat("minimap_range"):
+			_note_dot(other)
+
+
+func _note_dot(other: Car) -> void:
+	var sighting: Sighting = known.get_or_add(other, Sighting.new())
+	if sighting.age < MAP_AGE:
+		return
+	sighting.car = other
+	sighting.place = other.global_position
+	sighting.velocity = other.linear_velocity
+	sighting.age = MAP_AGE
 
 
 func _note(other: Car, step: float) -> void:

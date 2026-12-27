@@ -84,15 +84,15 @@ func _test_abilities() -> void:
 	car.ability.charge = 1.0
 	driver.ability = true
 	await _wait(0.6)
-	_check("Venom Sting switches weapons off", target.health.hp > 93.0 and target.health.hp < 97.0 and target.shocked > 2.0 and not target.gun.firing, "%.0f HP, %.1f s" % [target.health.hp, target.shocked])
+	_check("Venom Sting switches weapons off", target.health.hp > 86.0 and target.health.hp < 91.0 and target.shocked > 2.0 and not target.gun.firing, "%.0f HP, %.1f s" % [target.health.hp, target.shocked])
 	_check("the cloud also poisons the car beside it", bystander.poison.time > 3.0 and bystander.shocked == 0.0)
 	bystander.global_position.x += 40.0
 	await _wait(2.6)
 	_check("weapons work again after 2.5 seconds", target.shocked == 0.0 and target.gun.firing)
 	await _wait(2.0)
-	_check("leaving the cloud costs 12 HP in 4 seconds", absf(bystander.health.hp - 88.0) < 1.6 and bystander.poison.time == 0.0, "%.1f HP" % bystander.health.hp)
+	_check("leaving the cloud costs 16 HP in 4 seconds", absf(bystander.health.hp - 84.0) < 2.1 and bystander.poison.time == 0.0, "%.1f HP" % bystander.health.hp)
 	await _wait(3.5)
-	_check("staying in the cloud costs more", target.health.hp < 76.0 and target.health.hp > 70.0 and target.poison.time == 0.0, "%.1f HP" % target.health.hp)
+	_check("staying in the cloud costs more", target.health.hp < 63.0 and target.health.hp > 55.0 and target.poison.time == 0.0, "%.1f HP" % target.health.hp)
 	_check("the poison never hurts STINGER itself", car.poison.time == 0.0)
 	bystander.free()
 	target.place(Transform3D(Basis.IDENTITY, Vector3(6500.0, 0.2, -34.0)))

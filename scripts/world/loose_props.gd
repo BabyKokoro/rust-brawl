@@ -17,6 +17,7 @@ var _awake: Dictionary = {}
 var _glow: MultiMesh  ## Flickers and goes out when the prop falls.
 var _dying: Dictionary = {}
 var _pools: MultiMesh
+var _pool_places: Array[Transform3D] = []
 var _sun_shadows: MultiMesh
 var _topple_blast: float = INF
 var _explosion: Dictionary = {}  ## Only for fuel drums.
@@ -51,6 +52,8 @@ func draw_lights_with(glow: MultiMesh, pools: MultiMesh) -> void:
 	_drawn.erase(glow)
 	_glow = glow
 	_pools = pools
+	for index in pools.instance_count:
+		_pool_places.append(pools.get_instance_transform(index))
 
 
 ## The same mesh pressed flat on the ground along the sunlight.
@@ -113,6 +116,19 @@ func show_at(index: int, at: Transform3D) -> void:
 	if _shadows:
 		var spot := Transform3D(Basis.IDENTITY.scaled(_shadow_size * clampf(1.4 - at.origin.y * 0.35, 0.0, 1.0)), Vector3(at.origin.x, 0.02, at.origin.z))
 		_shadows.set_instance_transform(index, spot)
+
+
+## Everything stands again where the map put it.
+func restore() -> void:
+	_awake.clear()
+	_dying.clear()
+	_fuses.clear()
+	for index in _bodies.size():
+		_bodies[index].restore()
+		show_at(index, _bodies[index].global_transform)
+	if _pools:
+		for index in _bodies.size():
+			_pools.set_instance_transform(index, _pool_places[index])
 
 
 func is_lit(index: int) -> bool:

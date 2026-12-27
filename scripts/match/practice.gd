@@ -12,8 +12,7 @@ static func has_targets(map: String) -> bool:
 
 
 func start() -> void:
-	if not rivals.is_empty():
-		return
+	stop()
 	var rules := Rules.read(RULES)
 	var index := 0
 	for info: Dictionary in rules["targets"][_main.arena.map["id"]]:
@@ -28,10 +27,6 @@ func start() -> void:
 		car.collects_items = false
 		_places[car] = at
 		_add_rival(car)
-
-
-func score() -> String:
-	return "TARGETS DESTROYED  %d" % destroyed
 
 
 func _on_destroyed(attacker: Car, car: Car) -> void:

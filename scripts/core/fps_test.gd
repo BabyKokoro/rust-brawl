@@ -43,6 +43,7 @@ func _ready() -> void:
 
 func start() -> void:
 	_level_before = Graphics.level
+	Graphics.is_measuring = true
 	_rows.clear()
 	_pauses.clear()
 	_run = 0
@@ -85,6 +86,7 @@ func _process(_delta: float) -> void:
 		return
 	running = false
 	visible = false
+	Graphics.is_measuring = false
 	Graphics.apply(_level_before)
 	finished.emit("\n".join(_rows))
 

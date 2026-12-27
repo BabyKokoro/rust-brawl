@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.." || exit 1
 godot=${1:-godot}
 log=$(mktemp)
 result=0
-for scene in run_tests run_docks_tests; do
+for scene in run_tests run_docks_tests run_match_tests; do
 	"$godot" --headless --path . --fixed-fps 60 "res://tests/$scene.tscn" > "$log" 2>&1 || result=1
 	cat "$log"
 	if grep -q "SCRIPT ERROR" "$log"; then

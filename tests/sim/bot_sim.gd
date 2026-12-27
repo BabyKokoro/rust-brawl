@@ -30,7 +30,9 @@ func _ready() -> void:
 	for id: String in Bots.ids():
 		_stats[id] = {"wins": 0.0, "kills": 0, "deaths": 0, "damage": 0.0, "shots": 0, "hits": 0, "moves": 0, "items": 0, "falls": 0, "ranges": PackedFloat32Array(), "actions": {}}
 	get_tree().paused = false
-	_main._menu.hide_menu()
+	_main._hide_screens()
+	MatchSetup.mode = "deathmatch"
+	MatchSetup.duration = int(_options["seconds"]) + 60
 	_main.items.taken.connect(func(_place: ItemField.Place, car: Car, _kind: String) -> void: _add(car, "items"))
 	_main.arena.water.splashed.connect(func(at: Vector3, _speed: float) -> void: _count_fall(at))
 	for level: String in Bots.levels():
@@ -43,8 +45,10 @@ func _ready() -> void:
 
 func _play(index: int) -> void:
 	_main.session.stop()
-	_main.session.start(Bots.ids())
+	_main.session.start(Bots.ids(), false)
 	_give_view_to(_main.session.rivals[0], index == 0)
+	while not _main.session.is_running():
+		await get_tree().physics_frame
 	_still.clear()
 	if _options["level"] == "mixed":
 		for i in _main.session.rivals.size():
@@ -73,12 +77,13 @@ func _play(index: int) -> void:
 	var most := 0
 	var winners: Array[Car] = []
 	for car: Car in _main.session.rivals:
-		var kills: int = _main.session.kills.get(car, 0)
+		var line: Tally.Line = _main.session.tally.of(car)
+		var kills := line.kills
 		_add(car, "kills", kills)
 		var tally: Array = _by_level[Bots.levels().find_key((car.driver as BotDriver).level)]
 		tally[0] += kills
-		tally[1] += _main.session.deaths.get(car, 0)
-		_add(car, "deaths", _main.session.deaths.get(car, 0))
+		tally[1] += line.deaths
+		_add(car, "deaths", line.deaths)
 		if kills > most:
 			most = kills
 			winners.clear()
@@ -93,9 +98,7 @@ func _give_view_to(car: Car, is_first: bool) -> void:
 	var old: Car = _main.player
 	if is_first:
 		_main._car_audio.free()
-		_main._hud.free()
 		_main._car_audio = null
-		_main._hud = null
 	_main.player = car
 	_main._view.player = car
 	_main.camera.follow(car)

@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.5.2 siap dicoba pemilik: bot Hard dan Insane yang lebih cerdik. Berikutnya v0.6.0 (match lengkap).
+v0.6.0 siap dicoba pemilik: match lengkap dengan dua mode, dan mode menonton. Berikutnya v0.7.0 (lobby dan garage).
 
 ## Selesai
 
@@ -274,7 +274,45 @@ Jeda: tidak ada. Penurunan Medium 8 mobil di v0.5.0 (42/12) tidak muncul lagi, j
 - 80 match Insane tanpa error. RAZE menang 36%, dan SLICK 22%. Bot terlama berhenti 3 detik.
 - 90 match Normal tanpa error. RAZE menang 44%.
 - Tiga bot Insane berpikir rata-rata 0,21 ms per frame di komputer uji (Normal 0,14 ms di v0.5.1).
-- FPS v0.5.2 **belum diuji** di laptop acuan, dan taktik barunya belum dinilai oleh manusia.
+- FPS v0.5.2 **belum diuji** di laptop acuan. Gambar layar pemilik saat bermain menunjukkan 102 FPS di High.
+- Dinilai pemilik: beda Hard dan Insane sudah terasa, serta SLICK, WARDEN, dan MAGPIE sudah menyebalkan.
+
+## Hasil tes v0.6.0
+
+- 257 tes otomatis lulus, termasuk pemenang setiap mode, waktu habis, seri, jeda, tabel Tab, peta mini, menonton, keputusan bot, dan resolusi otomatis.
+- 48 match Last Car Standing dengan HP 1,5 kali, 12 untuk setiap tingkat, tanpa error. Lama tengahnya 114 sampai 137 detik. Dua match berakhir karena waktu habis.
+- 84 match Deathmatch (Normal, Insane, dan campuran) tanpa error. RAZE menang 24 sampai 50%, tergantung undian. Satu bot sempat berhenti 5,8 detik.
+- Kill per match campuran: Easy 1,4, Normal 1,4, Hard 2,2, Insane 2,5.
+- 420 tindakan acak berurutan (mulai, jeda, ulang, keluar, pindah kamera, hancur) tanpa error, diuji sebelum perbaikan kedua.
+- Dimainkan di Chrome: pra-match, match, Tab, Esc, menonton, kamera bebas, 2x, Training, dan FPS TEST. Batas FPS terbukti bekerja di browser.
+
+### Perbaikan setelah pemilik mencoba pratinjau pertama
+
+| Bot, Normal sampai Insane | Sebelum | Sesudah |
+|---|---|---|
+| Ganti keputusan per menit | 12 sampai 17 | 5 sampai 12 |
+| Bolak-balik dalam 2 detik, per menit | 2 sampai 4 | 0 sampai 2 |
+| Item dalam 22 m yang berhasil diambil | 68 sampai 78% | 89 sampai 95% |
+
+- Target 6 keputusan per menit belum tercapai sepenuhnya. Sisanya kebanyakan keputusan yang memang selesai, misalnya item sudah diambil.
+- HUD: draw call turun dari 187 menjadi sekitar 65. Kerja prosesornya tetap.
+- v0.6.0 dan v0.5.2 sama beratnya di komputer uji pada FPS TEST (0,49 ms per frame dengan 4 mobil, dan 0,83 ms dengan 8 mobil).
+- Sky Strike lama hanya memberi 30 dalam 3 m. Di antara 3 dan 6 m hanya 12, yang menjadi 10 pada IRONHORN karena armor.
+
+### FPS di laptop acuan (diuji pemilik, v0.6.0 pratinjau pertama, charger terpasang, 1309 x 644)
+
+| Grafis | Mobil | Rata-rata | Paling lambat |
+|---|---|---|---|
+| Low | 4 menembak | 58 | 31 |
+| Low | 8 menembak | 45 | 24 |
+| Medium | 4 | 50 | 24 |
+| Medium | 4 menembak | 47 | 27 |
+| Medium | 8 menembak | 39 | 23 |
+| Medium | 4 bot | 46 | 22 |
+| High | 4 | 48 | 24 |
+| High | 4 menembak | 47 | 24 |
+
+Jeda: tidak ada. Penyebab turunnya dari v0.5.1 belum pasti. Kemungkinan keadaan laptop, karena beban kedua versi sama di komputer uji. FPS setelah perbaikan **belum diuji** di laptop acuan.
 
 ## Diketahui belum sempurna
 
@@ -284,4 +322,4 @@ Jeda: tidak ada. Penurunan Medium 8 mobil di v0.5.0 (42/12) tidak muncul lagi, j
 
 ## Menunggu pemilik
 
-- Mencoba v0.5.2: beda Hard dan Insane, serta rasa SLICK, WARDEN, dan MAGPIE.
+- Mencoba v0.6.0 lagi: bot, STINGER, Sky Strike, lama match, dan FPS saat bermain.

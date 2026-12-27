@@ -46,14 +46,14 @@ func _init(eagle: DivingEagle, shooter: Vector3) -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * eagle.wind_radius * 2.12
 	_paint.shader = preload("res://shaders/strike_mark.gdshader")
-	for number: Array in [[&"reach", eagle.wind_radius * 1.06], [&"core", eagle.core_radius], [&"radius", eagle.radius], [&"wind", eagle.wind_radius]]:
+	for number: Array in [[&"reach", eagle.wind_radius * 1.06], [&"radius", eagle.radius], [&"wind", eagle.wind_radius]]:
 		_paint.set_shader_parameter(number[0], number[1])
 	_mark.mesh = plane
 	_mark.material_override = _paint
 	_mark.position.y = 0.07
 	var wall := CylinderMesh.new()
-	wall.top_radius = eagle.core_radius
-	wall.bottom_radius = eagle.core_radius
+	wall.top_radius = eagle.light_radius
+	wall.bottom_radius = eagle.light_radius
 	wall.height = LIGHT_HEIGHT
 	wall.cap_top = false
 	wall.cap_bottom = false

@@ -100,7 +100,7 @@ Kolom cara berkendara (nilai EMBER, dapat disetel):
 |---|---|---|---|---|
 | `machine_gun` | 1.25 | 8 | 60 | |
 | `scattergun` | 1.6 x 8 | 0.9 | 35 | |
-| `pulse_blaster` | 0.75 | 12 | 45 | |
+| `pulse_blaster` | 0.95 | 12 | 45 | |
 | `railgun` | 16 | 0.8 | 90 | |
 | `homing_missile` | 15 | | 70 | 2 |
 | `mine` | 22 | | | 1 |
@@ -113,10 +113,10 @@ Berkas: `data/abilities.json`. `title` dan `effect` adalah teks yang tampil di m
 | Kolom | Bullet Storm (`bullet_storm`) | Stampede (`stampede`) | Venom Sting (`venom_sting`) | Sky Strike (`sky_strike`) |
 |---|---|---|---|---|
 | `duration` | 3 | 1.5 | 0.45 | 1.6 |
-| `damage` | 1 per peluru | 35 | 4 | `core_damage` 30, `damage` 12 |
+| `damage` | 1 per peluru | 35 | 10 | 30 |
 | Jangkauan | jarak senjata | | `range` 25 | `range` 90 |
-| Lain | `fire_rate` 12 | `speed_kmh` 150, `front_damage` 0.5 | `disable` 2.5 | `delay` 1.2, `core_radius` 3, `radius` 6 |
-| Efek sekitar | `whirl_radius` 6, `whirl_per_second` 6, `bullet_guard` 0.5 | `wave_radius` 8, `wave_damage` 8, `wave_push` 11, `wave_lift` 5.5 | `cloud_radius` 5, `cloud_time` 4, `poison_per_second` 3, `poison_time` 4 | `wind_radius` 10, `wind_push` 12, `wind_lift` 7.5, `spin` 2.4 |
+| Lain | `fire_rate` 12 | `speed_kmh` 150, `front_damage` 0.5 | `disable` 2.5 | `delay` 1.2, `radius` 6, `light_radius` 3 (hanya tampilan) |
+| Efek sekitar | `whirl_radius` 6, `whirl_per_second` 6, `bullet_guard` 0.5 | `wave_radius` 8, `wave_damage` 8, `wave_push` 11, `wave_lift` 5.5 | `cloud_radius` 5, `cloud_time` 4, `poison_per_second` 4, `poison_time` 4 | `wind_radius` 10, `wind_push` 12, `wind_lift` 7.5, `spin` 2.4 |
 
 Tanda peringatan (`warning`) semua kemampuan adalah 0.4 detik.
 
@@ -136,7 +136,7 @@ Berkas: `data/items.json`. Aturan umum (`respawn_time`, `pickup_radius`, `min_on
 
 ### 2.6 BotData
 
-Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, dan aturan bersama (jarak pandang, lama ingatan, jeda berpikir) di bagian atas.
+Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, dan aturan bersama (jarak pandang, lama ingatan, jeda berpikir, lama memegang keputusan) di bagian atas.
 
 | Kolom | Tipe | RAZE | SLICK | WARDEN | MAGPIE |
 |---|---|---|---|---|---|
@@ -160,7 +160,7 @@ Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, 
 | `weight_trap` | float | 0.2 | 1.0 | 0.4 | 0.5 |
 | `lines` | Dictionary | Teks reaksi per kejadian | | | |
 
-Kunci di `lines`: `grudge`, `kill`, `low_hp`, dan `rival`. Kunci `win` ditambahkan bersama match di v0.6.0. Setiap kunci berisi minimal 3 kalimat agar tidak berulang.
+Kunci di `lines`: `grudge`, `kill`, `low_hp`, `rival`, `win`, dan `lose`. Kolom `trait` berisi satu kata sifat untuk layar pra-match. Setiap kunci berisi minimal 3 kalimat agar tidak berulang.
 
 ### 2.7 DifficultyData
 
@@ -213,14 +213,25 @@ Arena uji disusun oleh `tools/maps/make_test_arena.py` dan Sunset Docks oleh `to
 
 ### 2.9 ModeData
 
-| Kolom | `last_car_standing` | `deathmatch` |
-|---|---|---|
-| `respawn` | false | true |
-| `respawn_delay` | 0 | 3 |
-| `spawn_protection` | 0 | 2 |
-| `win_rule` | `last_alive` | `most_kills` |
-| `timeout_rule` | `highest_hp_ratio` | `most_kills` |
-| `tie_rule` | `draw` | `fewest_deaths_then_draw` |
+Berkas: `data/modes.json`
+
+| Kunci | Keterangan |
+|---|---|
+| `durations` | Pilihan waktu dalam detik: 180, 300, 600 |
+| `countdown` | Hitungan mundur sebelum mulai, 3 detik |
+| `assist_time` | Assist dihitung jika melukai dalam waktu ini, 10 detik |
+| `end_time`, `watch_after` | Jeda sebelum layar hasil, dan sebelum menonton setelah hancur |
+| `hurry_at` | Jam berkedip merah muda mulai sisa waktu ini, 30 detik |
+| `modes` | Satu kunci per mode, lihat tabel di bawah |
+
+| Kolom | `last_car_standing` | `deathmatch` | `team_deathmatch` |
+|---|---|---|---|
+| `ready` | true | true | false |
+| `respawns` | false | true | true |
+| `teams` | false | false | true |
+| `hp_factor` | 1.5 | 1.0 | 1.0 |
+
+`title` dan `rule` adalah teks di layar pra-match. Urutan pemenang mengikuti `respawns`: tanpa respawn memakai persentase HP lalu lama bertahan, dan dengan respawn memakai kill lalu jumlah hancur. Waktu respawn dan perlindungan ada di `data/combat.json`.
 
 ### 2.10 TipData
 
@@ -247,6 +258,8 @@ Tips awal:
 12. Watch the gaps in the wall. Someone may push you out.
 
 ## 3. Data saat match
+
+Di v0.6.0, pilihan match disimpan di `MatchSetup` dan hasilnya di `Tally`. Tabel di bawah adalah bentuk lengkap yang dituju.
 
 ### 3.1 MatchConfig
 

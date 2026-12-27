@@ -8,8 +8,8 @@ const AFTER := 1.0  ## Seconds for the view to finish.
 
 var delay: float
 var time_left: float
-var core_radius: float
 var radius: float
+var light_radius: float  ## Only for the look.
 var wind_radius: float
 var has_landed: bool = false
 
@@ -22,8 +22,8 @@ func _init(owner_car: Car, rules: Dictionary) -> void:
 	_rules = rules
 	delay = rules["delay"]
 	time_left = delay
-	core_radius = rules["core_radius"]
 	radius = rules["radius"]
+	light_radius = rules["light_radius"]
 	wind_radius = rules["wind_radius"]
 	add_to_group(&"ground_dangers")
 
@@ -50,9 +50,17 @@ func _strike() -> void:
 		var distance := away.length()
 		if distance > wind_radius:
 			continue
-		if distance <= radius:
-			car.health.take(_rules["core_damage"] if distance <= core_radius else _rules["damage"], attacker)
+		# A wheel inside the circle is enough.
+		if distance - car.data.hit_size.x * 0.5 <= radius:
+			_hurt(car, attacker)
 		var strength := lerpf(1.0, 0.45, distance / wind_radius)
 		away = away.normalized() if distance > 0.3 else Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
 		car.linear_velocity += (away * float(_rules["wind_push"]) + Vector3.UP * float(_rules["wind_lift"])) * strength
 		car.angular_velocity += away.cross(Vector3.DOWN) * float(_rules["spin"]) * strength
+
+
+func _hurt(car: Car, attacker: Car) -> void:
+	if attacker:
+		attacker.deal_damage(car, _rules["damage"])
+	else:
+		car.health.take(_rules["damage"], null)

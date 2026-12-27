@@ -1,6 +1,7 @@
 class_name Hud
 extends CanvasLayer
-## Driving and fighting HUD. Three steel plates below, messages at the top.
+## What the driver needs to know about the own car. Three steel plates below, messages at the top.
+## Everything about the match itself is in MatchHud.
 
 const MARGIN := 12
 const MESSAGE_TIME := 2200
@@ -9,8 +10,6 @@ var car: Car
 var session: Session
 var _status: Label
 var _alarm: Label
-var _fps: Label
-var _score: Label
 var _message: Label
 var _message_until: int = 0
 var _help: VBoxContainer
@@ -18,13 +17,9 @@ var _help_text: Label
 var _help_meter: Meter
 var _freed_until: int = 0
 var _wrecked_by: String = ""
-var _introduced: bool = false
 var _danger: TextureRect
 var _hurt: float = 0.0
 var _root: Control
-var _overlay: CombatOverlay
-var _feed: KillFeed
-var _version: String = ProjectSettings.get_setting("application/config/version")
 
 
 func _init(owner_car: Car, current: Session) -> void:
@@ -39,8 +34,7 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 	_make_danger()
-	_overlay = CombatOverlay.new(car)
-	_root.add_child(_overlay)
+	_root.add_child(CombatOverlay.new(car))
 	_add_plate(CarPlate.new(car), Control.PRESET_BOTTOM_LEFT, Control.GROW_DIRECTION_END)
 	_add_plate(WeaponPlate.new(car), Control.PRESET_BOTTOM_RIGHT, Control.GROW_DIRECTION_BEGIN)
 	_make_move_plate()
@@ -49,8 +43,6 @@ func _ready() -> void:
 	car.health.damaged.connect(func(amount: float, _attacker: Car) -> void: _hurt = minf(_hurt + amount * 0.05, 1.0))
 	car.slot.picked.connect(func(kind: String) -> void: _say(Items.info(kind)["title"], Items.color(kind).lightened(0.25)))
 	session.car_destroyed.connect(_on_car_destroyed)
-	if session is Brawl:
-		(session as Brawl).spoke.connect(_overlay.say)
 
 
 func _add_plate(plate: SteelPlate, corner: Control.LayoutPreset, direction: Control.GrowDirection) -> void:
@@ -78,30 +70,14 @@ func _make_move_plate() -> void:
 
 
 func _make_messages() -> void:
-	_fps = UiStyle.label("", 20)
-	_fps.position = Vector2(22, 22)
-	_root.add_child(_fps)
-	var side := VBoxContainer.new()
-	side.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 22)
-	side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_root.add_child(side)
-	_score = UiStyle.label("", 24)
-	_score.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	side.add_child(_score)
-	_feed = KillFeed.new(car)
-	_feed.size_flags_horizontal = Control.SIZE_SHRINK_END
-	var hint := UiStyle.label("P: menu    Hold R: get unstuck    C: look back", 18, Color.WHITE, false)
-	side.add_child(hint)
-	side.add_child(_feed)
-
 	_alarm = UiStyle.label("", 30, UiStyle.PINK)
 	_alarm.add_theme_constant_override(&"outline_size", 9)
-	_alarm.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 40)
+	_alarm.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 82)
 	_alarm.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_root.add_child(_alarm)
 	_help = VBoxContainer.new()
 	_help.add_theme_constant_override(&"separation", 8)
-	_help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 92)
+	_help.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 122)
 	_help.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_root.add_child(_help)
 	_message = UiStyle.label("", 36, UiStyle.YELLOW)
@@ -147,22 +123,10 @@ func _say(text: String, color: Color) -> void:
 
 
 func _on_car_destroyed(victim: Car, attacker: Car) -> void:
-	_feed.add(victim, attacker)
 	if victim == car:
 		_wrecked_by = attacker.title if attacker and attacker != car else ""
 	elif attacker == car or session is Practice:
 		_say("%s DESTROYED" % victim.title, UiStyle.YELLOW)
-
-
-## Tells who the opponents are when the fight starts.
-func introduce() -> void:
-	if session is Brawl and not _introduced:
-		_introduced = true
-		_say("VS  " + "   ".join(session.rivals.map(func(rival: Car) -> String: return rival.title)), UiStyle.CYAN)
-
-
-func forget_rivals() -> void:
-	_introduced = false
 
 
 func _process(delta: float) -> void:
@@ -171,13 +135,12 @@ func _process(delta: float) -> void:
 	var ratio := car.health.ratio()
 	_update_alarm()
 	_update_status()
-	_fps.text = "%d FPS   %s   v%s" % [Engine.get_frames_per_second(), Graphics.level.to_upper(), _version]
-	_score.text = session.score()
 	_hurt = move_toward(_hurt, 0.0, delta * 1.6)
 	var danger := maxf(_hurt, 0.55 + 0.2 * sin(Time.get_ticks_msec() * 0.006) if ratio < CarPlate.LOW_HP and car.health.alive else 0.0)
 	_danger.visible = danger > 0.01
 	_danger.modulate.a = danger
 	_update_help()
+	_help.visible = not Input.is_action_pressed(&"scoreboard")
 
 
 func _update_alarm() -> void:
@@ -211,7 +174,7 @@ func _update_help() -> void:
 	_help_meter.value = recovery.progress
 	_help_meter.visible = show
 	if not car.health.alive:
-		_help_text.text = "BACK IN %d" % ceili(session.player_respawn)
+		_help_text.text = "BACK IN %d" % ceili(session.player_respawn) if session.player_respawn > 0.0 else ""
 		show = true
 		_help_meter.visible = false
 	elif Time.get_ticks_msec() < _freed_until:

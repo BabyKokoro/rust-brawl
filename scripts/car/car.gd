@@ -24,9 +24,11 @@ var ability: Ability
 var slot: WeaponSlot
 var collects_items: bool = true  ## Practice targets leave them to the player.
 var shocked: float = 0.0  ## Seconds without turbo and weapons.
+var frozen: bool = false  ## Before the start and after the end of a match.
 var poison := Poison.new(self)
 var hit_area := Area3D.new()  ## What bullets can hit. It covers the wheels and the roof too.
 var title: String = ""
+var is_mine: bool = false  ## The car of the person at the keyboard, also when a bot drives it.
 var paint_hue: float = 0.0  ## Turns the paint into another color, 0 to 1.
 var grounded_wheels: int = 0
 var drifting: bool = false
@@ -53,6 +55,10 @@ func _ready() -> void:
 	gun = Gun.new(self, data.weapon)
 	slot = WeaponSlot.new(self)
 	health.destroyed.connect(_on_destroyed)
+	# Whoever attacks gives up the protection after a respawn.
+	gun.fired.connect(func(_from: Vector3, _to: Vector3, _hit: Dictionary) -> void: health.protection = 0.0)
+	slot.launched.connect(func(_shot: Node3D) -> void: health.protection = 0.0)
+	ability.started.connect(func() -> void: health.protection = 0.0)
 	_kicker = PropKicker.new(self)
 	_add_hit_area()
 	mass = data.mass
@@ -126,7 +132,9 @@ func _physics_process(delta: float) -> void:
 		drifting = false
 		turbo.active = false
 		return
-	if driver:
+	if frozen:
+		input.brake = true
+	elif driver:
 		driver.drive(self, input, delta)
 	shocked = maxf(shocked - delta, 0.0)
 	if shocked > 0.0:

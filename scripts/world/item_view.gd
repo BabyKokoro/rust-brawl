@@ -17,8 +17,11 @@ var effects: Effects
 var audio: CombatAudio
 var player: Car:
 	set(value):
+		if is_instance_valid(player) and player.slot.empty_click.is_connected(_on_empty_click):
+			player.slot.empty_click.disconnect(_on_empty_click)
 		player = value
-		player.slot.empty_click.connect(func() -> void: audio.play("slot_empty"))
+		_lock = 0.0
+		player.slot.empty_click.connect(_on_empty_click)
 var shake: Callable
 
 var _models: Dictionary = {}  ## Place: Node3D
@@ -58,6 +61,10 @@ func _ready() -> void:
 	field.appeared.connect(_on_appeared)
 	field.taken.connect(_on_taken)
 	_draw_pads()
+
+
+func _on_empty_click() -> void:
+	audio.play("slot_empty")
 
 
 func watch(car: Car) -> void:

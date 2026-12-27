@@ -17,6 +17,8 @@ var explodes: bool = false
 var gone: bool = false  ## Blown up. It never comes back.
 
 var _crash_speed: float = INF
+var _home: Transform3D
+var _layer: int = LOOSE_LAYER
 
 
 func _init(info: Dictionary, at: Transform3D) -> void:
@@ -24,6 +26,7 @@ func _init(info: Dictionary, at: Transform3D) -> void:
 	var box: Array = info["box"][0]
 	set_meta(&"surface", info["surface"])
 	transform = at
+	_home = at
 	mass = rules["mass"]
 	collision_layer = LOOSE_LAYER
 	collision_mask = 7
@@ -56,6 +59,7 @@ func _init(info: Dictionary, at: Transform3D) -> void:
 		freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 		freeze = true
 		collision_layer = WALL_LAYER
+		_layer = WALL_LAYER
 
 
 ## Breaks a standing prop off its foot, so it falls away from whatever hit it.
@@ -77,6 +81,20 @@ func topple(push: Vector3) -> void:
 	toppled.emit(speed)
 
 
+## Back to where the map put it, whole and asleep.
+func restore() -> void:
+	gone = false
+	standing = topple_speed > 0.0
+	collision_layer = _layer
+	collision_mask = 7
+	freeze = standing
+	global_transform = _home
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	sleeping = true
+
+
 func center_height() -> float:
 	return (get_child(0) as Node3D).position.y
 
@@ -93,5 +111,10 @@ func explode(attacker: Car) -> void:
 	gone = true
 	collision_layer = 0
 	collision_mask = 0
-	set_deferred(&"freeze", true)
+	_park.call_deferred()
 	exploded.emit(attacker)
+
+
+## A new match can start in the same moment, and then it must stay awake.
+func _park() -> void:
+	freeze = freeze or gone

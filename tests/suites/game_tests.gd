@@ -57,7 +57,7 @@ func _test_game() -> void:
 	Maps.chosen = "test_arena"
 	add_child(game)
 	await game.loaded
-	_check("the game loads and waits in the menu", get_tree().paused and game._menu.visible and game.session.rivals.size() == 3)
+	_check("the game loads and waits in the menu", get_tree().paused and game._menu.visible and game.session.rivals.is_empty())
 	var wrong := PackedStringArray()
 	for data: CarData in game.CARS:
 		game._menu._car_card._pick(data)
@@ -65,7 +65,7 @@ func _test_game() -> void:
 		var driver := Script_.new()
 		driver.throttle = 1.0
 		driver.fire = true
-		game._start_driving()
+		game.start_fight()
 		game.player.driver = driver
 		if game.player.data != data or game._hud.car != game.player or game.camera.target != game.player or game.cars[0] != game.player:
 			wrong.append(data.id + " is not connected")
@@ -79,5 +79,5 @@ func _test_game() -> void:
 	_check("every car can be chosen and uses its special move", wrong.is_empty(), ", ".join(wrong))
 	get_tree().paused = false
 	var car_count := get_tree().get_nodes_in_group(&"cars").size()
-	_check("no old cars stay behind", car_count == 4, "%d cars" % car_count)
+	_check("no old cars and no bots stay behind", car_count == 1, "%d cars" % car_count)
 	game.queue_free()

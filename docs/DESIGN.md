@@ -23,6 +23,7 @@ Mobil-mobil bertarung di arena. Pemain terus memilih di antara tiga hal: **menye
 |---|---|---|---|
 | Versi | Pertama | Pertama | Setelah versi pertama |
 | Peserta | Semua lawan semua | Semua lawan semua | 2 tim, sampai 4v4 |
+| HP | 1,5 kali HP mobil | HP mobil | HP mobil |
 | Nyawa | Satu | Respawn | Respawn |
 | Menang | Terakhir bertahan | Kill terbanyak | Total kill tim terbanyak |
 | Waktu habis | Persentase HP tertinggi menang | Kill terbanyak menang | Kill tim terbanyak menang |
@@ -46,7 +47,7 @@ Aturan umum (nilai awal):
 Isi yang disepakati: mode, map, jumlah mobil, difficulty, mobil, pengemudi, dan durasi. Semuanya berada dalam satu layar. [Disepakati]
 
 - **Player:** kita mengemudi sendiri.
-- **AI:** kita memilih satu karakter bot untuk mengemudikan mobil kita, lalu menonton. Kamera dapat dipindah antarmobil.
+- **AI:** mobil kita dikemudikan bot, lalu kita menonton. Tidak ada pilihan bot di sini: gaya menyetirnya otomatis mengikuti mobil, dan namanya tetap PLAYER. [Disepakati]
 - Pilihan jumlah mobil mengikuti batas maksimal ukuran map.
 - Panel map hanya menampilkan map, tanpa penanda posisi mobil. [Disepakati]
 - Posisi awal setiap mobil diacak saat match dimulai, sehingga tidak dapat diketahui di pra-match. [Disepakati]
@@ -91,9 +92,9 @@ Armor memotong kerusakan yang masuk. Contoh: serangan 20 terhadap IRONHORN menja
 |---|---|---|---|
 | EMBER | **Bullet Storm** | Meriam atap menembak 12 kali per detik selama 3 detik, 1 kerusakan per peluru, paling banyak 36. **Efek:** pusaran selongsong melukai mobil lain dalam 6 m (6 kerusakan per detik) dan menahan setengah kerusakan peluru yang datang | Menjauh lebih dari 6 m dan berlindung di balik dinding |
 | IRONHORN | **Stampede** | Melaju lurus selama 1,5 detik, 35 kerusakan dan lawan terpental. Kerusakan dari depan berkurang setengah. **Efek:** tabrakannya mengirim gelombang sejauh 8 m yang melempar mobil lain di sekitarnya, 8 kerusakan | Berbelok ke samping dan tidak berkumpul |
-| STINGER | **Venom Sting** | Semburan racun sejauh 25 m, 4 kerusakan. Turbo dan senjata lawan yang terkena langsung mati selama 2,5 detik. **Efek:** awan racun selebar 5 m selama 4 detik. Setiap mobil di dalamnya keracunan: 3 kerusakan per detik, sampai 4 detik setelah keluar | Menjaga jarak saat ekornya menyala, dan segera keluar dari awan |
+| STINGER | **Venom Sting** | Semburan racun sejauh 25 m, 10 kerusakan. Turbo dan senjata lawan yang terkena langsung mati selama 2,5 detik. **Efek:** awan racun selebar 5 m selama 4 detik. Setiap mobil di dalamnya keracunan: 4 kerusakan per detik, sampai 4 detik setelah keluar | Menjaga jarak saat ekornya menyala, dan segera keluar dari awan |
 
-| TALON | **Sky Strike** | Menandai satu titik sampai 90 m. 1,2 detik kemudian elang cahaya menukik ke sana: 30 kerusakan dalam 3 m, 12 sampai 6 m. **Efek:** angin sayapnya melempar setiap mobil dalam 10 m | Keluar dari lingkaran di tanah, atau rebut jarak dekat |
+| TALON | **Sky Strike** | Menandai satu titik sampai 90 m. 1,2 detik kemudian elang cahaya menukik ke sana: 30 kerusakan untuk setiap mobil yang menyentuh lingkaran 6 m. **Efek:** angin sayapnya melempar setiap mobil dalam 10 m | Keluar dari lingkaran di tanah, atau rebut jarak dekat |
 
 Setiap kemampuan khusus wajib memiliki efek pada mobil di sekitarnya. [Disepakati] Rincian efek Bullet Storm dan angka-angkanya: [Usulan]
 
@@ -121,7 +122,7 @@ Setiap mobil memiliki senjata bawaan sendiri. Semuanya tanpa batas peluru, tetap
 |---|---|---|---|---|
 | EMBER | **Machine Gun** | 1,25 per peluru, 8 peluru per detik | 10 | 60 m |
 | IRONHORN | **Scattergun** | 8 butir x 1,6 per tembakan, 0,9 tembakan per detik | 11,5 | Penuh sampai 20 m, turun menjadi 40% pada 35 m |
-| STINGER | **Pulse Blaster** | 0,75 per tembakan, 12 tembakan per detik | 9 (11,3 dari belakang) | 45 m |
+| STINGER | **Pulse Blaster** | 0,95 per tembakan, 12 tembakan per detik | 11,4 (14,3 dari belakang) | 45 m |
 | TALON | **Railgun** | 16 per tembakan, 0,8 tembakan per detik | 12,8 (setengahnya di bawah 20 m) | 90 m |
 
 Kerusakan Railgun setengah sampai jarak 20 m, lalu naik dan penuh mulai 28 m.
@@ -210,9 +211,14 @@ Setiap karakter wajib memiliki kelebihan dan kekurangan yang sepadan. Pemain yan
 
 ### 7.3 Cara bot memutuskan
 
-Beberapa kali per detik, bot memberi nilai pada setiap pilihan: kejar, serang, ambil item, perbaiki, kabur, atau pasang jebakan. Nilai dipengaruhi oleh HP, jarak, amunisi, dendam, dan kepribadian. Pilihan dengan nilai tertinggi dijalankan.
+Bot memegang satu keputusan sampai selesai. Keputusan hanya berhenti lebih cepat jika tidak masuk akal lagi (itemnya hilang, lawannya hancur), HP menipis, atau ada item yang sangat dekat. [Disepakati]
 
-Pilihan saat ini mendapat sedikit nilai tambahan agar bot tidak bolak-balik berubah pikiran. Kepribadian disimpan sebagai data, sehingga karakter baru tidak memerlukan AI baru dari nol.
+Setelah selesai, bot memberi nilai pada setiap pilihan: kejar, serang, ambil item, perbaiki, kabur, atau pasang jebakan. Nilai dipengaruhi oleh HP, jarak, amunisi, dendam, dan kepribadian. Pilihan dengan nilai tertinggi dijalankan.
+
+- **Mundur adalah satu keputusan:** ke Repair Kit yang diketahui, atau bersembunyi 5 detik jika tidak ada. Setelah itu bot bertarung lagi, dan baru mundur lagi jika HP-nya turun banyak.
+- **Item:** bot hanya berangkat ke alas yang diketahui berisi. Di dekat alas bot mengerem supaya cukup berbelok sekali.
+
+Pilihan saat ini mendapat sedikit nilai tambahan. Kepribadian disimpan sebagai data, sehingga karakter baru tidak memerlukan AI baru dari nol.
 
 ### 7.4 Tanda bahwa bot "hidup"
 
@@ -246,6 +252,7 @@ HP dan kerusakan bot tidak pernah ditambah pada difficulty mana pun.
 
 - Melihat 95 m ke depan dalam sudut 110 derajat, kira-kira seluas layar pemain, dan tidak menembus dinding.
 - Mendengar mobil dalam 22 m di segala arah, selama tidak terhalang dinding.
+- Mengetahui posisi mobil dalam 50 m lewat peta mini, sama seperti pemain. Mobil di balik dinding tidak dibidik.
 - Mengetahui HP mobil lain hanya saat melihatnya.
 - Mengetahui letak alas item, tetapi isinya harus dilihat dulu.
 - Melupakan mobil yang tidak terlihat selama 9 detik.
@@ -301,23 +308,27 @@ Arena uji tetap ada di game sebagai map Training dan dapat dipilih di menu sejak
 | Kemampuan khusus | F |
 | Lihat ke belakang | C |
 | Lepas dari tersangkut | Tahan R |
-| Jeda | P, atau Esc di luar layar penuh |
+| Tabel pemain | Tahan Tab |
+| Jeda | Esc |
+| Menonton: pindah mobil | 1 sampai 4 |
+| Menonton: kamera bebas | V. Lalu W, A, S, D untuk terbang, Spasi dan C untuk naik dan turun, dan geser mouse sambil menekan tombolnya untuk melihat |
+| Menonton: kecepatan 2x | X |
 
 Kursor disembunyikan saat mengemudi dan hanya muncul di menu.
 
-Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Batas ini diukur pada jarak 25 meter, sehingga letaknya di layar tetap. Untuk benda yang lebih dekat, meriam boleh berputar 6 derajat lebih jauh. Bidikan selalu berada tepat di posisi mouse. Tidak ada bantuan bidik: meriam tidak pernah memilih atau mengikuti lawan sendiri. [Disepakati] Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Di layar penuh, Esc dipakai browser untuk keluar dari layar penuh, sehingga P menjadi tombol jeda utama dan game otomatis berhenti sementara saat keluar dari layar penuh.
+Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Batas ini diukur pada jarak 25 meter, sehingga letaknya di layar tetap. Untuk benda yang lebih dekat, meriam boleh berputar 6 derajat lebih jauh. Bidikan selalu berada tepat di posisi mouse. Tidak ada bantuan bidik: meriam tidak pernah memilih atau mengikuti lawan sendiri. [Disepakati] Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Jeda hanya memakai Esc. [Disepakati]
 
 ## 10. Tampilan yang akan dibahas satu per satu
 
 | Urutan | Tampilan | Status |
 |---|---|---|
 | 1 | Lobby (menu utama) | Selesai: Showroom gaya Neon |
-| 2 | Casual: pra-match | Selesai: tata letak Map, acuan [`prematch-3-map.jpg`](images/prematch-3-map.jpg) |
+| 2 | Casual: pra-match | Selesai di v0.6.0: [`game-v0-6-0-setup.jpg`](images/game-v0-6-0-setup.jpg), acuan [`prematch-3-map.jpg`](images/prematch-3-map.jpg) |
 | 2b | Loading screen | Selesai: acuan [`loading.jpg`](images/loading.jpg) |
 | 3 | Garage (mobil dan class) | Selesai: gaya Blueprint, acuan [`garage-3-blueprint.jpg`](images/garage-3-blueprint.jpg) |
 | 4 | HUD | Tata letak Corners dengan gaya Steel Plates: [`game-v0-4-2-hud.jpg`](images/game-v0-4-2-hud.jpg) |
-| 4b | Mode menonton | Isi disepakati, pratinjau: [`spectate.jpg`](images/spectate.jpg) |
-| 5 | Pause dan layar hasil | Isi disepakati, pratinjau: [`pause.jpg`](images/pause.jpg) dan [`result.jpg`](images/result.jpg) |
+| 4b | Mode menonton | Selesai di v0.6.0: [`game-v0-6-0-watching.jpg`](images/game-v0-6-0-watching.jpg) |
+| 5 | Pause dan layar hasil | Selesai di v0.6.0: [`game-v0-6-0-pause.jpg`](images/game-v0-6-0-pause.jpg) dan [`game-v0-6-0-result.jpg`](images/game-v0-6-0-result.jpg) |
 | 6 | Settings | Selesai: acuan [`settings-graphics.jpg`](images/settings-graphics.jpg) dan [`settings-controls.jpg`](images/settings-controls.jpg) |
 | - | Pop-up update dan riwayat patch | Selesai: acuan [`update-popup.jpg`](images/update-popup.jpg) dan [`update-history.jpg`](images/update-history.jpg) |
 | 7 | Tournament, Campaign, Shop | Setelah versi pertama |
@@ -348,17 +359,26 @@ Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari de
 
 | Bagian | Pengaturan |
 |---|---|
-| Graphics | Kualitas (Low, Medium, High), skala resolusi, bayangan, efek, batas FPS, tampilkan FPS, layar penuh |
+| Graphics | Kualitas (Low, Medium, High), batas FPS 30, 60, atau mati, skala resolusi, bayangan, efek, tampilkan FPS, layar penuh |
 | Controls | Ubah tombol untuk setiap aksi, sensitivitas mouse, kembalikan ke bawaan |
 | Sound | Volume Master, Music, Engine, Weapons, dan Interface, serta bisukan saat tab tidak aktif |
 | Gameplay | Jarak kamera, guncangan kamera, ukuran HUD, mode buta warna |
 | Data | Ubah nama, hapus data tersimpan |
 
+Di Medium, resolusi gambar 3D turun otomatis saat FPS di bawah batas, paling rendah 60%, dan kembali tajam saat lancar. HUD selalu tajam. [Disepakati]
+
 Semua pengaturan tersimpan di perangkat dan dapat dibuka juga saat jeda. Perubahan tombol yang bentrok diberi peringatan.
 
 ### 10.5 HUD, pause, hasil, dan mode menonton [Isi disepakati]
 
-Susunan HUD: kondisi mobil di kiri bawah, kemampuan khusus di tengah bawah, meriam dan item di kanan bawah, peta mini di kiri atas, waktu dan peringatan di tengah atas, kabar match di kanan atas.
+Peta mini hanya menampilkan mobil dalam jarak 50 m, dan bot memiliki peta mini yang sama. Saat menonton, semua mobil terlihat. [Disepakati]
+
+Susunan HUD: kondisi mobil di kiri bawah, kemampuan khusus di tengah bawah, meriam dan item di kanan bawah, FPS dan peta mini di kiri atas, jam baja dan peringatan di tengah atas, kabar mobil yang hancur di kanan atas. [Disepakati]
+
+Acuan jam baja: [`concept-match-hud.jpg`](images/concept-match-hud.jpg) sketsa A. Acuan tabel Tab: [`concept-tab-table.jpg`](images/concept-tab-table.jpg).
+
+- Jam baja menampilkan waktu tersisa. Di Last Car Standing ada satu mobil kecil untuk setiap peserta, yang menjadi abu-abu saat hancur. Di Deathmatch ada kill kita dan kill lawan terbaik. Di mode tim ada total kill kedua tim.
+- Tabel Tab berisi kill dan hancur. Assist hanya ada di mode tim.
 
 - Kondisi mobil: HP, turbo, meteran kemampuan, kecepatan.
 - Senjata: panas senjata bawaan, dan isi slot.

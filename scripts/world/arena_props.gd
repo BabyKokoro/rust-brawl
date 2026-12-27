@@ -60,6 +60,12 @@ func blast(at: Vector3, radius: float, push: float, attacker: Car = null) -> voi
 		group.blast(at, radius, push, attacker)
 
 
+## A new match starts with everything in its place.
+func restore() -> void:
+	for group in loose:
+		group.restore()
+
+
 func _by_quarter(places: Array) -> Array:
 	var quarters := {}
 	for at: Transform3D in places:

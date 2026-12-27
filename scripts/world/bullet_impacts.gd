@@ -55,6 +55,12 @@ func count() -> int:
 	return total
 
 
+func clear() -> void:
+	_births.fill(-INF)
+	for i in CAPACITY:
+		multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ZERO), Vector3.ZERO))
+
+
 func strike(from: Vector3, hit: Dictionary, weapon: WeaponData) -> void:
 	var at: Vector3 = hit.position
 	var normal: Vector3 = hit.normal

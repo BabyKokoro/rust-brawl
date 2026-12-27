@@ -11,6 +11,10 @@ const SPEED_FOV := 14.0
 const WALL_MARGIN := 0.4
 
 var target: Car
+var flight: FreeFlight = null  ## Set while someone flies around freely.
+var holds_still: bool = false  ## While paused, the picture behind the menu does not move.
+var orbit_distance: float = 10.0
+var orbit_side: float = 0.45  ## The car stands between the two menu columns.
 var _heading := Vector3.FORWARD
 var _shake: float = 0.0
 var _orbit_angle: float = 3.6
@@ -25,7 +29,7 @@ func _ready() -> void:
 
 
 func follow(car: Car) -> void:
-	if target and target.hit.is_connected(_on_hit):
+	if is_instance_valid(target) and target.hit.is_connected(_on_hit):
 		target.hit.disconnect(_on_hit)
 	target = car
 	target.hit.connect(_on_hit)
@@ -38,19 +42,23 @@ func orbit(delta: float) -> void:
 	_orbit_angle += delta * 0.18
 	var center := target.global_position + Vector3.UP * 1.1
 	var side := Vector3(sin(_orbit_angle), 0.0, cos(_orbit_angle))
-	global_position = center + side * 10.0 + Vector3.UP * 1.5
+	global_position = _avoid_walls(center, center + side * orbit_distance + Vector3.UP * 1.5)
 	fov = 52.0
-	h_offset = 0.45  # The car stands between the two menu columns.
+	h_offset = orbit_side
 	look_at(center)
 
 
 func _process(delta: float) -> void:
-	if target == null:
+	if not is_instance_valid(target):
 		return
 	if get_tree().paused:
-		orbit(delta)
+		if not holds_still:
+			orbit(delta)
 		return
 	h_offset = 0.0
+	if flight:
+		flight.move(self, delta)
+		return
 	_place(delta)
 
 
@@ -62,10 +70,12 @@ func _place(delta: float) -> void:
 		forward = -forward
 	if forward.length_squared() > 0.01:
 		var blend := 1.0 - exp(-(14.0 if Input.is_action_pressed(&"look_back") else 5.5) * delta)
-		_heading = _heading.slerp(forward.normalized(), blend).normalized() if _heading.dot(forward) > -0.98 else forward.normalized()
+		var wanted := atan2(-forward.x, -forward.z)
+		var turn := lerp_angle(atan2(-_heading.x, -_heading.z), wanted, blend) if _heading.dot(forward.normalized()) > -0.98 else wanted
+		_heading = Vector3(-sin(turn), 0.0, -cos(turn))
 	var focus := at.origin + Vector3.UP * LOOK_HEIGHT
-	var wanted := at.origin - _heading * DISTANCE + Vector3.UP * HEIGHT
-	global_position = _avoid_walls(focus, wanted)
+	var spot := at.origin - _heading * DISTANCE + Vector3.UP * HEIGHT
+	global_position = _avoid_walls(focus, spot)
 	_shake = move_toward(_shake, 0.0, delta * 1.6)
 	var jitter := Vector3(randf() - 0.5, randf() - 0.5, 0.0) * _shake * 0.35
 	look_at(focus + _heading * LOOK_AHEAD + jitter)

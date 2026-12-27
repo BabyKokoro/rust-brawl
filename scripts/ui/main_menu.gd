@@ -1,47 +1,28 @@
 class_name MainMenu
-extends CanvasLayer
-## Start and pause menu for the test build. The chosen car turns in the middle of the screen.
+extends Screen
+## The first screen. The chosen car turns in the middle.
 
-signal drive_pressed
+signal play_pressed
+signal training_pressed
 signal test_pressed
 signal car_picked(data: CarData)
-signal map_picked(id: String)
-signal difficulty_picked(id: String)
 
-enum Page { CAR, CONTROLS, REPORT }
+enum Page { CAR, SETTINGS, REPORT }
 
 const MARGIN := 44.0
 
-const CONTROLS := [
-	["W A S D or arrows", "Drive"],
-	["Mouse", "Aim, 30 degrees to each side"],
-	["Left click", "Fire"],
-	["Right click or K", "Fire the weapon you picked up"],
-	["F", "Special move, when its meter is full"],
-	["J", "Fire straight ahead"],
-	["Shift", "Turbo"],
-	["Space", "Drift (refills turbo faster)"],
-	["C", "Look back"],
-	["Hold R", "Get unstuck (almost stopped)"],
-	["P", "Menu"],
-]
-
-var _level_buttons: Dictionary = {}
-var _difficulty_buttons: Dictionary = {}
-var _drive: Button
 var _report_box: VBoxContainer
-var _info_box: VBoxContainer
 var _cars: Array[CarData]
 var _car_card: CarCard
-var _controls: Button
+var _settings := SettingsPanel.new()
+var _settings_button: Button
 var _first_car: CarData
 
 
 func _init(cars: Array[CarData], first_car: CarData) -> void:
+	super()
 	_cars = cars
 	_first_car = first_car
-	layer = 10
-	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _ready() -> void:
@@ -92,67 +73,19 @@ func _make_left() -> Control:
 	title.add_child(UiStyle.label("BRAWL", 60, UiStyle.CYAN))
 	column.add_child(title)
 	var version: String = ProjectSettings.get_setting("application/config/version")
-	column.add_child(UiStyle.label("Version %s: Smarter bots" % version, 22, UiStyle.MUTED, false))
-	column.add_child(_make_maps())
-	_drive = UiStyle.button("DRIVE", 44, true)
-	_drive.pressed.connect(drive_pressed.emit)
-	column.add_child(_drive)
-	var test := UiStyle.button("FPS TEST (80 seconds)", 26)
-	test.pressed.connect(test_pressed.emit)
-	column.add_child(test)
-	_controls = UiStyle.button("CONTROLS", 26)
-	_controls.pressed.connect(func() -> void: _show_page(Page.CONTROLS if _car_card.visible else Page.CAR))
-	column.add_child(_controls)
-	if not Practice.has_targets(Maps.chosen):
-		column.add_child(UiStyle.label("Bots", 22, UiStyle.MUTED, false))
-		column.add_child(_make_difficulties())
-	column.add_child(UiStyle.label("Graphics", 22, UiStyle.MUTED, false))
-	var levels := HBoxContainer.new()
-	levels.add_theme_constant_override(&"separation", 8)
-	column.add_child(levels)
-	for level: String in ["low", "medium", "high"]:
-		var button := UiStyle.button(level.to_upper(), 24)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_pick_level.bind(level))
-		levels.add_child(button)
-		_level_buttons[level] = button
-	_refresh_levels()
+	column.add_child(UiStyle.label("Version %s: Matches" % version, 22, UiStyle.MUTED, false))
+	_first = _add_button(column, "PLAY", 46, play_pressed.emit, true)
+	_add_button(column, "TRAINING", 28, training_pressed.emit)
+	_settings_button = _add_button(column, "SETTINGS", 28, func() -> void: _show_page(Page.SETTINGS if _car_card.visible else Page.CAR))
+	_add_button(column, "FPS TEST (80 seconds)", 22, test_pressed.emit)
 	return column
 
 
-func _make_maps() -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 8)
-	for id in Maps.IDS:
-		var button := UiStyle.button(Maps.title(id), 22)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		UiStyle.paint_button(button, id == Maps.chosen)
-		button.pressed.connect(map_picked.emit.bind(id))
-		row.add_child(button)
-	return row
-
-
-func _make_difficulties() -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 6)
-	for id: String in Bots.levels():
-		var button := UiStyle.button(Bots.levels()[id]["title"], 19)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_pick_difficulty.bind(id))
-		row.add_child(button)
-		_difficulty_buttons[id] = button
-	_refresh_difficulties()
-	return row
-
-
-func _pick_difficulty(id: String) -> void:
-	difficulty_picked.emit(id)
-	_refresh_difficulties()
-
-
-func _refresh_difficulties() -> void:
-	for id: String in _difficulty_buttons:
-		UiStyle.paint_button(_difficulty_buttons[id], id == Bots.difficulty)
+func _add_button(parent: Control, text: String, size: int, action: Callable, main := false) -> Button:
+	var button := UiStyle.button(text, size, main)
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
 
 
 func _make_right() -> Control:
@@ -162,17 +95,8 @@ func _make_right() -> Control:
 	_car_card = CarCard.new(_cars, _first_car)
 	_car_card.picked.connect(car_picked.emit)
 	stack.add_child(_car_card)
-	_info_box = VBoxContainer.new()
-	_info_box.add_theme_constant_override(&"separation", 12)
-	stack.add_child(_info_box)
-	_info_box.add_child(UiStyle.label("CONTROLS", 30))
-	for line: Array in CONTROLS:
-		var row := HBoxContainer.new()
-		var key := UiStyle.label(line[0], 19, UiStyle.YELLOW)
-		key.custom_minimum_size.x = 176
-		row.add_child(key)
-		row.add_child(UiStyle.label(line[1], 19, Color.WHITE, false))
-		_info_box.add_child(row)
+	_settings.custom_minimum_size.x = CarCard.WIDTH
+	stack.add_child(_settings)
 	_report_box = VBoxContainer.new()
 	_report_box.add_theme_constant_override(&"separation", 6)
 	stack.add_child(_report_box)
@@ -181,19 +105,19 @@ func _make_right() -> Control:
 
 func _show_page(page: Page) -> void:
 	_car_card.visible = page == Page.CAR
-	_info_box.visible = page == Page.CONTROLS
+	_settings.visible = page == Page.SETTINGS
 	_report_box.visible = page == Page.REPORT
-	_controls.text = "CONTROLS" if page == Page.CAR else "CARS"
+	_settings_button.text = "SETTINGS" if page == Page.CAR else "CARS"
 
 
-func show_menu() -> void:
-	visible = true
-	_drive.grab_focus()
+## The car was changed on another screen.
+func show_car(data: CarData) -> void:
+	_car_card.show_car(data)
 
 
-func hide_menu() -> void:
-	visible = false
+func open() -> void:
 	_show_page(Page.CAR)
+	super()
 
 
 func show_report(report: String, pauses: String) -> void:
@@ -222,13 +146,3 @@ func _report_row(cells: PackedStringArray, color: Color) -> Control:
 		text.custom_minimum_size.x = 104
 		row.add_child(text)
 	return row
-
-
-func _pick_level(level: String) -> void:
-	Graphics.apply(level)
-	_refresh_levels()
-
-
-func _refresh_levels() -> void:
-	for level: String in _level_buttons:
-		UiStyle.paint_button(_level_buttons[level], level == Graphics.level)

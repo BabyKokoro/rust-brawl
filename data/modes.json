@@ -1,0 +1,22 @@
+{
+  "durations": [180, 300, 600],
+  "countdown": 3.0,
+  "assist_time": 10.0,
+  "end_time": 2.6,
+  "watch_after": 2.2,
+  "hurry_at": 30.0,
+  "modes": {
+    "last_car_standing": {
+      "title": "LAST CAR STANDING", "ready": true, "respawns": false, "teams": false, "hp_factor": 1.5,
+      "rule": "One life with 50% more HP. The last car wins. When the time is up, the most HP wins."
+    },
+    "deathmatch": {
+      "title": "DEATHMATCH", "ready": true, "respawns": true, "teams": false, "hp_factor": 1.0,
+      "rule": "Wrecked cars come back. The most kills win."
+    },
+    "team_deathmatch": {
+      "title": "TEAM DEATHMATCH", "ready": false, "respawns": true, "teams": true, "hp_factor": 1.0,
+      "rule": "Two teams. Comes later."
+    }
+  }
+}

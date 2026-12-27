@@ -41,13 +41,14 @@ func _process(delta: float) -> void:
 	show_values([ratio, _ghost, snappedf(car.turbo.charge, 0.005), car.turbo.active, roundi(absf(car.speed_kmh()))])
 
 
-func _draw() -> void:
-	if _shown.is_empty():
-		return
-	var ratio: float = _shown[0]
-	var color := hp_color(ratio)
+func _paint_back() -> void:
 	draw_plate(PackedVector2Array([Vector2(2, 150), Vector2(2, 34), Vector2(30, 2), Vector2(360, 2), Vector2(394, 150)]))
 	draw_hazard(Vector2(32, 5), 326.0, 10.0)
+
+
+func _paint() -> void:
+	var ratio: float = _shown[0]
+	var color := hp_color(ratio)
 	_draw_portrait(color)
 	draw_text(Vector2(144, 50), "HP", 20, color)
 	draw_text(Vector2(360, 52), str(ceili(car.health.hp)), 38, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -61,9 +62,10 @@ func _draw() -> void:
 
 func _draw_portrait(color: Color) -> void:
 	var frame := PackedVector2Array([Vector2(15, 138), Vector2(15, 44), Vector2(34, 23), Vector2(124, 23), Vector2(110, 138)])
-	draw_colored_polygon(frame, Color("6b3a9a"))
+	shapes.polygon(frame, Color("6b3a9a"))
+	shapes.draw_on(self)
 	var uvs := PackedVector2Array()
 	for point in frame:
 		uvs.append((point - Vector2(18, 31)) / 100.0)
 	draw_polygon(frame, PackedColorArray([Color.WHITE]), uvs, _portrait)
-	draw_edge(frame, color, 3.0)
+	shapes.outline(frame, color, 3.0)

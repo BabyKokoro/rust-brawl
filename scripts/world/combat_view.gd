@@ -77,6 +77,14 @@ func _on_splashed(at: Vector3, speed: float) -> void:
 	camera.shake(0.5 - at.distance_to(player.global_position) / 30.0)
 
 
+## Nothing of the last match stays: no marks, no missiles, no clouds.
+func clear() -> void:
+	impacts.clear()
+	for thing in get_parent().get_children():
+		if thing is Missile or thing is Mine or thing is DivingEagle or thing is VenomCloud:
+			thing.queue_free()
+
+
 func explode(car: Car) -> void:
 	var at := car.global_position
 	effects.explosion(at)
