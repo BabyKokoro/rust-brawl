@@ -125,9 +125,9 @@ func _open_mode(next: String) -> void:
 
 
 ## A fresh car for the player, so nothing of the last match is left in it.
-func _renew_player(data: CarData, driver: Driver = null, title := PLAYER_NAME) -> void:
+func _renew_player(data: CarData, driver: Driver = null) -> void:
 	var old := player
-	player = make_car(arena.spawns[0], driver, title, 0.0, true, data)
+	player = make_car(arena.spawns[0], driver, PLAYER_NAME, 0.0, true, data)
 	player.is_mine = true
 	session.watch_player(player)
 	follow(player)
@@ -226,11 +226,11 @@ func start_fight() -> void:
 	_leave_fight()
 	_view.clear()
 	arena.props.restore()
-	var bot := MatchSetup.driver if session is Match else MatchSetup.PLAYER
-	if bot == MatchSetup.PLAYER:
-		_renew_player(CARS[_car_index], PlayerDriver.new())
+	var data := CARS[_car_index]
+	if session is Match and MatchSetup.is_ai:
+		_renew_player(data, (session as Match).make_driver(MatchSetup.bot_for(data)))
 	else:
-		_renew_player(CARS[_car_index], (session as Match).make_driver(bot), Bots.info(bot)["name"])
+		_renew_player(data, PlayerDriver.new())
 	session.start()
 	items.start()
 	_match_hud = MatchHud.new(session, arena)

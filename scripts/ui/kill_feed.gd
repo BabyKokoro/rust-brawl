@@ -10,6 +10,7 @@ const FONT_SIZE := 21
 const WIDTH := 360.0
 
 var _rows: Array[Dictionary] = []
+var _shapes := Shapes.new()
 
 
 func _init() -> void:
@@ -42,6 +43,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	var words: Array[Array] = []
 	for i in _rows.size():
 		var row := _rows[i]
 		var alpha := clampf(row["left"] / FADE, 0.0, 1.0)
@@ -51,12 +53,15 @@ func _draw() -> void:
 		var total := victim_width + 42.0 + killer_width
 		var left := size.x - total - 12.0
 		var plate := PackedVector2Array([Vector2(left - 12.0, top + ROW - 3.0), Vector2(left - 4.0, top), Vector2(size.x, top), Vector2(size.x, top + ROW - 3.0)])
-		draw_colored_polygon(plate, Color(SteelPlate.FILL, 0.88 * alpha))
+		_shapes.polygon(plate, Color(SteelPlate.FILL, 0.88 * alpha))
 		if row["mine"]:
-			draw_line(plate[0], plate[1], Color(UiStyle.CYAN, alpha), 3.0, true)
-		_write(Vector2(left, top + 21.0), row["killer"], Color(row["killer_color"], alpha))
+			_shapes.line(plate[0], plate[1], Color(UiStyle.CYAN, alpha), 3.0)
+		words.append([Vector2(left, top + 21.0), row["killer"], Color(row["killer_color"], alpha)])
 		_draw_blast(Vector2(left + killer_width + 21.0, top + 13.0), alpha)
-		_write(Vector2(size.x - 12.0 - victim_width, top + 21.0), row["victim"], Color(row["victim_color"], alpha))
+		words.append([Vector2(size.x - 12.0 - victim_width, top + 21.0), row["victim"], Color(row["victim_color"], alpha)])
+	_shapes.draw_on(self)
+	for word in words:
+		_write(word[0], word[1], word[2])
 
 
 func _width(text: String) -> float:
@@ -72,4 +77,4 @@ func _draw_blast(middle: Vector2, alpha: float) -> void:
 		var star := PackedVector2Array()
 		for i in 16:
 			star.append(middle + Vector2.from_angle(TAU * i / 16.0) * (look[0] if i % 2 == 0 else look[0] * 0.55))
-		draw_colored_polygon(star, Color(look[1], alpha))
+		_shapes.polygon(star, Color(look[1], alpha))

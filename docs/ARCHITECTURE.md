@@ -124,7 +124,7 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 |---|---|---|
 | `BotSenses` | Mendata mobil dan item yang benar-benar terlihat atau terdengar, dan posisi terakhirnya | 5 kali per detik |
 | `BotMemory` | Kerusakan yang diterima, dendam, siapa mengambil item | Saat ada kejadian |
-| `BotBrain` | Memberi nilai setiap aksi sesuai kepribadian, lalu memilih | 4 kali per detik |
+| `BotBrain` | Memilih satu aksi sesuai kepribadian, lalu memegangnya sampai selesai | 4 kali per detik |
 | `BotMoves` | Mengubah aksi menjadi tujuan. Setiap gaya bertarung punya cara sendiri | Setiap langkah fisika |
 | `BotAim`, `BotTricks`, `BotDodge` | Membidik dengan jeda dan kesalahan, memakai kemampuan dan item, serta menghindar | Setiap langkah fisika |
 | `Pilot` | Mengubah tujuan menjadi `DriverInput`, mencari jalan memutar lewat `RouteMap`, mundur saat buntu | Setiap langkah fisika |
@@ -139,6 +139,8 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 ### 4.6 Tampilan dan suara
 
 - Setiap layar adalah satu scene di `scenes/ui/`, dengan satu berkas tema Neon bersama.
+- Bentuk di HUD dikumpulkan oleh `Shapes` dan dikirim sekaligus. Jangan memakai `draw_colored_polygon`, `draw_circle`, atau `draw_polyline` untuk HUD, karena setiap panggilan menjadi satu draw call.
+- `AutoScale` mengatur resolusi otomatis di Medium.
 - `Hud` menampilkan mobil sendiri dan hanya ada saat bermain. `MatchHud` menampilkan match, dan sama untuk bermain dan menonton.
 - `AudioDirector` mengatur prioritas suara, variasi, dan jumlah suara yang berbunyi bersamaan.
 

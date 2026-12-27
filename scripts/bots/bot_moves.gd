@@ -66,6 +66,7 @@ func drive(input: DriverInput, delta: float) -> void:
 		_spot = Vector3.INF
 	_pilot.speed_limit = INF
 	_pilot.prey = null
+	_pilot.is_exact = _brain.action in [BotBrain.Action.ITEM, BotBrain.Action.REPAIR]
 	match _brain.action:
 		BotBrain.Action.ATTACK: goal = _attack(_brain.target)
 		BotBrain.Action.CHASE: goal = _follow(_brain.target)
@@ -79,15 +80,15 @@ func drive(input: DriverInput, delta: float) -> void:
 	_swerve(input, delta)
 
 
-## Drives in waves while someone shoots at it, so it is harder to hit.
+## Drives in soft waves on a long way under fire, so it is harder to hit. Never close to its goal.
 func _swerve(input: DriverInput, delta: float) -> void:
 	_hurt_wait -= delta
-	if _weave == 0.0 or _pilot.mode == Pilot.Mode.BACK or _car.speed_kmh() < 35.0:
+	if _weave == 0.0 or _pilot.mode == Pilot.Mode.BACK or _car.speed_kmh() < 45.0 or _far(goal) < 28.0 or absf(input.steer) > 0.4:
 		return
 	if _hurt_wait <= 0.0 and not _is_aimed_at():
 		return
 	_weave_time += delta
-	var wave := signf(sin(_weave_time * 4.2)) * _weave
+	var wave := sin(_weave_time * 3.4) * _weave
 	if _pilot.room_to_side(_car, wave * 0.8, 14.0) > 12.0:
 		input.steer = clampf(input.steer + wave, -1.0, 1.0)
 
@@ -244,11 +245,11 @@ func _on_the_way() -> bool:
 	return _spot != Vector3.INF and _spot_time > 0.0 and _far(_spot) > ARRIVED
 
 
-## Out of sight and far away from the danger.
+## Behind the nearest cover.
 func _hide(threat: BotSenses.Sighting) -> Vector3:
 	if not _on_the_way():
-		_spot = _pick_spot(threat.place, 45.0, 90.0, false)
-		_spot_time = 4.0
+		_spot = _pick_spot(_car.global_position, 15.0, 45.0, false, threat.place)
+		_spot_time = 6.0
 	return _spot
 
 
@@ -263,9 +264,25 @@ func _trap() -> Vector3:
 ## Nothing in sight: from pad to pad, because that is where the others are.
 func _roam() -> Vector3:
 	if _roam_to == Vector3.INF or _far(_roam_to) < ARRIVED * 1.5 or _spot_time < -12.0:
-		_roam_to = _pick_pad(INF)
+		_roam_to = _next_stop()
 		_spot_time = 0.0
 	return _roam_to
+
+
+## The pads it has not seen for the longest time, without turning around for them.
+func _next_stop() -> Vector3:
+	var best := Vector3.INF
+	var best_score := -INF
+	if _field:
+		for pad in _field.places:
+			if pad.height > 0.0 or _far(pad.at) < 14.0:
+				continue
+			var unseen: float = minf(_senses.items[pad]["age"], 40.0) if _senses.items.has(pad) else 40.0
+			var score := unseen / 20.0 - _far(pad.at) / 60.0 - absf(angle_to(_car, pad.at)) * 0.5 + randf() * 0.5
+			if score > best_score:
+				best_score = score
+				best = pad.at
+	return best if best != Vector3.INF else _pick_pad(INF)
 
 
 ## With a bait it takes a pad where an item lies, because someone will come for it.

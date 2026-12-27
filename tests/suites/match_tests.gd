@@ -8,6 +8,7 @@ var _fight: Match
 func run() -> void:
 	_test_setup()
 	_test_tally()
+	_test_auto_scale()
 	_world.free()
 	Maps.chosen = "sunset_docks"
 	_game = load("res://scenes/main.tscn").instantiate()
@@ -23,7 +24,7 @@ func run() -> void:
 	await _test_watching()
 	_game.queue_free()
 	MatchSetup.mode = "last_car_standing"
-	MatchSetup.driver = MatchSetup.PLAYER
+	MatchSetup.is_ai = false
 	MatchSetup.duration = 300
 	MatchSetup.car_count = 4
 
@@ -32,20 +33,17 @@ func _test_setup() -> void:
 	var wrong := PackedStringArray()
 	for round_now in 40:
 		MatchSetup.car_count = randi_range(2, 4)
-		match randi() % 4:
-			0: MatchSetup.swap_rival(randi() % (MatchSetup.car_count - 1))
-			1: MatchSetup.shuffle()
-			2: MatchSetup.next_driver()
-			3: MatchSetup.set_driver(MatchSetup.PLAYER)
+		if randi() % 3 == 0:
+			MatchSetup.shuffle()
+		else:
+			MatchSetup.swap_rival(randi() % (MatchSetup.car_count - 1))
 		var list := MatchSetup.opponents()
 		var different := {}
 		for id: String in list:
 			different[id] = true
-		var expected := mini(MatchSetup.car_count - 1, Bots.ids().size() - int(MatchSetup.driver != MatchSetup.PLAYER))
-		if list.size() != expected or different.size() != list.size() or list.has(MatchSetup.driver):
-			wrong.append("%s with %s, %d cars" % [list, MatchSetup.driver, MatchSetup.car_count])
+		if list.size() != MatchSetup.car_count - 1 or different.size() != list.size():
+			wrong.append("%s, %d cars" % [list, MatchSetup.car_count])
 	_check("no bot plays twice, whatever is chosen", wrong.is_empty(), ", ".join(wrong.slice(0, 3)))
-	MatchSetup.set_driver(MatchSetup.PLAYER)
 	MatchSetup.car_count = 2
 	var before: String = MatchSetup.opponents()[0]
 	var seen := {}
@@ -116,6 +114,35 @@ func _test_tally() -> void:
 const FLOOR_AT := Transform3D(Basis.IDENTITY, Vector3(3000.0, 0.5, 0.0))
 
 
+## Feeds the automatic resolution with a made-up frame rate. Returns the scales it went through.
+func _scale_after(scaler: AutoScale, seconds: float, rate_of: Callable, start := 0) -> int:
+	var now := start
+	while now < start + int(seconds * 1e6):
+		scaler.watch(now, 60)
+		now += int(1e6 / float(rate_of.call(scaler.scale)))
+	scaler.pause()
+	return now
+
+
+func _test_auto_scale() -> void:
+	var scaler := AutoScale.new()
+	scaler.rules = Graphics.levels["auto_scale"]
+	scaler.start(0.85, 0.6)
+	_scale_after(scaler, 20.0, func(_scale: float) -> float: return 60.0)
+	_check("a smooth game keeps its full resolution", scaler.scale == 0.85)
+	# The graphics card is too slow: a smaller picture helps.
+	var now := _scale_after(scaler, 30.0, func(scale: float) -> float: return 30.0 / (scale * scale))
+	_check("a slow graphics card gets a smaller picture", scaler.scale < 0.78 and scaler.scale >= 0.6, "%.2f" % scaler.scale)
+	_scale_after(scaler, 120.0, func(_scale: float) -> float: return 60.0, now)
+	_check("the picture gets sharp again when there is room", is_equal_approx(scaler.scale, 0.85), "%.2f" % scaler.scale)
+	scaler.start(0.85, 0.6)
+	_scale_after(scaler, 12.0, func(_scale: float) -> float: return 40.0)
+	_check("when a smaller picture does not help it stays sharp", scaler.scale == 0.85, "%.2f" % scaler.scale)
+	scaler.start(1.0, 1.0)
+	_scale_after(scaler, 12.0, func(_scale: float) -> float: return 20.0)
+	_check("Low and High never change their resolution", scaler.scale == 1.0 and not Graphics.levels["high"].has("lowest_scale") and not Graphics.levels["low"].has("lowest_scale"))
+
+
 func _press(action: StringName) -> void:
 	for down: bool in [true, false]:
 		var event := InputEventAction.new()
@@ -146,10 +173,10 @@ func _test_screens() -> void:
 	_check("only Esc pauses", InputMap.event_is_action(escape, &"pause") and not InputMap.event_is_action(p_key, &"pause"))
 
 
-func _start(mode: String, driver := MatchSetup.PLAYER, count := 4) -> void:
+func _start(mode: String, is_ai := false, count := 4) -> void:
 	MatchSetup.mode = mode
 	MatchSetup.car_count = count
-	MatchSetup.set_driver(driver)
+	MatchSetup.is_ai = is_ai
 	_game.start_fight()
 
 
@@ -186,6 +213,8 @@ func _test_start() -> void:
 		for other in _fight.cars():
 			if other != car:
 				gap = minf(gap, (places[car] as Vector3).distance_to(places[other]))
+	var more: bool = _fight.cars().all(func(car: Car) -> bool: return is_equal_approx(car.health.max_hp, car.data.max_hp * 1.5) and car.health.hp == car.health.max_hp)
+	_check("one life comes with half as much HP again", more)
 	_check("everyone starts far apart", gap >= 55.0, "%.0f m" % gap)
 	var hud: MatchHud = _game._match_hud
 	Input.action_press(&"scoreboard")
@@ -199,6 +228,11 @@ func _test_start() -> void:
 	var spot := map.spot_of(at)
 	var east := map.spot_of(at + Vector3.RIGHT * 10.0)
 	_check("the minimap shows your car, with east on the right", Rect2(Vector2.ZERO, Minimap.SIZE).has_point(spot) and east.x > spot.x and is_equal_approx(east.y, spot.y), str(spot.round()))
+	var near := _fight.rivals[0]
+	near.global_position = at + Vector3(0.0, 0.0, 49.0)
+	var is_shown := map.shows(near)
+	near.global_position = at + Vector3(0.0, 0.0, 52.0)
+	_check("the minimap only shows cars within 50 metres", is_shown and not map.shows(near) and not map.shows_all)
 	_check("the FPS text stands alone in the corner", hud._fps.text.ends_with("FPS") and not hud._fps.text.contains("v0"), hud._fps.text)
 	await _press(&"pause")
 	_check("Esc pauses the match", get_tree().paused and _open_screens() == [_game._pause] and not hud.visible)
@@ -229,7 +263,7 @@ func _test_last_car() -> void:
 
 func _test_time_out() -> void:
 	MatchSetup.duration = 180
-	_start("last_car_standing", MatchSetup.PLAYER, 3)
+	_start("last_car_standing", false, 3)
 	await _run_countdown()
 	_check("three cars play when three are chosen", _fight.cars().size() == 3 and get_tree().get_nodes_in_group(&"cars").size() == 3)
 	for car in _fight.rivals:
@@ -256,6 +290,7 @@ func _test_deathmatch() -> void:
 	await _wait(0.8)
 	_check("a destroyed bot comes back after 3 seconds with full HP", gone and victim.health.alive and victim.health.hp == victim.health.max_hp and not _fight.tally.of(victim).is_out)
 	victim.health.take(500.0, player)
+	_check("Deathmatch keeps the normal HP", victim.health.max_hp == float(victim.data.max_hp))
 	_check("it is protected for a moment", victim.health.alive)
 	var shooter := Script_.new()
 	victim.driver = shooter
@@ -310,9 +345,9 @@ func _test_restart() -> void:
 
 ## Bots drive everything, and the person only looks.
 func _test_watching() -> void:
-	_start("last_car_standing", "warden")
+	_start("last_car_standing", true)
 	var player: Car = _game.player
-	_check("a bot can drive your car", player.title == "WARDEN" and player.driver is BotDriver and _game._hud == null and _game._spectator != null)
+	_check("a bot can drive your car", player.title == "PLAYER" and player.driver is BotDriver and Bots.info((player.driver as BotDriver).id)["car"] == player.data.id and _game._hud == null and _game._spectator != null)
 	await _run_countdown()
 	var from := player.global_position
 	await _wait(4.0)

@@ -88,8 +88,7 @@ func start_over() -> void:
 	senses.forget_everything()
 	moves.reset()
 	tricks.reset()
-	brain.target = null
-	brain.action = BotBrain.Action.ROAM
+	brain.reset()
 	_cried = false
 
 

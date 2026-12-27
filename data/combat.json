@@ -11,5 +11,6 @@
   "fire_below": 0.3,
   "wreck_jump": 7.0,
   "blast_radius": 9.0,
-  "blast_push": 9.0
+  "blast_push": 9.0,
+  "minimap_range": 50.0
 }

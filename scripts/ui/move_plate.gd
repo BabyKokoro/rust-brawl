@@ -26,9 +26,7 @@ func _process(_delta: float) -> void:
 		show_values([left, "ACTIVE", UiStyle.PINK, true])
 
 
-func _draw() -> void:
-	if _shown.is_empty():
-		return
+func _paint() -> void:
 	var color: Color = _shown[2]
 	var lit: bool = _shown[3]
 	draw_plate(PackedVector2Array([Vector2(2, 116), Vector2(20, 22), Vector2(176, 22), Vector2(194, 116)]), Color(LIGHTER, 0.95), color if lit else EDGE)

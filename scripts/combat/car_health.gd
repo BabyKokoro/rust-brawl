@@ -36,6 +36,12 @@ func reset(protected_for: float = 0.0) -> void:
 	protection = protected_for
 
 
+## Some modes give every car more HP.
+func scale_to(factor: float, data: CarData) -> void:
+	max_hp = data.max_hp * factor
+	hp = max_hp
+
+
 func update(delta: float) -> void:
 	since_attack += delta
 	_since_attacker += delta

@@ -23,12 +23,14 @@ func _process(_delta: float) -> void:
 	show_values(values)
 
 
-func _draw() -> void:
-	if _shown.is_empty():
-		return
+func _paint_back() -> void:
 	var middle := SIZE.x * 0.5
 	draw_plate(PackedVector2Array([Vector2(2, -4), Vector2(SIZE.x - 2, -4), Vector2(middle + 160, 70), Vector2(middle - 160, 70)]))
 	draw_hazard(Vector2(middle - 157, 65), 314.0, 8.0)
+
+
+func _paint() -> void:
+	var middle := SIZE.x * 0.5
 	draw_text(Vector2(middle, 46), _shown[0], 40, UiStyle.PINK if _shown[1] else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	if fight.tally.respawns:
 		_draw_leaders(middle)
@@ -45,7 +47,7 @@ func _draw_leaders(middle: float) -> void:
 			other = line
 			break
 	var mine := fight.tally.of(cars[0])
-	_draw_score(middle - 108.0, "YOU" if mine.car.driver is PlayerDriver else mine.car.title, mine)
+	_draw_score(middle - 108.0, "YOU", mine)
 	if other:
 		_draw_score(middle + 108.0, other.car.title, other)
 
@@ -72,8 +74,8 @@ func _draw_small_car(at: Vector2, color: Color, line: Tally.Line) -> void:
 		body[i] += at
 	draw_plate(body, color, Color.WHITE if line.car.is_mine and not line.is_out else UiStyle.INK, 2.5)
 	for side: float in [-7.0, 7.0]:
-		draw_circle(at + Vector2(side, 6), 4.5, UiStyle.INK)
-		draw_circle(at + Vector2(side, 6), 2.0, color)
+		shapes.circle(at + Vector2(side, 6), 4.5, UiStyle.INK)
+		shapes.circle(at + Vector2(side, 6), 2.0, color)
 	if line.is_out:
-		draw_line(at + Vector2(-9, -11), at + Vector2(9, 9), UiStyle.PINK, 4.0, true)
-		draw_line(at + Vector2(9, -11), at + Vector2(-9, 9), UiStyle.PINK, 4.0, true)
+		shapes.line(at + Vector2(-9, -11), at + Vector2(9, 9), UiStyle.PINK, 4.0)
+		shapes.line(at + Vector2(9, -11), at + Vector2(-9, 9), UiStyle.PINK, 4.0)

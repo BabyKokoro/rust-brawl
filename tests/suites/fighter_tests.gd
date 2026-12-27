@@ -10,7 +10,9 @@ func run() -> void:
 	await _test_aim()
 	await _test_characters()
 	await _test_no_circles()
+	await _test_pickup()
 	await _test_tactics()
+	await _test_resolve()
 	await _test_fight()
 
 
@@ -44,14 +46,14 @@ func _make_bot(id: String, at: Transform3D, level := "normal") -> Car:
 func _test_sight() -> void:
 	var bot := _make_bot("raze", Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.2, 0.0)))
 	var ahead := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.2, -60.0)), Script_.new())
-	var behind := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.2, 50.0)), Script_.new())
+	var behind := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.2, 58.0)), Script_.new())
 	var close := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(2.0, 0.2, 14.0)), Script_.new())
 	var hidden := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(-30.0, 0.2, -30.0)), Script_.new())
 	_arena.props.add("container0", [Transform3D(Basis(Vector3.UP, PI / 4.0), FLOOR + Vector3(-20.0, 0.0, -20.0))])
 	bot.freeze = true
 	await _wait(0.5)
 	var known: Dictionary = (bot.driver as BotDriver).senses.known
-	_check("a bot sees ahead and hears close by, but not through walls or behind it", known.has(ahead) and known.has(close) and not known.has(behind) and not known.has(hidden), "%s %s %s %s" % [known.has(ahead), known.has(close), known.has(behind), known.has(hidden)])
+	_check("a bot sees ahead and hears close by, and behind a wall it only has the dot on its minimap", known.has(ahead) and known.has(close) and not known.has(behind) and known.has(hidden) and (known[hidden] as BotSenses.Sighting).age >= 0.6 and not (bot.driver as BotDriver).senses.visible_rivals().any(func(one: BotSenses.Sighting) -> bool: return one.car == hidden), "%s %s %s %s" % [known.has(ahead), known.has(close), known.has(behind), known.has(hidden)])
 	behind.gun.data = behind.data.weapon
 	bot.health.take(1.0, behind)
 	_check("a hit tells it where the attacker is", known.has(behind))
@@ -129,6 +131,36 @@ func _test_no_circles() -> void:
 	_check("a car reaches a place right beside it", slowest < 12.0, "seconds: " + ", ".join(times))
 
 
+## An item close by is reached at once, from every side and at every speed.
+func _test_pickup() -> void:
+	var list: Array[Dictionary] = []
+	for id: String in ["ember", "ironhorn", "stinger", "talon"]:
+		for speed: float in [4.0, 14.0, 24.0]:
+			for turn: float in [20.0, 90.0, 160.0]:
+				var start := FLOOR + Vector3((list.size() % 9) * 80.0 - 320.0, 0.2, (list.size() / 9) * 110.0 - 165.0)
+				var spot := start + Vector3(sin(deg_to_rad(turn)), 0.0, -cos(deg_to_rad(turn))) * 16.0
+				var driver := LoopDriver.new(PackedVector3Array([spot]), 0)
+				driver.pilot.is_exact = true
+				var car := _make_car(Transform3D(Basis.IDENTITY, start), driver, id)
+				car.linear_velocity = Vector3(0.0, 0.0, -speed)
+				list.append({"car": car, "spot": spot, "time": INF, "turned": 0.0, "yaw": 0.0})
+	for i in 60 * 12:
+		await get_tree().physics_frame
+		for run_now in list:
+			var car: Car = run_now["car"]
+			if run_now["time"] < INF:
+				continue
+			run_now["turned"] += absf(wrapf(car.global_rotation.y - run_now["yaw"], -PI, PI))
+			run_now["yaw"] = car.global_rotation.y
+			if Vector2(car.global_position.x - run_now["spot"].x, car.global_position.z - run_now["spot"].z).length() < Items.rule("pickup_radius"):
+				run_now["time"] = i / 60.0
+	var slowest: float = list.map(func(run_now: Dictionary) -> float: return run_now["time"]).max()
+	var circles := list.filter(func(run_now: Dictionary) -> bool: return run_now["turned"] > TAU * 0.9).size()
+	_check("a car drives to an item close by without circling", slowest < 7.0 and circles == 0, "slowest %.1f s, %d circles" % [slowest, circles])
+	for run_now in list:
+		(run_now["car"] as Car).free()
+
+
 ## What Hard and Insane do and Normal does not.
 func _test_tactics() -> void:
 	var field := ItemField.new(_arena.map["items"])
@@ -175,6 +207,52 @@ func _test_tactics() -> void:
 	seen.velocity = Vector3(15.0, 0.0, 0.0)
 	_check("MAGPIE steals an item from a car that drives to it", steals and not brain._can_steal(pad))
 	thief.free()
+	other.free()
+	field.free()
+
+
+## A decision holds until it is done. Only something more important ends it sooner.
+func _test_resolve() -> void:
+	var field := ItemField.new(_arena.map["items"])
+	_world.add_child(field)
+	var pads := field.places.filter(func(pad: ItemField.Place) -> bool: return pad.height == 0.0)
+	var pad: ItemField.Place = pads[5]
+	pad.kind = "homing_missile"
+	var bot := _make_car(Transform3D(Basis.IDENTITY, pad.at + Vector3(0.0, 0.3, -30.0)), BotDriver.new("magpie", "insane", field, _arena.routes))
+	await _wait(0.1)
+	var brain: BotBrain = (bot.driver as BotDriver).brain
+	var senses: BotSenses = (bot.driver as BotDriver).senses
+	bot.freeze = true
+	bot.driver = Script_.new()
+	var rival := BotSenses.Sighting.new()
+	var other := _make_car(Transform3D(Basis.IDENTITY, pad.at + Vector3(20.0, 0.3, -40.0)), Script_.new())
+	rival.car = other
+	rival.place = other.global_position
+	rival.age = 0.0
+	senses.known = {}
+	senses.items = {pad: {"kind": "homing_missile", "age": 0.0, "empty_for": 0.0}}
+	brain.reset()
+	brain.think(field)
+	var goes := brain.action == BotBrain.Action.ITEM and brain.place == pad
+	senses.known[other] = rival
+	var stays := true
+	for i in 12:
+		brain.think(field)
+		stays = stays and brain.action == BotBrain.Action.ITEM
+	_check("a bot on its way to an item does not turn away for a fight", goes and stays)
+	senses.items[pad]["kind"] = ""
+	brain.think(field)
+	_check("but it stops when the item is gone", brain.action != BotBrain.Action.ITEM)
+	# Hurt and without a repair kit: one retreat, and then it fights again instead of running forever.
+	bot.health.hp = bot.health.max_hp * 0.3
+	brain.reset()
+	var actions := []
+	for i in 80:
+		brain.think(field)
+		if actions.is_empty() or actions[-1] != brain.action:
+			actions.append(brain.action)
+	_check("a hurt bot retreats once and then fights again", actions == [BotBrain.Action.FLEE, BotBrain.Action.ATTACK], str(actions.map(func(one: int) -> String: return BotBrain.Action.keys()[one])))
+	bot.free()
 	other.free()
 	field.free()
 

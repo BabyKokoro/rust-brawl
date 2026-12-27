@@ -27,18 +27,19 @@ func _process(delta: float) -> void:
 	show_values([car.slot.kind, car.slot.ammo, snappedf(car.gun.heat, 0.01), car.gun.cooling, _flash])
 
 
-func _draw() -> void:
-	if _shown.is_empty():
-		return
+func _paint_back() -> void:
 	draw_plate(PackedVector2Array([Vector2(394, 150), Vector2(394, 34), Vector2(366, 2), Vector2(36, 2), Vector2(2, 150)]))
 	draw_hazard(Vector2(38, 5), 326.0, 10.0)
+	shapes.polygon(PackedVector2Array([Vector2(26, 118), Vector2(48, 23), Vector2(126, 23), Vector2(104, 118)]), LIGHTER)
+
+
+func _paint() -> void:
 	_draw_gun(_shown[2], _shown[3])
 	_draw_slot(_shown[0], _shown[1], _shown[4])
 
 
 func _draw_gun(heat: float, cooling: bool) -> void:
 	var color := UiStyle.PINK if cooling else (UiStyle.YELLOW if heat > HOT else UiStyle.CYAN)
-	draw_colored_polygon(PackedVector2Array([Vector2(26, 118), Vector2(48, 23), Vector2(126, 23), Vector2(104, 118)]), LIGHTER)
 	draw_icon(_gun_icon, Vector2(30, 27), 84.0, Color(1.0, 0.45, 0.5) if cooling else Color.WHITE)
 	draw_text(Vector2(228, 44), "LMB", 17, UiStyle.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in _gun_name.size():

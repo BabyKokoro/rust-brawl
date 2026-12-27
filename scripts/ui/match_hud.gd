@@ -98,8 +98,8 @@ func _on_ended(fight: Match) -> void:
 	_small.text = "TIME IS UP" if fight.time_left <= 0.0 else ""
 	if best == null:
 		_announce("DRAW", INF, Color.WHITE)
-	elif best.driver is PlayerDriver:
-		_announce("YOU WIN", INF, UiStyle.YELLOW)
+	elif best.is_mine:
+		_announce("YOUR CAR WINS" if best.driver is BotDriver else "YOU WIN", INF, UiStyle.YELLOW)
 	else:
 		_announce("%s WINS" % best.title, INF, KillFeed.color_of(best))
 
@@ -115,6 +115,7 @@ func _announce(text: String, seconds: float, color: Color) -> void:
 func watch_with(spectator: Spectator) -> void:
 	_spectator = spectator
 	_tags.shows_intent = true
+	_map.shows_all = true
 	_feed.offset_top = 66.0
 	_feed.offset_bottom = _feed.offset_top + _feed.custom_minimum_size.y
 	_make_buttons()
@@ -184,6 +185,6 @@ func _update_watching() -> void:
 	if flying:
 		_watch_line.text = "W A S D: fly    Space and C: up and down    Drag the mouse: look    V: back to %s" % watched.title
 		return
-	var name := "YOUR CAR, DRIVEN BY %s" % watched.title if watched.is_mine and watched.driver is BotDriver else watched.title
+	var name := "YOUR CAR" if watched.is_mine else watched.title
 	var doing := (watched.driver as BotDriver).intent() if watched.driver is BotDriver else ""
 	_watch_line.text = "%s:  %s" % [name, doing] if watched.health.alive and doing else ("%s IS OUT" % name if _spectator.fight.tally.of(watched).is_out else name)

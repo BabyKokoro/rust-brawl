@@ -35,7 +35,7 @@ func _test_sky_strike() -> void:
 	var car := _make_car(Transform3D(Basis.IDENTITY, HOME), driver, "talon")
 	var middle := HOME + Vector3(0.0, -0.2, -50.0)
 	var direct := _make_car(Transform3D(Basis.IDENTITY, middle + Vector3(1.0, 0.2, -2.0)), Script_.new())
-	var beside := _make_car(Transform3D(Basis.IDENTITY, middle + Vector3(-4.8, 0.2, 0.0)), Script_.new())
+	var beside := _make_car(Transform3D(Basis.IDENTITY, middle + Vector3(-6.7, 0.2, 0.0)), Script_.new())
 	var windy := _make_car(Transform3D(Basis.IDENTITY, middle + Vector3(8.5, 0.2, 0.0)), Script_.new())
 	var outside := _make_car(Transform3D(Basis.IDENTITY, middle + Vector3(0.0, 0.2, 13.0) + Vector3.RIGHT * 6.0), Script_.new())
 	driver.aim = middle
@@ -50,7 +50,7 @@ func _test_sky_strike() -> void:
 	_check("there is time to drive away from Sky Strike", direct.health.hp == 100.0 and beside.health.hp == 100.0)
 	var start := windy.global_position
 	await _wait(0.6)
-	_check("Sky Strike deals 30 in the middle, 12 around it and nothing further out", is_equal_approx(direct.health.hp, 70.0) and is_equal_approx(beside.health.hp, 88.0) and windy.health.hp == 100.0, "%.0f, %.0f and %.0f HP left" % [direct.health.hp, beside.health.hp, windy.health.hp])
+	_check("Sky Strike deals 30 everywhere in the circle and nothing further out", is_equal_approx(direct.health.hp, 70.0) and is_equal_approx(beside.health.hp, 70.0) and windy.health.hp == 100.0, "%.0f, %.0f and %.0f HP left" % [direct.health.hp, beside.health.hp, windy.health.hp])
 	var highest := 0.0
 	for i in 60:
 		await get_tree().physics_frame

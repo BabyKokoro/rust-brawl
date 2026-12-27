@@ -8,7 +8,6 @@ signal car_picked(data: CarData)
 signal map_picked(id: String)
 
 const RIGHT_WIDTH := 552.0
-const AI := "ai"
 
 var _cars: Array[CarData]
 var _car: CarData
@@ -19,7 +18,6 @@ var _counts: ChoiceRow
 var _levels: ChoiceRow
 var _times: ChoiceRow
 var _cards: Array[DriverCard] = []
-var _next_bot := Glyph.new(Glyph.Kind.SWAP, 16.0, UiStyle.INK)
 
 
 func _init(cars: Array[CarData]) -> void:
@@ -151,10 +149,8 @@ func _make_drivers_head() -> Control:
 func _make_choices() -> Control:
 	var grid := Screen.column(6)
 	var first := Screen.row(10)
-	_drivers = ChoiceRow.new([[MatchSetup.PLAYER, "PLAYER"], [AI, "AI"]], 18)
-	_drivers.picked.connect(_pick_driver)
-	_drivers.button_of(AI).add_child(_next_bot)
-	_next_bot.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 10)
+	_drivers = ChoiceRow.new([[false, "PLAYER"], [true, "AI"]], 18)
+	_drivers.picked.connect(func(ai: bool) -> void: _change(func() -> void: MatchSetup.is_ai = ai))
 	_counts = ChoiceRow.new(range(MatchSetup.FEWEST, _most_cars() + 1).map(func(count: int) -> Array: return [count, str(count)]), 18)
 	_counts.picked.connect(func(count: int) -> void: _change(func() -> void: MatchSetup.car_count = count))
 	_add_titled(first, "YOUR CAR IS DRIVEN BY", _drivers, 1.35)
@@ -195,15 +191,6 @@ func _change(action: Callable) -> void:
 	refresh()
 
 
-## AI again means the next bot, because one button is enough for all of them.
-func _pick_driver(id: String) -> void:
-	if id == AI:
-		MatchSetup.next_driver()
-	else:
-		MatchSetup.set_driver(MatchSetup.PLAYER)
-	refresh()
-
-
 ## The first card is your own car, the others are bots.
 func _swap(index: int) -> void:
 	if index == 0:
@@ -215,17 +202,13 @@ func _swap(index: int) -> void:
 
 
 func refresh() -> void:
-	var is_ai := MatchSetup.driver != MatchSetup.PLAYER
 	_rule.text = MatchSetup.info()["rule"]
 	_modes.mark(MatchSetup.mode)
-	_drivers.mark(AI if is_ai else MatchSetup.PLAYER)
-	var my_name: String = Bots.info(MatchSetup.driver)["name"] if is_ai else "PLAYER"
-	_drivers.button_of(AI).text = "AI: %s" % my_name if is_ai else "AI"
-	_next_bot.visible = is_ai
+	_drivers.mark(MatchSetup.is_ai)
 	_counts.mark(MatchSetup.car_count)
 	_levels.mark(Bots.difficulty)
 	_times.mark(MatchSetup.duration)
-	_cards[0].show_driver("car_%s" % _car.id, my_name, "Drives your car" if is_ai else "Your car", _car.display_name, UiStyle.CYAN, true)
+	_cards[0].show_driver("car_%s" % _car.id, "PLAYER", "AI drives" if MatchSetup.is_ai else "Your car", _car.display_name, UiStyle.CYAN, true)
 	var rivals := MatchSetup.opponents()
 	for i in _cards.size() - 1:
 		if i < rivals.size():

@@ -7,12 +7,14 @@ Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs
 Baru:
 
 - **Match lengkap** dari hitungan mundur sampai pemenang, dengan dua mode:
-  - **Last Car Standing**: satu nyawa, dan mobil terakhir menang. Jika waktu habis, persentase HP tertinggi menang.
+  - **Last Car Standing**: satu nyawa dengan HP 1,5 kali, dan mobil terakhir menang. Jika waktu habis, persentase HP tertinggi menang.
   - **Deathmatch**: mobil hancur kembali setelah 3 detik, dan kill terbanyak menang.
 - **Layar pra-match** untuk memilih mode, lawan, jumlah mobil (2 sampai 4), tingkat kesulitan, waktu (3, 5, atau 10 menit), dan pengemudi mobilmu.
-- **Menonton pertandingan bot**: pilih AI sebagai pengemudi. Tombol 1 sampai 4 memindahkan kamera, V membebaskan kamera, dan X mempercepat waktu dua kali. Niat setiap bot tertulis di atas mobilnya.
+- **Menonton pertandingan bot**: pilih AI sebagai pengemudi. Tombol 1 sampai 4 memindahkan kamera, V membebaskan kamera, dan X mempercepat waktu dua kali. Niat setiap bot tertulis di atas mobilnya. Gaya menyetir AI mengikuti mobilmu.
 - Di Last Car Standing, kamu menonton sisa match setelah mobilmu hancur.
-- **Jam baja** di tengah atas, **peta mini** di kiri atas, dan **tabel pemain** saat Tab ditahan.
+- **Jam baja** di tengah atas, **peta mini** di kiri atas yang menampilkan mobil dalam 50 m, dan **tabel pemain** saat Tab ditahan.
+- **Batas FPS** 30, 60, atau mati di SETTINGS. Bawaannya 60.
+- **Resolusi otomatis** di Medium: gambar sedikit mengecil saat FPS turun, lalu tajam lagi saat lancar.
 - Layar jeda dengan HP semua mobil, serta layar hasil dengan peringkat dan rival.
 
 Diubah:
@@ -20,6 +22,10 @@ Diubah:
 - Kiri atas hanya berisi FPS dengan huruf kecil, dan kanan atas hanya berisi kabar mobil yang hancur.
 - Jeda hanya dengan Esc. Tombol P tidak dipakai lagi.
 - Menu utama: PLAY untuk match, TRAINING untuk mobil sasaran, dan SETTINGS untuk grafis dan daftar tombol.
+- **Bot lebih mantap:** satu keputusan dipegang sampai selesai, mundur hanya sekali, dan item yang dekat langsung diambil. Bot juga punya peta mini 50 m.
+- **STINGER lebih kuat:** meriam 11,4 kerusakan per detik (sebelumnya 9), Venom Sting 10 (sebelumnya 4), dan racun 4 per detik (sebelumnya 3).
+- **Sky Strike** memberi 30 kerusakan di seluruh lingkaran. Sebelumnya hanya di 3 m bagian tengah.
+- HUD digambar dengan sepertiga perintah gambar sebelumnya.
 - Perlindungan setelah hidup kembali hilang jika menyerang.
 - Map, drum, dan lampu kembali utuh di setiap match baru.
 

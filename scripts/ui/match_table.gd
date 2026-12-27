@@ -28,7 +28,9 @@ func _ready() -> void:
 	var column := Screen.column(6)
 	add_child(column)
 	var stripes := SteelPlate.new(Vector2(0.0, 9.0))
-	stripes.draw.connect(func() -> void: stripes.draw_hazard(Vector2(-12.0, -12.0), stripes.size.x + 24.0, 9.0))
+	stripes.draw.connect(func() -> void:
+		stripes.draw_hazard(Vector2(-12.0, -12.0), stripes.size.x + 24.0, 9.0)
+		stripes.shapes.draw_on(stripes))
 	column.add_child(stripes)
 	_left = _add_line(column, fight.mode["title"], 27, UiStyle.CYAN, 23)
 	_played = _add_line(column, PauseScreen.place_text(), 17, UiStyle.MUTED, 17)

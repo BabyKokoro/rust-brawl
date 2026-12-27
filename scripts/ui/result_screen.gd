@@ -72,16 +72,12 @@ func _side_shade() -> GradientTexture2D:
 
 func fill(fight: Match, player: Car) -> void:
 	var best := fight.tally.winner()
-	var watched := player.driver is BotDriver
-	var is_draw := best == null and (watched or fight.tally.place_of(player) == 1)
+	var is_draw := best == null and fight.tally.place_of(player) == 1
 	if is_draw:
 		_title.text = "DRAW"
-	elif watched:
-		_title.text = "%s WINS" % best.title
 	else:
 		_title.text = "VICTORY" if best == player else "DEFEAT"
-	_title.add_theme_font_size_override(&"font_size", 60 if watched else 88)
-	_title.add_theme_color_override(&"font_color", KillFeed.color_of(best) if watched and best else (UiStyle.YELLOW if best == player or is_draw else UiStyle.PINK))
+	_title.add_theme_color_override(&"font_color", UiStyle.YELLOW if best == player or is_draw else UiStyle.PINK)
 	_place.text = "%s, %s" % [String(fight.mode["title"]).capitalize(), Maps.title(Maps.chosen).capitalize()]
 	for child in _table.get_children() + _rival.get_children():
 		child.queue_free()
@@ -111,11 +107,9 @@ func _fill_rival(fight: Match, player: Car, best: Car) -> void:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rival.add_child(words)
-	var owner := "YOUR RIVAL" if player.driver is PlayerDriver else "RIVAL OF %s" % player.title
-	words.add_child(UiStyle.label(owner, 16, UiStyle.PINK, false))
+	words.add_child(UiStyle.label("YOUR RIVAL", 16, UiStyle.PINK, false))
 	words.add_child(UiStyle.label(rival.title, 32))
-	var target := "you" if player.driver is PlayerDriver else player.title
-	words.add_child(UiStyle.label("Hit %s for %d damage" % [target, roundi(fight.tally.of(player).hurt_by[rival])], 19, Color.WHITE, false))
+	words.add_child(UiStyle.label("Hit you for %d damage" % roundi(fight.tally.of(player).hurt_by[rival]), 19, Color.WHITE, false))
 	if not rival.driver is BotDriver:
 		return
 	var lines: Dictionary = (rival.driver as BotDriver).info["lines"]

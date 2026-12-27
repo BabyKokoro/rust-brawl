@@ -61,4 +61,9 @@
 | 57 | 2026-12-27 | Jeda hanya dengan Esc | Permintaan pemilik. Di layar penuh browser, Esc juga keluar dari layar penuh |
 | 58 | 2026-12-27 | Assist hanya tampil di mode tim, dan dihitung jika melukai mobil itu dalam 10 detik terakhir | Permintaan pemilik, dengan angka 10 detik yang disetujui |
 | 59 | 2026-12-27 | Setiap mobil baru mendapat satu bot sendiri | Beban hanya berasal dari mobil yang ikut match. Pemilik tidak keberatan setelah penjelasan ini |
-| 60 | 2026-12-27 | Peta mini selalu menampilkan semua mobil | Sesuai gambar yang disetujui. Bot tidak mendapat informasi ini, jadi pemain yang diuntungkan |
+| 60 | 2026-12-27 | Peta mini hanya menampilkan mobil dalam 50 m, dan bot memiliki peta mini yang sama | Permintaan pemilik. Bot hanya tahu posisinya, dan tidak menembak menembus dinding |
+| 61 | 2026-12-27 | Pengemudi mobil sendiri hanya PLAYER atau AI, tanpa nama bot | Permintaan pemilik. Mobil diganti di kartu mobil |
+| 62 | 2026-12-27 | HP semua mobil 1,5 kali di Last Car Standing | Pemilik merasa match terlalu cepat selesai |
+| 63 | 2026-12-27 | Sky Strike memberi 30 kerusakan di seluruh lingkaran 6 m | Pemilik mengharapkan 30. Aturan lama memberi 12 di bagian luar, dan tidak terlihat jelas |
+| 64 | 2026-12-27 | STINGER: meriam 0,95, Venom Sting 10, dan racun 4 per detik | Pemilik merasa kerusakannya terlalu kecil. Angkanya dipilih lewat simulasi |
+| 65 | 2026-12-27 | Batas FPS bawaan 60, dan resolusi otomatis hanya di Medium | Disetujui pemilik |

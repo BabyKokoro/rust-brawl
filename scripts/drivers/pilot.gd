@@ -16,6 +16,7 @@ enum Mode { DRIVE, BACK }
 var routes: RouteMap  ## Without a map the pilot only uses what is right in front of it.
 var speed_limit: float = INF  ## km/h
 var prey: Car = null  ## A car it wants to hit, so it is no obstacle.
+var is_exact: bool = false  ## It has to hit the place itself, such as an item. Then it brakes for the turn.
 var mode := Mode.DRIVE
 var tries: int = 0  ## How often it had to back up at this place.
 
@@ -75,7 +76,7 @@ func drive_to(car: Car, input: DriverInput, goal: Vector3, delta: float) -> void
 	# Still beside it after a while: a short way back makes room for the turn.
 	var beside := absf(wanted) > 0.7 and _flat(car.global_position).distance_to(_flat(next)) < 12.0
 	_beside_time = _beside_time + delta if beside else maxf(_beside_time - delta, 0.0)
-	if _beside_time > 3.0:
+	if _beside_time > (1.5 if is_exact else 3.0):
 		_beside_time = 0.0
 		_start_backing(car, wanted)
 		return
@@ -102,7 +103,7 @@ func _fit_turn(car: Car, next: Vector3, wanted: float) -> void:
 		_room = _ahead
 		_turn_open = true
 	else:
-		_turn_limit = maxf(car.data.turn_rate * 0.8 * needed, float(_rules["slowest_turn_kmh"]) / Car.KMH)
+		_turn_limit = maxf(car.data.turn_rate * (0.5 if is_exact else 0.8) * needed, float(_rules["slowest_turn_kmh"]) / Car.KMH)
 
 
 ## A point close ahead on the way to the goal that can be reached in a straight line.

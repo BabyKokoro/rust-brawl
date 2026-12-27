@@ -45,6 +45,8 @@ func start(chosen: Array = [], with_player := true) -> void:
 		_add_rival(car)
 		tally.add(car)
 		listen_to(car)
+	for car in cars():
+		car.health.scale_to(mode["hp_factor"], car.data)
 	_freeze(true)
 	stage = Stage.COUNTDOWN
 	_wait = MatchSetup.rule("countdown")
@@ -97,7 +99,7 @@ func _on_hurt(amount: float, attacker: Car, car: Car) -> void:
 ## Shows what a bot says, and lets it use its horn.
 func listen_to(car: Car) -> void:
 	var driver := car.driver as BotDriver
-	if driver:
+	if driver and not car.is_mine:
 		driver.spoke.connect(func(text: String, kind: String) -> void:
 			spoke.emit(car, text)
 			if kind == "grudge":
@@ -143,7 +145,7 @@ func _end() -> void:
 		car.health.immortal = true
 	_freeze(true)
 	var best := tally.winner()
-	if best and best.driver is BotDriver:
+	if best and best.driver is BotDriver and not best.is_mine:
 		(best.driver as BotDriver).say_now("win")
 	ended.emit()
 
