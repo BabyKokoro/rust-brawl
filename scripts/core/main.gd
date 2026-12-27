@@ -12,11 +12,10 @@ const CARS: Array[CarData] = [
 	preload("res://data/cars/talon.tres"),
 ]
 const RESULT_SIDE := 2.9  ## The car stands on the left of the result.
-const MENU_SIDE := 0.45
-const PLAYER_NAME := "PLAYER"
 
 static var _car_index: int = 0
 static var _after_loading: String = ""  ## What to open when another map is ready: "setup" or "fight".
+static var _is_first_visit: bool = true  ## Since the game was opened.
 
 var arena: Arena
 var items: ItemField
@@ -27,7 +26,13 @@ var session: Session
 var state := State.LOADING
 
 var _view: CombatView
-var _menu: MainMenu
+var _showroom := Showroom.new()
+var _lobby: LobbyScreen
+var _modes: ModeScreen
+var _garage: GarageScreen
+var _settings: SettingsScreen
+var _news: NewsScreen
+var _name: NameScreen
 var _setup: SetupScreen
 var _pause: PauseScreen
 var _result: ResultScreen
@@ -37,6 +42,7 @@ var _spectator: Spectator
 var _car_audio: CarAudio
 var _fps_test: FpsTest
 var _wreck_time: float = 0.0
+var _car_before: CarData  ## The choice before the garage was opened.
 
 
 func _ready() -> void:
@@ -53,6 +59,7 @@ func _ready() -> void:
 	add_child(camera)
 	_view = CombatView.new(arena, items, camera)
 	add_child(_view)
+	add_child(_showroom)
 	await _step(0.45, "Rolling out the cars")
 	session = Session.create(self)
 	add_child(session)
@@ -80,27 +87,45 @@ func _step(part: float, text: String) -> void:
 
 
 func _add_screens() -> void:
-	_menu = MainMenu.new(CARS, player.data)
-	_menu.play_pressed.connect(_open_mode.bind("setup"))
-	_menu.training_pressed.connect(_open_mode.bind("fight"))
-	_menu.test_pressed.connect(_start_test)
-	_menu.car_picked.connect(_change_car)
+	_lobby = LobbyScreen.new(CARS)
+	_lobby.play_pressed.connect(_show_modes)
+	_lobby.garage_pressed.connect(_show_garage)
+	_lobby.settings_pressed.connect(_show_settings)
+	_lobby.news_pressed.connect(func() -> void: _news.show_news(false))
+	_lobby.name_pressed.connect(func() -> void: _name.open())
+	_lobby.car_picked.connect(_change_car)
+	_lobby.dragged.connect(_showroom.drag)
+	_modes = ModeScreen.new()
+	_modes.back_pressed.connect(_show_lobby)
+	_modes.picked.connect(func(id: String) -> void: _open_mode("fight" if id == "training" else "setup"))
+	_garage = GarageScreen.new(CARS)
+	_garage.car_picked.connect(_change_car)
+	_garage.select_pressed.connect(_show_lobby)
+	_garage.back_pressed.connect(_leave_garage)
+	_garage.dragged.connect(_showroom.drag)
+	_settings = SettingsScreen.new()
+	_settings.back_pressed.connect(_show_lobby)
+	_settings.test_pressed.connect(_start_test)
+	_news = NewsScreen.new()
+	_news.closed.connect(_lobby.open)
+	_name = NameScreen.new()
+	_name.closed.connect(_lobby.open)
 	_setup = SetupScreen.new(CARS)
-	_setup.back_pressed.connect(_show_menu)
+	_setup.back_pressed.connect(_show_modes)
 	_setup.start_pressed.connect(start_fight)
 	_setup.car_picked.connect(_change_car)
 	_setup.map_picked.connect(func(id: String) -> void: _change_map(id, "setup"))
 	_pause = PauseScreen.new()
 	_pause.resume_pressed.connect(_resume)
 	_pause.restart_pressed.connect(start_fight)
-	_pause.quit_pressed.connect(_show_menu)
+	_pause.quit_pressed.connect(_show_lobby)
 	_result = ResultScreen.new()
-	_result.lobby_pressed.connect(_show_menu)
+	_result.lobby_pressed.connect(_show_lobby)
 	_result.setup_pressed.connect(_show_setup)
 	_result.again_pressed.connect(start_fight)
 	_fps_test = FpsTest.new(self)
 	_fps_test.finished.connect(_on_test_finished)
-	for screen: Node in [_menu, _setup, _pause, _result, _fps_test]:
+	for screen: Node in [_lobby, _modes, _garage, _settings, _news, _name, _setup, _pause, _result, _fps_test]:
 		add_child(screen)
 
 
@@ -110,10 +135,24 @@ func _open_first_screen() -> void:
 	match next:
 		"setup": _show_setup()
 		"fight": start_fight()
-		_: _show_menu()
+		_:
+			_show_lobby()
+			_greet()
 
 
-## PLAY needs a map for matches and TRAINING needs the map with the targets.
+## A new player is asked for a name. Everyone else sees once what an update has changed.
+func _greet() -> void:
+	if not _is_first_visit:
+		return
+	_is_first_visit = false
+	if not Drivers.has_name():
+		NewsScreen.mark_seen()
+		_name.open()
+	elif NewsScreen.has_news():
+		_news.show_news(true)
+
+
+## CASUAL needs a map for matches and TRAINING needs the map with the targets.
 func _open_mode(next: String) -> void:
 	var wants_targets := next == "fight"
 	if Practice.has_targets(Maps.chosen) != wants_targets:
@@ -127,7 +166,7 @@ func _open_mode(next: String) -> void:
 ## A fresh car for the player, so nothing of the last match is left in it.
 func _renew_player(data: CarData, driver: Driver = null) -> void:
 	var old := player
-	player = make_car(arena.spawns[0], driver, PLAYER_NAME, 0.0, true, data)
+	player = make_car(arena.spawns[0], driver, Drivers.player_name(), 0.0, true, data)
 	player.is_mine = true
 	session.watch_player(player)
 	follow(player)
@@ -153,8 +192,12 @@ func _change_car(data: CarData) -> void:
 	if data == player.data:
 		return
 	_car_index = CARS.find(data)
+	MatchSetup.car_id = data.id
 	_renew_player(data)
-	_menu.show_car(data)
+	_lobby.show_car(data)
+	_garage.show_car(data)
+	if _showroom.is_open:
+		_showroom.car = player
 
 
 ## Another map means building the whole scene again, behind the loading screen.
@@ -245,6 +288,7 @@ func start_fight() -> void:
 
 func _resume() -> void:
 	_hide_screens()
+	_leave_showroom()
 	Music.fade_out()
 	state = State.FIGHT
 	get_tree().paused = false
@@ -297,7 +341,7 @@ func _set_huds_visible(on: bool) -> void:
 
 
 func _hide_screens() -> void:
-	for screen: CanvasLayer in [_menu, _setup, _pause, _result]:
+	for screen: CanvasLayer in [_lobby, _modes, _garage, _settings, _news, _name, _setup, _pause, _result]:
 		screen.visible = false
 
 
@@ -311,19 +355,60 @@ func _open_screen(screen: Screen, new_state: State) -> void:
 	screen.open()
 
 
-func _show_menu() -> void:
+## Back to the car on its stage. All the menus before a match stand in front of it.
+func _enter_showroom(look: Showroom.Look) -> void:
 	_leave_fight()
 	session.stop()
-	if player.driver != null:
+	if player.driver != null or player.title != Drivers.player_name():
 		_renew_player(CARS[_car_index])
-	camera.orbit_side = MENU_SIDE
-	camera.orbit_distance = 10.0
+	arena.visible = false
+	items.visible = false
+	_view.visible = false
+	_showroom.open(player, look)
 	Music.play()
-	_open_screen(_menu, State.MENU)
+
+
+func _leave_showroom() -> void:
+	if not _showroom.is_open:
+		return
+	_showroom.close()
+	arena.visible = true
+	items.visible = true
+	_view.visible = true
+	camera.make_current()
+
+
+func _show_lobby() -> void:
+	_enter_showroom(Showroom.Look.NEON)
+	_lobby.show_car(player.data)
+	_open_screen(_lobby, State.MENU)
+
+
+func _show_modes() -> void:
+	_enter_showroom(Showroom.Look.NEON)
+	_open_screen(_modes, State.MENU)
+
+
+func _show_settings() -> void:
+	_enter_showroom(Showroom.Look.NEON)
+	_open_screen(_settings, State.MENU)
+
+
+func _show_garage() -> void:
+	_car_before = CARS[_car_index]
+	_enter_showroom(Showroom.Look.BLUEPRINT)
+	_garage.show_car(player.data)
+	_open_screen(_garage, State.MENU)
+
+
+## BACK keeps the car that was chosen before.
+func _leave_garage() -> void:
+	_change_car(_car_before)
+	_show_lobby()
 
 
 func _show_setup() -> void:
-	_show_menu()
+	_enter_showroom(Showroom.Look.NEON)
 	_setup.use_car(player.data)
 	_open_screen(_setup, State.MENU)
 
@@ -355,11 +440,12 @@ func _start_test() -> void:
 	state = State.TEST
 	get_tree().paused = false
 	session.stop()
+	_leave_showroom()
 	_fps_test.start()
 
 
 func _on_test_finished(report: String) -> void:
 	set_car_count(1)
 	_renew_player(CARS[_car_index])
-	_show_menu()
-	_menu.show_report(report, _fps_test.pauses())
+	_show_settings()
+	_settings.show_report(report, _fps_test.pauses())

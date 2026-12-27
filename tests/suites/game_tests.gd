@@ -57,10 +57,10 @@ func _test_game() -> void:
 	Maps.chosen = "test_arena"
 	add_child(game)
 	await game.loaded
-	_check("the game loads and waits in the menu", get_tree().paused and game._menu.visible and game.session.rivals.is_empty())
+	_check("the game loads and waits in the menu", get_tree().paused and game._lobby.visible and game.session.rivals.is_empty())
 	var wrong := PackedStringArray()
 	for data: CarData in game.CARS:
-		game._menu._car_card._pick(data)
+		game._change_car(data)
 		await get_tree().process_frame
 		var driver := Script_.new()
 		driver.throttle = 1.0
@@ -75,7 +75,7 @@ func _test_game() -> void:
 		await _wait(0.8)
 		if data.id != "stinger" and not game.player.ability.is_active():
 			wrong.append(data.id + " did not use its move")
-		game._show_menu()
+		game._show_lobby()
 	_check("every car can be chosen and uses its special move", wrong.is_empty(), ", ".join(wrong))
 	get_tree().paused = false
 	var car_count := get_tree().get_nodes_in_group(&"cars").size()

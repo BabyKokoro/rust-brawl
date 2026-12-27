@@ -71,7 +71,7 @@
       }
     },
     "magpie": {
-      "name": "MAGPIE", "car": "ember", "trait": "Collector", "color": "5cc4ff", "paint_hue": 0.5,
+      "name": "MAGPIE", "car": "ember", "trait": "Collector", "color": "5cc4ff", "paint_hue": 0.0,
       "reaction_time": 0.40, "accuracy": 0.5, "retreat_hp": 0.40, "range_min": 20.0, "range_max": 50.0,
       "grudge_time": 5.0, "item_grudge_time": 20.0, "target_rule": "item_thief", "style": "circle", "mine_care": 1.0,
       "weight_chase": 0.3, "weight_attack": 0.5, "weight_item": 1.0, "weight_repair": 0.7, "weight_flee": 0.6, "weight_trap": 0.5,

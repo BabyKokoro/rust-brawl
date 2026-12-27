@@ -77,3 +77,8 @@
 | 73 | 2026-12-27 | Di Last Car Standing dan Deathmatch tidak ada dua mobil yang sama. Mode tim dan mode lain boleh | Permintaan pemilik |
 | 74 | 2026-12-27 | v0.7.0 berisi WARDEN, lobby, garage, cerita, nama, dan catatan update. v0.7.1 berisi driver 3D | Disetujui pemilik, supaya lebih cepat dicoba |
 | 75 | 2026-12-27 | Setiap driver punya gaya sendiri di lobby, misalnya bersandar atau tiduran di mobilnya | Permintaan pemilik |
+| 76 | 2026-12-27 | PLAY membuka semua mode, dan lobby hanya berisi GARAGE, PLAY, dan SHOP | Disetujui pemilik. Tombol PLAY di samping tombol mode terasa membingungkan |
+| 77 | 2026-12-27 | Cerita driver bersifat umum dengan asal negara masing-masing. Dock 7 hanya arena pertama | Permintaan pemilik |
+| 78 | 2026-12-27 | Penyabotase Dex Calloway dan adik Aibek Nurlan akan menjadi driver di liga | Permintaan pemilik |
+| 79 | 2026-12-27 | Model driver: High lengkap, Medium diringankan, Low paling ringan | Permintaan pemilik, yang bermain di Medium |
+| 80 | 2026-12-27 | Panggung lobby dibuat sebagai satu gambar untuk kamera tetap | Tampilannya setara gambar konsep, dan bebannya hampir tidak ada |

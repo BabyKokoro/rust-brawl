@@ -52,13 +52,7 @@ func use_car(data: CarData) -> void:
 
 
 func _make_head() -> Control:
-	var head := Screen.row(20)
-	var back := UiStyle.button("BACK", 20)
-	back.pressed.connect(back_pressed.emit)
-	Glyph.lead(back, Glyph.Kind.LEFT, 20.0)
-	head.add_child(back)
-	head.add_child(UiStyle.label("CASUAL", 38))
-	head.add_child(Screen.spacer())
+	var head := make_head("CASUAL", back_pressed.emit)
 	_rule = UiStyle.label("", 18, UiStyle.MUTED, false)
 	head.add_child(_rule)
 	return head
@@ -208,7 +202,7 @@ func refresh() -> void:
 	_counts.mark(MatchSetup.car_count)
 	_levels.mark(Bots.difficulty)
 	_times.mark(MatchSetup.duration)
-	_cards[0].show_driver("car_%s" % _car.id, "PLAYER", "AI drives" if MatchSetup.is_ai else "Your car", _car.display_name, UiStyle.CYAN, true)
+	_cards[0].show_driver("car_%s" % _car.id, Drivers.player_name(), "AI drives" if MatchSetup.is_ai else "Your car", _car.display_name, UiStyle.CYAN, true)
 	var rivals := MatchSetup.opponents()
 	for i in _cards.size() - 1:
 		if i < rivals.size():

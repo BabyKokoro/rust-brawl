@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.6.1**
+Versi aktif: **v0.7.0**
 
 ## Selesai di v0.1.0
 
@@ -77,6 +77,15 @@ Versi aktif: **v0.6.1**
 
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
+
+## Selesai di v0.7.0
+
+- [x] Pemilik mencoba v0.6.1 dan memilih gaya driver, cerita, dan pilihan mode
+- [x] Lobby neon, pilihan mode, dan halaman SETTINGS
+- [x] Garage dengan wajah dan cerita driver
+- [x] Nama pemain dan catatan update
+- [x] Tidak ada mobil kembar di Last Car Standing dan Deathmatch
+- [x] WARDEN menjaga jarak dengan lebih pandai
 
 ## Selesai di v0.6.1
 
@@ -160,8 +169,8 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.6.1
-- [ ] v0.7.0: lobby gaya Neon, garage, driver, dan cerita mobil. Konsepnya dibahas dulu
+- [ ] Pemilik mencoba v0.7.0
+- [ ] v0.7.1: driver 3D dengan tiga tingkat model, pose di lobby, di kokpit, dan wajahnya di HUD
 - [ ] Hanya memuat mobil yang ikut match, sebelum mobil kelima ditambahkan
 
 ## Perapian sebelum v1.0.0
@@ -177,9 +186,7 @@ Ide baru dicatat di sini dan tidak langsung dikerjakan.
 - Kecerdasan dan kemampuan bot ditingkatkan lagi di versi-versi mendatang (permintaan pemilik).
 - Satu bot baru untuk setiap mobil baru.
 - Bot latihan di map Training. Mobil yang belum terbuka tetap dapat dicoba di sana.
-- Driver untuk setiap mobil, dengan penampilan sesuai mobilnya. Terlihat di kokpit dan di HUD. Diusulkan masuk v0.7.0.
-- Cerita singkat setiap mobil di Garage. Diusulkan masuk v0.7.0.
+- Driver baru: penyabotase Dex Calloway, dan adik Aibek Nurlan.
 - Mobil bos dengan HP sampai 1000, dan kemungkinan mendapatkannya dengan angka yang disesuaikan.
 - VOLTFIN (belut listrik) dan MIRAGE (bunglon) sebagai mobil berikutnya.
-- Musik menu dipakai juga di lobby v0.7.0.
 - Mengatur volume musik dan suara, bersama Settings di v0.8.0.

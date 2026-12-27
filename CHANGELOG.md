@@ -2,6 +2,24 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.7.0: Neon lobby
+
+Baru:
+
+- **Lobby neon** dengan panggung. Mobil dapat diputar dengan menyeret mouse, dan diganti dengan panah.
+- **PLAY membuka semua mode:** Casual dan Training. Campaign dan Tournament masih terkunci.
+- **Garage** bergaya blueprint dengan wajah, asal negara, dan cerita setiap driver: RAZE (Afrika Selatan), SLICK (Amerika Serikat), WARDEN (Kazakhstan), dan MAGPIE (Indonesia).
+- **Nama pemain** yang tampil di match, dan tersimpan di perangkat.
+- **Catatan update** yang muncul sekali setelah versi baru. Semua catatan ada di tombol NEWS.
+- Halaman SETTINGS sendiri, dengan FPS TEST di dalamnya.
+
+Diubah:
+
+- **WARDEN lebih pandai menjaga jarak:** pergi sebelum lawan dekat, ke tempat dengan lebih dari satu jalan keluar, menyimpan turbo untuk kabur, menembak sambil mundur, dan menjatuhkan Sky Strike di jalur pengejarnya.
+- Tidak ada mobil yang sama di Last Car Standing dan Deathmatch.
+- MAGPIE memakai EMBER dengan warna aslinya.
+- Mobil di menu selalu digambar tajam, juga di Low dan Medium.
+
 ## v0.6.1: Sharper bots
 
 Baru:

@@ -16,6 +16,8 @@ enum Mode { DRIVE, BACK }
 var routes: RouteMap  ## Without a map the pilot only uses what is right in front of it.
 var speed_limit: float = INF  ## km/h
 var prey: Car = null  ## A car it wants to hit, so it is no obstacle.
+var saves_turbo: bool = false  ## Keeps its turbo for an escape.
+var is_fleeing: bool = false  ## Uses every bit of turbo.
 var is_exact: bool = false  ## It has to hit the place itself, such as an item. Then it brakes for the turn.
 var mode := Mode.DRIVE
 var tries: int = 0  ## How often it had to back up at this place.
@@ -214,7 +216,8 @@ func _go(car: Car, input: DriverInput) -> void:
 		input.throttle = 0.0
 	else:
 		input.throttle = 1.0
-	input.turbo = speed_limit == INF and turn < 0.12 and _room >= _rules["look_max"] and car.turbo.charge > 0.5
+	input.turbo = not saves_turbo and speed_limit == INF and turn < (0.25 if is_fleeing else 0.12) \
+		and _room >= float(_rules["look_max"]) * (0.7 if is_fleeing else 1.0) and (car.turbo.charge > 0.5 or (is_fleeing and car.turbo.charge > 0.05))
 
 
 ## In a narrow place it uses every bit of room.

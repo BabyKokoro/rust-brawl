@@ -6,6 +6,10 @@ extends Resource
 @export var display_name: String = ""
 @export var class_id: String = ""
 
+## What the class of this car does better than the others, for the garage.
+@export var perk_title: String = ""
+@export var perk_text: String = ""
+
 @export_group("Combat")
 @export_range(1, 500) var max_hp: int = 100
 @export_range(0.0, 0.5) var armor: float = 0.0

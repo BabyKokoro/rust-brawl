@@ -1,0 +1,22 @@
+{
+  "raze": {
+    "real_name": "Kobus Venter", "age": 44, "country": "South Africa", "job": "Ex mine hauler",
+    "story": "Kobus drove the biggest trucks in the gold mines outside Johannesburg. When the mine closed, two hundred friends lost their work overnight. He took the last truck home and welded it into IRONHORN.",
+    "reason": "The prize money can buy the mine back."
+  },
+  "slick": {
+    "real_name": "Dex Calloway", "age": 29, "country": "United States", "job": "Ex stunt driver",
+    "story": "Dex crashed cars for the movies in the Nevada desert. One day somebody cut his brakes, a whole film set burned down, and he got the blame. On that day he stopped playing fair.",
+    "reason": "Whoever did it drives in this league."
+  },
+  "warden": {
+    "real_name": "Aibek Nurlan", "age": 57, "country": "Kazakhstan", "job": "Ex mountain ranger",
+    "story": "Aibek guarded the high borders and hunted with eagles, like his father before him. He saw everything from far away, except the night when his younger brother disappeared.",
+    "reason": "His brother was last seen in a RUST BRAWL arena."
+  },
+  "magpie": {
+    "real_name": "Sari Wulandari", "age": 27, "country": "Indonesia", "job": "Harbor mechanic",
+    "story": "Sari grew up in her father's workshop near the port of Surabaya. He drew EMBER, but never got to finish her. Sari built the car from harbor scrap, one night shift at a time.",
+    "reason": "Every beaten rival owes her a part. One is still missing."
+  }
+}

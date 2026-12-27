@@ -20,7 +20,7 @@ static var _icons: Dictionary = {}
 ## A picture from assets/ui. They are kept, because a canvas does not hold on to what it draws.
 static func icon(name: String) -> Texture2D:
 	if not _icons.has(name):
-		_icons[name] = load("res://assets/ui/%s.%s" % [name, "webp" if name.begins_with("map_") else "png"])
+		_icons[name] = load("res://assets/ui/%s.%s" % [name, "webp" if name.get_slice("_", 0) in ["map", "driver", "mode"] else "png"])
 	return _icons[name]
 
 
@@ -49,6 +49,14 @@ static func box(fill: Color, border := Color.TRANSPARENT, width := 0, padding :=
 	style.set_border_width_all(width)
 	style.set_content_margin_all(padding)
 	return style
+
+
+## Text that breaks into lines at a width.
+static func paragraph(text: String, size: int, width: float, color := Color.WHITE) -> Label:
+	var node := label(text, size, color, false)
+	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	node.custom_minimum_size.x = width
+	return node
 
 
 static func panel(padding := 24) -> PanelContainer:

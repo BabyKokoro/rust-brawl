@@ -31,26 +31,32 @@ func run() -> void:
 
 func _test_setup() -> void:
 	var wrong := PackedStringArray()
-	for round_now in 40:
+	for round_now in 60:
+		MatchSetup.car_id = ["ember", "ironhorn", "stinger", "talon"].pick_random()
 		MatchSetup.car_count = randi_range(2, 4)
 		if randi() % 3 == 0:
 			MatchSetup.shuffle()
 		else:
 			MatchSetup.swap_rival(randi() % (MatchSetup.car_count - 1))
 		var list := MatchSetup.opponents()
-		var different := {}
+		var cars := {MatchSetup.car_id: true}
 		for id: String in list:
-			different[id] = true
-		if list.size() != MatchSetup.car_count - 1 or different.size() != list.size():
-			wrong.append("%s, %d cars" % [list, MatchSetup.car_count])
-	_check("no bot plays twice, whatever is chosen", wrong.is_empty(), ", ".join(wrong.slice(0, 3)))
+			cars[Bots.info(id)["car"]] = true
+		if list.size() != MatchSetup.car_count - 1 or cars.size() != MatchSetup.car_count:
+			wrong.append("%s with %s, %d cars" % [list, MatchSetup.car_id, MatchSetup.car_count])
+	_check("no car drives twice in a match, whatever is chosen", wrong.is_empty(), ", ".join(wrong.slice(0, 3)))
 	MatchSetup.car_count = 2
+	MatchSetup.car_id = "ember"
 	var before: String = MatchSetup.opponents()[0]
 	var seen := {}
-	for i in 4:
+	for i in 3:
 		MatchSetup.swap_rival(0)
 		seen[MatchSetup.opponents()[0]] = true
-	_check("changing a driver brings every bot in turn", seen.size() == 4 and MatchSetup.opponents()[0] == before, ", ".join(seen.keys()))
+	_check("changing a driver brings every other bot in turn", seen.size() == 3 and MatchSetup.opponents()[0] == before, ", ".join(seen.keys()))
+	MatchSetup.mode = "team_deathmatch"
+	_check("teams may use the same car", MatchSetup.rivals_free().size() == Bots.ids().size())
+	MatchSetup.mode = "last_car_standing"
+	_test_people()
 	MatchSetup.car_count = 4
 	var missing := PackedStringArray()
 	for id: String in Bots.ids():
@@ -63,6 +69,29 @@ func _test_setup() -> void:
 		if not ResourceLoader.exists("res://assets/ui/map_%s.webp" % id) or (Maps.arenas().has(id) and not ResourceLoader.exists("res://assets/ui/map_%s_view.webp" % id)):
 			missing.append(id)
 	_check("every bot and map has its picture, and bots have something to say at the end", missing.is_empty(), ", ".join(missing))
+
+
+## Names, stories and the list of changes.
+func _test_people() -> void:
+	var missing := PackedStringArray()
+	for id: String in Bots.ids():
+		for key: String in ["real_name", "age", "country", "job", "story", "reason"]:
+			if not Drivers.info(id).has(key):
+				missing.append("%s %s" % [id, key])
+		if not ResourceLoader.exists("res://assets/ui/driver_%s.webp" % id):
+			missing.append("face of %s" % id)
+	_check("every driver has a face, a country and a story", missing.is_empty(), ", ".join(missing))
+	Save.forget_all()
+	var names := [Drivers.player_name(), Drivers.clean_name("  baby <b>Kokoro!  "), Drivers.clean_name("A very long name indeed"), Drivers.clean_name("???")]
+	_check("a name only has signs the game can draw, and is never empty", names == ["PLAYER", "BABY BKOKORO", "A VERY LONG", "PLAYER"], str(names))
+	var newest: String = NewsScreen.versions()[0]["version"]
+	var fresh := NewsScreen.has_news()
+	Save.write("seen_version", "0.6.1")
+	var after_update := NewsScreen.has_news()
+	NewsScreen.mark_seen()
+	_check("the changes are shown once after an update, and not to a new player", not fresh and after_update and not NewsScreen.has_news())
+	_check("the newest entry is about this version", newest == ProjectSettings.get_setting("application/config/version"), newest)
+	Save.write("name", "KOKORO")
 
 
 ## Only the numbers, without a map.
@@ -154,15 +183,18 @@ func _press(action: StringName) -> void:
 
 
 func _open_screens() -> Array:
-	return [_game._menu, _game._setup, _game._pause, _game._result].filter(func(screen: CanvasLayer) -> bool: return screen.visible)
+	return [_game._lobby, _game._modes, _game._garage, _game._settings, _game._news, _game._name, _game._setup, _game._pause, _game._result].filter(func(screen: CanvasLayer) -> bool: return screen.visible)
 
 
 func _test_screens() -> void:
-	_check("the game waits in the menu without bots", get_tree().paused and _open_screens() == [_game._menu] and _fight.rivals.is_empty())
-	_game._menu.play_pressed.emit()
-	_check("PLAY opens the match setup", _open_screens() == [_game._setup] and get_tree().paused)
+	_check("the game waits in the menu without bots", get_tree().paused and _open_screens() == [_game._lobby] and _fight.rivals.is_empty())
+	_game._lobby.play_pressed.emit()
+	_check("PLAY opens the modes, and two of them wait for later", _open_screens() == [_game._modes] and _game._modes.buttons["campaign"].disabled and _game._modes.buttons["tournament"].disabled)
+	_game._modes.buttons["casual"].pressed.emit()
+	_check("CASUAL opens the match setup", _open_screens() == [_game._setup] and get_tree().paused)
 	_game._setup._swap(0)
-	_check("the first card changes your own car", _game.player.data.id == "ironhorn" and _game._menu._car_card._name.text == "IRONHORN")
+	_check("the first card changes your own car", _game.player.data.id == "ironhorn" and _game._lobby._car_name.text == "IRONHORN")
+	_check("the driver of your own car is no rival", not MatchSetup.opponents().has("raze") and MatchSetup.opponents().size() == 3)
 	for i in 3:
 		_game._setup._swap(0)
 	_check("a mode that is not ready cannot be chosen", _game._setup._modes.button_of("team_deathmatch").disabled)
@@ -170,6 +202,22 @@ func _test_screens() -> void:
 	p_key.physical_keycode = KEY_P
 	var escape := InputEventKey.new()
 	escape.physical_keycode = KEY_ESCAPE
+	_game._show_lobby()
+	_game._lobby.garage_pressed.emit()
+	_game._garage.car_picked.emit(_game.CARS[3])
+	var shown: bool = _game._garage._driver.text == "WARDEN" and _game.player.data.id == "talon" and _game._showroom.car == _game.player
+	_game._garage.back_pressed.emit()
+	var kept: bool = _game.player.data.id == "ember" and _open_screens() == [_game._lobby]
+	_game._lobby.garage_pressed.emit()
+	_game._garage.car_picked.emit(_game.CARS[3])
+	_game._garage.select_pressed.emit()
+	_check("the garage shows the driver, SELECT takes the car and BACK keeps the old one", shown and kept and _game.player.data.id == "talon")
+	_game._change_car(_game.CARS[0])
+	_game._lobby.name_pressed.emit()
+	_game._name._field.text = "sari w"
+	_game._name._finish()
+	_game._show_modes()
+	_check("a new name is on the car at once", _game.player.title == "SARI W" and _game._lobby._name_button.text == "SARI W")
 	_check("only Esc pauses", InputMap.event_is_action(escape, &"pause") and not InputMap.event_is_action(p_key, &"pause"))
 
 
@@ -340,14 +388,14 @@ func _test_restart() -> void:
 	_check("a repaired drum explodes again", drum.gone)
 	_game._pause.quit_pressed.emit()
 	await _wait(0.1)
-	_check("quitting goes back to the menu", _open_screens() == [_game._menu] and get_tree().get_nodes_in_group(&"cars").size() == 1 and _game._match_hud == null)
+	_check("quitting goes back to the menu", _open_screens() == [_game._lobby] and get_tree().get_nodes_in_group(&"cars").size() == 1 and _game._match_hud == null)
 
 
 ## Bots drive everything, and the person only looks.
 func _test_watching() -> void:
 	_start("last_car_standing", true)
 	var player: Car = _game.player
-	_check("a bot can drive your car", player.title == "PLAYER" and player.driver is BotDriver and Bots.info((player.driver as BotDriver).id)["car"] == player.data.id and _game._hud == null and _game._spectator != null)
+	_check("a bot can drive your car", player.title == Drivers.player_name() and player.driver is BotDriver and Bots.info((player.driver as BotDriver).id)["car"] == player.data.id and _game._hud == null and _game._spectator != null)
 	await _run_countdown()
 	var from := player.global_position
 	await _wait(4.0)
@@ -369,10 +417,10 @@ func _test_watching() -> void:
 	_wreck(spectator.watched, player)
 	await _wait(2.6)
 	_check("the camera leaves a car that is out", spectator.watched == player)
-	_game._show_menu()
+	_game._show_lobby()
 	_start("last_car_standing")
 	await _run_countdown()
 	_wreck(_game.player, _fight.rivals[0])
 	await _wait(5.0)
 	_check("after the only life you watch the one that wrecked you", _game._spectator != null and (_game._spectator.watched == _fight.rivals[0] or _fight.is_over()) and _game._hud == null)
-	_game._show_menu()
+	_game._show_lobby()
