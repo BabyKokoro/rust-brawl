@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.5.1**
+Versi aktif: **v0.5.2**
 
 ## Selesai di v0.1.0
 
@@ -78,6 +78,13 @@ Versi aktif: **v0.5.1**
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
 
+## Selesai di v0.5.2
+
+- [x] Pemilik mencoba v0.5.1 dan mengirim hasil FPS TEST
+- [x] Hard dan Insane dengan taktik sendiri
+- [x] SLICK, WARDEN, dan MAGPIE lebih menyebalkan
+- [x] Bot tidak berputar-putar di dekat item
+
 ## Selesai di v0.5.1
 
 - [x] Pemilik mencoba v0.5.0
@@ -135,7 +142,8 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 ## Berikutnya
 
-- [ ] Pemilik mencoba v0.5.1
+- [ ] Pemilik mencoba v0.5.2
+- [ ] Pemilik memutuskan: satu bot baru untuk setiap mobil baru, atau 4 bot untuk semua mobil
 - [ ] v0.6.0: Last Car Standing dan Deathmatch, HUD match, layar hasil, dan mode menonton
 
 ## Perapian sebelum v1.0.0

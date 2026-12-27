@@ -92,7 +92,7 @@ func _make_left() -> Control:
 	title.add_child(UiStyle.label("BRAWL", 60, UiStyle.CYAN))
 	column.add_child(title)
 	var version: String = ProjectSettings.get_setting("application/config/version")
-	column.add_child(UiStyle.label("Version %s: Four bots" % version, 22, UiStyle.MUTED, false))
+	column.add_child(UiStyle.label("Version %s: Smarter bots" % version, 22, UiStyle.MUTED, false))
 	column.add_child(_make_maps())
 	_drive = UiStyle.button("DRIVE", 44, true)
 	_drive.pressed.connect(drive_pressed.emit)

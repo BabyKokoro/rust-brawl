@@ -23,6 +23,11 @@ static func levels() -> Dictionary:
 	return Rules.read(RULES)["difficulties"]
 
 
+## What the drivers of a difficulty have learned, or the usual value when it is not named there.
+static func wit(level: Dictionary, name: String, usual: Variant) -> Variant:
+	return level.get("wits", {}).get(name, usual)
+
+
 static func color(id: String) -> Color:
 	return Color(info(id)["color"])
 

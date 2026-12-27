@@ -20,9 +20,15 @@ var _field: ItemField
 var _spot := Vector3.INF  ## A place to attack from, or to hide.
 var _spot_time: float = 0.0
 var _spot_action := -1
+var _hide_wait: float = 0.0
 var _roam_to := Vector3.INF
 var _shots: int = 0
 var _swing: float = 1.0
+var _uses_cover: bool
+var _guesses_plans: bool
+var _weave: float
+var _weave_time: float = 0.0
+var _hurt_wait: float = 0.0
 var _here := Vector3.INF
 var _here_time: float = 0.0
 var _shake_time: float = 0.0
@@ -37,6 +43,12 @@ func _init(car: Car, info: Dictionary, level: Dictionary, brain: BotBrain, pilot
 	_brain = brain
 	_pilot = pilot
 	_field = field
+	_uses_cover = Bots.wit(level, "uses_cover", false)
+	_guesses_plans = Bots.wit(level, "guesses_plans", false)
+	_weave = Bots.wit(level, "weave", 0.0)
+	car.health.damaged.connect(func(_amount: float, attacker: Car) -> void:
+		if attacker and attacker != _car:
+			_hurt_wait = 2.5)
 	car.gun.fired.connect(func(_from: Vector3, _to: Vector3, _hit: Dictionary) -> void: _shots += 1)
 
 
@@ -48,6 +60,7 @@ func reset() -> void:
 
 func drive(input: DriverInput, delta: float) -> void:
 	_spot_time -= delta
+	_hide_wait -= delta
 	if _brain.action != _spot_action:
 		_spot_action = _brain.action
 		_spot = Vector3.INF
@@ -55,7 +68,7 @@ func drive(input: DriverInput, delta: float) -> void:
 	_pilot.prey = null
 	match _brain.action:
 		BotBrain.Action.ATTACK: goal = _attack(_brain.target)
-		BotBrain.Action.CHASE: goal = _brain.target.guess()
+		BotBrain.Action.CHASE: goal = _follow(_brain.target)
 		BotBrain.Action.ITEM, BotBrain.Action.REPAIR: goal = _brain.place.at
 		BotBrain.Action.FLEE: goal = _hide(_brain.target)
 		BotBrain.Action.TRAP: goal = _trap()
@@ -63,6 +76,41 @@ func drive(input: DriverInput, delta: float) -> void:
 	if _shakes_loose(input, delta):
 		return
 	_pilot.drive_to(_car, input, _on_map(goal), delta)
+	_swerve(input, delta)
+
+
+## Drives in waves while someone shoots at it, so it is harder to hit.
+func _swerve(input: DriverInput, delta: float) -> void:
+	_hurt_wait -= delta
+	if _weave == 0.0 or _pilot.mode == Pilot.Mode.BACK or _car.speed_kmh() < 35.0:
+		return
+	if _hurt_wait <= 0.0 and not _is_aimed_at():
+		return
+	_weave_time += delta
+	var wave := signf(sin(_weave_time * 4.2)) * _weave
+	if _pilot.room_to_side(_car, wave * 0.8, 14.0) > 12.0:
+		input.steer = clampf(input.steer + wave, -1.0, 1.0)
+
+
+## Every player can see where the gun of another car points.
+func _is_aimed_at() -> bool:
+	for sighting in _senses.visible_rivals():
+		if is_instance_valid(sighting.car) and _far(sighting.place) < 70.0 and sighting.car.gun.direction().angle_to(_car.global_position + Vector3.UP - sighting.car.gun.pivot()) < 0.12:
+			return true
+	return false
+
+
+## Out of sight. A good driver guesses that a hurt car goes to a repair kit.
+func _follow(target: BotSenses.Sighting) -> Vector3:
+	if _guesses_plans and target.health < 0.45:
+		var best := Vector3.INF
+		for pad: ItemField.Place in _senses.items:
+			if _senses.items[pad]["kind"] == "repair_kit" and pad.height == 0.0 and pad.at.distance_to(target.place) < 70.0:
+				if best == Vector3.INF or pad.at.distance_to(target.place) < best.distance_to(target.place):
+					best = pad.at
+		if best != Vector3.INF:
+			return best
+	return target.guess()
 
 
 ## Hardly moved for a while, whatever the pilot tried: like a person it then just tries anything.
@@ -90,7 +138,7 @@ func _shakes_loose(input: DriverInput, delta: float) -> bool:
 func _keep_clear() -> bool:
 	if _info["style"] == "ram" or _tactics == 0 or _on_the_way():
 		return false
-	var room := maxf(float(_info["range_min"]) * 0.65, 17.0)
+	var room := maxf(float(_info["range_min"]) * 0.65, 23.0 if _uses_cover else 17.0)
 	for sighting in _senses.visible_rivals():
 		var offset := _flat(_car.global_position - sighting.place)
 		var closing := sighting.velocity.dot(offset.normalized())
@@ -131,11 +179,17 @@ func _backstab(target: BotSenses.Sighting) -> Vector3:
 	var side := ahead.cross(Vector3.UP)
 	if distance < float(_info["range_min"]):
 		return _go_around(target, 18.0, 32.0, 2.6)
+	# Noticed: a good SLICK is gone before the duel starts, and comes back from behind.
+	var is_noticed := ahead.dot(from_target) > 0.85 or _hurt_wait > 1.5
+	if _uses_cover and distance < 50.0 and target.health > 0.3 and is_noticed and _hide_wait <= 0.0:
+		_hide_wait = 5.0
+		return _duck(target, 2.6)
 	if from_target.dot(ahead) > 0.1 and distance < 45.0:
 		_swing = 1.0 if from_target.dot(side) >= 0.0 else -1.0
 		return target.guess(0.6) + side * _swing * 17.0 - ahead * 8.0
-	if distance < 20.0:
-		_pilot.speed_limit = maxf(target.velocity.length() * Car.KMH, 25.0)
+	if distance < 24.0:
+		# Sticks to the tail, just far enough to stay out of reach.
+		_pilot.speed_limit = maxf(target.velocity.length() * Car.KMH * (1.0 if distance > 16.0 else 0.8), 25.0)
 	return target.guess(0.3)
 
 
@@ -145,6 +199,10 @@ func _snipe(target: BotSenses.Sighting) -> Vector3:
 	if _on_the_way():
 		return _spot
 	var is_close := distance < float(_info["range_min"]) * 0.75
+	if _uses_cover and not is_close and _shots >= SHOTS_PER_SPOT:
+		# Peeks, fires, and hides while the gun cools down.
+		_shots = 0
+		return _duck(target, 3.2)
 	if is_close or (_shots >= SHOTS_PER_SPOT and distance < float(_info["range_max"])):
 		_shots = 0
 		# While the gun cools down there is time for a short move.
@@ -175,6 +233,13 @@ func _go_around(target: BotSenses.Sighting, near: float, far: float, time: float
 	return _spot
 
 
+## Behind something close by, where the other car cannot see it.
+func _duck(target: BotSenses.Sighting, time: float) -> Vector3:
+	_spot = _pick_spot(_car.global_position, 7.0, 30.0, false, target.place)
+	_spot_time = time
+	return _spot
+
+
 func _on_the_way() -> bool:
 	return _spot != Vector3.INF and _spot_time > 0.0 and _far(_spot) > ARRIVED
 
@@ -190,7 +255,7 @@ func _hide(threat: BotSenses.Sighting) -> Vector3:
 ## A busy place: the pads, where everybody comes by.
 func _trap() -> Vector3:
 	if not _on_the_way():
-		_spot = _pick_pad(50.0)
+		_spot = _pick_pad(50.0, _guesses_plans)
 		_spot_time = 9.0
 	return _spot
 
@@ -203,17 +268,22 @@ func _roam() -> Vector3:
 	return _roam_to
 
 
-func _pick_pad(reach: float) -> Vector3:
+## With a bait it takes a pad where an item lies, because someone will come for it.
+func _pick_pad(reach: float, wants_bait := false) -> Vector3:
 	var options: Array[Vector3] = []
 	if _field:
 		for pad in _field.places:
 			if pad.height == 0.0 and _far(pad.at) > 12.0 and _far(pad.at) < reach:
+				if wants_bait and _senses.items.has(pad) and _senses.items[pad]["kind"] != "":
+					return pad.at
 				options.append(pad.at)
 	return options.pick_random() if not options.is_empty() else _car.global_position - _car.global_transform.basis.z * 20.0
 
 
 ## Tries some places around another car. Good ones are free, close by and in sight of it, or out of its sight.
-func _pick_spot(around: Vector3, near: float, far: float, wants_sight: bool) -> Vector3:
+func _pick_spot(around: Vector3, near: float, far: float, wants_sight: bool, watcher := Vector3.INF) -> Vector3:
+	if watcher == Vector3.INF:
+		watcher = around
 	var best := _car.global_position - _car.global_transform.basis.z * 18.0
 	var best_score := -INF
 	var routes := _pilot.routes
@@ -225,10 +295,10 @@ func _pick_spot(around: Vector3, near: float, far: float, wants_sight: bool) -> 
 		var way := _flat(at - _car.global_position)
 		var score := -way.length() / 60.0 - absf(angle_to(_car, at)) * 0.25
 		# Not past the other car.
-		var past := _flat(around - _car.global_position)
+		var past := _flat(watcher - _car.global_position)
 		if past.length() < way.length() and past.angle_to(way) < 0.35:
 			score -= 0.8
-		var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.6, around + Vector3.UP * 1.4, BotSenses.WALLS)
+		var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.6, watcher + Vector3.UP * 1.4, BotSenses.WALLS)
 		if space.intersect_ray(query).is_empty() == wants_sight:
 			score += 0.9
 		if score > best_score:

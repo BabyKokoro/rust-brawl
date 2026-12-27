@@ -28,6 +28,7 @@ func _init(bot_id: String, difficulty: String, items: ItemField, routes: RouteMa
 	id = bot_id
 	info = Bots.info(id)
 	level = Bots.levels()[difficulty]
+	pilot.train(level.get("driving", {}))
 	field = items
 	pilot.routes = routes
 
@@ -52,6 +53,8 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 
 func say(kind: String, chance := 1.0) -> void:
 	if _quiet > 0.0 or randf() > chance:
+		return
+	if not info["lines"].has(kind):
 		return
 	_quiet = Bots.rule("line_gap")
 	spoke.emit((info["lines"][kind] as Array).pick_random(), kind)
@@ -94,6 +97,8 @@ func _on_damaged(amount: float, attacker: Car) -> void:
 
 ## Someone else took the item this bot was driving to, and it saw that.
 func _on_taken(place: ItemField.Place, thief: Car, _kind: String) -> void:
+	if thief == _car and place == brain.place and brain.is_stealing:
+		say("steal", 0.7)
 	if thief == _car or brain.action != BotBrain.Action.ITEM or place != brain.place or not is_instance_valid(_car):
 		return
 	if senses.known.has(thief) and (senses.known[thief] as BotSenses.Sighting).age < 1.0:

@@ -6,6 +6,8 @@ extends RefCounted
 
 const FEELERS := [0.0, 14.0, -14.0, 28.0, -28.0, 45.0, -45.0, 65.0, -65.0, 88.0, -88.0]
 const FEELER_HEIGHT := 0.55
+const TURN_SPEED := 7.0  ## Below this speed, in m/s, the turning circle does not get any smaller.
+const BEND := 5  ## Route points on each side of a bend, about a car length.
 const DETOUR_COST := 0.55
 const COMMIT_BONUS := 0.4
 
@@ -27,6 +29,9 @@ var _room: float = INF
 var _ahead: float = INF  ## Free distance straight in front of the nose.
 var _shore: float = INF  ## Free distance to the water in the direction it moves.
 var _turn_open: bool = true  ## The car can turn to its heading without backing up.
+var _corner_limit: float = INF
+var _turn_limit: float = INF
+var _beside_time: float = 0.0
 var _still: float = 0.0
 var _hanging: float = 0.0
 var _side: float = 1.0
@@ -34,6 +39,11 @@ var _commit: float = 0.0
 var _backing: float = 0.0
 var _back_from := Vector3.ZERO
 var _trouble_at := Vector3.INF
+
+
+## A better driver looks farther and plans its corners. The changes come from data/bots.json.
+func train(changes: Dictionary) -> void:
+	_rules = _rules.merged(changes, true)
 
 
 func drive_to(car: Car, input: DriverInput, goal: Vector3, delta: float) -> void:
@@ -50,7 +60,8 @@ func drive_to(car: Car, input: DriverInput, goal: Vector3, delta: float) -> void
 		_trouble_at = _flat(car.global_position)
 	if tries >= int(_rules["tries_before_unstick"]) and _call_for_help(car, input):
 		return
-	var wanted := _angle_to(car, _next_point(car, goal))
+	var next := _next_point(car, goal)
+	var wanted := _angle_to(car, next)
 	if mode == Mode.BACK:
 		_back_up(car, input, wanted, delta)
 		return
@@ -58,6 +69,14 @@ func drive_to(car: Car, input: DriverInput, goal: Vector3, delta: float) -> void
 		_sense_wait = _rules["sense_interval"]
 		_choose_heading(car, wanted)
 	if not _turn_open and _ahead < float(_rules["nose_length"]) + _gap() and car.speed_kmh() < _rules["slowest_turn_kmh"]:
+		_start_backing(car, wanted)
+		return
+	_fit_turn(car, next, wanted)
+	# Still beside it after a while: a short way back makes room for the turn.
+	var beside := absf(wanted) > 0.7 and _flat(car.global_position).distance_to(_flat(next)) < 12.0
+	_beside_time = _beside_time + delta if beside else maxf(_beside_time - delta, 0.0)
+	if _beside_time > 3.0:
+		_beside_time = 0.0
 		_start_backing(car, wanted)
 		return
 	_go(car, input)
@@ -68,9 +87,28 @@ func drive_to(car: Car, input: DriverInput, goal: Vector3, delta: float) -> void
 		_start_backing(car, wanted)
 
 
+## A place close by and to the side lies inside the turning circle. Without this the car would
+## drive around it forever. It slows down for a tighter turn, or drives on a bit and comes back.
+func _fit_turn(car: Car, next: Vector3, wanted: float) -> void:
+	_turn_limit = INF
+	var distance := _flat(car.global_position).distance_to(_flat(next))
+	if absf(wanted) < 0.25 or distance > 22.0:
+		return
+	# A near miss is enough, so the circle may pass beside the place.
+	var needed := (distance + 1.5) / (2.0 * sin(minf(absf(wanted), PI / 2.0)))
+	var tightest := TURN_SPEED / car.data.turn_rate * 1.15
+	if needed < tightest and _ahead > 9.0:
+		_heading = 0.0
+		_room = _ahead
+		_turn_open = true
+	else:
+		_turn_limit = maxf(car.data.turn_rate * 0.8 * needed, float(_rules["slowest_turn_kmh"]) / Car.KMH)
+
+
 ## A point close ahead on the way to the goal that can be reached in a straight line.
 func _next_point(car: Car, goal: Vector3) -> Vector3:
 	var here := _flat(car.global_position)
+	_corner_limit = INF
 	if routes == null or not routes.covers(here) or not routes.covers(goal):
 		return goal
 	if _route_wait <= 0.0:
@@ -87,12 +125,34 @@ func _next_point(car: Car, goal: Vector3) -> Vector3:
 	for i in _route.size():
 		if _route[i].distance_squared_to(here) < _route[nearest].distance_squared_to(here):
 			nearest = i
+	_corner_limit = _plan_corner(car, nearest) if _rules["plans_corners"] else INF
+	var follow := maxf(_rules["follow_distance"], car.linear_velocity.length() * float(_rules["follow_time"]))
 	var best := _route[mini(nearest + 2, _route.size() - 1)]
 	for i in range(nearest + 3, _route.size()):
-		if _route[i].distance_to(here) > _rules["follow_distance"] or not routes.is_open(here, _route[i]):
+		if _route[i].distance_to(here) > follow or not routes.is_open(here, _route[i]):
 			break
 		best = _route[i]
 	return best
+
+
+## The speed that is still slow enough for the sharpest bend on the next part of the route.
+func _plan_corner(car: Car, nearest: int) -> float:
+	var speed := car.linear_velocity.length()
+	var sight := speed * 1.4 + 8.0
+	var limit := INF
+	var far := 0.0
+	var i := nearest
+	while i + 2 * BEND < _route.size() and far < sight:
+		var before := _route[i + BEND] - _route[i]
+		var after := _route[i + 2 * BEND] - _route[i + BEND]
+		var bend := before.angle_to(after)
+		if bend > 0.5:
+			# A car that turns by this angle over this distance.
+			var corner := car.data.turn_rate * 0.8 * before.length() * 1.5 / bend
+			limit = minf(limit, sqrt(corner * corner + 2.0 * car.data.brake_deceleration * 0.5 * maxf(far - 2.0, 0.0)))
+		far += _route[i].distance_to(_route[i + 1])
+		i += 1
+	return limit
 
 
 func _distance_to_route(here: Vector3) -> float:
@@ -135,7 +195,7 @@ func _go(car: Car, input: DriverInput) -> void:
 	var speed := car.forward_speed()
 	var turn := absf(_heading)
 	input.steer = clampf(_heading * 2.2, -1.0, 1.0)
-	var limit := speed_limit / Car.KMH
+	var limit := minf(minf(speed_limit / Car.KMH, _corner_limit), _turn_limit)
 	if turn > 0.3:
 		# The faster the car, the wider its turn.
 		var reach := clampf(_room, 6.0, 14.0)

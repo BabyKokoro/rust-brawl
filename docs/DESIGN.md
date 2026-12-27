@@ -206,6 +206,8 @@ Setiap karakter wajib memiliki kelebihan dan kekurangan yang sepadan. Pemain yan
 | DASH | Tabrak lari | Sulit dikenai | Kehabisan turbo membuatnya rentan |
 | ANVIL | Penjaga wilayah | Sangat kuat di zonanya | Jarang keluar, mudah diserang dari jauh |
 
+**Usulan untuk mobil baru, menunggu keputusan pemilik:** setiap mobil baru membawa satu bot baru dengan sifat sendiri, sampai 8 bot. RAZE, SLICK, WARDEN, dan MAGPIE tetap di mobilnya masing-masing. Pemain dapat mengenali sifat lawan dari bentuk mobilnya, dan setiap pengemudi punya cerita sendiri di v0.7.0.
+
 ### 7.3 Cara bot memutuskan
 
 Beberapa kali per detik, bot memberi nilai pada setiap pilihan: kejar, serang, ambil item, perbaiki, kabur, atau pasang jebakan. Nilai dipengaruhi oleh HP, jarak, amunisi, dendam, dan kepribadian. Pilihan dengan nilai tertinggi dijalankan.
@@ -221,6 +223,8 @@ Pilihan saat ini mendapat sedikit nilai tambahan agar bot tidak bolak-balik beru
 - **Ekspresi:** klakson dan balon ucapan seperti "You again!" saat melihat musuh yang diingatnya. Lampu berkedip belum dibuat.
 - **Menghindar:** semua bot selain RAZE menjauh dari mobil yang melaju ke arahnya. Bot juga menghindari misil, Mine, racun, lingkaran Sky Strike, dan Stampede.
 
+- **Menyebalkan:** SLICK menghilang begitu ketahuan lalu kembali dari belakang. WARDEN bersembunyi saat meriamnya mendingin (Hard dan Insane). MAGPIE merebut item yang sedang dituju mobil lain (mulai Normal).
+
 ### 7.5 Difficulty
 
 | | Easy | Normal | Hard | Insane |
@@ -229,6 +233,12 @@ Pilihan saat ini mendapat sedikit nilai tambahan agar bot tidak bolak-balik beru
 | Akurasi | -15 poin | Sesuai karakter | +10 poin | +20 poin |
 | Menghindari rudal | Jarang | Kadang | Sering | Hampir selalu |
 | Taktik | Dasar | Sesuai sifat | Mengincar item dan memakai map | Merencanakan beberapa langkah |
+| Item di tengah pertarungan | Tidak | Tidak | Sampai 24 m | Sampai 30 m |
+| Tahu kapan alas terisi lagi | Tidak | Tidak | Ya | Ya |
+| Saat HP menipis | Bertahan | Sesuai sifat | Mundur lebih awal, mencari Repair Kit | Lebih awal lagi, dan pergi saat ditembak dua mobil |
+| Berlindung dan berkelok | Tidak | Tidak | Ya | Ya, lebih lincah |
+| Menyetir | Biasa | Biasa | Mengatur kecepatan sebelum tikungan | Juga melihat lebih jauh |
+| Menebak rencana lawan | Tidak | Tidak | Tidak | Menunggu lawan yang terluka di Repair Kit, dan memasang Mine di alas yang berisi |
 
 HP dan kerusakan bot tidak pernah ditambah pada difficulty mana pun.
 
