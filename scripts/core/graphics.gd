@@ -23,6 +23,11 @@ var is_measuring: bool = false:  ## The FPS test needs a fixed picture and no li
 		Engine.max_fps = 0 if value else frame_rate
 		auto_scale.reset()
 
+var is_still: bool = false:  ## The menus draw one car, so even a slow computer can show it at its sharpest.
+	set(value):
+		is_still = value
+		_set_sharpness()
+
 var auto_scale := AutoScale.new()
 
 
@@ -40,12 +45,16 @@ func apply(new_level: String) -> void:
 	outlines = values["outlines"]
 	effects = values["effects"]
 	props_detail = values["props_detail"]
-	var view := get_viewport()
 	auto_scale.start(values["resolution_scale"], values.get("lowest_scale", values["resolution_scale"]))
-	view.scaling_3d_scale = auto_scale.scale
-	view.msaa_3d = Viewport.MSAA_2X if values["antialiasing"] else Viewport.MSAA_DISABLED
+	_set_sharpness()
 	ModelTools.refresh_outlines()
 	changed.emit()
+
+
+func _set_sharpness() -> void:
+	var view := get_viewport()
+	view.scaling_3d_scale = 1.0 if is_still else auto_scale.scale
+	view.msaa_3d = Viewport.MSAA_4X if is_still else (Viewport.MSAA_2X if levels[level]["antialiasing"] else Viewport.MSAA_DISABLED)
 
 
 ## Only during a fight. In a menu nothing moves, and the picture should be sharp there.

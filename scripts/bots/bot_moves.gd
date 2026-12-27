@@ -35,6 +35,8 @@ var _here_time: float = 0.0
 var _shake_time: float = 0.0
 var _shake := Vector2.ZERO  ## Steer and throttle.
 var _lane: BotLane
+var _perch: BotPerch
+var _backs_up: bool = false  ## Rolls back with its gun on the car in front.
 
 
 func _init(car: Car, info: Dictionary, level: Dictionary, brain: BotBrain, pilot: Pilot, senses: BotSenses, field: ItemField) -> void:
@@ -46,6 +48,7 @@ func _init(car: Car, info: Dictionary, level: Dictionary, brain: BotBrain, pilot
 	_pilot = pilot
 	_field = field
 	_lane = BotLane.new(car, info, pilot, senses)
+	_perch = BotPerch.new(car, info, pilot, senses)
 	_uses_cover = Bots.wit(level, "uses_cover", false)
 	_guesses_plans = Bots.wit(level, "guesses_plans", false)
 	_weave = Bots.wit(level, "weave", 0.0)
@@ -60,6 +63,7 @@ func reset() -> void:
 	_roam_to = Vector3.INF
 	_shots = 0
 	_lane.reset()
+	_perch.reset()
 
 
 func drive(input: DriverInput, delta: float) -> void:
@@ -70,6 +74,10 @@ func drive(input: DriverInput, delta: float) -> void:
 		_spot = Vector3.INF
 	_pilot.speed_limit = INF
 	_pilot.prey = null
+	_pilot.saves_turbo = _info["style"] == "snipe" and _tactics > 0 and _brain.action in [BotBrain.Action.ATTACK, BotBrain.Action.ROAM]
+	_pilot.is_fleeing = false
+	_backs_up = false
+	_perch.update(delta)
 	_pilot.is_exact = _brain.action in [BotBrain.Action.ITEM, BotBrain.Action.REPAIR]
 	match _brain.action:
 		BotBrain.Action.ATTACK: goal = _attack(_brain.target)
@@ -78,7 +86,12 @@ func drive(input: DriverInput, delta: float) -> void:
 		BotBrain.Action.FLEE: goal = _hide(_brain.target)
 		BotBrain.Action.TRAP: goal = _trap()
 		_: goal = _roam()
+	if _info["style"] == "snipe" and _tactics > 0 and _brain.action in [BotBrain.Action.ATTACK, BotBrain.Action.CHASE, BotBrain.Action.ROAM]:
+		_stay_away()
 	if _shakes_loose(input, delta) or (_may_use_lane() and _lane.drive(input, delta)):
+		return
+	if _backs_up:
+		_pilot.back_out(_car, input)
 		return
 	_pilot.drive_to(_car, input, _on_map(goal), delta)
 	_swerve(input, delta)
@@ -149,9 +162,9 @@ func _shakes_loose(input: DriverInput, delta: float) -> bool:
 	return true
 
 
-## Everyone but RAZE turns away from a car that storms at them. WARDEN wants even more room.
+## Turns away from a car that storms at it. RAZE never does, and WARDEN has its own way.
 func _keep_clear() -> bool:
-	if _info["style"] == "ram" or _tactics == 0 or _on_the_way():
+	if _info["style"] in ["ram", "snipe"] or _tactics == 0 or _on_the_way():
 		return false
 	var room := maxf(float(_info["range_min"]) * 0.65, 23.0 if _uses_cover else 17.0)
 	for sighting in _senses.visible_rivals():
@@ -215,24 +228,41 @@ func _backstab(target: BotSenses.Sighting) -> Vector3:
 	return target.guess(0.3)
 
 
-## WARDEN: keeps far away, rolls slowly while it aims, and moves on after a few shots.
+## WARDEN: fires from far away, with more than one way out, and is gone before anyone arrives.
 func _snipe(target: BotSenses.Sighting) -> Vector3:
+	if _perch.is_moving():
+		return _perch.spot
 	var distance := _far(target.place)
 	if _on_the_way():
 		return _spot
-	var is_close := distance < float(_info["range_min"]) * 0.75
-	if _uses_cover and not is_close and _shots >= SHOTS_PER_SPOT:
+	if _uses_cover and _shots >= SHOTS_PER_SPOT:
 		# Peeks, fires, and hides while the gun cools down.
 		_shots = 0
 		return _duck(target, 3.2)
-	if is_close or (_shots >= SHOTS_PER_SPOT and distance < float(_info["range_max"])):
+	if distance < float(_info["range_min"]) * 0.85 or (_shots >= SHOTS_PER_SPOT and distance < float(_info["range_max"])):
 		_shots = 0
-		# While the gun cools down there is time for a short move.
-		return _go_around(target, float(_info["range_min"]) + 8.0, _info["range_max"], 6.0 if is_close else 2.8)
+		return _perch.leave(target, null)
 	if distance < float(_info["range_max"]):
 		var aligned := absf(angle_to(_car, target.place)) < 0.45
 		_pilot.speed_limit = (9.0 if distance < float(_info["range_min"]) + 6.0 else 18.0) if aligned else 34.0
 	return target.guess()
+
+
+## Leaves early, with the turbo it saved. In front of its gun it first rolls back and keeps firing.
+func _stay_away() -> void:
+	if not _perch.is_escaping():
+		var threat := _perch.threat()
+		if threat == null:
+			return
+		if _perch.wants_to_back_up(threat):
+			_backs_up = true
+			return
+		_shots = 0
+		_perch.leave(_brain.target, threat)
+	_pilot.saves_turbo = false
+	_pilot.is_fleeing = true
+	_pilot.speed_limit = INF
+	goal = _perch.spot
 
 
 ## MAGPIE: runs past with its gun firing, and comes back from another side.
@@ -300,6 +330,8 @@ func _next_stop() -> Vector3:
 				continue
 			var unseen: float = minf(_senses.items[pad]["age"], 40.0) if _senses.items.has(pad) else 40.0
 			var score := unseen / 20.0 - _far(pad.at) / 60.0 - absf(angle_to(_car, pad.at)) * 0.5 + randf() * 0.5
+			if _info["style"] == "snipe":
+				score -= _perch.crowd_at(pad.at)
 			if score > best_score:
 				best_score = score
 				best = pad.at

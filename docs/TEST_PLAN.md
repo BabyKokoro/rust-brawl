@@ -31,7 +31,7 @@ Semua tes dijalankan dengan `tests/run_all.sh`. Isinya dibagi menurut topik di `
 | v0.5.2 | Sama seperti v0.5.1, ditambah perbandingan keempat difficulty (`level=mixed`) dan uji menyetir `tests/sim/driving_course.tscn` |
 | v0.6.0 | Match selalu berakhir dengan pemenang atau seri. Tesnya di `tests/run_match_tests.tscn` |
 | v0.6.1 | Bot memilih HP paling tipis, rencana di lorong, F ditahan, dilepas, dan dibatalkan, serta titik di langit, dinding, dan air |
-| v0.7.0 | Semua layar dapat dicapai dan tidak ada jalan buntu |
+| v0.7.0 | Semua layar dapat dicapai dan tidak ada jalan buntu. Nama, catatan update, dan mobil tidak kembar diuji otomatis |
 | v0.8.0 | Setiap pengaturan berfungsi dan tersimpan |
 | v0.9.0 | Target FPS di PRD.md tercapai |
 

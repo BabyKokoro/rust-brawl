@@ -1,0 +1,40 @@
+{
+  "versions": [
+    {
+      "version": "0.7.0", "title": "Neon Lobby", "date": "27 December 2026",
+      "new": ["A neon lobby and a garage with the story of every driver", "PLAY opens all modes", "Your own name, seen by everyone in a match", "This list of changes"],
+      "improved": ["WARDEN keeps his distance and leaves before you arrive", "No car appears twice in Last Car Standing and Deathmatch"],
+      "fixed": []
+    },
+    {
+      "version": "0.6.1", "title": "Sharper Bots", "date": "27 December 2026",
+      "new": ["Hold F to aim Sky Strike and Venom Sting"],
+      "improved": ["Bots shoot whoever is in front of them, the weakest first", "Bots know what to do between containers", "STINGER has 85 HP and hits 40% harder from behind"],
+      "fixed": ["Bots no longer back up again and again in narrow lanes"]
+    },
+    {
+      "version": "0.6.0", "title": "Matches", "date": "27 December 2026",
+      "new": ["Last Car Standing and Deathmatch", "Watch the bots fight", "Minimap, match clock and the table on Tab", "FPS limit"],
+      "improved": ["Bots stick to one decision", "Sky Strike deals 30 damage in its whole circle"],
+      "fixed": []
+    },
+    {
+      "version": "0.5.0", "title": "TALON", "date": "26 December 2026",
+      "new": ["TALON with the Railgun and Sky Strike", "Four bots with their own character", "Four difficulties"],
+      "improved": [],
+      "fixed": []
+    },
+    {
+      "version": "0.4.0", "title": "Sunset Docks", "date": "26 December 2026",
+      "new": ["The map Sunset Docks with its canal", "Five items to pick up", "Music in the menu"],
+      "improved": ["A new HUD with pictures of every weapon"],
+      "fixed": ["All guns now heat up in a fair way"]
+    },
+    {
+      "version": "0.3.0", "title": "Special Moves", "date": "25 December 2026",
+      "new": ["Bullet Storm, Stampede and Venom Sting", "IRONHORN and STINGER"],
+      "improved": [],
+      "fixed": []
+    }
+  ]
+}

@@ -73,3 +73,12 @@
 | 69 | 2026-12-27 | F ditahan untuk mengarahkan Sky Strike dan Venom Sting dengan hologram, klik kanan membatalkan | Permintaan pemilik, sketsa A |
 | 70 | 2026-12-27 | Titik kemampuan selalu di tanah. Crosshair ke langit berarti jarak penuh, dan lingkarannya kuning | Disetujui pemilik |
 | 71 | 2026-12-27 | Kecepatan 1x dan 2x saat menonton dihapus, termasuk tombol X | Pemilik merasa tidak perlu |
+| 72 | 2026-12-27 | Driver berwajah manusia dan lebih realistis (gaya C), dan ada driver wanita | Pilihan pemilik |
+| 73 | 2026-12-27 | Di Last Car Standing dan Deathmatch tidak ada dua mobil yang sama. Mode tim dan mode lain boleh | Permintaan pemilik |
+| 74 | 2026-12-27 | v0.7.0 berisi WARDEN, lobby, garage, cerita, nama, dan catatan update. v0.7.1 berisi driver 3D | Disetujui pemilik, supaya lebih cepat dicoba |
+| 75 | 2026-12-27 | Setiap driver punya gaya sendiri di lobby, misalnya bersandar atau tiduran di mobilnya | Permintaan pemilik |
+| 76 | 2026-12-27 | PLAY membuka semua mode, dan lobby hanya berisi GARAGE, PLAY, dan SHOP | Disetujui pemilik. Tombol PLAY di samping tombol mode terasa membingungkan |
+| 77 | 2026-12-27 | Cerita driver bersifat umum dengan asal negara masing-masing. Dock 7 hanya arena pertama | Permintaan pemilik |
+| 78 | 2026-12-27 | Penyabotase Dex Calloway dan adik Aibek Nurlan akan menjadi driver di liga | Permintaan pemilik |
+| 79 | 2026-12-27 | Model driver: High lengkap, Medium diringankan, Low paling ringan | Permintaan pemilik, yang bermain di Medium |
+| 80 | 2026-12-27 | Panggung lobby dibuat sebagai satu gambar untuk kamera tetap | Tampilannya setara gambar konsep, dan bebannya hampir tidak ada |

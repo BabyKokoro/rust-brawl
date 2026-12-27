@@ -44,11 +44,11 @@ rust-brawl/
     match/         Session, Practice, Match, MatchSetup, Tally, Spectator
     car/           Car, CarMotion, CarVisual, WheelSet, Turbo, TurboFlame, Recovery, PropKicker
     drivers/       Driver, DriverInput, PlayerDriver, LoopDriver, Pilot
-    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotLane, BotMarks, BotAim, BotTricks, BotDodge
+    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotLane, BotPerch, BotMarks, BotAim, BotTricks, BotDodge
     combat/        Gun, CarHealth, Ability dan ketiga kemampuan, Blast, Poison
     items/         Items, ItemField, WeaponSlot, Missile, Mine
     world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, Effects, CombatView, ItemView
-    ui/            Hud (mobil sendiri), MatchHud (match), layar (MainMenu, SetupScreen, PauseScreen, ResultScreen), UiStyle
+    ui/            Hud (mobil sendiri), MatchHud (match), layar (LobbyScreen, ModeScreen, GarageScreen, SettingsScreen, NewsScreen, NameScreen, SetupScreen, PauseScreen, ResultScreen), UiStyle
     data/ audio/   CarData, WeaponData, Maps, dan pemutar suara
   shaders/         tampilan cat, garis tepi, tanah, laut, bayangan, api
   assets/          models, textures, audio, fonts, ui
@@ -127,12 +127,15 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | `BotBrain` | Memilih satu aksi sesuai kepribadian, lalu memegangnya sampai selesai | 4 kali per detik |
 | `BotMoves` | Mengubah aksi menjadi tujuan. Setiap gaya bertarung punya cara sendiri | Setiap langkah fisika |
 | `BotLane` | Rencana di lorong sempit: mendesak, menabrak, kabur ke ujung, atau mundur | 5 kali per detik |
+| `BotPerch` | Tempat menembak dan jalan kabur WARDEN | Saat dibutuhkan |
 | `BotMarks` | Memilih mobil yang ditembak: terlihat di depan meriam, HP paling tipis dulu | Setiap langkah fisika |
 | `BotAim`, `BotTricks`, `BotDodge` | Membidik dengan jeda dan kesalahan, memakai kemampuan dan item, serta menghindar | Setiap langkah fisika |
 | `Pilot` | Mengubah tujuan menjadi `DriverInput`, mencari jalan memutar lewat `RouteMap`, mundur saat buntu | Setiap langkah fisika |
 
 - Giliran berpikir setiap bot dibuat bergantian agar beban tidak menumpuk di satu frame.
 - `Match` menjalankan hitungan mundur, waktu, dan akhir match. `Tally` menghitung kill, assist, kerusakan, dan peringkat untuk semua mode. Pilihan sebelum match disimpan di `MatchSetup`. `Practice` mengatur mobil sasaran di Training.
+- `Showroom` adalah panggung menu, tinggi di atas map. Latarnya satu gambar yang dibuat `tools/blender/lobby_stage.py` untuk kamera yang sama persis, sehingga lobby hanya menggambar satu mobil. Map disembunyikan selama menu terbuka.
+- `Save` menyimpan nama dan versi terakhir yang dilihat. Di browser datanya berada di `localStorage` dengan kunci `rust-brawl-save`.
 - `Spectator` mengatur kamera saat menonton.
 - Kemampuan yang diarahkan memakai `AimedAbility`: titik di `DriverInput.skill_point` diubah menjadi titik di tanah yang terjangkau. `SkillGhost` menggambar hologramnya, hanya untuk mobil pemain.
 - Waktu reaksi dan akurasi diterapkan sebelum `DriverInput` dikirim.

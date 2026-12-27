@@ -102,7 +102,7 @@ func _use_ability(input: DriverInput, target: BotSenses.Sighting) -> void:
 		_point_at(input, target.place, target.car)
 	elif ability is SkyStrike:
 		# A car that drives fast is gone before the eagle lands.
-		wants = angle < 0.45 and distance > 14.0 and distance < 80.0 and target.velocity.length() < (14.0 if _tactics < 2 else 20.0)
+		wants = angle < 0.45 and distance > 14.0 and distance < 80.0 and (target.velocity.length() < (14.0 if _tactics < 2 else 20.0) or (_tactics > 0 and distance > 24.0 and _comes_at_me(target)))
 		_point_at(input, _strike_spot(target, WARNING + float(ability.rules["delay"])))
 	# The button has to go up first, so this may take two steps.
 	input.ability = wants
@@ -113,6 +113,11 @@ func _keep_on_land(input: DriverInput) -> void:
 	if not _pilot.leads_into_water(_car, 45.0):
 		return
 	input.steer = 1.0 if _pilot.room_to_side(_car, 0.5, 45.0) > _pilot.room_to_side(_car, -0.5, 45.0) else -1.0
+
+
+## A chaser drives a line that is easy to guess.
+func _comes_at_me(target: BotSenses.Sighting) -> bool:
+	return target.velocity.length() > 8.0 and target.velocity.angle_to(_car.global_position - target.place) < 0.3
 
 
 func _point_at(input: DriverInput, at: Vector3, car: Car = null) -> void:

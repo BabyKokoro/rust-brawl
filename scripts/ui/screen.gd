@@ -36,6 +36,31 @@ func add_shade(color: Color) -> void:
 	add_child(shade)
 
 
+## A window in the middle, over whatever is behind it.
+func add_window(padding := 26) -> VBoxContainer:
+	add_shade(Color(0.03, 0.024, 0.09, 0.80))
+	var middle := CenterContainer.new()
+	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(middle)
+	var frame := UiStyle.panel(padding)
+	middle.add_child(frame)
+	var content := column(12)
+	frame.add_child(content)
+	return content
+
+
+## BACK, and the name of the screen beside it.
+func make_head(title: String, back: Callable) -> HBoxContainer:
+	var head := row(20)
+	var button := UiStyle.button("BACK", 20)
+	button.pressed.connect(back)
+	Glyph.lead(button, Glyph.Kind.LEFT, 20.0)
+	head.add_child(button)
+	head.add_child(UiStyle.label(title, 38))
+	head.add_child(spacer())
+	return head
+
+
 ## Everything stands inside this margin.
 func add_page(margin: int) -> MarginContainer:
 	var page := MarginContainer.new()

@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.6.1 siap dicoba pemilik: bot yang lebih tajam, STINGER yang lebih kuat, dan F yang ditahan untuk mengarahkan. Berikutnya v0.7.0 (lobby dan garage).
+v0.7.0 siap dicoba pemilik: lobby neon, garage dengan cerita, nama, catatan update, dan WARDEN yang lebih pandai menjaga jarak. Berikutnya v0.7.1 (driver 3D).
 
 ## Selesai
 
@@ -330,6 +330,22 @@ Jeda: tidak ada. Penyebab turunnya dari v0.5.1 belum pasti. Kemungkinan keadaan 
 - 80 match (Normal dan Insane) dengan angka akhir: RAZE menang 35%, SLICK 34%, MAGPIE 20%, WARDEN 12%. Ditambah 24 match campuran. Semua tanpa error, dan tidak ada bot yang berhenti lebih dari 5 detik.
 - FPS di laptop acuan **belum diuji** untuk v0.6.1.
 
+## Hasil tes v0.7.0
+
+- 284 tes otomatis lulus. Yang baru: mobil tidak kembar, pilihan mode, garage, nama, dan catatan update.
+- Dicoba di Chrome: mengisi nama, ganti mobil, garage, pilihan mode, satu match, kembali ke lobby, dan catatan update yang muncul sekali. Nama tetap ada setelah halaman dimuat ulang.
+- 80 match (Normal dan Insane) tanpa error, dan tidak ada bot yang berhenti lebih dari 5 detik.
+
+| WARDEN, 40 match per versi | v0.6.1 | v0.7.0 |
+|---|---|---|
+| Ada lawan dalam 30 m (Insane) | 27% | 21% |
+| Ada lawan dalam 15 m (Insane) | 11% | 7% |
+| Ada lawan dalam 30 m (Normal) | 27% | 26% |
+| Hancur per match (Insane, Normal) | 2,8 dan 2,5 | 2,5 dan 2,1 |
+
+- WARDEN menang 18% (sebelumnya 12%). Target 20 sampai 25% **belum tercapai**.
+- FPS di laptop acuan **belum diuji** untuk v0.7.0.
+
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
@@ -338,4 +354,4 @@ Jeda: tidak ada. Penyebab turunnya dari v0.5.1 belum pasti. Kemungkinan keadaan 
 
 ## Menunggu pemilik
 
-- Mencoba v0.6.1: bot, STINGER, dan mengarahkan Sky Strike serta Venom Sting.
+- Mencoba v0.7.0: lobby, garage, dan WARDEN.

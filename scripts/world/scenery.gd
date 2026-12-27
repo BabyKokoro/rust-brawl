@@ -63,6 +63,7 @@ func _add_light() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color(1.0, 0.72, 0.48)
 	sun.light_energy = 0.62
+	sun.add_to_group(&"sun")
 	add_child(sun)
 	sun.look_at_from_position(SUN, Vector3.ZERO)
 

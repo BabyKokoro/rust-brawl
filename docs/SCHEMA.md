@@ -350,3 +350,13 @@ Pop-up muncul jika `version` terbaru berbeda dari `last_seen_version`. Tanggal d
 3. Jumlah `weight` item lebih dari 0.
 4. Setiap map memiliki titik item dan titik awal sesuai jumlahnya, dengan jarak yang cukup.
 5. Jumlah karakter bot tidak kurang dari `max_cars` terbesar pada map yang aktif.
+
+## Driver dan catatan update (v0.7.0)
+
+`data/drivers.json`, satu untuk setiap bot: `real_name`, `age`, `country`, `job`, `story`, dan `reason`. Gambar wajahnya `assets/ui/driver_<id>.webp`.
+
+`data/updates.json`: daftar `versions`, yang terbaru di atas. Setiap versi berisi `version`, `title`, `date`, `new`, `improved`, dan `fixed`. Nomor paling atas harus sama dengan versi game.
+
+`data/modes.json`: `same_cars` menentukan apakah satu mobil boleh muncul lebih dari sekali.
+
+`CarData` memiliki `perk_title` dan `perk_text` untuk garage.

@@ -21,6 +21,7 @@ func _ready() -> void:
 		var pair := word.split("=")
 		_options[pair[0]] = pair[1] if pair[0] == "level" else float(pair[1])
 	Maps.chosen = "sunset_docks"
+	Save.is_temporary = true
 	seed(int(_options["seed"]))
 	_main = load("res://scenes/main.tscn").instantiate()
 	add_child(_main)

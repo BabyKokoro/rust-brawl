@@ -15,6 +15,9 @@ var _map: String = ""
 ## Runs the suites one after another in the same world and closes the program.
 func run_suites(map: String, suites: Array, seed_value: int, with_floor := false) -> void:
 	_map = map
+	Save.is_temporary = true
+	Save.write("name", "KOKORO")
+	NewsScreen.mark_seen()
 	Controls.register()
 	await _build_world()
 	if with_floor:

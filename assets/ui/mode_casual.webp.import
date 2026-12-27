@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chkg7lgrutquk"
-path="res://.godot/imported/bot_magpie.png-bbd49909db6643d3ed0d52e85b8d5b84.ctex"
+uid="uid://xfddrcp370mf"
+path.s3tc="res://.godot/imported/mode_casual.webp-3f003b8c585b3e99529078525a894c39.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/ui/bot_magpie.png"
-dest_files=["res://.godot/imported/bot_magpie.png-bbd49909db6643d3ed0d52e85b8d5b84.ctex"]
+source_file="res://assets/ui/mode_casual.webp"
+dest_files=["res://.godot/imported/mode_casual.webp-3f003b8c585b3e99529078525a894c39.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
