@@ -1,6 +1,6 @@
 {
   "frame_rates": [30, 60, 0],
-  "auto_scale": {"step": 0.05, "look_time": 1.5, "too_slow": 0.88, "smooth": 0.97, "try_again": 15.0, "worth_it": 0.04},
+  "auto_scale": {"step": 0.05, "look_time": 1.5, "settle_time": 0.4, "first_look": 0.7, "too_slow": 0.88, "smooth": 0.97, "try_again": 15.0, "worth_it": 0.04},
   "low": {
     "resolution_scale": 0.7,
     "antialiasing": false,

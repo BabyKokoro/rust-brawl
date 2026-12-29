@@ -8,6 +8,7 @@ const MESSAGE_TIME := 2200
 
 var car: Car
 var session: Session
+var crosshair: Crosshair
 var _status: Label
 var _alarm: Label
 var _message: Label
@@ -22,8 +23,9 @@ var _hurt: float = 0.0
 var _root: Control
 
 
-func _init(owner_car: Car, current: Session) -> void:
+func _init(owner_car: Car, current: Session, aim: Crosshair) -> void:
 	car = owner_car
+	crosshair = aim
 	session = current
 	layer = 2
 
@@ -34,10 +36,11 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 	_make_danger()
-	_root.add_child(CombatOverlay.new(car))
 	_add_plate(CarPlate.new(car), Control.PRESET_BOTTOM_LEFT, Control.GROW_DIRECTION_END)
 	_add_plate(WeaponPlate.new(car), Control.PRESET_BOTTOM_RIGHT, Control.GROW_DIRECTION_BEGIN)
 	_make_move_plate()
+	# Above the plates, so the crosshair is never lost behind them.
+	_root.add_child(CombatOverlay.new(car, crosshair))
 	_make_messages()
 	car.recovery.freed.connect(func() -> void: _freed_until = Time.get_ticks_msec() + 1500)
 	car.health.damaged.connect(func(amount: float, _attacker: Car) -> void: _hurt = minf(_hurt + amount * 0.05, 1.0))
@@ -160,7 +163,7 @@ func _update_status() -> void:
 	if car.poison.time > 0.0:
 		news.append("POISONED  %.1f" % car.poison.time)
 	if car.input.is_aiming_skill:
-		news = PackedStringArray(["RELEASE F: FIRE     RIGHT CLICK: CANCEL"])
+		news = PackedStringArray(["RELEASE: FIRE     F: CANCEL"])
 	_status.text = "   ".join(news)
 	_status.visible = not news.is_empty() and car.health.alive
 	_status.add_theme_color_override(&"font_color", UiStyle.PINK if car.shocked > 0.0 else (UiStyle.CYAN if car.input.is_aiming_skill else UiStyle.GREEN))

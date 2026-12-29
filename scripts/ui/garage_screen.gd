@@ -199,7 +199,7 @@ func show_car(data: CarData) -> void:
 		hits += " Weaker below %d m." % roundi(gun.near_range)
 	_set_note("weapon", "weapon_%s" % gun.id, "WEAPON", gun.display_name, hits)
 	var move: Dictionary = Rules.read("abilities")[data.ability_id]
-	_set_note("ability", "ability_%s" % data.ability_id, "SPECIAL MOVE (F)", move["title"], move["effect"])
+	_set_note("ability", "ability_%s" % data.ability_id, "SPECIAL MOVE (RIGHT CLICK)", move["title"], move["effect"])
 	_set_note("perk", "", "CLASS PERK", data.perk_title, data.perk_text)
 	_set_note("body", "", "RAM", "%d%% Damage" % roundi(data.ram_multiplier * 100.0), "Weighs %d kg. Heavy cars push light ones aside." % roundi(data.mass))
 	_stats.text = "HP %d      ARMOR %d%%      SPEED %d      TURBO %d      HANDLING %d/5" % [data.max_hp, roundi(data.armor * 100.0), roundi(data.top_speed), roundi(data.turbo_speed), data.handling]

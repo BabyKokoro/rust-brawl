@@ -26,6 +26,8 @@ var session: Session
 var state := State.LOADING
 
 var _view: CombatView
+var _mouse := MouseLock.new()
+var _crosshair := Crosshair.new(_mouse)
 var _showroom := Showroom.new()
 var _lobby: LobbyScreen
 var _modes: ModeScreen
@@ -48,6 +50,7 @@ var _car_before: CarData  ## The choice before the garage was opened.
 func _ready() -> void:
 	# Each step gives the browser a moment to draw the loading screen.
 	Controls.register()
+	Graphics.recall()
 	Music.play()
 	await _step(0.1, "Building the arena")
 	arena = Arena.new()
@@ -57,6 +60,9 @@ func _ready() -> void:
 	add_child(items)
 	camera = ChaseCamera.new()
 	add_child(camera)
+	add_child(_mouse)
+	add_child(_crosshair)
+	_mouse.lost.connect(_on_mouse_lost)
 	_view = CombatView.new(arena, items, camera)
 	add_child(_view)
 	add_child(_showroom)
@@ -74,6 +80,7 @@ func _ready() -> void:
 	add_child(warm_up)
 	await warm_up.finished
 	await _step(0.95, "Almost there")
+	UiStyle.load_match_pictures(CARS)
 	_add_screens()
 	_open_first_screen()
 	WebPage.finish()
@@ -225,6 +232,12 @@ func _notification(what: int) -> void:
 		_show_pause()
 
 
+## In the browser one press of Esc frees the mouse without telling the game.
+func _on_mouse_lost() -> void:
+	if state == State.FIGHT:
+		_show_pause()
+
+
 func make_car(at: Transform3D, driver: Driver, title: String, hue: float, watched := true, data: CarData = CARS[0]) -> Car:
 	var car := Car.new()
 	car.data = data
@@ -273,13 +286,14 @@ func start_fight() -> void:
 	if session is Match and MatchSetup.is_ai:
 		_renew_player(data, (session as Match).make_driver(MatchSetup.bot_for(data)))
 	else:
-		_renew_player(data, PlayerDriver.new())
+		_renew_player(data, PlayerDriver.new(_crosshair))
 	session.start()
 	items.start()
 	_match_hud = MatchHud.new(session, arena)
 	add_child(_match_hud)
 	if player.driver is PlayerDriver:
-		_hud = Hud.new(player, session)
+		_crosshair.start(player)
+		_hud = Hud.new(player, session, _crosshair)
 		add_child(_hud)
 	else:
 		_start_watching(player)
@@ -291,11 +305,15 @@ func _resume() -> void:
 	_leave_showroom()
 	Music.fade_out()
 	state = State.FIGHT
+	Graphics.is_driving = true
 	get_tree().paused = false
 	_set_huds_visible(true)
 	if player.driver is PlayerDriver:
 		(player.driver as PlayerDriver).wake()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if _spectator else Input.MOUSE_MODE_HIDDEN
+	if _spectator:
+		_mouse.release()
+	else:
+		_mouse.hold()
 
 
 ## The bot drives, or the only life is over. From here on the person looks around.
@@ -310,7 +328,7 @@ func _start_watching(car: Car) -> void:
 	add_child(_spectator)
 	_spectator.watch(car)
 	_match_hud.watch_with(_spectator)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_mouse.release()
 
 
 func _process(delta: float) -> void:
@@ -348,9 +366,10 @@ func _hide_screens() -> void:
 func _open_screen(screen: Screen, new_state: State) -> void:
 	_hide_screens()
 	state = new_state
+	Graphics.is_driving = false
 	camera.holds_still = state == State.PAUSED
 	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_mouse.release()
 	_set_huds_visible(false)
 	screen.open()
 

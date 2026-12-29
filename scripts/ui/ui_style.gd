@@ -24,6 +24,16 @@ static func icon(name: String) -> Texture2D:
 	return _icons[name]
 
 
+## Loads what a match shows behind the loading screen, so the first frame of the match does not wait for it.
+static func load_match_pictures(cars: Array[CarData]) -> void:
+	icon("map_%s" % Maps.chosen)
+	for kind: String in Items.kinds():
+		Items.icon(kind)
+	for car in cars:
+		icon("weapon_%s" % car.weapon.id)
+		icon("ability_%s" % car.ability_id)
+
+
 ## The picture of a car in its own paint.
 static func car_icon(car: Car) -> Texture2D:
 	if car.driver is BotDriver and not car.is_mine:

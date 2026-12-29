@@ -6,10 +6,22 @@ extends RefCounted
 const CELL := 1.0
 const COMFORT_COST := 2.5
 const SHORE_COMFORT := 6.0  ## Metres.
+const LONGEST_JUMP := 18.0  ## Metres from the end of a ramp to something in the air.
+const LONGEST_RUN := 20.0
+const SHORTEST_RUN := 12.0
+
+## A ramp that leads to something in the air.
+class Jump:
+	var start: Vector3  ## Where the run-up begins.
+	var foot: Vector3
+	var lip: Vector3
+	var way: Vector3  ## The direction of the jump, level.
 
 var _grid := AStarGrid2D.new()
 var _half: float
 var _count: int
+var _ramps: Array[Jump] = []
+var _jumps: Dictionary = {}  ## Place to the ramps that lead there.
 var _floor: Array[Rect2] = []  ## Everywhere a car can stand: the ground and the crossings.
 
 
@@ -42,6 +54,7 @@ func _init(map: Dictionary, kinds: Dictionary) -> void:
 			_mark(at, Vector3.ZERO, Vector2.ZERO, radius + margin, radius + comfort)
 		if info.has("ramp"):
 			var ramp: Array = info["ramp"]
+			_add_ramp(at, ramp[0])
 			_mark(at, Vector3(0.0, 0.0, ramp[0] * 0.5), Vector2(ramp[1], ramp[0]) * 0.5, margin, comfort)
 		for box: Array in info.get("box", []):
 			if box[1] - box[4] * 0.5 < 3.0:  # Higher parts, such as a lintel, are no obstacle.
@@ -55,6 +68,35 @@ func _init(map: Dictionary, kinds: Dictionary) -> void:
 		_grid.fill_solid_region(_cells(passage), false)
 		_grid.fill_weight_scale_region(_cells(passage), 1.0)
 		_floor.append(passage.grow(margin))
+
+
+## The low edge of a ramp is at its origin, and it rises towards +Z.
+func _add_ramp(at: Transform3D, length: float) -> void:
+	var ramp := Jump.new()
+	ramp.foot = at.origin
+	ramp.way = at.basis.z
+	ramp.lip = at.origin + ramp.way * length
+	_ramps.append(ramp)
+
+
+## All ramps with a free run-up that end right before a place and point at it.
+func jumps_to(at: Vector3) -> Array:
+	if not _jumps.has(at):
+		_jumps[at] = _ramps.filter(func(ramp: Jump) -> bool: return _leads_to(ramp, at))
+	return _jumps[at]
+
+
+func _leads_to(ramp: Jump, at: Vector3) -> bool:
+	var offset := Vector3(at.x, 0.0, at.z) - ramp.lip
+	var ahead := offset.dot(ramp.way)
+	if ahead < 0.0 or ahead > LONGEST_JUMP or (offset - ramp.way * ahead).length() > 1.0:
+		return false
+	# The cells right before the ramp are marked as solid, because they are close to it.
+	var run := 4.0
+	while run < LONGEST_RUN and is_free(ramp.foot - ramp.way * (run + 1.0)) and not is_void(ramp.foot - ramp.way * (run + 1.0)):
+		run += 1.0
+	ramp.start = ramp.foot - ramp.way * run
+	return run >= SHORTEST_RUN
 
 
 ## Lists of [x from, z from, x to, z to] in a map file. Without "grounds" the whole square is ground.

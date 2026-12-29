@@ -2,7 +2,7 @@ class_name Glyph
 extends Control
 ## Small signs that no font of the game has.
 
-enum Kind { SWAP, LOCK, LEFT, RIGHT, PEN, PAPER }
+enum Kind { SWAP, LOCK, LEFT, RIGHT, PEN, PAPER, CORNERS }
 
 var kind: Kind
 var color: Color
@@ -51,3 +51,8 @@ func _draw() -> void:
 			draw_rect(Rect2(s * 0.16, s * 0.06, s * 0.68, s * 0.88), color, false, line)
 			for y: float in [0.32, 0.50, 0.68]:
 				draw_line(Vector2(s * 0.32, s * y), Vector2(s * 0.68, s * y), color, line * 0.9)
+		Kind.CORNERS:
+			for side: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
+				var corner := (Vector2.ONE * 0.5 + side * 0.40) * s
+				draw_line(corner + Vector2(side.x * line * 0.5, 0.0), corner - Vector2(side.x * s * 0.27, 0.0), color, line)
+				draw_line(corner + Vector2(0.0, side.y * line * 0.5), corner - Vector2(0.0, side.y * s * 0.27), color, line)

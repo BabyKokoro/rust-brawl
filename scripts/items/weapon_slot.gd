@@ -1,18 +1,35 @@
 class_name WeaponSlot
 extends RefCounted
-## The one place a car has for a weapon it picked up. Another weapon only fits after this one is used.
+## The weapons a car has picked up. One of them is chosen, and the button fires that one.
+## When every slot is taken, another weapon stays on its pad.
 
 signal picked(kind: String)
 signal launched(shot: Node3D)
+signal switched
 signal empty_click
 
 const WALLS := 1
 
+class Held:
+	var kind: String
+	var ammo: int
+
+	func _init(item: String) -> void:
+		kind = item
+		ammo = int(Items.info(item)["gives"])
+
 var car: Car
-var kind: String = ""
-var ammo: int = 0
+var held: Array[Held] = []  ## The chosen one comes first.
 var target: Car = null  ## The car the missile seeker looks at.
 var lock: float = 0.0  ## 0 to 1. At 1 the missile follows its target.
+
+## The chosen weapon. An empty text when there is none.
+var kind: String:
+	get:
+		return "" if held.is_empty() else held[0].kind
+var ammo: int:
+	get:
+		return 0 if held.is_empty() else held[0].ammo
 
 var _wait: float = 0.0
 var _was_down: bool = false
@@ -22,32 +39,57 @@ func _init(owner_car: Car) -> void:
 	car = owner_car
 
 
+static func room() -> int:
+	return int(Items.rule("slots"))
+
+
 func is_empty() -> bool:
-	return kind.is_empty()
+	return held.is_empty()
+
+
+func is_full() -> bool:
+	return held.size() >= room()
+
+
+func has(item: String) -> bool:
+	return held.any(func(one: Held) -> bool: return one.kind == item)
+
+
+## The kind in a slot, or an empty text.
+func kind_at(index: int) -> String:
+	return held[index].kind if index < held.size() else ""
 
 
 func clear() -> void:
-	kind = ""
-	ammo = 0
-	target = null
-	lock = 0.0
+	held.clear()
+	_forget_target()
 
 
-## Returns false when the slot is taken. Repair Kit and Turbo Cell always work at once.
+## Returns false when all slots are taken. Repair Kit and Turbo Cell always work at once.
 func take(item: String) -> bool:
 	if not Items.is_weapon(item):
 		_use_now(item)
-	elif is_empty():
-		kind = item
-		ammo = int(Items.info(item)["gives"])
-	else:
+	elif is_full():
 		return false
+	else:
+		held.append(Held.new(item))
 	picked.emit(item)
 	return true
 
 
+## Chooses the next weapon. With one weapon nothing happens.
+func switch_over() -> void:
+	if held.size() < 2:
+		return
+	held.append(held.pop_front())
+	_forget_target()
+	switched.emit()
+
+
 func update(delta: float) -> void:
 	_wait = maxf(_wait - delta, 0.0)
+	if car.input.next_item:
+		switch_over()
 	var pressed := car.input.fire_slot and not _was_down
 	_was_down = car.input.fire_slot
 	_seek(delta)
@@ -69,19 +111,24 @@ func _use_now(item: String) -> void:
 
 func _launch() -> void:
 	var shot: Node3D = Mine.new(car) if kind == "mine" else Missile.new(car, kind, target if lock >= 1.0 else null)
-	ammo -= 1
+	held[0].ammo -= 1
 	_wait = Items.rule("launch_gap")
 	car.get_parent().add_child(shot)
 	launched.emit(shot)
 	if ammo <= 0:
-		clear()
+		held.pop_front()
+		_forget_target()
+
+
+func _forget_target() -> void:
+	target = null
+	lock = 0.0
 
 
 ## The seeker needs a car near the crosshair, in sight, for a whole second.
 func _seek(delta: float) -> void:
 	if kind != "homing_missile" or car.shocked > 0.0:
-		target = null
-		lock = 0.0
+		_forget_target()
 		return
 	var info := Items.info("homing_missile")
 	var found := _find_target(info)

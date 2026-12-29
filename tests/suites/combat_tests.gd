@@ -13,7 +13,7 @@ func run() -> void:
 	await _test_lamp()
 
 
-## The crosshair must sit exactly on the mouse, also beside a car that could hide the view.
+## The crosshair stops at its limits on all four sides, and leaves them as soon as the mouse turns back.
 func _test_crosshair() -> void:
 	var car := _make_car(Transform3D(Basis.IDENTITY, Vector3(6100.0, 0.2, 0.0)), Script_.new())
 	var target := _make_car(Transform3D(Basis.IDENTITY, Vector3(6101.0, 0.2, -14.0)), Script_.new())
@@ -21,24 +21,28 @@ func _test_crosshair() -> void:
 	add_child(camera)
 	camera.look_at_from_position(Vector3(6100.0, 4.2, 9.0), Vector3(6100.0, 1.2, -10.0))
 	camera.make_current()
+	var aim := Crosshair.new(MouseLock.new())
+	add_child(aim)
+	aim.start(car)
 	await _wait(0.3)
 	var size := get_viewport().get_visible_rect().size
-	var worst := 0.0
-	var left := INF
-	var right := -INF
-	var last := -INF
-	var smooth := true
-	for step in 401:
-		var mouse := Vector2(size.x * step / 400.0, size.y * 0.5)
-		var spot := AimView.mouse_spot(car, car.global_transform, camera, mouse)
-		left = minf(left, spot.x)
-		right = maxf(right, spot.x)
-		smooth = smooth and spot.x >= last and (last == -INF or spot.x - last <= size.x / 400.0 + 0.01)
-		last = spot.x
-		if spot.x > left + 0.5 and mouse.x <= spot.x + 0.01:
-			worst = maxf(worst, mouse.distance_to(spot))
-	_check("the crosshair sits on the mouse", worst < 0.01, "%.3f pixels" % worst)
-	_check("the crosshair stops at both sides without jumps", smooth and left > size.x * 0.05 and right < size.x * 0.95 and absf(left + right - size.x) < 4.0, "%.0f to %.0f of %.0f pixels" % [left, right, size.x])
+	_check("without the mouse the crosshair waits straight ahead", not aim.is_used and absf(aim.spot.x - size.x * 0.5) < 2.0)
+	var from := aim.spot
+	aim.move(Vector2(37.0, -21.0))
+	_check("the crosshair moves exactly like the mouse", aim.is_used and aim.spot.is_equal_approx(from + Vector2(37.0, -21.0)))
+	var ends := {}
+	var is_free := true
+	for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		for i in 60:
+			aim.move(way * 50.0)
+		ends[way] = aim.spot
+		aim.move(-way * 5.0)
+		is_free = is_free and is_equal_approx(aim.spot.distance_to(ends[way]), 5.0)
+		aim.move(-way * 200.0)
+	_check("it stops at all four sides", ends[Vector2.LEFT].x > size.x * 0.05 and absf(ends[Vector2.LEFT].x + ends[Vector2.RIGHT].x - size.x) < 4.0 and is_equal_approx(ends[Vector2.UP].y, AimView.EDGE) and is_equal_approx(ends[Vector2.DOWN].y, size.y - AimView.EDGE), "%.0f to %.0f of %.0f pixels" % [ends[Vector2.LEFT].x, ends[Vector2.RIGHT].x, size.x])
+	_check("and turns back at once, however far the mouse went", is_free)
+	aim._mouse.free()
+	aim.free()
 	car.free()
 	target.free()
 	camera.free()

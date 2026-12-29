@@ -4,6 +4,7 @@ extends Node
 signal changed
 
 const LEVELS_FILE := "res://data/graphics.json"
+const SCALE := "medium_scale"  ## The name in the saved data.
 const LEVELS: Array[String] = ["low", "medium", "high"]
 
 var level: String = "low"
@@ -21,13 +22,17 @@ var is_measuring: bool = false:  ## The FPS test needs a fixed picture and no li
 	set(value):
 		is_measuring = value
 		Engine.max_fps = 0 if value else frame_rate
-		auto_scale.reset()
+		if value:
+			auto_scale.show_full()
+		else:
+			auto_scale.reset()
 
 var is_still: bool = false:  ## The menus draw one car, so even a slow computer can show it at its sharpest.
 	set(value):
 		is_still = value
 		_set_sharpness()
 
+var is_driving: bool = false  ## Loading a map is always slow, and in a menu nothing moves. Neither says anything about the graphics card.
 var auto_scale := AutoScale.new()
 
 
@@ -38,6 +43,11 @@ func _ready() -> void:
 	apply("medium")
 
 
+## Starts with the sharpness that ran smoothly on this computer the last time.
+func recall() -> void:
+	auto_scale.known = Save.read(SCALE, 1.0)
+
+
 func apply(new_level: String) -> void:
 	level = new_level
 	var values: Dictionary = levels[level]
@@ -46,6 +56,8 @@ func apply(new_level: String) -> void:
 	effects = values["effects"]
 	props_detail = values["props_detail"]
 	auto_scale.start(values["resolution_scale"], values.get("lowest_scale", values["resolution_scale"]))
+	if is_measuring:
+		auto_scale.show_full()
 	_set_sharpness()
 	ModelTools.refresh_outlines()
 	changed.emit()
@@ -57,10 +69,10 @@ func _set_sharpness() -> void:
 	view.msaa_3d = Viewport.MSAA_4X if is_still else (Viewport.MSAA_2X if levels[level]["antialiasing"] else Viewport.MSAA_DISABLED)
 
 
-## Only during a fight. In a menu nothing moves, and the picture should be sharp there.
 func _process(_delta: float) -> void:
-	if get_tree().paused or is_measuring:
+	if not is_driving or get_tree().paused or is_measuring:
 		auto_scale.pause()
 		return
 	if auto_scale.watch(Time.get_ticks_usec(), frame_rate if frame_rate > 0 else 60):
 		get_viewport().scaling_3d_scale = auto_scale.scale
+		Save.write(SCALE, auto_scale.known)

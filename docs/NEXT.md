@@ -1,38 +1,6 @@
-# Rencana v0.7.1 sampai v0.8.0
+# Rencana v0.7.2 sampai v0.8.0
 
 Semua yang bertanda [Disepakati] sudah disetujui pemilik pada 29 Desember 2026. Setiap versi dikerjakan di chat baru dan PR sendiri. Hapus bagian versi yang sudah selesai.
-
-## v0.7.1: kontrol, dua item, dan info menonton
-
-**Kursor** [Disepakati]
-- Masalah: crosshair berhenti di batasnya, tetapi kursor asli terus berjalan dan dapat keluar dari jendela. Saat digeser balik, terasa tersangkut.
-- Kursor dikunci di dalam game selama bertanding. Crosshair punya posisi sendiri yang berhenti tepat di batas, di keempat sisi.
-- Ada tombol fullscreen.
-- Perlu dicoba di Chrome: Esc melepas kunci kursor dan keluar dari fullscreen. Satu kali Esc harus langsung membuka menu pause, dan RESUME mengunci kursor lagi.
-
-**Tombol** [Disepakati]
-- Tahan klik kanan untuk mengarahkan special skill, lepas untuk menembak. Klik singkat tetap langsung menembak ke arah crosshair.
-- F memakai item. Jika klik kanan sedang ditahan, F hanya membatalkan skill: meteran dan item tetap utuh, dan F harus dilepas dulu sebelum dapat memakai item.
-- Roda mouse mengganti item yang aktif.
-- Teks tombol ikut berubah di HUD, SETTINGS, garage ("SPECIAL MOVE (F)"), dan DESIGN bagian 9.
-
-**Dua slot item** [Disepakati]
-- Paling banyak dua item. Jika keduanya terisi, senjata di alas tidak terambil. Repair Kit dan Turbo Cell tetap langsung dipakai.
-- Homing Missile (2 roket) dihitung satu slot.
-- Bot juga membawa dua item dan memilih sesuai keadaan, misalnya Mine saat dikejar dan Heavy Rocket saat lawan dekat atau lambat.
-
-**Bot dan item** [Disepakati]
-- Bot yang slotnya penuh tidak lagi menuju senjata. Pilihan itemnya sudah benar, tetapi saat berkeliling tujuannya selalu alas item (`BotMoves._next_stop`). Terukur 11 sampai 26% dari waktu slotnya penuh.
-- Bot mengambil item yang melayang dengan melompat. Sekarang kodenya melewati semua alas dengan `height` di atas 0. Di Sunset Docks ada satu, di (69, 66).
-
-**Menonton** [Disepakati]
-- Kartu setiap mobil menampilkan item yang dibawa dan meteran special skill.
-
-**FPS**
-- Pemilik mendapat 35 sampai 60 FPS di Medium. Angka 35 muncul saat baru masuk match. Cari penyebabnya dengan mengukur dulu.
-
-**Teks**
-- Adik Aibek Nurlan perempuan, jadi "brother" di `data/drivers.json` diubah menjadi "sister". Penyabotase Dex Calloway juga perempuan. [Disepakati]
 
 ## v0.7.2: bot dan keseimbangan
 

@@ -7,6 +7,7 @@ const SUITES := [
 	preload("res://tests/suites/impact_tests.gd"),
 	preload("res://tests/suites/item_tests.gd"),
 	preload("res://tests/suites/fighter_tests.gd"),
+	preload("res://tests/suites/bot_item_tests.gd"),
 	preload("res://tests/suites/docks_game_tests.gd"),
 ]
 

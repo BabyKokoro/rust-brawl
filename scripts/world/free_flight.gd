@@ -23,7 +23,7 @@ func _init(camera: Camera3D, half_size: float) -> void:
 
 func move(camera: Camera3D, delta: float) -> void:
 	var mouse := camera.get_viewport().get_mouse_position()
-	if (Input.is_action_pressed(&"fire") or Input.is_action_pressed(&"fire_slot")) and _last_mouse != Vector2.INF:
+	if (Input.is_action_pressed(&"fire") or Input.is_action_pressed(&"ability")) and _last_mouse != Vector2.INF:
 		_yaw -= (mouse.x - _last_mouse.x) * TURN
 		_pitch = clampf(_pitch - (mouse.y - _last_mouse.y) * TURN, -1.5, 1.2)
 	_last_mouse = mouse

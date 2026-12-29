@@ -40,11 +40,11 @@ rust-brawl/
   data/            cars, weapons, maps, dan berkas angka (abilities, items, props, combat, driving, graphics)
   scenes/          main.tscn. Isi lainnya dibuat lewat skrip
   scripts/
-    core/          Main, Graphics, Music, Controls, Rules, FpsTest, WebPage
+    core/          Main, Graphics, Music, Controls, Rules, FpsTest, WebPage, MouseLock
     match/         Session, Practice, Match, MatchSetup, Tally, Spectator
     car/           Car, CarMotion, CarVisual, WheelSet, Turbo, TurboFlame, Recovery, PropKicker
-    drivers/       Driver, DriverInput, PlayerDriver, LoopDriver, Pilot
-    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotLane, BotPerch, BotMarks, BotAim, BotTricks, BotDodge
+    drivers/       Driver, DriverInput, PlayerDriver, Crosshair, LoopDriver, Pilot
+    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotRoam, BotJump, BotLane, BotPerch, BotMarks, BotAim, BotTricks, BotDodge
     combat/        Gun, CarHealth, Ability dan ketiga kemampuan, Blast, Poison
     items/         Items, ItemField, WeaponSlot, Missile, Mine
     world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, Effects, CombatView, ItemView
@@ -84,11 +84,11 @@ Yang sudah ada: `Graphics` (tingkat grafis) dan `Music`. Tabel ini berisi rencan
 | `CarHealth` | HP, armor, tahap kerusakan, hancur |
 | `Turbo` | Pemakaian dan pengisian |
 | `Ability` | Pengisian, tanda peringatan, aktivasi |
-| `WeaponSlot` | Slot untuk satu item serang |
+| `WeaponSlot` | Dua slot untuk item serang, dan item yang aktif |
 | `CarVisual` | Model, asap, api, bayangan |
 | `WheelSet` | Keempat roda, digambar sekaligus |
 
-`DriverInput` berisi: `throttle`, `steer`, `drift`, `brake`, `turbo`, `unstick`, `fire`, `ability`, `fire_slot`, `aim_point`, dan `aiming`.
+`DriverInput` berisi: `throttle`, `steer`, `drift`, `brake`, `turbo`, `unstick`, `fire`, `ability`, `fire_slot`, `next_item`, `aim_point`, dan `aiming`.
 
 ### 4.3 Kerusakan
 
@@ -127,6 +127,8 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | `BotBrain` | Memilih satu aksi sesuai kepribadian, lalu memegangnya sampai selesai | 4 kali per detik |
 | `BotMoves` | Mengubah aksi menjadi tujuan. Setiap gaya bertarung punya cara sendiri | Setiap langkah fisika |
 | `BotLane` | Rencana di lorong sempit: mendesak, menabrak, kabur ke ujung, atau mundur | 5 kali per detik |
+| `BotRoam` | Tujuan saat tidak ada lawan: dari alas ke alas, atau tempat terbuka jika kedua slot terisi | Saat dibutuhkan |
+| `BotJump` | Mengambil item yang melayang: ancang-ancang, ramp, lompat. Ramp yang cocok dicari `RouteMap.jumps_to` | Setiap langkah fisika |
 | `BotPerch` | Tempat menembak dan jalan kabur WARDEN | Saat dibutuhkan |
 | `BotMarks` | Memilih mobil yang ditembak: terlihat di depan meriam, HP paling tipis dulu | Setiap langkah fisika |
 | `BotAim`, `BotTricks`, `BotDodge` | Membidik dengan jeda dan kesalahan, memakai kemampuan dan item, serta menghindar | Setiap langkah fisika |
@@ -146,7 +148,8 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 
 - Setiap layar adalah satu scene di `scenes/ui/`, dengan satu berkas tema Neon bersama.
 - Bentuk di HUD dikumpulkan oleh `Shapes` dan dikirim sekaligus. Jangan memakai `draw_colored_polygon`, `draw_circle`, atau `draw_polyline` untuk HUD, karena setiap panggilan menjadi satu draw call.
-- `AutoScale` mengatur resolusi otomatis di Medium.
+- `AutoScale` mengatur resolusi otomatis di Medium. Setiap perubahan membuat browser menyusun ulang penampung gambarnya, jadi perubahannya dibuat sesedikit mungkin. Ukuran terakhir disimpan lewat `Save`.
+- `MouseLock` mengunci kursor, dan `Crosshair` menyimpan posisi crosshair. Kunci kursor dan fullscreen diminta lewat halaman web (`tools/web/shell.html`), karena browser dapat menolak sesaat setelah Esc.
 - `Hud` menampilkan mobil sendiri dan hanya ada saat bermain. `MatchHud` menampilkan match, dan sama untuk bermain dan menonton.
 - `AudioDirector` mengatur prioritas suara, variasi, dan jumlah suara yang berbunyi bersamaan.
 

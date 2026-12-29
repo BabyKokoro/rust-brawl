@@ -2,6 +2,26 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.7.1: Two items
+
+Baru:
+
+- **Dua slot item.** Roda mouse mengganti item yang aktif. Jika keduanya terisi, senjata tetap di alasnya. Repair Kit dan Turbo Cell tetap langsung dipakai.
+- **Tombol baru:** special skill di klik kanan, dan item di F (K tetap bisa). Saat skill sedang diarahkan, F hanya membatalkan: meteran dan item tetap utuh.
+- **Fullscreen** di lobby dan menu pause. Di fullscreen, Esc membuka pause tanpa keluar dari fullscreen. Tahan Esc untuk keluar.
+- **Menonton:** kartu setiap mobil menampilkan kedua item dan meteran special skill.
+
+Diubah:
+
+- **Kursor dikunci di dalam game** saat bertanding. Crosshair berhenti tepat di batas kiri, kanan, atas, dan bawah, dan langsung kembali saat mouse digeser balik. Satu kali Esc membuka pause, dan RESUME mengunci kursor lagi.
+- **Bot membawa dua item** dan memilih sesuai keadaan: Mine saat dikejar, Heavy Rocket untuk lawan yang dekat atau lambat, dan Homing Missile untuk yang jauh dan cepat.
+- Bot yang slotnya penuh tidak lagi berkeliling dari alas ke alas.
+- Bot melompat untuk mengambil item yang melayang di Sunset Docks.
+- **Resolusi otomatis di Medium** menemukan ukurannya saat hitungan mundur, dan mengingatnya untuk match berikutnya. Sebelumnya turun sedikit demi sedikit selama sekitar 8 detik.
+- Gambar untuk HUD dimuat di balik loading screen.
+- Pelat senjata dan pelat special skill di HUD sedikit lebih kecil.
+- Cerita Aibek Nurlan: adiknya perempuan.
+
 ## v0.7.0: Neon lobby
 
 Baru:

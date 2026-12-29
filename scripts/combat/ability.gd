@@ -46,6 +46,13 @@ func is_ready() -> bool:
 	return state == State.CHARGING and charge >= 1.0
 
 
+## How full its meter is. While the move runs, what is left of it.
+func part() -> float:
+	if state == State.CHARGING:
+		return charge
+	return 1.0 - time / float(rules["duration"]) if is_active() else 1.0
+
+
 func on_damage_dealt(amount: float) -> void:
 	_fill(amount * _shared["charge_per_damage_dealt"])
 

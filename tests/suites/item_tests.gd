@@ -93,18 +93,29 @@ func _test_slots() -> void:
 	var car := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.3, 0.0)), driver)
 	var slot := car.slot
 	_check("a Homing Missile item holds two missiles", slot.take("homing_missile") and slot.ammo == 2)
-	_check("a car carries only one weapon", not slot.take("homing_missile") and not slot.take("mine") and slot.kind == "homing_missile" and slot.ammo == 2)
+	_check("a car carries two weapons and no more", slot.take("mine") and not slot.take("heavy_rocket") and slot.held.size() == 2 and slot.kind == "homing_missile" and slot.ammo == 2)
+	driver.next_item = true
+	await _wait(0.02)
+	driver.next_item = false
+	await _wait(0.1)
+	_check("the wheel changes to the other weapon and keeps both", slot.kind == "mine" and slot.kind_at(1) == "homing_missile" and slot.held[1].ammo == 2)
+	driver.fire_slot = true
+	await _wait(0.1)
+	driver.fire_slot = false
+	_check("after the last shot the other weapon is chosen", slot.kind == "homing_missile" and slot.held.size() == 1)
+	slot.take("homing_missile")
+	get_tree().call_group(&"mines", &"free")
 	car.health.take(50.0, null)
 	car.turbo.charge = 0.1
-	_check("Repair Kit and Turbo Cell work with a full slot", slot.take("repair_kit") and slot.take("turbo_cell") and absf(car.health.hp - 80.0) < 0.1 and car.turbo.charge == 1.0)
+	_check("Repair Kit and Turbo Cell work with full slots", slot.take("repair_kit") and slot.take("turbo_cell") and absf(car.health.hp - 80.0) < 0.1 and car.turbo.charge == 1.0)
 	var field := _make_field([[FLOOR.x, FLOOR.z, 0.0], [FLOOR.x + 90.0, FLOOR.z, 0.0], [FLOOR.x - 90.0, FLOOR.z, 0.0]])
 	field.start()
 	field.places[0].kind = "heavy_rocket"
 	await _wait(0.3)
-	_check("a weapon stays on its pad while the slot is full", field.places[0].kind == "heavy_rocket")
+	_check("a weapon stays on its pad while both slots are full", field.places[0].kind == "heavy_rocket")
 	slot.clear()
 	await _wait(0.2)
-	_check("and is taken when the slot is empty", slot.kind == "heavy_rocket" and slot.ammo == 1 and field.places[0].kind.is_empty())
+	_check("and is taken when a slot is free", slot.kind == "heavy_rocket" and slot.ammo == 1 and field.places[0].kind.is_empty())
 	_check("another pad gets a Heavy Rocket at once", field.count("heavy_rocket") >= 1 and field.count("repair_kit") >= 1)
 	field.free()
 	car.free()

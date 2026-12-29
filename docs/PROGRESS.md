@@ -1,10 +1,10 @@
 # PROGRESS: RUST BRAWL
 
-**Terakhir diperbarui:** 29 Desember 2026
+**Terakhir diperbarui:** 30 Desember 2026
 
 ## Status
 
-v0.7.0 sudah dicoba dan di-merge pemilik. Lobby, pilihan mode, dan garage cocok. Berikutnya **v0.7.1**. Rencana yang sudah disepakati ada di [NEXT.md](NEXT.md).
+v0.7.1 siap dicoba pemilik lewat pratinjau PR. Sesudahnya **v0.7.2**, dengan rencana di [NEXT.md](NEXT.md).
 
 ## Selesai
 
@@ -346,6 +346,33 @@ Jeda: tidak ada. Penyebab turunnya dari v0.5.1 belum pasti. Kemungkinan keadaan 
 - WARDEN menang 18% (sebelumnya 12%). Target 20 sampai 25% **belum tercapai**.
 - FPS di laptop acuan **belum diuji** untuk v0.7.0.
 
+## Hasil tes v0.7.1
+
+- 300 tes otomatis lulus. Yang baru: crosshair di keempat batas, dua slot, F yang membatalkan, pilihan item bot, bot dengan slot penuh, dan 20 lompatan ke item yang melayang (keempat bot dari 5 tempat, semuanya berhasil dan tidak jatuh ke air).
+- Dicoba di Chrome dengan mouse dan keyboard tiruan tingkat sistem: satu kali Esc membuka pause (biasa dan fullscreen), RESUME mengunci kursor lagi, fullscreen tetap menyala saat pause, klik kanan ditahan, dibatalkan dengan F, lalu dilepas, serta roda mouse. Training, menonton, dan FPS TEST berjalan tanpa error.
+- 80 match (Normal dan Insane, masing-masing dua seed) tanpa error. Satu bot berhenti 5,7 detik (RAZE).
+
+| Rata-rata 80 match | v0.7.0 | v0.7.1 |
+|---|---|---|
+| RAZE menang | 22% | 33% |
+| SLICK menang | 49% | 38% |
+| WARDEN menang | 7% | 9% |
+| MAGPIE menang | 22% | 20% |
+
+- Kedua slot terisi 8 sampai 28% dari waktu. Dalam keadaan itu bot menuju senjata paling banyak 0,9% dari seluruh waktu. Sebelumnya 11 sampai 26% dengan satu slot.
+- Item yang melayang diambil 113 kali dalam 80 match. RAZE jarang mengambilnya karena memang tidak tertarik pada item.
+
+### FPS di awal match
+
+Diukur di Chrome pada komputer uji tanpa kartu grafis:
+
+- **Resolusi otomatis di Medium** mulai dari 85% lalu turun 5% setiap 1,5 detik. Menurut hitungan untuk komputer yang mendapat 35 FPS, turunnya butuh 7,7 detik dan 5 kali perubahan. Setiap perubahan juga menghentikan gambar sesaat, karena browser menyusun ulang penampungnya. Ini cocok dengan 35 yang naik ke 60. Sekarang 1,1 detik untuk sampai 65%, dan match berikutnya langsung mulai di ukuran yang pas.
+- Pengukuran resolusi juga ikut berjalan saat map dimuat, sehingga hasilnya dapat keliru. Sekarang hanya saat bertanding.
+- **Gambar HUD** baru dimuat saat match mulai. Frame pertama turun dari sekitar 52 ms menjadi 26 ms di komputer uji (build desktop).
+- Pemandangan di titik awal sekitar 16% lebih berat dari rata-rata jalur keliling, karena hampir seluruh map terlihat.
+- Kerja prosesor, fisika, dan bot bukan penyebabnya: 0,7 sampai 1,8 ms per frame, dan tidak lebih tinggi di awal.
+- FPS di laptop acuan **belum diuji** untuk v0.7.1. Penyebab di atas baru terbukti di komputer uji.
+
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
@@ -354,4 +381,5 @@ Jeda: tidak ada. Penyebab turunnya dari v0.5.1 belum pasti. Kemungkinan keadaan 
 
 ## Menunggu pemilik
 
-- Tidak ada. Berikutnya v0.7.1 dikerjakan.
+- Mencoba v0.7.1: rasa crosshair, tombol baru, dan ukuran pelat HUD.
+- Angka FPS di Medium saat baru masuk match, untuk match pertama dan kedua.

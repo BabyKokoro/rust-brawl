@@ -89,3 +89,6 @@
 | 85 | 2026-12-29 | WARDEN berhenti di jarak pas dan menembak. TALON tidak diubah dulu | Cara main pemilik sendiri. Boleh di-buff lagi setelah dicoba |
 | 86 | 2026-12-29 | Urutan: v0.7.1 kontrol dan item, v0.7.2 bot, v0.7.3 perapian kode, v0.8.0 driver 3D | Disetujui pemilik |
 | 87 | 2026-12-29 | Lama match ranked diatur lewat HP per mode, bukan nerf senjata | Angkanya belum dipilih, dibahas bersama sistem ranked |
+| 88 | 2026-12-30 | Di fullscreen, Esc hanya membuka pause, dan ditahan untuk keluar | Supaya pause tidak mengeluarkan pemain dari fullscreen. Berlaku di Chrome dan Edge, menggantikan catatan nomor 57 |
+| 89 | 2026-12-30 | Pelat senjata dan special skill di HUD dikecilkan | Permintaan pemilik |
+| 90 | 2026-12-30 | Resolusi otomatis langsung menuju ukuran yang pas dan mengingatnya | Turun bertahap membuat awal match paling berat |
