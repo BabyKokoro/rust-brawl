@@ -180,7 +180,7 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 - [x] Pemilik mencoba v0.7.0
 - [x] Pemilik mencoba v0.7.1
-- [ ] v0.7.2: WARDEN, RAZE, IRONHORN, EMBER, ranjau, keputusan bot, dan cara bot mengemudi
+- [ ] v0.7.2: WARDEN, RAZE, IRONHORN, EMBER, ranjau, keputusan bot, special skill bot, dan cara bot mengemudi
 - [ ] v0.7.3: perapian kode
 - [ ] v0.8.0: driver 3D dengan tiga tingkat model, pose di lobby, di kokpit, dan wajahnya di HUD
 - [ ] Hanya memuat mobil yang ikut match, sebelum mobil kelima ditambahkan

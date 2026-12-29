@@ -94,3 +94,5 @@
 | 90 | 2026-12-30 | Resolusi otomatis langsung menuju ukuran yang pas dan mengingatnya | Turun bertahap membuat awal match paling berat |
 | 91 | 2026-12-30 | Kejar dan serang menjadi satu keputusan bot, kecuali WARDEN yang menunggu saat lawannya hilang | Disetujui pemilik, supaya WARDEN tetap bermain seperti penembak jitu |
 | 92 | 2026-12-30 | Bot mengingat ranjau. Easy dan RAZE masih kadang menabrak ranjau lawan | Pemilik melihat bot menabrak ranjau yang jelas terlihat |
+| 93 | 2026-12-30 | Machine Gun 1,45 per peluru, dan MAGPIE menahan bidikan lebih lama | Disetujui pemilik. Senjata EMBER paling lemah di atas kertas. Menggantikan keputusan bahwa EMBER dan MAGPIE tidak diubah |
+| 94 | 2026-12-30 | WARDEN, SLICK, dan RAZE menebak gerak lawan saat memakai special skill | Permintaan pemilik |

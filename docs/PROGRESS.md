@@ -381,5 +381,5 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 ## Menunggu pemilik
 
-- Pilihan untuk EMBER di [NEXT.md](NEXT.md).
+- Rincian Bullet Storm untuk MAGPIE, dan pembagian versi, di [NEXT.md](NEXT.md).
 - FPS v0.7.1 di laptop acuan, jika sempat.
