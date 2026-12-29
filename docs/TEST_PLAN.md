@@ -32,7 +32,7 @@ Semua tes dijalankan dengan `tests/run_all.sh`. Isinya dibagi menurut topik di `
 | v0.6.0 | Match selalu berakhir dengan pemenang atau seri. Tesnya di `tests/run_match_tests.tscn` |
 | v0.6.1 | Bot memilih HP paling tipis, rencana di lorong, F ditahan, dilepas, dan dibatalkan, serta titik di langit, dinding, dan air |
 | v0.7.0 | Semua layar dapat dicapai dan tidak ada jalan buntu. Nama, catatan update, dan mobil tidak kembar diuji otomatis |
-| v0.8.0 | Setiap pengaturan berfungsi dan tersimpan |
+| v0.8.1 | Setiap pengaturan berfungsi dan tersimpan |
 | v0.9.0 | Target FPS di PRD.md tercapai |
 
 ## 3. Laporan uji dari pemilik
