@@ -20,3 +20,31 @@ Angka di bawah dari 8 match per tingkat dengan kode v0.7.0.
 | Perapian kode | ROADMAP menaruh perapian besar di v1.0.0 | Satu versi khusus sebelum driver 3D |
 
 Usulan urutan: v0.7.1 kontrol dan item, v0.7.2 bot, v0.7.3 perapian kode, v0.8.0 driver 3D.
+
+## Diskusi 2026-12-29 sore
+
+**Disetujui pemilik:** urutan versi di atas. Roda mouse mengganti item. F menembakkan item, dan F membatalkan saat klik kanan sedang mengarahkan skill. Homing Missile (2 roket) dihitung satu slot. SLICK dan MAGPIE, serta STINGER dan EMBER, tidak diubah dulu. Mobil TALON terasa enak.
+
+**FPS 35** muncul saat baru masuk match. Penyebabnya belum diperiksa.
+
+**Menunggu jawaban pemilik:** Scattergun, cara bertarung WARDEN dan RAZE, dan lama match untuk mode ranked.
+
+Kerusakan per detik terhadap mobil berukuran sedang yang dibidik tepat di tengah, termasuk butir yang meleset:
+
+| Jarak | 12 m | 20 m | 25 m | 30 m | 35 m |
+|---|---|---|---|---|---|
+| Scattergun sekarang (sebaran 4,5 derajat, 1,6 per butir) | 11,5 | 7,9 | 4,1 | 2,1 | 1,0 |
+| Scattergun usulan (sebaran 3 derajat, 1,8 per butir) | 13,0 | 13,0 | 9,5 | 5,3 | 2,6 |
+| Machine Gun | 10 | 10 | 10 | 10 | 10 |
+| Pulse Blaster | 11,4 | 11,4 | 11,4 | 11,4 | 11,4 |
+| Railgun | 6,4 | 12,8 | 12,8 | 12,8 | 12,8 |
+
+Percobaan di salinan kode, 20 match per tingkat (selisih di bawah 10% bisa kebetulan):
+
+| Percobaan | Hasil |
+|---|---|
+| Scattergun usulan | RAZE menang 27% ke 54% di Normal, 36% ke 31% di Insane |
+| WARDEN berhenti dan menembak, pergi saat lawan 28 m | Kerusakan 196 ke 224 (Normal) dan 274 ke 299 (Insane). Menang tetap 9 sampai 12% |
+| Ditambah: sasaran dipilih dari persen HP, bukan jumlah HP (34 match per tingkat) | WARDEN menang rata-rata 17% |
+
+Sasaran sekarang dipilih dari jumlah HP. TALON (80 HP) paling sedikit, jadi WARDEN selalu menjadi sasaran pertama walau HP-nya penuh.
