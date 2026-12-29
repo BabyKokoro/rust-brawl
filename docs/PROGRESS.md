@@ -1,10 +1,10 @@
 # PROGRESS: RUST BRAWL
 
-**Terakhir diperbarui:** 27 Desember 2026
+**Terakhir diperbarui:** 29 Desember 2026
 
 ## Status
 
-v0.7.0 siap dicoba pemilik: lobby neon, garage dengan cerita, nama, catatan update, dan WARDEN yang lebih pandai menjaga jarak. Berikutnya v0.7.1 (driver 3D).
+v0.7.0 sudah dicoba dan di-merge pemilik. Lobby, pilihan mode, dan garage cocok. Berikutnya **v0.7.1**. Rencana yang sudah disepakati ada di [NEXT.md](NEXT.md).
 
 ## Selesai
 
@@ -354,4 +354,4 @@ Jeda: tidak ada. Penyebab turunnya dari v0.5.1 belum pasti. Kemungkinan keadaan 
 
 ## Menunggu pemilik
 
-- Mencoba v0.7.0: lobby, garage, dan WARDEN.
+- Tidak ada. Berikutnya v0.7.1 dikerjakan.

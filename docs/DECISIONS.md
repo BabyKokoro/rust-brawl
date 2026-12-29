@@ -82,3 +82,10 @@
 | 78 | 2026-12-27 | Penyabotase Dex Calloway dan adik Aibek Nurlan akan menjadi driver di liga | Permintaan pemilik |
 | 79 | 2026-12-27 | Model driver: High lengkap, Medium diringankan, Low paling ringan | Permintaan pemilik, yang bermain di Medium |
 | 80 | 2026-12-27 | Panggung lobby dibuat sebagai satu gambar untuk kamera tetap | Tampilannya setara gambar konsep, dan bebannya hampir tidak ada |
+| 81 | 2026-12-29 | Special skill di klik kanan, item di F, roda mouse mengganti item. F membatalkan skill yang sedang diarahkan | Permintaan pemilik |
+| 82 | 2026-12-29 | Dua slot item, menggantikan satu slot. Homing Missile dihitung satu slot | Permintaan pemilik |
+| 83 | 2026-12-29 | Semua bot, juga yang baru nanti, memilih sasaran dari persen HP | Permintaan pemilik. Dengan jumlah HP, TALON selalu diserang duluan |
+| 84 | 2026-12-29 | IRONHORN di-buff lewat Scattergun, dan mobil lain tidak di-nerf | Pemilik merasa senjatanya lemah, dan hitungan membenarkannya |
+| 85 | 2026-12-29 | WARDEN berhenti di jarak pas dan menembak. TALON tidak diubah dulu | Cara main pemilik sendiri. Boleh di-buff lagi setelah dicoba |
+| 86 | 2026-12-29 | Urutan: v0.7.1 kontrol dan item, v0.7.2 bot, v0.7.3 perapian kode, v0.8.0 driver 3D | Disetujui pemilik |
+| 87 | 2026-12-29 | Lama match ranked diatur lewat HP per mode, bukan nerf senjata | Angkanya belum dipilih, dibahas bersama sistem ranked |

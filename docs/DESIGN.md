@@ -74,6 +74,7 @@ Gambar memenuhi satu layar. Di atasnya ada judul, satu tips singkat, dan bar kem
 
 | | Bulwark | Brawler | Striker | Marksman |
 |---|---|---|---|---|
+| Peran | Tank | Fighter | Assassin | Archer |
 | Mobil pertama | IRONHORN | EMBER | STINGER | TALON |
 | HP | 120 | 100 | 85 | 80 |
 | Armor | 15% | 0% | 0% | 0% |
@@ -349,7 +350,7 @@ Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari de
 - Konsep: Showroom gaya Neon. Mobil pilihan tampil besar di panggung putar. Acuan: [`lobby-2-neon.jpg`](images/lobby-2-neon.jpg). [Disepakati]
 - Tombol utama: GARAGE, PLAY, dan SHOP. Di atas: nama, NEWS, dan SETTINGS. [Disepakati]
 - PLAY membuka pilihan mode. Mode baru mendapat kartu di sana, sehingga lobby tidak berubah. [Disepakati]
-- Di v0.7.1 driver berdiri di panggung dengan gaya masing-masing: RAZE bersandar di kap, SLICK tiduran di atap, WARDEN mengamati, MAGPIE duduk di spatbor. [Disepakati]
+- Di v0.8.0 driver berdiri di panggung dengan gaya masing-masing: RAZE bersandar di kap, SLICK tiduran di atap, WARDEN mengamati, MAGPIE duduk di spatbor. [Disepakati]
 - CAMPAIGN, TOURNAMENT, dan SHOP tampil terkunci dengan tulisan "Coming Soon". [Disepakati]
 - Pemain membuat nama sendiri. Nama tampil di kiri atas lobby, dapat diubah, dan tampil saat match. [Disepakati]
 - Judul game: RUST BRAWL. [Disepakati, cek merek dagang belum dilakukan]

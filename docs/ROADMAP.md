@@ -35,12 +35,15 @@ Format: `vBESAR.FITUR.PERBAIKAN`
 | v0.6.0 | Last Car Standing, Deathmatch, HUD, layar hasil, mode menonton | Satu match dapat dimainkan dari awal sampai akhir |
 | v0.6.1 | Bot menembak siapa pun di depannya, tegas di lorong, STINGER lebih kuat, dan F yang ditahan untuk mengarahkan | Pemilik menyetujui bot dan cara mengarahkannya |
 | v0.7.0 | Lobby neon, pilihan mode, garage dengan cerita, nama, catatan update, dan WARDEN | Semua layar tersambung |
-| v0.7.1 | Driver 3D di lobby, kokpit, dan HUD | Pemilik menyetujui driver, dan FPS di Medium tidak turun |
-| v0.8.0 | Settings lengkap, musik, dan suara final | Semua pengaturan berfungsi dan tersimpan |
+| v0.7.1 | Kursor terkunci, fullscreen, tombol baru, dua slot item, info menonton | Crosshair tidak tersangkut, dan bot memakai dua item dengan benar |
+| v0.7.2 | WARDEN, RAZE, IRONHORN, dan cara bot mengemudi | Tidak ada bot yang menang lebih dari 50% dalam simulasi |
+| v0.7.3 | Perapian kode | Semua tes lulus dan cara bermain tidak berubah |
+| v0.8.0 | Driver 3D di lobby, kokpit, dan HUD | Pemilik menyetujui driver, dan FPS di Medium tidak turun |
+| v0.8.1 | Settings lengkap, musik, dan suara final | Semua pengaturan berfungsi dan tersimpan |
 | v0.9.0 | Penyeimbangan, performa, perbaikan bug | Memenuhi target FPS |
 | **v1.0.0** | Perapian kode besar dan rilis pertama | Semua tes lulus, tidak ada bug berat |
 
-Suara dasar sudah dipasang sejak v0.1.0 agar rasa mengemudi dapat dinilai. Versi v0.8.0 menyempurnakannya.
+Suara dasar sudah dipasang sejak v0.1.0 agar rasa mengemudi dapat dinilai. Versi v0.8.1 menyempurnakannya.
 
 ## 3. Setelah v1.0.0
 
