@@ -92,3 +92,5 @@
 | 88 | 2026-12-30 | Di fullscreen, Esc hanya membuka pause, dan ditahan untuk keluar | Supaya pause tidak mengeluarkan pemain dari fullscreen. Berlaku di Chrome dan Edge, menggantikan catatan nomor 57 |
 | 89 | 2026-12-30 | Pelat senjata dan special skill di HUD dikecilkan | Permintaan pemilik |
 | 90 | 2026-12-30 | Resolusi otomatis langsung menuju ukuran yang pas dan mengingatnya | Turun bertahap membuat awal match paling berat |
+| 91 | 2026-12-30 | Kejar dan serang menjadi satu keputusan bot, kecuali WARDEN yang menunggu saat lawannya hilang | Disetujui pemilik, supaya WARDEN tetap bermain seperti penembak jitu |
+| 92 | 2026-12-30 | Bot mengingat ranjau. Easy dan RAZE masih kadang menabrak ranjau lawan | Pemilik melihat bot menabrak ranjau yang jelas terlihat |

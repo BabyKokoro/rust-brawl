@@ -1,6 +1,6 @@
 # Rencana v0.7.2 sampai v0.8.0
 
-Semua yang bertanda [Disepakati] sudah disetujui pemilik pada 29 Desember 2026. Setiap versi dikerjakan di chat baru dan PR sendiri. Hapus bagian versi yang sudah selesai.
+Semua yang bertanda [Disepakati] sudah disetujui pemilik pada 29 dan 30 Desember 2026. Setiap versi dikerjakan di chat baru dan PR sendiri. Hapus bagian versi yang sudah selesai.
 
 ## v0.7.2: bot dan keseimbangan
 
@@ -26,12 +26,29 @@ Kerusakan per detik terhadap mobil berukuran sedang yang dibidik tepat di tengah
 
 **WARDEN** [Disepakati]
 - Cara main pemilik: berhenti di jarak yang pas, menembak terus, dan pindah hanya jika lawan benar-benar mendekat. Sekarang ia kabur 40% waktu dan diam hanya 3%.
+- Saat sasarannya hilang di balik dinding, WARDEN tidak mengejar. Ia tetap diam dan membidik tempat terakhir lawan terlihat beberapa detik, lalu pindah ke tempat menembak lain. [Disepakati]
+- Jarak tembak yang lebih jauh dan efek slow sudah dicoba dan tidak membantu, lihat tabel percobaan.
 - Mobil TALON tidak diubah dulu. Jika pemilik masih merasa kurang setelah mencoba, TALON atau WARDEN boleh di-buff lagi.
 
 **Mengemudi** [Disepakati]
 - Bot memakai drift (sekarang 0%), mengerem sebelum tikungan juga di Normal, dan berkelok saat ditembak.
 
-SLICK, MAGPIE, STINGER, dan EMBER tidak diubah. [Disepakati]
+**Ranjau** [Disepakati]
+- Sekarang setiap ranjau hanya memberi satu kesempatan menghindar (`BotDodge._reacts_to`), sekitar 58% di Normal. Jika gagal, ranjau itu diabaikan. Jika berhasil, bot berbelok 0,45 detik lalu dapat kembali ke jalur yang sama.
+- Bot mengingat ranjau yang dilihatnya dan mencari jalan memutar. Ranjau milik sendiri selalu diingat.
+- Bot Easy dan RAZE masih kadang menabrak ranjau lawan.
+- Terukur di v0.7.1 (40 match): 88 ranjau meledak, 77 sudah terlihat lebih dulu oleh korbannya, dan 33 milik sendiri.
+
+**Keputusan bot** [Disepakati]
+- Kejar dan serang menjadi satu keputusan: bertarung dengan satu lawan. Setiap gaya punya cara sendiri saat lawannya hilang dari pandangan. RAZE, SLICK, dan MAGPIE mengejar, sedangkan WARDEN menunggu.
+- Bot baru berganti keputusan jika ada alasan jelas, misalnya HP menipis atau itemnya hilang.
+- Terukur di v0.7.1: 6 sampai 11 keputusan per menit, dan sekitar seperempatnya bertahan kurang dari 2 detik. Yang paling sering adalah kejar ke serang, serta item ke keliling dan sebaliknya.
+
+**EMBER dan MAGPIE** [Usulan, menunggu pilihan pemilik]
+- Machine Gun 1,25 menjadi 1,45 per peluru (10 menjadi 11,6 per detik).
+- MAGPIE menahan bidikannya lebih lama pada satu lawan. Ini belum dicoba.
+
+SLICK dan STINGER tidak diubah. [Disepakati]
 
 Percobaan di salinan kode, 20 match per tingkat (selisih di bawah 10% bisa kebetulan):
 
@@ -40,6 +57,23 @@ Percobaan di salinan kode, 20 match per tingkat (selisih di bawah 10% bisa kebet
 | Scattergun baru | RAZE menang 27% ke 54% di Normal, 36% ke 31% di Insane |
 | WARDEN berhenti dan menembak, pergi saat lawan 28 m | Kerusakan 196 ke 224 (Normal) dan 274 ke 299 (Insane). Menang tetap 9 sampai 12% |
 | Ditambah: sasaran dari persen HP (34 match per tingkat) | WARDEN menang rata-rata 17% |
+
+Percobaan 30 Desember di salinan kode v0.7.1, 40 match per baris (Normal dan Insane):
+
+| Percobaan | WARDEN menang | Kerusakan WARDEN |
+|---|---|---|
+| Tanpa perubahan | 14% | 226 |
+| Railgun 120 m | 20% | 224 |
+| Railgun memberi slow 1,2 detik | 7% | 223 |
+| Berhenti dan menembak, sasaran dari persen HP | 28% | 270 |
+| Sama, ditambah slow | 11% | 241 |
+| Berhenti dan menembak, ditambah Scattergun baru | 18% | 265 |
+
+| Percobaan (dengan WARDEN dan Scattergun baru) | MAGPIE menang | Kerusakan MAGPIE | Dari Machine Gun |
+|---|---|---|---|
+| Machine Gun sekarang | 17% | 237 | 106 |
+| 11,5 per detik | 15% | 251 | 112 |
+| 13 per detik | 16% | 262 | 135 |
 
 ## v0.7.3: perapian kode
 

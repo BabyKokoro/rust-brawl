@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.7.1 siap dicoba pemilik lewat pratinjau PR. Sesudahnya **v0.7.2**, dengan rencana di [NEXT.md](NEXT.md).
+v0.7.1 sudah dicoba dan di-merge pemilik. Crosshair dan ukuran HUD cocok, dan bot dinilai lumayan cerdas. Berikutnya **v0.7.2**, dengan rencana di [NEXT.md](NEXT.md).
 
 ## Selesai
 
@@ -371,7 +371,7 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 - **Gambar HUD** baru dimuat saat match mulai. Frame pertama turun dari sekitar 52 ms menjadi 26 ms di komputer uji (build desktop).
 - Pemandangan di titik awal sekitar 16% lebih berat dari rata-rata jalur keliling, karena hampir seluruh map terlihat.
 - Kerja prosesor, fisika, dan bot bukan penyebabnya: 0,7 sampai 1,8 ms per frame, dan tidak lebih tinggi di awal.
-- FPS di laptop acuan **belum diuji** untuk v0.7.1. Penyebab di atas baru terbukti di komputer uji.
+- Pemilik mendapat 60 FPS di perangkat lain. Di laptop acuan v0.7.1 **belum diuji**, jadi penyebab di atas baru terbukti di komputer uji.
 
 ## Diketahui belum sempurna
 
@@ -381,5 +381,5 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 ## Menunggu pemilik
 
-- Mencoba v0.7.1: rasa crosshair, tombol baru, dan ukuran pelat HUD.
-- Angka FPS di Medium saat baru masuk match, untuk match pertama dan kedua.
+- Pilihan untuk EMBER di [NEXT.md](NEXT.md).
+- FPS v0.7.1 di laptop acuan, jika sempat.

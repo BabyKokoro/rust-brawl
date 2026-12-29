@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.7.2**, setelah v0.7.1 dicoba pemilik. Rinciannya ada di [NEXT.md](NEXT.md).
+Versi aktif: **v0.7.2**. Rinciannya ada di [NEXT.md](NEXT.md).
 
 ## Selesai di v0.1.0
 
@@ -179,8 +179,8 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 ## Berikutnya
 
 - [x] Pemilik mencoba v0.7.0
-- [ ] Pemilik mencoba v0.7.1 dan mengirim FPS di awal match
-- [ ] v0.7.2: WARDEN, RAZE, IRONHORN, dan cara bot mengemudi
+- [x] Pemilik mencoba v0.7.1
+- [ ] v0.7.2: WARDEN, RAZE, IRONHORN, EMBER, ranjau, keputusan bot, dan cara bot mengemudi
 - [ ] v0.7.3: perapian kode
 - [ ] v0.8.0: driver 3D dengan tiga tingkat model, pose di lobby, di kokpit, dan wajahnya di HUD
 - [ ] Hanya memuat mobil yang ikut match, sebelum mobil kelima ditambahkan
