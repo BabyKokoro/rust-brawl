@@ -6,10 +6,10 @@ const TRIES := 16
 const TURN_COST := 0.75  ## Turning around takes seconds that it does not have, so it leaves to the side.
 const WAYS := 8
 const WAY_LENGTH := 16.0  ## So much free road counts as a way out.
-const DANGER := 42.0
-const CLOSE := 20.0
+const DANGER := 42.0  ## For places to go to.
+const RUSH := 1.4  ## Somebody at full speed is close sooner than it looks.
 const WARNING_TIME := 4.0  ## It leaves when a car could be here in so many seconds.
-const KITE_FROM := 30.0
+const KITE_FROM := 20.0
 const KITE_TO := 55.0
 
 var spot := Vector3.INF
@@ -58,7 +58,10 @@ func threat() -> BotSenses.Sighting:
 		var distance := offset.length()
 		var closing := one.velocity.dot(offset.normalized())
 		var time := (distance - 8.0) / maxf(closing, 0.1)
-		if distance < CLOSE or (distance < DANGER and closing > 2.0):
+		if distance > Bots.rule("too_close") and time > RUSH:
+			# Far enough away. It goes on shooting.
+			continue
+		if distance < Bots.rule("too_close"):
 			time = minf(time, distance / DANGER)
 		if time < least:
 			least = time

@@ -10,11 +10,13 @@ const TURN_SPEED := 7.0  ## Below this speed, in m/s, the turning circle does no
 const BEND := 5  ## Route points on each side of a bend, about a car length.
 const DETOUR_COST := 0.55
 const COMMIT_BONUS := 0.4
+const TRIES_BEFORE_RISK := 3
 
 enum Mode { DRIVE, BACK }
 
 var routes: RouteMap  ## Without a map the pilot only uses what is right in front of it.
 var speed_limit: float = INF  ## km/h
+var dangers := PackedVector3Array()  ## Mines it knows of. It drives around them like around a wall.
 var prey: Car = null  ## A car it wants to hit, so it is no obstacle.
 var saves_turbo: bool = false  ## Keeps its turbo for an escape.
 var is_fleeing: bool = false  ## Uses every bit of turbo.
@@ -274,6 +276,12 @@ func back_out(car: Car, input: DriverInput) -> void:
 	input.steer = clampf((right - left) * 0.25, -0.6, 0.6)
 
 
+## The last word on the commands, whoever gave them. In a place without another way it takes the risk.
+func keep_off_dangers(car: Car, input: DriverInput) -> void:
+	if not dangers.is_empty() and tries <= TRIES_BEFORE_RISK and car.grounded_wheels > 1:
+		DangerGuard.apply(car, input, dangers, _rules)
+
+
 ## The same button a player has, with the same limits.
 func _call_for_help(car: Car, input: DriverInput) -> bool:
 	if car.recovery.cooldown > 0.0 or car.recovery.is_locked():
@@ -304,8 +312,17 @@ func _can_turn(car: Car, heading: float) -> bool:
 		var hit := space.intersect_ray(query)
 		if not hit.is_empty() and hit.normal.y < 0.7 or (routes and routes.is_void(corner)):
 			return false
+		if tries <= TRIES_BEFORE_RISK and _is_dangerous(at * center):
+			return false
 		last = corner
 	return true
+
+
+func _is_dangerous(at: Vector3) -> bool:
+	for danger in dangers:
+		if absf(danger.y - at.y) < 2.5 and _flat(danger - at).length() < _rules["danger_room"]:
+			return true
+	return false
 
 
 ## Free distance in one direction, as wide as the car. Cars that drive away count as farther.
@@ -326,7 +343,21 @@ func _look(car: Car, angle: float, distance: float) -> float:
 		if hit.collider is Car:
 			free += maxf((hit.collider as Car).linear_velocity.dot(direction), 0.0) * 0.8
 		nearest = minf(nearest, free)
+	nearest = minf(nearest, _danger_ahead(car, direction, distance))
 	return minf(nearest, _floor_ahead(car.global_position, direction, distance))
+
+
+## Distance to the first mine in the way. After some tries in a place without another way it takes the risk.
+func _danger_ahead(car: Car, direction: Vector3, distance: float) -> float:
+	if tries > TRIES_BEFORE_RISK:
+		return INF
+	var nearest := INF
+	for at in dangers:
+		var offset := at - car.global_position
+		var along := offset.dot(direction)
+		if along > 0.0 and along < distance and absf(offset.y) < 2.5 and (_flat(offset) - direction * along).length() < _rules["danger_room"]:
+			nearest = minf(nearest, maxf(along - 1.0, 0.0))
+	return nearest
 
 
 ## Distance to the edge of the dock.

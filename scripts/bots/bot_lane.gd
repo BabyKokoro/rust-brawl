@@ -93,7 +93,8 @@ func _begin(next: Plan) -> void:
 
 func _face_it() -> Plan:
 	var mine := _car.health.hp
-	var other := BotMarks.hp_of(_rival)
+	# In a duel at arm's length the real HP decides. The bar above the car and its kind show it to everyone.
+	var other := _rival.health * _rival.car.health.max_hp
 	var is_open_behind := _pilot.room_to_side(_car, PI, 14.0) >= 13.0
 	if _info["style"] == "ram" or (mine > other * 1.4 and _car.data.mass >= _rival.car.data.mass * 0.9):
 		return Plan.RAM

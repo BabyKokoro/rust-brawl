@@ -84,7 +84,7 @@ func _test_gun() -> void:
 	shooter_driver.fire = true
 	await _wait(2.0)
 	var dealt := 100.0 - target.health.hp
-	_check("the gun hits a car ahead for 10 damage per second", absf(dealt - 20.0) <= 3.0, "%.0f damage in 2 s" % dealt)
+	_check("the gun hits a car ahead for 11.6 damage per second", absf(dealt - 23.2) <= 3.0, "%.0f damage in 2 s" % dealt)
 	await _wait(2.1)
 	_check("the gun overheats after 4 seconds", shooter.gun.cooling, "heat %.2f" % shooter.gun.heat)
 	await _wait(1.6)

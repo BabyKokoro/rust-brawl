@@ -253,7 +253,7 @@ func _test_resolve() -> void:
 		brain.think(field)
 		if actions.is_empty() or actions[-1] != brain.action:
 			actions.append(brain.action)
-	_check("a hurt bot retreats once and then fights again", actions == [BotBrain.Action.FLEE, BotBrain.Action.ATTACK], str(actions.map(func(one: int) -> String: return BotBrain.Action.keys()[one])))
+	_check("a hurt bot retreats once and then fights again", actions == [BotBrain.Action.FLEE, BotBrain.Action.FIGHT], str(actions.map(func(one: int) -> String: return BotBrain.Action.keys()[one])))
 	bot.free()
 	other.free()
 	field.free()

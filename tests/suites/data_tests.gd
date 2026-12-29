@@ -86,7 +86,7 @@ func _test_fps_math() -> void:
 func _test_combat_math() -> void:
 	var gun: WeaponData = load("res://data/weapons/machine_gun.tres")
 	_check("weapon data is valid", gun.validate().is_empty(), ", ".join(gun.validate()))
-	_check("Machine Gun matches the design", is_equal_approx(gun.damage * gun.fire_rate, 10.0) and is_equal_approx(gun.max_range, 60.0) and is_equal_approx(gun.aim_limit, 30.0))
+	_check("Machine Gun matches the design", is_equal_approx(gun.damage * gun.fire_rate, 11.6) and is_equal_approx(gun.max_range, 60.0) and is_equal_approx(gun.aim_limit, 30.0))
 	var data: CarData = load(EMBER).duplicate()
 	data.armor = 0.15
 	var health := CarHealth.new(data)

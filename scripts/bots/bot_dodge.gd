@@ -1,16 +1,15 @@
 class_name BotDodge
 extends RefCounted
-## Gets out of the way of things a player can see too: missiles, mines, venom, a charging IRONHORN and the mark of Sky Strike.
+## Gets out of the way of things a player can see too: missiles, venom, a charging IRONHORN and the mark of Sky Strike.
+## Mines are not here: the pilot drives around them like around a wall.
 ## Every danger gets one chance, and the difficulty decides how often it is noticed in time.
 
 const DODGE_TIME := 0.9
-const MINE_RANGE := 15.0
 const CHARGE_RANGE := 34.0
 const EASY_TO_SEE := 1.6  ## A glowing, roaring IRONHORN is noticed more often.
 
 var _car: Car
 var _chance: float
-var _mine_care: float
 var _senses: BotSenses
 var _pilot: Pilot
 var _reaction: float
@@ -20,10 +19,9 @@ var _left: float = 0.0
 var _side: float = 1.0
 
 
-func _init(car: Car, info: Dictionary, level: Dictionary, senses: BotSenses, pilot: Pilot, reaction: float) -> void:
+func _init(car: Car, level: Dictionary, senses: BotSenses, pilot: Pilot, reaction: float) -> void:
 	_car = car
 	_chance = level["dodge_chance"]
-	_mine_care = info["mine_care"]
 	_senses = senses
 	_pilot = pilot
 	_reaction = reaction
@@ -49,14 +47,6 @@ func look_around() -> void:
 		var reach: float = danger.get(&"radius") + 3.0
 		if danger.get(&"_owner_car") != _car and danger.global_position.distance_to(_car.global_position) < reach and _reacts_to(danger, _chance):
 			_start(_free_side(danger.global_position))
-			return
-	for mine: Mine in tree.get_nodes_in_group(&"mines"):
-		var offset := mine.global_position - _car.global_position
-		if offset.length() > MINE_RANGE or absf(BotMoves.angle_to(_car, mine.global_position)) > 0.4:
-			continue
-		if _senses.can_see(mine.global_position + Vector3.UP * 0.4) and _reacts_to(mine, (0.35 + _chance * 0.65) * _mine_care):
-			_start(-signf(BotMoves.angle_to(_car, mine.global_position) + 0.001))
-			_left = 0.45
 			return
 
 

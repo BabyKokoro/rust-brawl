@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.7.1 sudah dicoba dan di-merge pemilik. Crosshair dan ukuran HUD cocok, dan bot dinilai lumayan cerdas. Berikutnya **v0.7.2**, dengan rencana di [NEXT.md](NEXT.md).
+v0.7.2 siap dicoba pemilik lewat pratinjau PR. Sesudahnya **v0.7.3**, dengan rencana di [NEXT.md](NEXT.md).
 
 ## Selesai
 
@@ -373,6 +373,27 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 - Kerja prosesor, fisika, dan bot bukan penyebabnya: 0,7 sampai 1,8 ms per frame, dan tidak lebih tinggi di awal.
 - Pemilik mendapat 60 FPS di perangkat lain. Di laptop acuan v0.7.1 **belum diuji**, jadi penyebab di atas baru terbukti di komputer uji.
 
+## Hasil tes v0.7.2
+
+- 311 tes otomatis lulus. Yang baru: sasaran dari persen HP, WARDEN yang berhenti, menunggu, dan pergi, titik temu RAZE, serta ranjau di jalur maju dan mundur untuk keempat mobil.
+- 80 match (Normal dan Insane, masing-masing dua seed) tanpa error, dan tidak ada bot yang berhenti lebih dari 5 detik. Dibandingkan dengan 80 match v0.7.1 memakai simulasi yang sama:
+
+| | RAZE | SLICK | WARDEN | MAGPIE |
+|---|---|---|---|---|
+| Menang, v0.7.1 | 25% | 41% | 14% | 19% |
+| Menang, v0.7.2 | 27% | 33% | 18% | 21% |
+| Kerusakan per match, v0.7.1 | 234 | 269 | 224 | 230 |
+| Kerusakan per match, v0.7.2 | 260 | 270 | 252 | 266 |
+| Keputusan per menit, v0.7.1 | 7,3 | 9,3 | 10,2 | 8,9 |
+| Keputusan per menit, v0.7.2 | 4,7 | 7,0 | 7,9 | 7,4 |
+
+- **Ranjau:** v0.7.1: 499 dipasang, 197 kena, 78 di antaranya pemiliknya sendiri. v0.7.2: 465 dipasang, 93 kena, 26 pemiliknya sendiri.
+- **WARDEN belum sampai 20%.** Tanpa menaikkan akurasinya, hasilnya 9 sampai 16%. Ia lebih sering hancur (2,5 per match, sebelumnya 2,1), karena mobil yang diam lebih mudah ditembak.
+- Keputusan yang bertahan kurang dari 2 detik hanya turun dari 28% ke 25%. Sebagian memang keputusan yang cepat selesai, misalnya mengambil item yang dekat.
+- Program Godot desktop tiga kali berhenti sendiri saat simulasi panjang, dengan pesan kesalahan di dalam mesin Godot, bukan di kode game. Seed yang sama yang diulang berjalan sampai selesai. Penyebabnya belum pasti.
+- Dicoba di Chrome: menonton satu match, WARDEN yang berhenti dan menembak ([gambar](images/game-v0-7-2-sniper.jpg)), dan menyetir sendiri, tanpa error. Dua belas match campuran keempat difficulty juga tanpa error.
+- FPS v0.7.2 di laptop pemilik **belum diuji**.
+
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
@@ -381,4 +402,5 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 ## Menunggu pemilik
 
-- FPS v0.7.1 di laptop acuan, jika sempat.
+- Mencoba v0.7.2, terutama WARDEN dan MAGPIE.
+- FPS v0.7.1 atau v0.7.2 di laptop acuan, jika sempat.

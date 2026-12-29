@@ -33,6 +33,7 @@ Semua tes dijalankan dengan `tests/run_all.sh`. Isinya dibagi menurut topik di `
 | v0.6.1 | Bot memilih HP paling tipis, rencana di lorong, F ditahan, dilepas, dan dibatalkan, serta titik di langit, dinding, dan air |
 | v0.7.0 | Semua layar dapat dicapai dan tidak ada jalan buntu. Nama, catatan update, dan mobil tidak kembar diuji otomatis |
 | v0.7.1 | Crosshair di keempat batas, dua slot, F yang membatalkan, dan setiap bot melompat untuk item yang melayang. Di Chrome dengan mouse dan keyboard sungguhan: satu kali Esc, RESUME, dan fullscreen |
+| v0.7.2 | Bot dibandingkan dengan v0.7.1 lewat 80 match: kemenangan, kerusakan, ranjau, dan jumlah keputusan |
 | v0.8.1 | Setiap pengaturan berfungsi dan tersimpan |
 | v0.9.0 | Target FPS di PRD.md tercapai |
 

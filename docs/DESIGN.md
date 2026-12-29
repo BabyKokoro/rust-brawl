@@ -129,8 +129,8 @@ Setiap mobil memiliki senjata bawaan sendiri. Semuanya tanpa batas peluru, tetap
 
 | Mobil | Senjata | Kerusakan | Kerusakan per detik | Jarak |
 |---|---|---|---|---|
-| EMBER | **Machine Gun** | 1,25 per peluru, 8 peluru per detik | 10 | 60 m |
-| IRONHORN | **Scattergun** | 8 butir x 1,6 per tembakan, 0,9 tembakan per detik | 11,5 | Penuh sampai 20 m, turun menjadi 40% pada 35 m |
+| EMBER | **Machine Gun** | 1,45 per peluru, 8 peluru per detik | 11,6 | 60 m |
+| IRONHORN | **Scattergun** | 8 butir x 1,8 per tembakan, 0,9 tembakan per detik | 13 | Penuh sampai 20 m, turun menjadi 40% pada 35 m. Sebaran 3 derajat |
 | STINGER | **Pulse Blaster** | 0,95 per tembakan, 12 tembakan per detik | 11,4 (16 dari belakang) | 45 m |
 | TALON | **Railgun** | 16 per tembakan, 0,8 tembakan per detik | 12,8 (setengahnya di bawah 20 m) | 90 m |
 
@@ -179,11 +179,11 @@ Sebagai patokan, dihitung dengan Machine Gun EMBER, tanpa jeda panas berlebih, d
 
 | Target | Semua peluru kena | 40% peluru kena |
 |---|---|---|
-| STINGER | 7,5 detik | 18,8 detik |
-| EMBER | 10 detik | 25 detik |
-| IRONHORN | 14,1 detik | 35,3 detik |
+| STINGER | 7,3 detik | 18,3 detik |
+| EMBER | 8,6 detik | 21,6 detik |
+| IRONHORN | 12,2 detik | 30,4 detik |
 
-Dengan jeda panas berlebih, EMBER yang selalu kena hancur dalam 14 detik. Nilai ini diturunkan setelah pemilik mencoba v0.2.0 dan merasa mobil terlalu cepat hancur.
+Dengan jeda panas berlebih, EMBER yang selalu kena hancur dalam sekitar 13 detik. Nilai ini diturunkan setelah pemilik mencoba v0.2.0 dan merasa mobil terlalu cepat hancur.
 
 ## 7. Bot
 
@@ -205,7 +205,7 @@ Setiap karakter wajib memiliki kelebihan dan kekurangan yang sepadan. Pemain yan
 | Mulai mundur | HP di bawah 15% | HP di bawah 35% | HP di bawah 50% | HP di bawah 40% |
 | Senjata favorit | Tabrakan, Heavy Rocket | Mine, serangan belakang | Homing Missile | Semua item |
 | Waktu reaksi | 0,25 detik | 0,35 detik | 0,45 detik | 0,40 detik |
-| Akurasi | 32% | 36% | 60% | 50% |
+| Akurasi | 32% | 36% | 70% | 45% |
 | Lama dendam | 30 detik | 10 detik | 15 detik | 5 detik, 20 detik jika itemnya direbut |
 
 ### 7.2 Empat karakter berikutnya [Usulan, belum didiskusikan]
@@ -223,14 +223,18 @@ Setiap mobil baru membawa satu bot baru dengan sifat sendiri, sampai 8 bot. RAZE
 
 Bot memegang satu keputusan sampai selesai. Keputusan hanya berhenti lebih cepat jika tidak masuk akal lagi (itemnya hilang, lawannya hancur), HP menipis, atau ada item yang sangat dekat. [Disepakati]
 
-Setelah selesai, bot memberi nilai pada setiap pilihan: kejar, serang, ambil item, perbaiki, kabur, atau pasang jebakan. Nilai dipengaruhi oleh HP, jarak, amunisi, dendam, dan kepribadian. Pilihan dengan nilai tertinggi dijalankan.
+Setelah selesai, bot memberi nilai pada setiap pilihan: bertarung, ambil item, perbaiki, kabur, atau pasang jebakan. Nilai dipengaruhi oleh HP, jarak, amunisi, dendam, dan kepribadian. Pilihan dengan nilai tertinggi dijalankan.
 
 - **Mundur adalah satu keputusan:** ke Repair Kit yang diketahui, atau bersembunyi 5 detik jika tidak ada. Setelah itu bot bertarung lagi, dan baru mundur lagi jika HP-nya turun banyak.
 - **Item:** bot hanya berangkat ke alas yang diketahui berisi. Di dekat alas bot mengerem supaya cukup berbelok sekali. Item yang melayang diambil dengan ancang-ancang lalu melompat lewat ramp. Bot yang kedua slotnya terisi tidak menuju senjata, dan berkeliling di tempat terbuka. [Disepakati]
 - **Memilih item:** Mine saat ada yang mengikuti dari dekat, Heavy Rocket untuk lawan yang dekat (26 m) atau lambat, dan Homing Missile untuk lainnya. Mengganti item butuh 0,3 detik.
 
-- **Menyetir dan menembak terpisah:** arah mobil mengikuti keputusan bot. Meriam, item, dan kemampuan khusus dipakai pada siapa pun yang terlihat di depannya, dengan HP paling tipis lebih dulu. Satu sasaran dipegang minimal 1 detik. [Disepakati]
+- **Menyetir dan menembak terpisah:** arah mobil mengikuti keputusan bot. Meriam, item, dan kemampuan khusus dipakai pada siapa pun yang terlihat di depannya, dengan persen HP paling kecil lebih dulu. Satu sasaran dipegang minimal 1 detik. [Disepakati]
 - **Di lorong sempit (mulai Normal):** lawan di depan didesak sambil ditembak, atau ditabrak jika menguntungkan. Lawan di belakang ditinggal dengan gas penuh ke ujung lorong. Bot yang HP-nya jauh lebih tipis mundur lewat ujung yang kosong. [Disepakati]
+
+- **Bertarung adalah satu keputusan:** dari lawan terlihat sampai benar-benar hilang. RAZE, SLICK, dan MAGPIE mengejar lawan yang menghilang. WARDEN menunggu sebentar sambil membidik tempat itu, lalu pindah. [Disepakati]
+- **Cara bertarung:** RAZE menuju titik temu kedua mobil. WARDEN berhenti di 28 sampai 75 m dan menembak, dan baru pergi jika lawan benar-benar mendekat. MAGPIE melambat dan menahan bidikannya, lalu datang dari sisi lain. SLICK datang dari belakang. [Disepakati]
+- **Ranjau:** bot mengingat ranjau yang dilihatnya dalam 45 m dan mengitarinya. Ranjau sendiri selalu diingat. Easy dan RAZE lebih sering tidak menyadari ranjau lawan. Di tempat sempit tanpa jalan lain, bot akhirnya mengambil risiko. [Disepakati]
 
 Pilihan saat ini mendapat sedikit nilai tambahan. Kepribadian disimpan sebagai data, sehingga karakter baru tidak memerlukan AI baru dari nol.
 
@@ -238,12 +242,11 @@ Pilihan saat ini mendapat sedikit nilai tambahan. Kepribadian disimpan sebagai d
 
 - **Dendam:** setelah diserang beruntun, RAZE meninggalkan target lamanya dan mengejar penyerangnya.
 - **Oportunis:** SLICK masuk ketika dua mobil lain sedang bertarung.
-- **Ragu:** WARDEN mengintip dari balik kontainer sebelum menyeberangi area terbuka.
 - **Salah:** bot dapat meleset, terlambat mengerem, atau terpancing.
 - **Ekspresi:** klakson dan balon ucapan seperti "You again!" saat melihat musuh yang diingatnya. Lampu berkedip belum dibuat.
 - **Menghindar:** semua bot selain RAZE menjauh dari mobil yang melaju ke arahnya. Bot juga menghindari misil, Mine, racun, lingkaran Sky Strike, dan Stampede.
 
-- **Menyebalkan:** SLICK menghilang begitu ketahuan lalu kembali dari belakang. Setelah racunnya mengenai lawan, ia langsung menyerang dari belakang dan pergi sebelum senjata lawan pulih. WARDEN bersembunyi saat meriamnya mendingin (Hard dan Insane), dan pergi ke samping sebelum lawan dekat (mulai Normal). MAGPIE merebut item yang sedang dituju mobil lain (mulai Normal).
+- **Menyebalkan:** SLICK menghilang begitu ketahuan lalu kembali dari belakang. Setelah racunnya mengenai lawan, ia langsung menyerang dari belakang dan pergi sebelum senjata lawan pulih. WARDEN menembak dari jauh tanpa bergerak, dan pergi ke samping sebelum lawan dekat (mulai Normal). MAGPIE merebut item yang sedang dituju mobil lain (mulai Normal).
 
 ### 7.5 Difficulty
 
@@ -252,6 +255,7 @@ Pilihan saat ini mendapat sedikit nilai tambahan. Kepribadian disimpan sebagai d
 | Waktu reaksi | 2 kali lebih lambat | Sesuai karakter | 20% lebih cepat | 40% lebih cepat |
 | Akurasi | -15 poin | Sesuai karakter | +10 poin | +20 poin |
 | Menghindari rudal | Jarang | Kadang | Sering | Hampir selalu |
+| Menyadari ranjau lawan | 55% | 90% | 95% | Selalu |
 | Taktik | Dasar | Sesuai sifat | Mengincar item dan memakai map | Merencanakan beberapa langkah |
 | Item di tengah pertarungan | Tidak | Tidak | Sampai 24 m | Sampai 30 m |
 | Tahu kapan alas terisi lagi | Tidak | Tidak | Ya | Ya |

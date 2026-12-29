@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.7.2**. Rinciannya ada di [NEXT.md](NEXT.md).
+Versi aktif: **v0.7.3**, setelah v0.7.2 dicoba pemilik. Rinciannya ada di [NEXT.md](NEXT.md).
 
 ## Selesai di v0.1.0
 
@@ -77,6 +77,14 @@ Versi aktif: **v0.7.2**. Rinciannya ada di [NEXT.md](NEXT.md).
 
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
+
+## Selesai di v0.7.2
+
+- [x] Simulasi mencatat ranjau, keputusan, asal kerusakan, dan skill yang kena
+- [x] WARDEN berhenti dan menembak, RAZE memotong jalur, MAGPIE menahan bidikan
+- [x] Sasaran dari persen HP, dan kejar serta serang menjadi satu keputusan
+- [x] Bot mengingat ranjau
+- [x] Scattergun dan Machine Gun
 
 ## Selesai di v0.7.1
 
@@ -180,7 +188,7 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 - [x] Pemilik mencoba v0.7.0
 - [x] Pemilik mencoba v0.7.1
-- [ ] v0.7.2: cara bertarung WARDEN dan RAZE, sasaran dari persen HP, ranjau, keputusan bot, Scattergun, Machine Gun, dan bidikan MAGPIE
+- [ ] Pemilik mencoba v0.7.2
 - [ ] v0.7.3: special skill semua bot dan cara bot mengemudi
 - [ ] v0.7.4: perapian kode
 - [ ] v0.8.0: driver 3D dengan tiga tingkat model, pose di lobby, di kokpit, dan wajahnya di HUD
