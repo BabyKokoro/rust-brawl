@@ -1,21 +1,25 @@
 class_name AimView
 extends RefCounted
-## Where the crosshair is on the screen. It follows the mouse exactly and only stops at the
-## two sides that the gun can reach. It never looks at what is behind it, so nothing pulls on it.
+## How far the crosshair may move on the screen. It stops at the two sides that the gun can reach,
+## and above and below at the edge of the screen. It never looks at what is behind it, so nothing pulls on it.
 
 ## The limit is measured at this distance, so both sides stay at the same place on the screen.
 const DISTANCE := 25.0
+const EDGE := 22.0  ## Pixels, so the whole crosshair stays on the screen.
 
 
-static func mouse_spot(car: Car, at: Transform3D, camera: Camera3D, mouse: Vector2) -> Vector2:
+static func keep_inside(car: Car, at: Transform3D, camera: Camera3D, spot: Vector2) -> Vector2:
+	var size := camera.get_viewport().get_visible_rect().size
+	spot = spot.clamp(Vector2.ONE * EDGE, size - Vector2.ONE * EDGE)
 	var limit := deg_to_rad(car.gun.data.aim_limit)
 	var left := _side(car, at, limit)
 	var right := _side(car, at, -limit)
 	if camera.is_position_behind(left) or camera.is_position_behind(right):
-		return mouse
+		return spot
 	var from := camera.unproject_position(left).x
 	var to := camera.unproject_position(right).x
-	return Vector2(clampf(mouse.x, minf(from, to), maxf(from, to)), mouse.y)
+	spot.x = clampf(spot.x, minf(from, to), maxf(from, to))
+	return spot
 
 
 ## Straight ahead, for driving without a mouse.

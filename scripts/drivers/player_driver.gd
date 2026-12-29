@@ -4,18 +4,21 @@ extends Driver
 
 const STEER_SPEED := 5.0
 const STEER_RETURN_SPEED := 8.0
-const MOUSE_WAKE := 3.0  ## Pixels the mouse must move before it takes over the aim.
 const MOUSE_REACH := 120.0
-const HOLD_TIME := 0.15  ## Seconds until a press of F counts as holding it.
+const HOLD_TIME := 0.15  ## Seconds until a press of the skill button counts as holding it.
 
+var _crosshair: Crosshair  ## Without it the car aims straight ahead.
 var _steer: float = 0.0
-var _mouse_aim: bool = false
-var _last_mouse := Vector2.INF
 var _trigger_ready: bool = false  ## The click that started the game must not fire.
-var _held: float = -1.0  ## Seconds F has been down to aim a special move, or below 0.
-var _slot_waits: bool = false  ## The click that cancelled the aiming must not fire as well.
-var _first_point := Vector3.ZERO  ## What was under the crosshair when F went down.
+var _held: float = -1.0  ## Seconds the button has been down to aim a special move, or below 0.
+var _item_was_down: bool = false
+var _item_waits: bool = false  ## The press that cancelled the aiming must not use an item as well.
+var _first_point := Vector3.ZERO  ## What was under the crosshair when the button went down.
 var _first_car: Car = null
+
+
+func _init(crosshair: Crosshair = null) -> void:
+	_crosshair = crosshair
 
 
 func drive(car: Car, input: DriverInput, delta: float) -> void:
@@ -28,12 +31,18 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 	input.drift = Input.is_action_pressed(&"drift")
 	input.turbo = Input.is_action_pressed(&"turbo")
 	input.fire_slot = _tapped(&"fire_slot")
+	input.next_item = _crosshair != null and _crosshair.take_notch()
 	input.unstick = Input.is_action_pressed(&"unstick")
 	_aim(car, input)
+	var pressed := input.fire_slot and not _item_was_down
+	_item_was_down = input.fire_slot
+	_item_waits = _item_waits and input.fire_slot
 	if car.ability is AimedAbility:
-		_use_aimed_skill(car, input, delta)
+		_use_aimed_skill(car, input, pressed, delta)
 	else:
 		input.ability = _tapped(&"ability")
+	if _item_waits:
+		input.fire_slot = false
 
 
 ## A very short tap can start and end between two steps.
@@ -47,12 +56,9 @@ func wake() -> void:
 	_held = -1.0
 
 
-## A short press fires at what was under the crosshair. Holding F shows where the move would land,
-## and letting go fires it there. The right mouse button cancels, and the meter stays full.
-func _use_aimed_skill(car: Car, input: DriverInput, delta: float) -> void:
-	if _slot_waits:
-		_slot_waits = input.fire_slot
-		input.fire_slot = false
+## A short press fires at what was under the crosshair. Holding the button shows where the move would land,
+## and letting go fires it there. The item button cancels: the meter stays full and the item stays too.
+func _use_aimed_skill(car: Car, input: DriverInput, item_pressed: bool, delta: float) -> void:
 	if _held < 0.0:
 		if not Input.is_action_just_pressed(&"ability") or not car.ability.is_ready() or car.shocked > 0.0:
 			return
@@ -60,9 +66,8 @@ func _use_aimed_skill(car: Car, input: DriverInput, delta: float) -> void:
 		_look_at_skill_point(car, input)
 		_first_point = input.skill_point
 		_first_car = input.skill_car
-	if input.fire_slot or not car.health.alive or car.shocked > 0.0:
-		_slot_waits = input.fire_slot
-		input.fire_slot = false
+	if item_pressed or not car.health.alive or car.shocked > 0.0:
+		_item_waits = item_pressed
 		_held = -1.0
 		return
 	input.has_skill_point = true
@@ -85,9 +90,9 @@ func _use_aimed_skill(car: Car, input: DriverInput, delta: float) -> void:
 func _look_at_skill_point(car: Car, input: DriverInput) -> void:
 	var start := car.gun.pivot()
 	var direction := -car.global_transform.basis.z
-	if _mouse_aim:
+	if _uses_mouse():
 		var camera := car.get_viewport().get_camera_3d()
-		direction = camera.project_ray_normal(AimView.mouse_spot(car, car.global_transform, camera, car.get_viewport().get_mouse_position()))
+		direction = camera.project_ray_normal(_crosshair.spot)
 		start = camera.global_position + direction * (camera.global_position.distance_to(car.global_position) + 2.0)
 	var hit := Gun.cast(car, start, direction, MOUSE_REACH)
 	input.skill_car = hit.collider as Car if not hit.is_empty() else null
@@ -103,25 +108,21 @@ func _look_at_skill_point(car: Car, input: DriverInput) -> void:
 		input.skill_point = car.global_position + Vector3(end.x, 0.0, end.y)
 
 
+func _uses_mouse() -> bool:
+	return _crosshair != null and _crosshair.is_used
+
+
 ## The mouse aims. Without a mouse, J fires straight ahead.
 func _aim(car: Car, input: DriverInput) -> void:
-	var mouse := car.get_viewport().get_mouse_position()
-	if _last_mouse != Vector2.INF and mouse.distance_to(_last_mouse) > MOUSE_WAKE:
-		_mouse_aim = true
-	if _last_mouse == Vector2.INF or mouse.distance_to(_last_mouse) > MOUSE_WAKE:
-		_last_mouse = mouse
 	var click := Input.is_action_pressed(&"fire")
 	var key := Input.is_action_pressed(&"fire_auto")
 	_trigger_ready = _trigger_ready or not click
-	if key:
-		_mouse_aim = false
-	elif click and _trigger_ready:
-		_mouse_aim = true
+	if key and _crosshair:
+		_crosshair.put_away()
 	input.fire = key or (click and _trigger_ready)
-	input.aiming = _mouse_aim
-	if _mouse_aim:
-		var camera := car.get_viewport().get_camera_3d()
-		input.aim_point = _point_under(car, camera, AimView.mouse_spot(car, car.global_transform, camera, mouse))
+	input.aiming = _uses_mouse()
+	if input.aiming:
+		input.aim_point = _point_under(car, car.get_viewport().get_camera_3d(), _crosshair.spot)
 
 
 func _point_under(car: Car, camera: Camera3D, spot: Vector2) -> Vector3:

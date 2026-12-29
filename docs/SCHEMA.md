@@ -132,11 +132,11 @@ Pengisian meteran berlaku untuk semua mobil: 0.04 per detik, 0.006 per kerusakan
 | `turbo_cell` | 15 | `refill_turbo` | 1.0 |
 | `heavy_rocket` | 15 | `weapon` | `heavy_rocket` |
 
-Berkas: `data/items.json`. Aturan umum (`respawn_time`, `pickup_radius`, `min_on_map`, `max_on_map`) ada di bagian atas, lalu setiap jenis di `kinds`. Jenis yang memiliki `gives` adalah senjata slot. Jenis dengan `heals` atau `refills_turbo` langsung terpakai. Senjata juga memuat angkanya sendiri, misalnya `damage`, `speed_kmh`, `lock_time`, dan `trigger_radius`.
+Berkas: `data/items.json`. Aturan umum (`respawn_time`, `pickup_radius`, `slots`, `min_on_map`, `max_on_map`) ada di bagian atas, lalu setiap jenis di `kinds`. Jenis yang memiliki `gives` adalah senjata slot. Jenis dengan `heals` atau `refills_turbo` langsung terpakai. Senjata juga memuat angkanya sendiri, misalnya `damage`, `speed_kmh`, `lock_time`, dan `trigger_radius`.
 
 ### 2.6 BotData
 
-Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, dan aturan bersama (jarak pandang, lama ingatan, jeda berpikir, lama memegang keputusan) di bagian atas.
+Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, dan aturan bersama (jarak pandang, lama ingatan, jeda berpikir, lama memegang keputusan) di bagian atas. Aturan untuk dua item: `second_item` (nilai item kedua dibanding yang pertama), `switch_time` (jeda setelah mengganti item), `rocket_near` (meter), dan `rocket_slow` (meter per detik).
 
 | Kolom | Tipe | RAZE | SLICK | WARDEN | MAGPIE |
 |---|---|---|---|---|---|
@@ -201,7 +201,7 @@ Setiap jenis objek di `data/props.json` memiliki `surface` (bahan). `data/impact
 
 Objek yang memiliki `loose` di `data/props.json` dapat terpental: `mass` (kilogram), `round` (tabung atau kotak), dan `bounce`. Objek tinggi seperti lampu jalan juga memiliki `topple_kmh` (kecepatan minimal untuk merobohkannya), `topple_blast` (kekuatan ledakan minimal, 0 sampai 1), dan `speed_kept` (bagian kecepatan mobil yang tersisa).
 
-Cara bot mengemudi diatur di `data/driving.json`: jarak pandang, kapan dianggap tersangkut, seberapa jauh mundur, dan jarak aman dari dinding.
+Cara bot mengemudi diatur di `data/driving.json`: jarak pandang, kapan dianggap tersangkut, seberapa jauh mundur, jarak aman dari dinding, dan `jump_kmh` (kecepatan di ramp saat mengambil item yang melayang).
 
 Kolom khusus map dengan tepi terbuka (Sunset Docks): `grounds` (lantai, dari x dan z sampai x dan z), `passes` (jembatan dan Crane Deck, dipakai bot), `avoid` (sudut buntu yang dihindari bot), `sea_level`, `boats` (model, jarak dari tengah, sudut awal, km/jam; minus berarti arah sebaliknya), `fall` (kedalaman dan kerusakan), `items` (x, z, tinggi lantai, dan tinggi tambahan untuk item di udara), serta `paint`, `words`, dan `skids` untuk gambar di lantai. Map tanpa `grounds` memakai seluruh persegi dan dikelilingi dinding.
 

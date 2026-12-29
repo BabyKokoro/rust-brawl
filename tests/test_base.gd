@@ -85,6 +85,7 @@ class Script_ extends Driver:
 	var fire := false
 	var ability := false
 	var fire_slot := false
+	var next_item := false
 	var aim := Vector3.INF
 
 	func drive(_car: Car, input: DriverInput, _delta: float) -> void:
@@ -97,6 +98,7 @@ class Script_ extends Driver:
 		input.fire = fire
 		input.ability = ability
 		input.fire_slot = fire_slot
+		input.next_item = next_item
 		input.aiming = aim != Vector3.INF
 		input.aim_point = aim
 

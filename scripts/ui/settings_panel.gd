@@ -6,8 +6,9 @@ const KEYS := [
 	["W A S D or arrows", "Drive"],
 	["Mouse", "Aim, 30 degrees to each side"],
 	["Left click", "Fire"],
-	["Right click or K", "Fire the weapon you picked up"],
-	["F", "Special move. Hold it to aim (TALON, STINGER)"],
+	["Right click", "Special move. Hold to aim (TALON, STINGER)"],
+	["F or K", "Use your item, or cancel the aiming"],
+	["Mouse wheel", "Change to your other item"],
 	["J", "Fire straight ahead"],
 	["Shift", "Turbo"],
 	["Space", "Drift (refills turbo faster)"],
@@ -22,7 +23,7 @@ var _levels := ChoiceRow.new([["low", "LOW"], ["medium", "MEDIUM"], ["high", "HI
 
 
 func _ready() -> void:
-	add_theme_constant_override(&"separation", 5)
+	add_theme_constant_override(&"separation", 2)
 	add_child(UiStyle.label("GRAPHICS", 26))
 	_levels.picked.connect(func(level: String) -> void: Graphics.apply(level))
 	Graphics.changed.connect(_mark_level)

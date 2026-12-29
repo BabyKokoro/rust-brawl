@@ -49,7 +49,8 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 		dodge.look_around()
 		_greet()
 	moves.drive(input, delta)
-	dodge.update(input, delta)
+	if not moves.is_jumping():
+		dodge.update(input, delta)
 	# It drives after one car, but the gun takes whoever is in front of it.
 	var mark := marks.pick(delta)
 	if mark == null and brain.action != BotBrain.Action.FLEE:
@@ -101,7 +102,7 @@ func _take_seat(car: Car) -> void:
 	_car = car
 	senses = BotSenses.new(car)
 	memory = BotMemory.new(info)
-	brain = BotBrain.new(car, info, level, senses, memory)
+	brain = BotBrain.new(car, info, level, senses, memory, pilot.routes)
 	aim = BotAim.new(car, info, level)
 	marks = BotMarks.new(car, senses, aim.reach)
 	moves = BotMoves.new(car, info, level, brain, pilot, senses, field)

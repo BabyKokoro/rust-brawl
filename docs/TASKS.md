@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.7.1**. Rinciannya ada di [NEXT.md](NEXT.md).
+Versi aktif: **v0.7.2**, setelah v0.7.1 dicoba pemilik. Rinciannya ada di [NEXT.md](NEXT.md).
 
 ## Selesai di v0.1.0
 
@@ -77,6 +77,15 @@ Versi aktif: **v0.7.1**. Rinciannya ada di [NEXT.md](NEXT.md).
 
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
+
+## Selesai di v0.7.1
+
+- [x] Kursor terkunci, crosshair dengan empat batas, dan fullscreen
+- [x] Special skill di klik kanan, item di F, dan roda mouse untuk mengganti item
+- [x] Dua slot item untuk pemain dan bot
+- [x] Bot yang slotnya penuh tidak menuju senjata, dan bot melompat untuk item yang melayang
+- [x] Item dan special skill di kartu menonton
+- [x] Penyebab FPS rendah di awal match
 
 ## Selesai di v0.7.0
 
@@ -170,7 +179,7 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 ## Berikutnya
 
 - [x] Pemilik mencoba v0.7.0
-- [ ] v0.7.1: kursor terkunci, fullscreen, tombol baru, dua slot item, info menonton
+- [ ] Pemilik mencoba v0.7.1 dan mengirim FPS di awal match
 - [ ] v0.7.2: WARDEN, RAZE, IRONHORN, dan cara bot mengemudi
 - [ ] v0.7.3: perapian kode
 - [ ] v0.8.0: driver 3D dengan tiga tingkat model, pose di lobby, di kokpit, dan wajahnya di HUD
@@ -192,4 +201,5 @@ Ide baru dicatat di sini dan tidak langsung dikerjakan.
 - Driver baru: penyabotase Dex Calloway, dan adik Aibek Nurlan.
 - Mobil bos dengan HP sampai 1000, dan kemungkinan mendapatkannya dengan angka yang disesuaikan.
 - VOLTFIN (belut listrik) dan MIRAGE (bunglon) sebagai mobil berikutnya.
+- Ban, drum, dan peti memakai sekitar sepertiga dari semua segitiga yang digambar, karena setiap jenis digambar penuh di seluruh map. Versi ringannya untuk jarak jauh dapat dibuat jika FPS masih kurang.
 - Mengatur volume musik dan suara, bersama Settings di v0.8.0.

@@ -11,9 +11,8 @@ const KEYS := {
 	&"turbo": [KEY_SHIFT],
 	&"look_back": [KEY_C],
 	&"unstick": [KEY_R],
-	&"ability": [KEY_F],
 	&"fire_auto": [KEY_J],
-	&"fire_slot": [KEY_K],
+	&"fire_slot": [KEY_F, KEY_K],
 	&"pause": [KEY_ESCAPE],
 	&"scoreboard": [KEY_TAB],
 	&"free_camera": [KEY_V],
@@ -26,7 +25,8 @@ const KEYS := {
 
 const MOUSE := {
 	&"fire": [MOUSE_BUTTON_LEFT],
-	&"fire_slot": [MOUSE_BUTTON_RIGHT],
+	&"ability": [MOUSE_BUTTON_RIGHT],
+	&"next_item": [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN],
 }
 
 

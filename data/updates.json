@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "0.7.1", "title": "Two Items", "date": "30 December 2026",
+      "new": ["Carry two items and change with the mouse wheel", "Special move on the right mouse button, items on F", "Fullscreen", "See the items and the special move of every car while watching"],
+      "improved": ["The mouse stays inside the game", "Bots carry two items too, and jump for the one in the air", "The picture finds its best size before a match starts"],
+      "fixed": ["The crosshair no longer sticks at its limits"]
+    },
+    {
       "version": "0.7.0", "title": "Neon Lobby", "date": "27 December 2026",
       "new": ["A neon lobby and a garage with the story of every driver", "PLAY opens all modes", "Your own name, seen by everyone in a match", "This list of changes"],
       "improved": ["WARDEN keeps his distance and leaves before you arrive", "No car appears twice in Last Car Standing and Deathmatch"],

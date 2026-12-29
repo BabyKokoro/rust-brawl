@@ -17,12 +17,10 @@ var _brain: BotBrain
 var _pilot: Pilot
 var _tactics: int
 var _senses: BotSenses
-var _field: ItemField
 var _spot := Vector3.INF  ## A place to attack from, or to hide.
 var _spot_time: float = 0.0
 var _spot_action := -1
 var _hide_wait: float = 0.0
-var _roam_to := Vector3.INF
 var _shots: int = 0
 var _swing: float = 1.0
 var _uses_cover: bool
@@ -36,6 +34,8 @@ var _shake_time: float = 0.0
 var _shake := Vector2.ZERO  ## Steer and throttle.
 var _lane: BotLane
 var _perch: BotPerch
+var _jump: BotJump
+var _roam: BotRoam
 var _backs_up: bool = false  ## Rolls back with its gun on the car in front.
 
 
@@ -46,9 +46,10 @@ func _init(car: Car, info: Dictionary, level: Dictionary, brain: BotBrain, pilot
 	_info = info
 	_brain = brain
 	_pilot = pilot
-	_field = field
 	_lane = BotLane.new(car, info, pilot, senses)
 	_perch = BotPerch.new(car, info, pilot, senses)
+	_jump = BotJump.new(car, pilot)
+	_roam = BotRoam.new(car, info, pilot, senses, field, _perch)
 	_uses_cover = Bots.wit(level, "uses_cover", false)
 	_guesses_plans = Bots.wit(level, "guesses_plans", false)
 	_weave = Bots.wit(level, "weave", 0.0)
@@ -60,13 +61,22 @@ func _init(car: Car, info: Dictionary, level: Dictionary, brain: BotBrain, pilot
 
 func reset() -> void:
 	_spot = Vector3.INF
-	_roam_to = Vector3.INF
+	_roam.reset()
 	_shots = 0
 	_lane.reset()
 	_perch.reset()
+	_jump.reset()
+
+
+## In the middle of a jump nothing else counts.
+func is_jumping() -> bool:
+	return _jump.is_running()
 
 
 func drive(input: DriverInput, delta: float) -> void:
+	if _jump.is_running():
+		_jump.run(input, delta)
+		return
 	_spot_time -= delta
 	_hide_wait -= delta
 	if _brain.action != _spot_action:
@@ -82,10 +92,13 @@ func drive(input: DriverInput, delta: float) -> void:
 	match _brain.action:
 		BotBrain.Action.ATTACK: goal = _attack(_brain.target)
 		BotBrain.Action.CHASE: goal = _follow(_brain.target)
-		BotBrain.Action.ITEM, BotBrain.Action.REPAIR: goal = _brain.place.at
+		BotBrain.Action.ITEM, BotBrain.Action.REPAIR: goal = _fetch(_brain.place)
 		BotBrain.Action.FLEE: goal = _hide(_brain.target)
 		BotBrain.Action.TRAP: goal = _trap()
-		_: goal = _roam()
+		_: goal = _roam.next(delta)
+	if _jump.is_running():
+		_jump.run(input, delta)
+		return
 	if _info["style"] == "snipe" and _tactics > 0 and _brain.action in [BotBrain.Action.ATTACK, BotBrain.Action.CHASE, BotBrain.Action.ROAM]:
 		_stay_away()
 	if _shakes_loose(input, delta) or (_may_use_lane() and _lane.drive(input, delta)):
@@ -95,6 +108,14 @@ func drive(input: DriverInput, delta: float) -> void:
 		return
 	_pilot.drive_to(_car, input, _on_map(goal), delta)
 	_swerve(input, delta)
+
+
+## To the pad itself, or to the run-up when the item hangs in the air.
+func _fetch(pad: ItemField.Place) -> Vector3:
+	if pad.height == 0.0:
+		return pad.at
+	var at := _jump.approach(pad)
+	return pad.at if at == Vector3.INF else at
 
 
 ## An item counts more than a fight in a lane, unless someone blocks the way to it.
@@ -153,7 +174,7 @@ func _shakes_loose(input: DriverInput, delta: float) -> bool:
 		_shake_time = randf_range(0.7, 1.6)
 		_shake = Vector2(1.0 if randf() < 0.5 else -1.0, 1.0 if randf() < 0.5 else -1.0)
 		_spot = Vector3.INF
-		_roam_to = Vector3.INF
+		_roam.reset()
 	_shake_time -= delta
 	if _shake_time <= 0.0 or _car.recovery.progress > 0.0 or _pilot.room_to_side(_car, 0.0 if _shake.y > 0.0 else PI, 6.0) < 3.0:
 		return false
@@ -307,47 +328,9 @@ func _hide(threat: BotSenses.Sighting) -> Vector3:
 ## A busy place: the pads, where everybody comes by.
 func _trap() -> Vector3:
 	if not _on_the_way():
-		_spot = _pick_pad(50.0, _guesses_plans)
+		_spot = _roam.pick_pad(50.0, _guesses_plans)
 		_spot_time = 9.0
 	return _spot
-
-
-## Nothing in sight: from pad to pad, because that is where the others are.
-func _roam() -> Vector3:
-	if _roam_to == Vector3.INF or _far(_roam_to) < ARRIVED * 1.5 or _spot_time < -12.0:
-		_roam_to = _next_stop()
-		_spot_time = 0.0
-	return _roam_to
-
-
-## The pads it has not seen for the longest time, without turning around for them.
-func _next_stop() -> Vector3:
-	var best := Vector3.INF
-	var best_score := -INF
-	if _field:
-		for pad in _field.places:
-			if pad.height > 0.0 or _far(pad.at) < 14.0:
-				continue
-			var unseen: float = minf(_senses.items[pad]["age"], 40.0) if _senses.items.has(pad) else 40.0
-			var score := unseen / 20.0 - _far(pad.at) / 60.0 - absf(angle_to(_car, pad.at)) * 0.5 + randf() * 0.5
-			if _info["style"] == "snipe":
-				score -= _perch.crowd_at(pad.at)
-			if score > best_score:
-				best_score = score
-				best = pad.at
-	return best if best != Vector3.INF else _pick_pad(INF)
-
-
-## With a bait it takes a pad where an item lies, because someone will come for it.
-func _pick_pad(reach: float, wants_bait := false) -> Vector3:
-	var options: Array[Vector3] = []
-	if _field:
-		for pad in _field.places:
-			if pad.height == 0.0 and _far(pad.at) > 12.0 and _far(pad.at) < reach:
-				if wants_bait and _senses.items.has(pad) and _senses.items[pad]["kind"] != "":
-					return pad.at
-				options.append(pad.at)
-	return options.pick_random() if not options.is_empty() else _car.global_position - _car.global_transform.basis.z * 20.0
 
 
 ## Tries some places around another car. Good ones are free, close by and in sight of it, or out of its sight.

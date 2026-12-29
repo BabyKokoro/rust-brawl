@@ -11,18 +11,22 @@ const HAZARD_STEP := 22.0
 const OUTLINE := 5
 
 var shapes := Shapes.new()
+var _zoom: float
 var _shown: Array = []
 var _texts: Array[Array] = []
 var _back := Control.new()  ## Everything that never changes. It is drawn only once.
 
 
-func _init(size_wanted: Vector2) -> void:
-	custom_minimum_size = size_wanted
-	size = size_wanted
+## Everything is painted for the given size and then drawn smaller or larger by the zoom.
+func _init(size_painted: Vector2, zoom := 1.0) -> void:
+	_zoom = zoom
+	custom_minimum_size = size_painted * zoom
+	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back.show_behind_parent = true
 	_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back.draw.connect(func() -> void:
+		_back.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * _zoom)
 		_paint_back()
 		shapes.draw_on(_back))
 	add_child(_back)
@@ -47,6 +51,7 @@ func _paint() -> void:
 func _draw() -> void:
 	if _shown.is_empty():
 		return
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * _zoom)
 	_paint()
 	shapes.draw_on(self)
 	# All outlines first: they share one picture of letters, and the letters another one.

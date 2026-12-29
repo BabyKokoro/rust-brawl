@@ -164,6 +164,20 @@ func _test_auto_scale() -> void:
 	_check("a slow graphics card gets a smaller picture", scaler.scale < 0.78 and scaler.scale >= 0.6, "%.2f" % scaler.scale)
 	_scale_after(scaler, 120.0, func(_scale: float) -> float: return 60.0, now)
 	_check("the picture gets sharp again when there is room", is_equal_approx(scaler.scale, 0.85), "%.2f" % scaler.scale)
+	# The first look comes soon, goes to the right size at once, and the next match starts with it.
+	scaler.start(0.85, 0.6)
+	var changes := [0]
+	var slow := func(scale: float) -> float: return 30.0 / (scale * scale)
+	now = 0
+	while now < 2_000_000:
+		changes[0] += int(scaler.watch(now, 60))
+		now += int(1e6 / float(slow.call(scaler.scale)))
+	var found := scaler.scale
+	scaler.start(0.85, 0.6)
+	_check("the right size is found before the countdown ends, in one change, and remembered", changes[0] == 1 and found < 0.75 and scaler.scale == found, "%.2f after %d changes" % [found, changes[0]])
+	scaler.show_full()
+	_check("the FPS test always uses the full resolution", scaler.scale == 0.85)
+	scaler.known = 1.0
 	scaler.start(0.85, 0.6)
 	_scale_after(scaler, 12.0, func(_scale: float) -> float: return 40.0)
 	_check("when a smaller picture does not help it stays sharp", scaler.scale == 0.85, "%.2f" % scaler.scale)

@@ -100,8 +100,8 @@ Armor memotong kerusakan yang masuk. Contoh: serangan 20 terhadap IRONHORN menja
 
 **Mengarahkan Sky Strike dan Venom Sting** [Disepakati]
 
-- F ditekan sebentar: langsung ke titik di bawah crosshair. Jika di sana ada mobil, Venom Sting mengikuti mobil itu sampai racunnya keluar.
-- F ditahan: hologram mengikuti mouse, dan kemampuan keluar saat F dilepas. Klik kanan membatalkan, dan meteran tetap penuh. Hanya pemain yang melihat hologram itu.
+- Klik kanan sebentar: langsung ke titik di bawah crosshair. Jika di sana ada mobil, Venom Sting mengikuti mobil itu sampai racunnya keluar.
+- Klik kanan ditahan: hologram mengikuti mouse, dan kemampuan keluar saat tombol dilepas. F membatalkan: meteran tetap penuh dan item tidak terpakai. F harus dilepas dulu sebelum dapat memakai item. Hanya pemain yang melihat hologram itu.
 - Titiknya selalu di tanah: di kaki dinding, di tepi dermaga jika mengarah ke air, dan di jarak penuh jika mengarah ke langit. Lingkaran berwarna pink, dan kuning saat jaraknya penuh.
 - Batasnya mengikuti crosshair, yaitu 30 derajat ke kiri dan kanan.
 
@@ -111,7 +111,7 @@ Cara kerja meteran kemampuan:
 
 1. Terisi sendiri 4% per detik, sehingga penuh dalam 25 detik.
 2. Terisi tambahan 0,6% per kerusakan yang diberikan dan 0,4% per kerusakan yang diterima.
-3. Saat penuh, tekan **F**. Ada tanda peringatan 0,4 detik, lalu kemampuan aktif dan meteran kosong.
+3. Saat penuh, **klik kanan**. Ada tanda peringatan 0,4 detik, lalu kemampuan aktif dan meteran kosong.
 4. Saat mobil hancur di mode respawn, isi meteran berkurang setengah. [Usulan]
 
 ## 5. HP, turbo, dan kondisi mobil
@@ -150,9 +150,10 @@ Item muncul di titik tetap, tetapi isinya diundi setiap kali muncul.
 
 Slot senjata: [Disepakati]
 
-- Setiap mobil memiliki 1 slot untuk satu item serang.
-- Item serang lain tetap di alasnya sampai slot kosong.
-- Repair Kit dan Turbo Cell langsung terpakai, juga saat slot terisi.
+- Setiap mobil memiliki 2 slot, masing-masing untuk satu item serang. Homing Missile (2 misil) dihitung satu slot.
+- Roda mouse mengganti item yang aktif. Setelah item habis, item lainnya menjadi aktif.
+- Jika kedua slot terisi, item serang tetap di alasnya.
+- Repair Kit dan Turbo Cell langsung terpakai, juga saat kedua slot terisi.
 
 Aturan kemunculan:
 
@@ -225,7 +226,8 @@ Bot memegang satu keputusan sampai selesai. Keputusan hanya berhenti lebih cepat
 Setelah selesai, bot memberi nilai pada setiap pilihan: kejar, serang, ambil item, perbaiki, kabur, atau pasang jebakan. Nilai dipengaruhi oleh HP, jarak, amunisi, dendam, dan kepribadian. Pilihan dengan nilai tertinggi dijalankan.
 
 - **Mundur adalah satu keputusan:** ke Repair Kit yang diketahui, atau bersembunyi 5 detik jika tidak ada. Setelah itu bot bertarung lagi, dan baru mundur lagi jika HP-nya turun banyak.
-- **Item:** bot hanya berangkat ke alas yang diketahui berisi. Di dekat alas bot mengerem supaya cukup berbelok sekali.
+- **Item:** bot hanya berangkat ke alas yang diketahui berisi. Di dekat alas bot mengerem supaya cukup berbelok sekali. Item yang melayang diambil dengan ancang-ancang lalu melompat lewat ramp. Bot yang kedua slotnya terisi tidak menuju senjata, dan berkeliling di tempat terbuka. [Disepakati]
+- **Memilih item:** Mine saat ada yang mengikuti dari dekat, Heavy Rocket untuk lawan yang dekat (26 m) atau lambat, dan Homing Missile untuk lainnya. Mengganti item butuh 0,3 detik.
 
 - **Menyetir dan menembak terpisah:** arah mobil mengikuti keputusan bot. Meriam, item, dan kemampuan khusus dipakai pada siapa pun yang terlihat di depannya, dengan HP paling tipis lebih dulu. Satu sasaran dipegang minimal 1 detik. [Disepakati]
 - **Di lorong sempit (mulai Normal):** lawan di depan didesak sambil ditembak, atau ditabrak jika menguntungkan. Lawan di belakang ditinggal dengan gas penuh ke ujung lorong. Bot yang HP-nya jauh lebih tipis mundur lewat ujung yang kosong. [Disepakati]
@@ -316,8 +318,9 @@ Arena uji tetap ada di game sebagai map Training dan dapat dipilih di menu sejak
 | Membidik | Mouse, sampai 30 derajat dari depan mobil |
 | Senjata bawaan | Klik kiri |
 | Menembak tanpa mouse | J, lurus ke depan |
-| Item serang di slot | Klik kanan, atau K |
-| Kemampuan khusus | F. Tahan untuk mengarahkan Sky Strike dan Venom Sting, klik kanan untuk membatalkan |
+| Kemampuan khusus | Klik kanan. Tahan untuk mengarahkan Sky Strike dan Venom Sting, F untuk membatalkan |
+| Item yang aktif | F, atau K |
+| Ganti item | Roda mouse |
 | Lihat ke belakang | C |
 | Lepas dari tersangkut | Tahan R |
 | Tabel pemain | Tahan Tab |
@@ -325,9 +328,11 @@ Arena uji tetap ada di game sebagai map Training dan dapat dipilih di menu sejak
 | Menonton: pindah mobil | 1 sampai 4 |
 | Menonton: kamera bebas | V. Lalu W, A, S, D untuk terbang, Spasi dan C untuk naik dan turun, dan geser mouse sambil menekan tombolnya untuk melihat |
 
-Kursor disembunyikan saat mengemudi dan hanya muncul di menu.
+Kursor dikunci di dalam game saat mengemudi dan hanya muncul di menu. Crosshair punya posisi sendiri yang berhenti di keempat batasnya. [Disepakati] Satu kali Esc membuka pause, dan RESUME mengunci kursor lagi. Jika RESUME dipilih dengan Esc, browser baru mengunci kursor setelah klik pertama, dan sampai saat itu crosshair mengikuti kursor seperti biasa.
 
-Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Batas ini diukur pada jarak 25 meter, sehingga letaknya di layar tetap. Untuk benda yang lebih dekat, meriam boleh berputar 6 derajat lebih jauh. Bidikan selalu berada tepat di posisi mouse. Tidak ada bantuan bidik: meriam tidak pernah memilih atau mengikuti lawan sendiri. [Disepakati] Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Jeda hanya memakai Esc. [Disepakati]
+Tombol fullscreen ada di lobby dan di menu pause. Di Chrome, Esc di fullscreen hanya membuka pause. Tahan Esc untuk keluar dari fullscreen.
+
+Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari depan mobil. [Disepakati] Batas ini diukur pada jarak 25 meter, sehingga letaknya di layar tetap. Untuk benda yang lebih dekat, meriam boleh berputar 6 derajat lebih jauh. Bidikan selalu berada tepat di crosshair. Tidak ada bantuan bidik: meriam tidak pernah memilih atau mengikuti lawan sendiri. [Disepakati] Bot terikat batas yang sama. Tombol Ctrl tidak dipakai karena Ctrl+W dapat menutup tab browser. Jeda hanya memakai Esc. [Disepakati]
 
 ## 10. Tampilan yang akan dibahas satu per satu
 
@@ -385,7 +390,7 @@ Model driver 3D mengikuti pengaturan grafis: High memakai model lengkap, Medium 
 | Gameplay | Jarak kamera, guncangan kamera, ukuran HUD, mode buta warna |
 | Data | Ubah nama, hapus data tersimpan |
 
-Di Medium, resolusi gambar 3D turun otomatis saat FPS di bawah batas, paling rendah 60%, dan kembali tajam saat lancar. HUD selalu tajam. [Disepakati]
+Di Medium, resolusi gambar 3D turun otomatis saat FPS di bawah batas, paling rendah 60%, dan kembali tajam saat lancar. Ukuran yang pas dicari saat hitungan mundur dan diingat di perangkat. HUD selalu tajam. [Disepakati]
 
 Semua pengaturan tersimpan di perangkat dan dapat dibuka juga saat jeda. Perubahan tombol yang bentrok diberi peringatan.
 
@@ -401,13 +406,13 @@ Acuan jam baja: [`concept-match-hud.jpg`](images/concept-match-hud.jpg) sketsa A
 - Tabel Tab berisi kill dan hancur. Assist hanya ada di mode tim.
 
 - Kondisi mobil: HP, turbo, meteran kemampuan, kecepatan.
-- Senjata: panas senjata bawaan, dan isi slot.
+- Senjata: panas senjata bawaan, item yang aktif, dan item kedua di sampingnya. Acuan: [`game-v0-7-1-hud.jpg`](images/game-v0-7-1-hud.jpg).
 - Match: sisa waktu, mobil yang tersisa atau skor kill, peta mini, kabar mobil yang hancur.
 - Lawan: nama dan HP di atas mobil, serta teks reaksi bot seperti "You again!".
 - Peringatan: dikunci rudal dan HP rendah.
 - Pause: Resume, Settings, Restart Match, Quit to Lobby.
 - Hasil: peringkat, kill, kerusakan, waktu bertahan, dan Rival (bot yang paling banyak melukai pemain). Tombol: Play Again, Change Setup, Lobby.
-- Mode menonton: pindah mobil dengan tombol 1 sampai 4, kamera bebas dengan V, serta teks niat setiap bot.
+- Mode menonton: pindah mobil dengan tombol 1 sampai 4, kamera bebas dengan V, serta teks niat setiap bot. Kartu setiap mobil menampilkan kedua item dan meteran kemampuan: [`game-v0-7-1-watching.jpg`](images/game-v0-7-1-watching.jpg).
 
 ## 11. Hadiah dan progres (setelah versi pertama)
 

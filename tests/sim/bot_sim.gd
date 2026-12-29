@@ -29,12 +29,15 @@ func _ready() -> void:
 	if _options["level"] != "mixed":
 		Bots.difficulty = _options["level"]
 	for id: String in Bots.ids():
-		_stats[id] = {"wins": 0.0, "kills": 0, "deaths": 0, "damage": 0.0, "shots": 0, "hits": 0, "moves": 0, "items": 0, "falls": 0, "ranges": PackedFloat32Array(), "actions": {}}
+		_stats[id] = {"wins": 0.0, "kills": 0, "deaths": 0, "damage": 0.0, "shots": 0, "hits": 0, "moves": 0, "items": 0, "falls": 0, "full": 0, "useless": 0, "jumps": 0, "used": {}, "ranges": PackedFloat32Array(), "actions": {}}
 	get_tree().paused = false
 	_main._hide_screens()
 	MatchSetup.mode = "deathmatch"
 	MatchSetup.duration = int(_options["seconds"]) + 60
-	_main.items.taken.connect(func(_place: ItemField.Place, car: Car, _kind: String) -> void: _add(car, "items"))
+	_main.items.taken.connect(func(place: ItemField.Place, car: Car, _kind: String) -> void:
+		_add(car, "items")
+		if place.height > 0.0:
+			_add(car, "jumps"))
 	_main.arena.water.splashed.connect(func(at: Vector3, _speed: float) -> void: _count_fall(at))
 	for level: String in Bots.levels():
 		_by_level[level] = [0, 0]
@@ -60,6 +63,9 @@ func _play(index: int) -> void:
 			_add(car, "shots")
 			if not hit.is_empty() and hit.collider is Car:
 				_add(car, "hits"))
+		car.slot.launched.connect(func(shot: Node3D) -> void:
+			var used: Dictionary = _stats[_id(car)]["used"]
+			used[shot.kind] = used.get(shot.kind, 0) + 1)
 		car.ability.started.connect(func() -> void: _add(car, "moves"))
 		car.health.damaged.connect(func(amount: float, attacker: Car) -> void:
 			if attacker and attacker != car:
@@ -75,6 +81,9 @@ func _play(index: int) -> void:
 			var actions: Dictionary = _stats[_id(car)]["actions"]
 			var name: String = BotBrain.Action.keys()[(car.driver as BotDriver).brain.action]
 			actions[name] = actions.get(name, 0) + 1
+			if car.slot.is_full():
+				_add(car, "full")
+				_add(car, "useless", int(_drives_to_weapon(car)))
 	var most := 0
 	var winners: Array[Car] = []
 	for car: Car in _main.session.rivals:
@@ -92,6 +101,13 @@ func _play(index: int) -> void:
 			winners.append(car)
 	for car in winners:
 		_add(car, "wins", 1.0 / winners.size())
+
+
+## With all slots taken a weapon pad is no place to go.
+func _drives_to_weapon(car: Car) -> bool:
+	var goal := (car.driver as BotDriver).moves.goal
+	return _main.items.places.any(func(place: ItemField.Place) -> bool:
+		return place.at.distance_to(goal) < 1.0 and place.kind != "" and Items.is_weapon(place.kind))
 
 
 ## The game always has a player. Here a bot takes over the camera, and the player's car leaves.
@@ -143,6 +159,8 @@ func _report() -> void:
 	for id: String in _stats:
 		var row: Dictionary = _stats[id]
 		print("%-7s wins %3.0f%%  kills %.1f  deaths %.1f  damage %3.0f  hits %2.0f%%  moves %.1f  items %.1f  falls %.2f" % [id, row["wins"] / matches * 100.0, row["kills"] / matches, row["deaths"] / matches, row["damage"] / matches, 100.0 * row["hits"] / maxf(row["shots"], 1.0), row["moves"] / matches, row["items"] / matches, row["falls"] / matches])
+		var seconds: float = matches * _options["seconds"]
+		print("        both slots taken %.0f%% of the time, and %.1f%% on the way to a weapon anyway. In the air: %d. Used: %s" % [100.0 * row["full"] / seconds, 100.0 * row["useless"] / seconds, row["jumps"], row["used"]])
 		var total := 0.0
 		var ranges: PackedFloat32Array = row["ranges"]
 		ranges.sort()

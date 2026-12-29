@@ -26,6 +26,7 @@ func _ready() -> void:
 	left.add_child(UiStyle.label("PAUSED", 76))
 	_first = _add_button(left, "RESUME", resume_pressed.emit, true)
 	_add_button(left, "SETTINGS", _toggle_settings)
+	FullscreenSwitch.new(_make_button("FULLSCREEN", left))
 	_restart = _add_button(left, "RESTART MATCH", restart_pressed.emit)
 	_add_button(left, "QUIT TO LOBBY", quit_pressed.emit)
 	_panel = UiStyle.panel(24)
@@ -43,11 +44,16 @@ func _on_escape() -> void:
 
 
 func _add_button(parent: Control, text: String, action: Callable, main := false) -> Button:
+	var button := _make_button(text, parent, main)
+	button.pressed.connect(action)
+	return button
+
+
+func _make_button(text: String, parent: Control, main := false) -> Button:
 	var button := UiStyle.button(text, 32, main)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for state: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
 		button.get_theme_stylebox(state).content_margin_left = 26
-	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
 

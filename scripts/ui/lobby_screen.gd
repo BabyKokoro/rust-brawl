@@ -93,6 +93,11 @@ func _make_top() -> Control:
 	left.add_child(_name_button)
 	left.add_child(UiStyle.label("v%s" % ProjectSettings.get_setting("application/config/version"), 16, UiStyle.MUTED, false))
 	line.add_child(Screen.spacer())
+	var fullscreen := UiStyle.button("FULLSCREEN", 20)
+	fullscreen.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	Glyph.lead(fullscreen, Glyph.Kind.CORNERS, 20.0, UiStyle.CYAN)
+	FullscreenSwitch.new(fullscreen)
+	line.add_child(fullscreen)
 	line.add_child(_small_button("NEWS", Glyph.Kind.PAPER, news_pressed.emit))
 	var settings := UiStyle.button("SETTINGS", 20)
 	settings.size_flags_vertical = Control.SIZE_SHRINK_BEGIN

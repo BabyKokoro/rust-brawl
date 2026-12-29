@@ -2,7 +2,10 @@ class_name Screen
 extends CanvasLayer
 ## A full screen that works while the game stands still, such as the pause and the result.
 
+const DEAF_TIME := 18  ## Physics steps, 0.3 seconds.
+
 var _first: Button  ## Gets the focus, so Enter works at once.
+var _opened_at: int = -DEAF_TIME
 
 
 func _init() -> void:
@@ -13,6 +16,7 @@ func _init() -> void:
 
 func open() -> void:
 	visible = true
+	_opened_at = Engine.get_physics_frames()
 	if _first:
 		_first.grab_focus()
 
@@ -25,7 +29,9 @@ func _on_escape() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
-		_on_escape()
+		# The same press of Esc may arrive twice: as the lost mouse, and as a key.
+		if Engine.get_physics_frames() - _opened_at > DEAF_TIME:
+			_on_escape()
 
 
 ## Darkens the game behind the screen.

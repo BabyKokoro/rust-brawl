@@ -5,12 +5,14 @@ extends Control
 const HIT_TIME := 0.18
 
 var car: Car
+var crosshair: Crosshair
 var _hit: float = 0.0
 var _kill: float = 0.0
 
 
-func _init(owner_car: Car) -> void:
+func _init(owner_car: Car, aim: Crosshair) -> void:
 	car = owner_car
+	crosshair = aim
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -39,7 +41,7 @@ func _draw() -> void:
 	if car.health.alive and is_instance_valid(car.slot.target):
 		_draw_lock(camera, car.slot.target)
 	if car.health.alive and not Input.is_action_pressed(&"look_back"):
-		_draw_crosshair(camera)
+		_draw_crosshair()
 
 
 ## The ring closes around the target while the seeker looks at it.
@@ -62,9 +64,8 @@ func _draw_lock(camera: Camera3D, other: Car) -> void:
 		draw_string(UiStyle.BOLD, text_at, "LOCKED", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, color)
 
 
-func _draw_crosshair(camera: Camera3D) -> void:
-	var at := car.get_global_transform_interpolated()
-	var spot := AimView.mouse_spot(car, at, camera, get_viewport().get_mouse_position()) if car.input.aiming else AimView.forward_spot(car, at, camera)
+func _draw_crosshair() -> void:
+	var spot := crosshair.spot
 	var locked := car.gun.on_target
 	var color := UiStyle.MUTED if car.gun.cooling else (UiStyle.PINK if locked else UiStyle.CYAN)
 	var radius := 10.0 if locked else 13.0

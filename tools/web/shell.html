@@ -71,7 +71,8 @@ const TIPS = [
 	'Your special move charges faster when you deal damage.',
 	'Hold R when your car is stuck. It does not work under attack.',
 	'Turn sharply or hide behind a wall to lose a Homing Missile.',
-	'You carry one picked-up weapon. Right click fires it and makes room for the next.',
+	'You carry two picked-up weapons. F fires one, and the mouse wheel changes between them.',
+	'Hold the right mouse button to aim Sky Strike or Venom Sting. F cancels.',
 	'Drop Mines behind you in narrow lanes.',
 	'Every red drum explodes, when it is shot or hit by a car. They do not come back.',
 	'Red stripes on the ground mean a rail is missing.',
@@ -123,6 +124,27 @@ window.rustBrawl = (function () {
 		find('place').lastChild.textContent = text;
 		find('art-map').style.backgroundImage = 'url(' + picture + ')';
 	}
+	// The mouse stays inside the game while someone drives. After Esc the browser refuses a new lock
+	// for a moment, and without a click it always does. So the game asks again, and every click does too.
+	let wantsMouse = false;
+	let onMouse = () => {};
+	function askForMouse() {
+		if (!wantsMouse || document.pointerLockElement) {
+			return;
+		}
+		const answer = find('canvas').requestPointerLock();
+		if (answer) {
+			answer.catch(() => {});
+		}
+	}
+	document.addEventListener('pointerlockchange', () => onMouse(document.pointerLockElement !== null));
+	window.addEventListener('pointerdown', askForMouse, true);
+	// In fullscreen a press of Esc goes to the game, so the pause does not leave fullscreen. Holding Esc still does.
+	document.addEventListener('fullscreenchange', () => {
+		if (document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock) {
+			navigator.keyboard.lock(['Escape']).catch(() => {});
+		}
+	});
 	pickMap(FIRST_MAP);
 	showTips();
 	return {
@@ -156,6 +178,27 @@ window.rustBrawl = (function () {
 				setTimeout(() => { screen.hidden = screen.classList.contains('done'); }, 500);
 				find('canvas').focus();
 			}, Math.max(MAP_TIME - (performance.now() - mapSince), 0));
+		},
+		watchMouse(action) {
+			onMouse = action;
+		},
+		holdMouse(on) {
+			wantsMouse = on;
+			if (on) {
+				askForMouse();
+			} else if (document.pointerLockElement) {
+				document.exitPointerLock();
+			}
+		},
+		canFillScreen() {
+			return document.fullscreenEnabled;
+		},
+		fillsScreen() {
+			return document.fullscreenElement !== null;
+		},
+		switchFullscreen() {
+			const answer = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+			answer.catch(() => {});
 		},
 		fail(error) {
 			console.error(error);

@@ -125,7 +125,7 @@ func _key(action: StringName, down: bool) -> void:
 		Input.action_release(action)
 
 
-## F aims while it is held and fires when it is let go. The right mouse button cancels.
+## The right mouse button aims while it is held and fires when it is let go. F cancels, and uses no item.
 func _test_holding_the_button() -> void:
 	var camera := ChaseCamera.new()
 	_world.add_child(camera)
@@ -137,22 +137,28 @@ func _test_holding_the_button() -> void:
 		var move := car.ability as AimedAbility
 		await _wait(0.2)
 		move.charge = 1.0
+		car.slot.take("mine")
 		_key(&"ability", true)
 		await _wait(0.5)
 		var holds := move.is_ready() and car.input.is_aiming_skill
 		_key(&"fire_slot", true)
 		await _wait(0.1)
 		var cancelled := not car.input.is_aiming_skill and not car.input.fire_slot
-		_key(&"fire_slot", false)
 		_key(&"ability", false)
 		await _wait(0.3)
-		_check("%s: right click cancels and keeps the meter full" % id, holds and cancelled and move.is_ready())
+		_check("%s: F cancels, and the meter and the item stay" % id, holds and cancelled and move.is_ready() and car.slot.kind == "mine")
+		_key(&"fire_slot", false)
+		await _wait(0.05)
+		_key(&"fire_slot", true)
+		await _wait(0.1)
+		_key(&"fire_slot", false)
+		_check("%s: pressed again, F uses the item" % id, car.slot.is_empty() and move.is_ready())
 		_key(&"ability", true)
 		await _wait(0.4)
 		var still := move.is_ready()
 		_key(&"ability", false)
 		await _wait(0.1)
-		_check("%s: holding F aims, letting go fires" % id, still and move.state == Ability.State.WARNING and not car.input.is_aiming_skill)
+		_check("%s: holding the button aims, letting go fires" % id, still and move.state == Ability.State.WARNING and not car.input.is_aiming_skill)
 		var at := car.global_position
 		await _wait(0.5)
 		var spot := move.chosen_spot()

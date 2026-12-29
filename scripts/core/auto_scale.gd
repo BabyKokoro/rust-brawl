@@ -2,14 +2,19 @@ class_name AutoScale
 extends RefCounted
 ## Draws the 3D picture a little smaller while the game is too slow, and sharper again when there is room.
 ## When a smaller picture does not help, the slow part is somewhere else, so it goes back to the sharp one.
+## Every change makes the browser build its picture buffers again, which costs a moment. So it goes to
+## the right size at once instead of step by step, and it starts with the size that was right last time.
 
 var rules: Dictionary = {}
 var scale: float = 1.0
+var known: float = 1.0  ## The scale that was right the last time.
 
 var _full: float = 1.0
 var _lowest: float = 1.0
 var _started: int = 0  ## Microseconds
+var _settled: bool = false
 var _frames: int = 0
+var _is_fresh: bool = true  ## The first look after a menu. It skips the first frames, which are always slow.
 var _wait: float = 0.0  ## Seconds until it tries something new again.
 var _rate_before: float = 0.0  ## Set after a step down, to see whether it helped.
 var _steps_down: int = 0
@@ -25,7 +30,7 @@ func start(full: float, lowest: float) -> void:
 
 
 func reset() -> void:
-	scale = _full
+	scale = clampf(known, _lowest, _full)
 	_wait = 0.0
 	_rate_before = 0.0
 	_steps_down = 0
@@ -34,8 +39,15 @@ func reset() -> void:
 	pause()
 
 
+## For a fair comparison every measurement has the same sharpness.
+func show_full() -> void:
+	reset()
+	scale = _full
+
+
 func pause() -> void:
 	_frames = 0
+	_is_fresh = true
 
 
 ## Counts a frame. Returns true when the scale has changed.
@@ -44,14 +56,25 @@ func watch(now: int, wanted: int) -> bool:
 		return false
 	if _frames == 0:
 		_started = now
+		_settled = not _is_fresh
 	_frames += 1
 	var seconds := (now - _started) / 1_000_000.0
-	if seconds < float(rules["look_time"]):
+	if not _settled:
+		if seconds > float(rules["settle_time"]):
+			_settled = true
+			_started = now
+			_frames = 1
+		return false
+	if seconds < float(rules["first_look" if _is_fresh else "look_time"]):
 		return false
 	var rate := (_frames - 1) / seconds
 	_frames = 0
+	_is_fresh = false
 	_wait -= seconds
-	return _judge(rate, wanted)
+	if not _judge(rate, wanted):
+		return false
+	known = scale
+	return true
 
 
 func _judge(rate: float, wanted: int) -> bool:
@@ -69,12 +92,12 @@ func _judge(rate: float, wanted: int) -> bool:
 	if rate < wanted * float(rules["too_slow"]) and scale > _lowest + 0.001:
 		if _rate_before == 0.0:
 			_rate_before = rate
-		_steps_down += 1
 		if _was_raised:
 			_patience = minf(_patience * 2.0, 8.0)
 		_was_raised = false
 		_wait = 0.0
-		scale = maxf(scale - float(rules["step"]), _lowest)
+		scale = maxf(scale - _steps_needed(rate, wanted) * float(rules["step"]), _lowest)
+		_steps_down += roundi((before - scale) / float(rules["step"]))
 	elif rate > wanted * float(rules["smooth"]) and scale < _full - 0.001:
 		if not _was_raised and _rest < float(rules["try_again"]) * _patience:
 			_rest += float(rules["look_time"])
@@ -85,3 +108,9 @@ func _judge(rate: float, wanted: int) -> bool:
 		_rate_before = 0.0
 		_steps_down = 0
 	return scale != before
+
+
+## The work of the graphics card grows with the square of the scale.
+func _steps_needed(rate: float, wanted: int) -> int:
+	var goal := scale * sqrt(rate / (wanted * float(rules["smooth"])))
+	return maxi(ceili((scale - goal) / float(rules["step"]) - 0.01), 1)

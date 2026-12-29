@@ -10,6 +10,7 @@ const TRAVEL_SPEED := 16.0  ## Metres per second, about what a bot manages aroun
 const TURN_COST := 9.0  ## A place behind the car counts as this many metres farther, for every radian.
 const NEAR := 20.0  ## So close to an item it does not turn away any more.
 const COWARD := 0.3  ## Whoever likes to flee less than this never hides, it only drives to a repair kit.
+const JUMP_TIME := 18.0  ## The longest it tries to reach an item in the air.
 const LOST := 2.5  ## Seconds without seeing its target until it stops attacking.
 
 var action := Action.ROAM
@@ -22,6 +23,7 @@ var _info: Dictionary
 var _tactics: int
 var _senses: BotSenses
 var _memory: BotMemory
+var _routes: RouteMap
 var _hold: float = 0.0  ## Seconds until it may think again about what it does.
 var _grab_range: float
 var _retreat_hp: float
@@ -32,8 +34,9 @@ var _spent_hp: float = INF  ## It retreats once, and again only after it healed 
 var _given_up: Dictionary = {}  ## Pads it could not reach, with the seconds until it tries again.
 
 
-func _init(car: Car, info: Dictionary, level: Dictionary, senses: BotSenses, memory: BotMemory) -> void:
+func _init(car: Car, info: Dictionary, level: Dictionary, senses: BotSenses, memory: BotMemory, routes: RouteMap) -> void:
 	_car = car
+	_routes = routes
 	_info = info
 	_tactics = int(level["tactics_level"])
 	_senses = senses
@@ -84,7 +87,7 @@ func _is_busy() -> bool:
 		Action.ITEM: return _hold > 0.0 and (_worth(place) > 0.0 or (_distance(place.at) < NEAR and _can_take(place)))
 		Action.REPAIR: return _hold > 0.0 and _has_kit(place) and _car.health.ratio() < 0.95
 		Action.FLEE: return _hold > 0.0 and target != null
-		Action.TRAP: return _hold > 0.0 and _car.slot.kind == "mine"
+		Action.TRAP: return _hold > 0.0 and _car.slot.has("mine")
 		Action.ATTACK: return _hold > 0.0 and target != null and target.age < LOST
 		Action.CHASE: return _hold > 0.0 and target != null and target.age >= 0.6
 	return false
@@ -100,7 +103,7 @@ func _go_for(pad: ItemField.Place, next := Action.ITEM) -> void:
 		return
 	place = pad
 	is_stealing = next == Action.ITEM and _can_steal(pad)
-	_start(next, clampf(_distance(pad.at) / 8.0 + 5.0, 6.0, 14.0))
+	_start(next, clampf(_way_to(pad) / 8.0 + 5.0, 6.0, 14.0 if pad.height == 0.0 else JUMP_TIME))
 
 
 func _choose(values: Dictionary, item: ItemField.Place) -> void:
@@ -121,7 +124,7 @@ func _values(item: ItemField.Place) -> Dictionary:
 	var values := {Action.ROAM: 0.08}
 	if item:
 		values[Action.ITEM] = _value_of(item) * (float(_info["weight_item"]) + (0.1 if _tactics > 0 else 0.0)) * 1.05
-	if _car.slot.kind == "mine" and _tactics > 0 and target:
+	if _car.slot.has("mine") and _tactics > 0 and target:
 		values[Action.TRAP] = float(_info["weight_trap"]) * 0.75
 	if target == null:
 		return values
@@ -182,7 +185,7 @@ func _shooters() -> int:
 
 ## An item so close that it is worth a short break. A good player takes it even in the middle of a fight.
 func _is_a_bargain(item: ItemField.Place) -> bool:
-	if item == null or action in [Action.ITEM, Action.REPAIR, Action.FLEE] or not _is_known(item):
+	if item == null or action in [Action.ITEM, Action.REPAIR, Action.FLEE] or not _is_known(item) or item.height > 0.0:
 		return false
 	if absf(BotMoves.angle_to(_car, item.at)) > 1.2 or _worth(item) < 0.4:
 		return false
@@ -197,8 +200,7 @@ func _best_item(field: ItemField) -> ItemField.Place:
 	var best_value := 0.0
 	if field:
 		for pad in field.places:
-			# A pad in the air needs a jump.
-			if pad.height > 0.0 or _given_up.has(pad):
+			if _given_up.has(pad) or not _can_reach(pad):
 				continue
 			var value := _value_of(pad)
 			if value > best_value:
@@ -208,7 +210,7 @@ func _best_item(field: ItemField) -> ItemField.Place:
 
 
 func _value_of(pad: ItemField.Place) -> float:
-	var worth := _worth(pad) / (1.0 + _way_to(pad.at) / 45.0)
+	var worth := _worth(pad) / (1.0 + _way_to(pad) / 45.0)
 	return maxf(worth, 0.75) if _can_steal(pad) else worth
 
 
@@ -216,14 +218,14 @@ func _nearest_kit(field: ItemField) -> ItemField.Place:
 	var best: ItemField.Place = null
 	if field:
 		for pad in field.places:
-			if pad.height == 0.0 and _has_kit(pad) and not _given_up.has(pad) and (best == null or _way_to(pad.at) < _way_to(best.at)):
+			if _has_kit(pad) and not _given_up.has(pad) and _can_reach(pad) and (best == null or _way_to(pad) < _way_to(best)):
 				best = pad
 	return best
 
 
 ## Something lies there that this car has room for.
 func _can_take(pad: ItemField.Place) -> bool:
-	return _is_known(pad) and (_car.slot.is_empty() or not Items.is_weapon(_senses.items[pad]["kind"]))
+	return _is_known(pad) and _can_reach(pad) and not (_car.slot.is_full() and Items.is_weapon(_senses.items[pad]["kind"]))
 
 
 func _has_kit(pad: ItemField.Place) -> bool:
@@ -232,7 +234,7 @@ func _has_kit(pad: ItemField.Place) -> bool:
 
 ## MAGPIE sees who is driving to an item, and gets there first.
 func _can_steal(pad: ItemField.Place) -> bool:
-	if _info["style"] != "circle" or _tactics == 0 or not _is_known(pad) or not (_car.slot.is_empty() or not Items.is_weapon(_senses.items[pad]["kind"])):
+	if _info["style"] != "circle" or _tactics == 0 or not _can_take(pad) or pad.height > 0.0:
 		return false
 	var mine := _distance(pad.at)
 	if mine > 60.0:
@@ -291,26 +293,38 @@ func _faces_me(sighting: BotSenses.Sighting) -> bool:
 
 ## What lies there, as far as the bot knows. It never sets out for a pad without knowing of an item.
 func _worth(pad: ItemField.Place) -> float:
-	var free := _car.slot.is_empty()
+	# A second weapon is worth less than the first one.
+	var room := 0.0 if _car.slot.is_full() else (1.0 if _car.slot.is_empty() else Bots.rule("second_item"))
 	if _times_pads and _senses.items.has(pad) and _senses.items[pad]["kind"] == "":
 		# It knows when something new will lie there.
 		var left: float = Items.rule("respawn_time") - _senses.items[pad]["empty_for"]
-		return 0.5 if free and left < _distance(pad.at) / TRAVEL_SPEED else 0.0
+		return 0.5 * room if left < _distance(pad.at) / TRAVEL_SPEED else 0.0
 	if not _senses.items.has(pad) or _senses.items[pad]["age"] > Bots.rule("item_memory"):
 		return 0.0
 	match _senses.items[pad]["kind"]:
 		"": return 0.0
-		"heavy_rocket": return 1.0 if free else 0.0
-		"homing_missile": return 0.9 if free else 0.0
-		"mine": return (0.55 + 0.4 * float(_info["weight_trap"])) if free else 0.0
+		"heavy_rocket": return room
+		"homing_missile": return 0.9 * room
+		"mine": return (0.55 + 0.4 * float(_info["weight_trap"])) * room
 		"turbo_cell": return 0.5 * (1.0 - _car.turbo.charge)
 		"repair_kit": return (1.0 - _car.health.ratio()) * 0.9
 	return 0.0
 
 
-## Metres to a place, and a bit more when the car has to turn around first.
-func _way_to(at: Vector3) -> float:
-	return _distance(at) + absf(BotMoves.angle_to(_car, at)) * TURN_COST
+## Metres to a pad, and a bit more when the car has to turn around first. An item in the air needs a run-up.
+func _way_to(pad: ItemField.Place) -> float:
+	var at := pad.at
+	var more := 0.0
+	if pad.height > 0.0:
+		var jump := BotJump.best_for(_car, _routes, pad)
+		at = jump.start
+		more = jump.start.distance_to(pad.at)
+	return _distance(at) + absf(BotMoves.angle_to(_car, at)) * TURN_COST + more
+
+
+## An item in the air needs a ramp that leads to it.
+func _can_reach(pad: ItemField.Place) -> bool:
+	return pad.height == 0.0 or (_routes != null and not _routes.jumps_to(pad.at).is_empty())
 
 
 func _distance(at: Vector3) -> float:
