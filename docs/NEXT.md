@@ -57,7 +57,7 @@ Terukur di v0.7.1 (40 match, Normal dan Insane):
 | Sky Strike (WARDEN) | 21% |
 | Venom Sting (SLICK) | 85% |
 | Stampede (RAZE) | 28% |
-| Bullet Storm (MAGPIE) | 8 dari 36 peluru, dan pusarannya hampir tidak pernah melukai |
+| Bullet Storm (MAGPIE) | 8 dari 36 peluru, dan pusarannya memberi sekitar 2 dari paling banyak 18 kerusakan |
 
 - **WARDEN:** `BotTricks._strike_spot` sekarang menarik garis lurus dari kecepatan lawan. Perkiraan baru memperhitungkan arah belokan, dinding dan jalan yang terbuka, serta tujuan yang masuk akal, misalnya Repair Kit untuk lawan yang terluka. Ia juga memilih saat lawan mudah ditebak: diam, tersangkut, atau di jalan sempit.
 - **SLICK:** semprotannya sudah jarang meleset. Perkiraan dipakai untuk memilih saat yang tepat dan menaruh awan di jalur lawan.
