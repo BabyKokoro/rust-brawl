@@ -2,7 +2,7 @@
 
 Semua yang bertanda [Disepakati] sudah disetujui pemilik pada 29 dan 30 Desember 2026. Setiap versi dikerjakan di chat baru dan PR sendiri. Hapus bagian versi yang sudah selesai.
 
-## v0.7.2: bot dan keseimbangan
+## v0.7.2: cara bertarung bot dan keseimbangan
 
 **IRONHORN** [Disepakati]
 - Scattergun: sebaran 4,5 menjadi 3 derajat, dan 1,6 menjadi 1,8 per butir. Mobil lain tidak di-nerf. DESIGN bagian 6.1 menyebut kerusakan penuh sampai 20 m, padahal banyak butir meleset.
@@ -30,9 +30,6 @@ Kerusakan per detik terhadap mobil berukuran sedang yang dibidik tepat di tengah
 - Jarak tembak yang lebih jauh dan efek slow sudah dicoba dan tidak membantu, lihat tabel percobaan.
 - Mobil TALON tidak diubah dulu. Jika pemilik masih merasa kurang setelah mencoba, TALON atau WARDEN boleh di-buff lagi.
 
-**Mengemudi** [Disepakati]
-- Bot memakai drift (sekarang 0%), mengerem sebelum tikungan juga di Normal, dan berkelok saat ditembak.
-
 **Ranjau** [Disepakati]
 - Sekarang setiap ranjau hanya memberi satu kesempatan menghindar (`BotDodge._reacts_to`), sekitar 58% di Normal. Jika gagal, ranjau itu diabaikan. Jika berhasil, bot berbelok 0,45 detik lalu dapat kembali ke jalur yang sama.
 - Bot mengingat ranjau yang dilihatnya dan mencari jalan memutar. Ranjau milik sendiri selalu diingat.
@@ -48,25 +45,7 @@ Kerusakan per detik terhadap mobil berukuran sedang yang dibidik tepat di tengah
 - Machine Gun 1,25 menjadi 1,45 per peluru (10 menjadi 11,6 per detik).
 - MAGPIE menahan bidikannya lebih lama pada satu lawan. Ini belum dicoba.
 
-**Special skill bot** [Disepakati, rincian MAGPIE masih Usulan]
-
-Terukur di v0.7.1 (40 match, Normal dan Insane):
-
-| Skill | Kena sasaran |
-|---|---|
-| Sky Strike (WARDEN) | 21% |
-| Venom Sting (SLICK) | 85% |
-| Stampede (RAZE) | 28% |
-| Bullet Storm (MAGPIE) | 8 dari 36 peluru, dan pusarannya memberi sekitar 2 dari paling banyak 18 kerusakan |
-
-- **WARDEN:** `BotTricks._strike_spot` sekarang menarik garis lurus dari kecepatan lawan. Perkiraan baru memperhitungkan arah belokan, dinding dan jalan yang terbuka, serta tujuan yang masuk akal, misalnya Repair Kit untuk lawan yang terluka. Ia juga memilih saat lawan mudah ditebak: diam, tersangkut, atau di jalan sempit.
-- **SLICK:** semprotannya sudah jarang meleset. Perkiraan dipakai untuk memilih saat yang tepat dan menaruh awan di jalur lawan.
-- **RAZE:** Stampede hanya dapat berbelok sedikit, jadi arahnya harus benar sejak awal. RAZE menebak sisi yang akan dipilih lawan dari ruang kosong di kiri dan kanannya, dan menunggu saat lawan sulit menghindar: di lorong, dekat dinding, atau pelan.
-- **MAGPIE** [Usulan]: mengaktifkan Bullet Storm saat lawan dekat dan sudah dibidik, menahan bidikan selama 3 detik, dan menempel dalam 6 m supaya pusarannya melukai. Juga dipakai sebagai perisai saat ditembak dari dekat.
-- Bot hanya memakai yang dapat dilihat pemain: posisi, arah, dan kecepatan. Easy tidak menebak, dan tingkat lain dapat salah tebak. Semakin tinggi tingkatnya, semakin jarang salah.
-- SLICK sudah sering menang, jadi hasil simulasinya diawasi.
-
-SLICK dan STINGER tidak diubah. [Disepakati]
+Angka SLICK dan STINGER tidak diubah. [Disepakati]
 
 Percobaan di salinan kode, 20 match per tingkat (selisih di bawah 10% bisa kebetulan):
 
@@ -93,7 +72,30 @@ Percobaan 30 Desember di salinan kode v0.7.1, 40 match per baris (Normal dan Ins
 | 11,5 per detik | 15% | 251 | 112 |
 | 13 per detik | 16% | 262 | 135 |
 
-## v0.7.3: perapian kode
+## v0.7.3: special skill bot dan cara mengemudi
+
+**Special skill bot** [Disepakati]
+
+Terukur di v0.7.1 (40 match, Normal dan Insane):
+
+| Skill | Kena sasaran |
+|---|---|
+| Sky Strike (WARDEN) | 21% |
+| Venom Sting (SLICK) | 85% |
+| Stampede (RAZE) | 28% |
+| Bullet Storm (MAGPIE) | 8 dari 36 peluru, dan pusarannya memberi sekitar 2 dari paling banyak 18 kerusakan |
+
+- **WARDEN:** `BotTricks._strike_spot` sekarang menarik garis lurus dari kecepatan lawan. Perkiraan baru memperhitungkan arah belokan, dinding dan jalan yang terbuka, serta tujuan yang masuk akal, misalnya Repair Kit untuk lawan yang terluka. Ia juga memilih saat lawan mudah ditebak: diam, tersangkut, atau di jalan sempit.
+- **SLICK:** semprotannya sudah jarang meleset. Perkiraan dipakai untuk memilih saat yang tepat dan menaruh awan di jalur lawan.
+- **RAZE:** Stampede hanya dapat berbelok sedikit, jadi arahnya harus benar sejak awal. RAZE menebak sisi yang akan dipilih lawan dari ruang kosong di kiri dan kanannya, dan menunggu saat lawan sulit menghindar: di lorong, dekat dinding, atau pelan.
+- **MAGPIE:** mengaktifkan Bullet Storm saat lawan dekat dan sudah dibidik, menahan bidikan selama 3 detik, dan menempel dalam 6 m supaya pusarannya melukai. Juga dipakai sebagai perisai saat ditembak dari dekat.
+- Bot hanya memakai yang dapat dilihat pemain: posisi, arah, dan kecepatan. Easy tidak menebak, dan tingkat lain dapat salah tebak. Semakin tinggi tingkatnya, semakin jarang salah.
+- SLICK sudah sering menang, jadi hasil simulasinya diawasi.
+
+**Mengemudi** [Disepakati]
+- Bot memakai drift (sekarang 0%), mengerem sebelum tikungan juga di Normal, dan berkelok saat ditembak.
+
+## v0.7.4: perapian kode
 
 Merapikan kode game, tes, dan skrip tanpa mengubah cara bermain. [Disepakati]
 
@@ -108,4 +110,5 @@ Pemilik setuju lama match diatur lewat HP per mode. Angkanya (1,25 atau 1,5 kali
 ## Catatan kerja
 
 - Simulasi bot: `godot --headless --path . --fixed-fps 60 res://tests/sim/bot_sim.tscn -- matches=20 seconds=180 level=insane seed=1`. Dengan 20 match hasil kemenangan masih goyang sekitar 10%, jadi pakai minimal dua seed.
+- `bot_sim` belum mencatat ranjau yang mengenai korban, lama setiap keputusan, asal kerusakan, dan skill yang kena sasaran. Angka di atas berasal dari salinan kode. Tambahkan pencatatan itu di awal v0.7.2, supaya sebelum dan sesudah dapat dibandingkan.
 - Kirim link pratinjau hanya setelah "pages build and deployment" di Actions selesai, sekitar 2 sampai 3 menit setelah tes lulus.

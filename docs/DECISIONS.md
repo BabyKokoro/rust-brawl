@@ -96,3 +96,5 @@
 | 92 | 2026-12-30 | Bot mengingat ranjau. Easy dan RAZE masih kadang menabrak ranjau lawan | Pemilik melihat bot menabrak ranjau yang jelas terlihat |
 | 93 | 2026-12-30 | Machine Gun 1,45 per peluru, dan MAGPIE menahan bidikan lebih lama | Disetujui pemilik. Senjata EMBER paling lemah di atas kertas. Menggantikan keputusan bahwa EMBER dan MAGPIE tidak diubah |
 | 94 | 2026-12-30 | WARDEN, SLICK, dan RAZE menebak gerak lawan saat memakai special skill | Permintaan pemilik |
+| 95 | 2026-12-30 | MAGPIE memakai Bullet Storm dari dekat, menahan bidikan, dan menempel dalam 6 m | Disetujui pemilik. Sekarang hanya 8 dari 36 pelurunya yang kena |
+| 96 | 2026-12-30 | v0.7.2 dibagi: v0.7.2 cara bertarung, v0.7.3 special skill dan mengemudi, v0.7.4 perapian kode | Disetujui pemilik, supaya jelas perubahan mana yang memengaruhi keseimbangan. Menggantikan urutan nomor 86 |
