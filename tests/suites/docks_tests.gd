@@ -10,6 +10,7 @@ func run() -> void:
 	await _test_fall()
 	await _test_pushed_off()
 	await _test_edge_pilot()
+	await _test_on_barrier()
 	await _test_pocket()
 	await _test_traffic()
 
@@ -132,4 +133,16 @@ func _test_edge_pilot() -> void:
 		time += 1.0 / 60.0
 		lowest = minf(lowest, car.global_position.y)
 	_check("a bot drives around the canal instead of into it", time < 40.0 and lowest > -0.5, "%.0f s" % time)
+	car.free()
+
+
+## Pushed onto the barrier at the shore, a car hangs there. The button has to put it on the ground again.
+func _test_on_barrier() -> void:
+	var driver := Script_.new()
+	var car := _make_car(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(99.0, 1.5, -118.8)), driver, "stinger")
+	await _wait(1.5)
+	var hung := car.grounded_wheels < 2
+	car.recovery._move_to(car.recovery._find_free_spot())
+	await _wait(1.0)
+	_check("the unstick button never leaves a car on top of a barrier", hung and car.grounded_wheels == 4, "%s, %d wheels" % [car.global_position.round(), car.grounded_wheels])
 	car.free()

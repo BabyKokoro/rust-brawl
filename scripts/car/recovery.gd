@@ -11,6 +11,7 @@ const DIRECTIONS := 12
 const CLEARANCE := 0.75
 const SAME_PLACE := 5.0
 const WAY_OUT := 25.0
+const WHEEL_STEP := 0.35
 
 static var _rules: Dictionary = {}
 static var _routes: RouteMap  ## Only for a map with open edges.
@@ -159,7 +160,7 @@ func _check_spot(center: Vector3, at: Vector3, facing: Basis) -> Variant:
 		return null
 	var down := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.5, at + Vector3.DOWN * 4.0, 1, skip)
 	var ground := space.intersect_ray(down)
-	if ground.is_empty() or ground.normal.y < 0.9:
+	if ground.is_empty() or ground.normal.y < 0.9 or not _carries_wheels(ground, facing):
 		return null
 	var shape := BoxShape3D.new()
 	shape.size = car.data.collision_size + Vector3(0.5, 0.0, 0.5)
@@ -171,6 +172,19 @@ func _check_spot(center: Vector3, at: Vector3, facing: Basis) -> Variant:
 	if not space.intersect_shape(query, 1).is_empty():
 		return null
 	return Transform3D(facing, ground.position + Vector3.UP * 0.3)
+
+
+## All four wheels need ground. On top of a barrier the car would hang with its wheels in the air.
+func _carries_wheels(ground: Dictionary, facing: Basis) -> bool:
+	var space := car.get_world_3d().direct_space_state
+	for corner: Vector2 in [Vector2(1.0, 1.0), Vector2(-1.0, 1.0), Vector2(1.0, -1.0), Vector2(-1.0, -1.0)]:
+		var offset := facing * Vector3(corner.x * car.data.track_half, 0.0, corner.y * car.data.wheel_base_half)
+		# The same height as in the middle, or what the slope makes of it.
+		offset.y = -(ground.normal.x * offset.x + ground.normal.z * offset.z) / ground.normal.y
+		var at: Vector3 = ground.position + offset
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * WHEEL_STEP, at + Vector3.DOWN * WHEEL_STEP, 1, [car.get_rid()])).is_empty():
+			return false
+	return true
 
 
 func _move_to(at: Transform3D) -> void:

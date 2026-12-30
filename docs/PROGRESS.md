@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.7.2 siap dicoba pemilik lewat pratinjau PR. Sesudahnya **v0.7.3**, dengan rencana di [NEXT.md](NEXT.md).
+v0.7.3 siap dicoba pemilik lewat pratinjau PR. Sesudahnya **v0.7.4** (perapian kode), dengan rencana di [NEXT.md](NEXT.md).
 
 ## Selesai
 
@@ -394,6 +394,31 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 - Dicoba di Chrome: menonton satu match, WARDEN yang berhenti dan menembak ([gambar](images/game-v0-7-2-sniper.jpg)), dan menyetir sendiri, tanpa error. Dua belas match campuran keempat difficulty juga tanpa error.
 - FPS v0.7.2 di laptop pemilik **belum diuji**.
 
+- Dinilai pemilik: WARDEN dan ranjau sudah oke, tetapi WARDEN mengabaikan RAZE yang mendekat, bot mencari di tempat yang kosong, dan Insane boleh lebih sulit.
+
+## Hasil tes v0.7.3
+
+- 317 tes otomatis lulus. Yang baru: WARDEN dan lawan yang mendekat, tebakan gerak lawan, mencari di map, Bullet Storm dari dekat, dan tombol R di atas pagar.
+- 80 match (Normal dan Insane, masing-masing dua seed) tanpa error skrip, dibandingkan dengan 80 match v0.7.2:
+
+| | RAZE | SLICK | WARDEN | MAGPIE |
+|---|---|---|---|---|
+| Menang, v0.7.2 | 27% | 33% | 18% | 21% |
+| Menang, v0.7.3 | 23% | 24% | 19% | 35% |
+| Kerusakan per match, v0.7.2 | 260 | 270 | 252 | 266 |
+| Kerusakan per match, v0.7.3 | 293 | 274 | 360 | 311 |
+| Skill yang kena, v0.7.2 | 36% | 88% | 19% | 40% |
+| Skill yang kena, v0.7.3 | 38% | 75% | 23% | 48% |
+
+- Kemenangan masih goyang. Dengan akurasi yang hanya berbeda sedikit, WARDEN menang 34% dan MAGPIE 15%. Tidak ada yang di atas 50%.
+- **Waktu tanpa mengetahui posisi lawan:** 31% menjadi 24% dari waktu hidup, dan setiap pencarian 10,5 menjadi 7,5 detik.
+- **Skill:** kenaikannya kecil untuk RAZE dan WARDEN. Bot Insane sangat sering menghindar, jadi hasilnya melawan pemain dapat berbeda. SLICK lebih sering meleset, karena awannya sengaja jatuh di depan lawan.
+- **Difficulty campuran** (48 match, diukur sebelum penyetelan akurasi terakhir): Insane 3,0 kill per match (v0.7.2: 2,4), dan Easy tetap 1,6.
+- **Uji menyetir:** Normal 1.262 detik (sebelumnya 1.338), Hard tetap 1.221, dan Insane 1.134 (sebelumnya 1.166). Drift 4 sampai 6% dari waktu. Tabrakan di Hard naik dari 17 menjadi 35, dan di Insane dari 23 menjadi 29.
+- Satu kali RAZE berhenti 13 detik di sudut sempit gudang. Penyebabnya belum pasti, kemungkinan ranjau di jalan keluarnya.
+- Dicoba di Chrome: menonton satu match dan mulai menyetir, tanpa error ([gambar](images/game-v0-7-3-venom.jpg)).
+- FPS v0.7.3 di laptop pemilik **belum diuji**.
+
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
@@ -402,5 +427,5 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 ## Menunggu pemilik
 
-- Mencoba v0.7.2, terutama WARDEN dan MAGPIE.
-- FPS v0.7.1 atau v0.7.2 di laptop acuan, jika sempat.
+- Mencoba v0.7.3 di Insane, terutama WARDEN saat didekati RAZE.
+- FPS v0.7.3 di laptop acuan, jika sempat.

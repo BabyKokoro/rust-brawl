@@ -87,7 +87,7 @@ func _follow(target: BotSenses.Sighting) -> Vector3:
 
 ## Turns away from a car that storms at it. RAZE never does, and WARDEN has its own way.
 func _keep_clear() -> bool:
-	if _info["style"] == "ram" or _tactics == 0 or _spots.is_going():
+	if _info["style"] == "ram" or _tactics == 0 or _spots.is_going() or _has_storm():
 		return false
 	var room := maxf(float(_info["range_min"]) * 0.65, 23.0 if _uses_cover else 17.0)
 	for sighting in _senses.visible_rivals():
@@ -157,6 +157,8 @@ func _backstab(target: BotSenses.Sighting) -> Vector3:
 ## MAGPIE: slows down in front of the target and keeps its gun on it for a while. Then it comes from another side.
 func _press(target: BotSenses.Sighting, delta: float) -> Vector3:
 	var distance := BotMoves.far(_car, target.place)
+	if _has_storm() and distance < Bots.rule("cling_from"):
+		return _cling(target, distance)
 	var least := float(_info["range_min"])
 	if distance < least * 0.55 or _pressing > Bots.rule("press_time"):
 		_pressing = 0.0
@@ -172,6 +174,22 @@ func _press(target: BotSenses.Sighting, delta: float) -> Vector3:
 	return target.guess(0.3) + way.cross(Vector3.UP) * _swing * 4.0
 
 
+## Its special move is ready or running, and it knows that it works best close up.
+func _has_storm() -> bool:
+	return _car.ability is BulletStorm and _tactics > 0 and (_car.ability.is_ready() or _car.ability.state != Ability.State.CHARGING)
+
+
+## MAGPIE with Bullet Storm: so close that the spinning brass cuts the target too.
+func _cling(target: BotSenses.Sighting, distance: float) -> Vector3:
+	_pressing = 0.0
+	var way := BotMoves.flat(target.place - _car.global_position).normalized()
+	var near := float(_car.ability.rules["whirl_radius"]) - 1.0
+	if distance < 16.0:
+		_pilot.speed_limit = maxf((maxf(target.velocity.dot(way), 0.0) + (distance - near) * 2.0) * Car.KMH, 8.0)
+	_pilot.prey = target.car
+	return target.guess(0.3)
+
+
 ## WARDEN: stands still at a good distance and shoots. It only leaves when somebody really comes close,
 ## and it never goes after a car that disappears: it watches the corner, and then takes another place.
 func _snipe(target: BotSenses.Sighting, delta: float) -> Vector3:
@@ -180,7 +198,9 @@ func _snipe(target: BotSenses.Sighting, delta: float) -> Vector3:
 	if target.age >= HIDDEN:
 		_waiting += delta
 		if _waiting < Bots.rule("watch_time"):
-			stands = true
+			# Somebody behind it is only a dot on the minimap, so it turns to that side first.
+			stands = absf(BotMoves.angle_to(_car, target.place)) < ALIGNED
+			_pilot.speed_limit = 30.0
 			return target.place
 		_waiting = 0.0
 		return _perch.leave(target, null)

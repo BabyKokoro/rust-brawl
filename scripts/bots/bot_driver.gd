@@ -1,7 +1,7 @@
 class_name BotDriver
 extends Driver
 ## A bot with its own character. It gives the same commands as a player and has the same limits.
-## Senses -> memory -> brain -> moves, marks, aim and tricks. The driving itself is done by Pilot.
+## Senses -> memory -> brain -> moves, marks, aim, tricks and skills. The driving itself is done by Pilot.
 
 signal spoke(text: String, kind: String)
 
@@ -18,6 +18,7 @@ var aim: BotAim
 var marks: BotMarks
 var moves: BotMoves
 var tricks: BotTricks
+var skills: BotSkills
 var dodge: BotDodge
 var pilot := Pilot.new()
 
@@ -58,7 +59,9 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 	if mark == null and brain.action != BotBrain.Action.FLEE:
 		mark = brain.target
 	aim.update(input, mark, delta)
-	tricks.update(input, mark, delta)
+	var seen := mark if mark != null and mark.age < 0.4 and aim.is_ready() else null
+	tricks.update(input, seen, delta)
+	skills.update(input, seen, delta)
 
 
 func say(kind: String, chance := 1.0) -> void:
@@ -90,7 +93,7 @@ func intent() -> String:
 		BotBrain.Action.REPAIR: return "Looking for repairs"
 		BotBrain.Action.FLEE: return "Running from %s" % name
 		BotBrain.Action.TRAP: return "Setting a trap"
-	return "Looking around"
+	return "Searching the map"
 
 
 ## The car came back after it was destroyed.
@@ -98,6 +101,7 @@ func start_over() -> void:
 	senses.forget_everything()
 	moves.reset()
 	tricks.reset()
+	skills.reset()
 	brain.reset()
 	_cried = false
 
@@ -108,9 +112,10 @@ func _take_seat(car: Car) -> void:
 	memory = BotMemory.new(info)
 	brain = BotBrain.new(car, info, level, senses, memory, pilot.routes)
 	aim = BotAim.new(car, info, level)
-	marks = BotMarks.new(car, senses, aim.reach)
+	marks = BotMarks.new(car, senses, aim.reach, info["threat_range"])
 	moves = BotMoves.new(car, info, level, brain, pilot, senses, field)
-	tricks = BotTricks.new(car, level, brain, aim, pilot, senses, field)
+	tricks = BotTricks.new(car, brain, aim, senses, field)
+	skills = BotSkills.new(car, level, pilot, senses, memory)
 	dodge = BotDodge.new(car, level, senses, pilot, aim.reaction)
 	memory.angered.connect(func(_at: Car) -> void: say("grudge"))
 	car.health.damaged.connect(_on_damaged)

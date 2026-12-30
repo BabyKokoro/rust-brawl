@@ -8,6 +8,10 @@ func run() -> void:
 	await _test_meeting_point()
 	await _test_mines()
 	await _test_mined_item()
+	await _test_close_threat()
+	await _test_guess()
+	await _test_search()
+	await _test_storm()
 
 
 func _bot(id: String, at: Vector3, level := "normal") -> Car:
@@ -157,3 +161,82 @@ func _test_mined_item() -> void:
 	_check("an item with a mine beside it is not worth it", before > 0.0 and brain._worth(field.places[0]) == 0.0)
 	bot.free()
 	field.free()
+
+
+func _sighting(car: Car, velocity := Vector3.ZERO) -> BotSenses.Sighting:
+	var seen := BotSenses.Sighting.new()
+	seen.car = car
+	seen.place = car.global_position
+	seen.velocity = velocity
+	seen.ahead = -car.global_transform.basis.z
+	seen.age = 0.0
+	return seen
+
+
+## A hurt car far away is a good target, but not while somebody is close.
+func _test_close_threat() -> void:
+	var bot := _bot("warden", Vector3(0.0, 0.2, 60.0), "insane")
+	bot.freeze = true
+	var close := _still_car(Vector3(4.0, 0.2, -10.0), "ironhorn")
+	var hurt := _still_car(Vector3(-4.0, 0.2, 0.0), "ember")
+	hurt.health.hp = hurt.health.max_hp * 0.3
+	await _wait(0.6)
+	var driver: BotDriver = bot.driver
+	var calm := driver.marks.pick(2.0).car
+	driver.memory.on_hurt(hurt, 30.0)
+	driver.brain.think(null)
+	var calm_target := driver.brain.target.car
+	close.global_position = bot.global_position + Vector3(1.0, 0.0, -20.0)
+	driver.senses._look_for_cars(0.2)
+	driver.brain.think(null)
+	_check("WARDEN turns to whoever comes close, not to an easier target far away", calm == hurt and calm_target == hurt and driver.brain.target.car == close and driver.marks.pick(0.1).car == close, ", ".join([calm, calm_target, driver.brain.target.car, driver.marks.pick(0.1).car].map(func(car: Car) -> String: return car.data.id)))
+	for car: Car in [bot, close, hurt]:
+		car.free()
+
+
+func _test_guess() -> void:
+	var bot := _bot("warden", Vector3(0.0, 0.2, 60.0), "insane")
+	var target := _still_car(Vector3.UP * 0.2)
+	await _wait(0.1)
+	var guess := BotGuess.new(bot, (bot.driver as BotDriver).senses, null)
+	var still := guess.best_spot(_sighting(target), 1.6, 6.0)
+	_check("a car that stands still is a sure target", BotMoves.flat(still[0] - target.global_position).length() < 5.0 and still[1] > 0.6, "%.0f%%" % (still[1] * 100.0))
+	var seen := _sighting(target, Vector3(20.0, 0.0, 0.0))
+	seen.turn = 1.2
+	var turning := guess.ways(seen, 1.6)[0].places[-1]
+	var fast := guess.best_spot(seen, 1.6, 6.0)
+	_check("a turning car is expected in its bend, and a fast one is hard to catch", turning.z < target.global_position.z - 10.0 and fast[1] < still[1], "%s, %.0f%%" % [(turning - target.global_position).round(), fast[1] * 100.0])
+	bot.free()
+	target.free()
+
+
+## Where the minimap was empty, nobody needs to look again.
+func _test_search() -> void:
+	var bot := _bot("magpie", Vector3(0.0, 0.2, 0.0))
+	await _wait(0.1)
+	var routes := RouteMap.new({"half_size": 120.0, "props": []}, {})
+	bot.freeze = true
+	bot.global_position = Vector3(-70.0, 0.2, -70.0)
+	var search := BotSearch.new(bot, (bot.driver as BotDriver).senses, routes)
+	search.update(1.0)
+	var here := search.staleness(Vector3(-70.0, 0.0, -70.0))
+	var there := search.staleness(Vector3(70.0, 0.0, 70.0))
+	_check("a bot searches where its minimap has not been", here < 0.2 and there > 0.9, "%.2f and %.2f" % [here, there])
+	bot.free()
+
+
+## Its brass only reaches 6 metres, so MAGPIE goes in close with it.
+func _test_storm() -> void:
+	var bot := _bot("magpie", Vector3(0.0, 0.2, 45.0), "insane")
+	var target := _still_car(Vector3.UP * 0.2)
+	bot.ability.charge = 1.0
+	var started := [INF]
+	var nearest := [INF]
+	bot.ability.started.connect(func() -> void: started[0] = minf(started[0], BotMoves.far(bot, target.global_position)))
+	for i in 60 * 9:
+		await get_tree().physics_frame
+		if bot.ability.is_active():
+			nearest[0] = minf(nearest[0], BotMoves.far(bot, target.global_position))
+	_check("MAGPIE keeps Bullet Storm for close range and stays there", started[0] < 13.0 and nearest[0] < 7.0, "from %.0f m, down to %.1f m" % [started[0], nearest[0]])
+	bot.free()
+	target.free()

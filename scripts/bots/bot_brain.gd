@@ -277,7 +277,10 @@ func _interest(sighting: BotSenses.Sighting) -> float:
 		score += 0.45
 	if _tactics >= 2:
 		score += (1.0 - sighting.health) * 0.3
-	if _info["style"] == "snipe" and sighting.age > BotFight.HIDDEN:
+	if _info["style"] == "snipe" and _senses.is_pressing(sighting, _info["threat_range"]):
+		# Whoever comes close is the danger, however good a target somebody far away is.
+		score += Bots.rule("threat_worth")
+	elif _info["style"] == "snipe" and sighting.age > BotFight.HIDDEN:
 		# It does not go after anyone, so it rather shoots at somebody it can see.
 		score -= 0.8
 	return score - sighting.age * 0.08

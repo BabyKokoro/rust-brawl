@@ -25,11 +25,11 @@ func _run() -> void:
 	Controls.register()
 	await _build_world()
 	for level: String in Bots.levels():
-		var total := {"time": 0.0, "way": 0.0, "crashes": 0, "backs": 0, "falls": 0, "late": 0}
+		var total := {"time": 0.0, "way": 0.0, "crashes": 0, "backs": 0, "falls": 0, "late": 0, "drift": 0.0}
 		for id: String in ["ember", "ironhorn", "stinger", "talon"]:
 			for lap in int(options["rounds"]):
 				await _drive(id, level, int(options["stops"]), lap, total)
-		print("%-7s %4.0f s  %3.0f km/h  crashes %d  backed up %d  in the water %d  gave up %d" % [level, total["time"], total["way"] / total["time"] * Car.KMH, total["crashes"], total["backs"], total["falls"], total["late"]])
+		print("%-7s %4.0f s  %3.0f km/h  crashes %d  backed up %d  in the water %d  gave up %d  drifting %.0f%%" % [level, total["time"], total["way"] / total["time"] * Car.KMH, total["crashes"], total["backs"], total["falls"], total["late"], 100.0 * total["drift"] / total["time"]])
 	get_tree().quit()
 
 
@@ -52,6 +52,7 @@ func _drive(id: String, level: String, stops: int, lap: int, total: Dictionary) 
 			await get_tree().physics_frame
 			time += 1.0 / 60.0
 			total["way"] += car.linear_velocity.length() / 60.0
+			total["drift"] += int(car.drifting) / 60.0
 			var lost := Vector2(before.x - car.linear_velocity.x, before.z - car.linear_velocity.z).length()
 			total["crashes"] += int(lost > 3.5 and car.global_position.y > -0.5)
 			before = car.linear_velocity
