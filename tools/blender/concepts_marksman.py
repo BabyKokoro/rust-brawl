@@ -34,7 +34,7 @@ from kit import (
     text,
     tube,
 )
-from cars import WHEELS, add_flares, cut_wheel_arches, plate, set_wheels, wheel
+from car_parts import WHEELS, add_flares, cut_wheel_arches, plate, set_wheels, wheel
 
 P = math.pi
 

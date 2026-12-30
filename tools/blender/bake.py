@@ -13,12 +13,17 @@ import bpy
 import bmesh  # Blender's own modules only exist after bpy.
 from mathutils import Matrix, Vector
 
+import docks
+import harbour
+import items
 import kit
 from baking import bake, export_asset, flatten, meshes, save_image, srgb, texture_path
-from cars import TAIL_PARTS, ember, exhaust, ironhorn, stinger
-from docks import DOCKS
+from ember import ember
+from exhausts import exhaust
 from guns import GUNS
+from ironhorn import ironhorn
 from props import barrier, bollard, container, crate, gantry_crane, ground_material, lamp, pallet, ramp, tyres
+from stinger import TAIL_PARTS, stinger
 from talon import talon
 
 CARS = {"ember": ember, "ironhorn": ironhorn, "stinger": stinger, "talon": talon}
@@ -31,6 +36,18 @@ PROPS = {
     "pallet": lambda: pallet(0, 0, 0),
     "bollard": bollard,
     "crane": gantry_crane,
+    "ramp_big": lambda: ramp(0, 0, -math.pi / 2, 20, 12, 4.5),
+    "ramp_jump": lambda: ramp(0, 0, -math.pi / 2, 14, 11, 3.4),
+}
+# These functions have the name of their model.
+DOCKS = {
+    name: getattr(module, name)
+    for module, names in [
+        (docks, ["guard", "quay", "deck", "gantry", "bridge", "shed_wall", "shed_gate", "shed_roof", "shed_truss"]),
+        (harbour, ["tank", "pipes", "truck", "tug", "ship", "buoy", "fuel_drum"]),
+        (items, ["item_pad", "item_homing_missile", "item_mine", "item_repair_kit", "item_turbo_cell", "item_heavy_rocket"]),
+    ]
+    for name in names
 }
 CONTAINER_PAINT = [("1d9a94", "8ff5e6"), ("d9692a", "ffc890"), ("b02f66", "ff9ac6"), ("3f62b8", "a9c6ff")]
 GROUND_TILE = 28.8
