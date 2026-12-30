@@ -453,7 +453,7 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 ## Hasil tes v0.7.5
 
-- Semua 319 tes otomatis lulus.
+- Semua 319 tes otomatis lulus. Tes lompatan ke item melayang kini memberi dua kesempatan ulang dari 20 percobaan, karena kegagalan langka di bawah sempat menghentikan build PR.
 - **Cara bermain sama persis:** `tests/sim/fingerprint.tscn` memainkan 8 pertarungan empat bot, dua di setiap tingkat, masing-masing 120 detik. Hasilnya sama dengan v0.7.4.
 - Bentuk ke-44 model sama sebelum dan sesudah skripnya dipecah. Berkas model di game tidak dibuat ulang.
 - Berkas terpanjang di `scripts/` turun dari 470 menjadi 294 baris.
@@ -464,6 +464,7 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
 - Suara turbo, serta sebagian besar suara tembakan dan ledakan, masih buatan komputer.
+- Bot kadang gagal melompat ke item melayang dan berputar di dekat ramp. Saat diukur, WARDEN gagal sekitar 1 dari 150 percobaan 35 detik, di v0.7.4 dan v0.7.5 sama seringnya.
 - Bot kadang jatuh ke air sendiri, terutama RAZE saat Stampede (sekitar 0,5 kali per 3 menit).
 
 ## Menunggu pemilik
