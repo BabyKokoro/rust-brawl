@@ -3,7 +3,7 @@ extends RefCounted
 ## Turns the chosen action into a place to drive to, and drives there. How a bot fights is in BotFight.
 
 const SMALL_PLACE := 7.0
-const PATIENCE := 7.0
+const PATIENCE := 5.5
 
 var goal := Vector3.INF
 
@@ -63,6 +63,7 @@ func is_sniping() -> bool:
 
 
 func drive(input: DriverInput, delta: float) -> void:
+	_roam.update(delta)
 	if _jump.is_running():
 		_jump.run(input, delta)
 		return

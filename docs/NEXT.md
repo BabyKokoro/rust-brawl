@@ -1,29 +1,6 @@
-# Rencana v0.7.3 sampai v0.8.0
+# Rencana v0.7.4 sampai v0.8.0
 
 Semua yang bertanda [Disepakati] sudah disetujui pemilik pada 29 dan 30 Desember 2026. Setiap versi dikerjakan di chat baru dan PR sendiri. Hapus bagian versi yang sudah selesai.
-
-## v0.7.3: special skill bot dan cara mengemudi
-
-**Special skill bot** [Disepakati]
-
-Terukur di v0.7.1 (40 match, Normal dan Insane):
-
-| Skill | Kena sasaran |
-|---|---|
-| Sky Strike (WARDEN) | 21% |
-| Venom Sting (SLICK) | 85% |
-| Stampede (RAZE) | 28% |
-| Bullet Storm (MAGPIE) | 8 dari 36 peluru, dan pusarannya memberi sekitar 2 dari paling banyak 18 kerusakan |
-
-- **WARDEN:** `BotTricks._strike_spot` sekarang menarik garis lurus dari kecepatan lawan. Perkiraan baru memperhitungkan arah belokan, dinding dan jalan yang terbuka, serta tujuan yang masuk akal, misalnya Repair Kit untuk lawan yang terluka. Ia juga memilih saat lawan mudah ditebak: diam, tersangkut, atau di jalan sempit.
-- **SLICK:** semprotannya sudah jarang meleset. Perkiraan dipakai untuk memilih saat yang tepat dan menaruh awan di jalur lawan.
-- **RAZE:** Stampede hanya dapat berbelok sedikit, jadi arahnya harus benar sejak awal. RAZE menebak sisi yang akan dipilih lawan dari ruang kosong di kiri dan kanannya, dan menunggu saat lawan sulit menghindar: di lorong, dekat dinding, atau pelan.
-- **MAGPIE:** mengaktifkan Bullet Storm saat lawan dekat dan sudah dibidik, menahan bidikan selama 3 detik, dan menempel dalam 6 m supaya pusarannya melukai. Juga dipakai sebagai perisai saat ditembak dari dekat.
-- Bot hanya memakai yang dapat dilihat pemain: posisi, arah, dan kecepatan. Easy tidak menebak, dan tingkat lain dapat salah tebak. Semakin tinggi tingkatnya, semakin jarang salah.
-- SLICK sudah sering menang, jadi hasil simulasinya diawasi.
-
-**Mengemudi** [Disepakati]
-- Bot memakai drift (sekarang 0%), mengerem sebelum tikungan juga di Normal, dan berkelok saat ditembak.
 
 ## v0.7.4: perapian kode
 

@@ -205,7 +205,7 @@ Setiap karakter wajib memiliki kelebihan dan kekurangan yang sepadan. Pemain yan
 | Mulai mundur | HP di bawah 15% | HP di bawah 35% | HP di bawah 50% | HP di bawah 40% |
 | Senjata favorit | Tabrakan, Heavy Rocket | Mine, serangan belakang | Homing Missile | Semua item |
 | Waktu reaksi | 0,25 detik | 0,35 detik | 0,45 detik | 0,40 detik |
-| Akurasi | 32% | 36% | 70% | 45% |
+| Akurasi | 32% | 46% | 66% | 39% |
 | Lama dendam | 30 detik | 10 detik | 15 detik | 5 detik, 20 detik jika itemnya direbut |
 
 ### 7.2 Empat karakter berikutnya [Usulan, belum didiskusikan]
@@ -229,12 +229,16 @@ Setelah selesai, bot memberi nilai pada setiap pilihan: bertarung, ambil item, p
 - **Item:** bot hanya berangkat ke alas yang diketahui berisi. Di dekat alas bot mengerem supaya cukup berbelok sekali. Item yang melayang diambil dengan ancang-ancang lalu melompat lewat ramp. Bot yang kedua slotnya terisi tidak menuju senjata, dan berkeliling di tempat terbuka. [Disepakati]
 - **Memilih item:** Mine saat ada yang mengikuti dari dekat, Heavy Rocket untuk lawan yang dekat (26 m) atau lambat, dan Homing Missile untuk lainnya. Mengganti item butuh 0,3 detik.
 
-- **Menyetir dan menembak terpisah:** arah mobil mengikuti keputusan bot. Meriam, item, dan kemampuan khusus dipakai pada siapa pun yang terlihat di depannya, dengan persen HP paling kecil lebih dulu. Satu sasaran dipegang minimal 1 detik. [Disepakati]
+- **Menyetir dan menembak terpisah:** arah mobil mengikuti keputusan bot. Meriam, item, dan kemampuan khusus dipakai pada siapa pun yang terlihat di depannya, dengan persen HP paling kecil lebih dulu. Lawan dekat yang datang atau membidiknya selalu didahulukan. Satu sasaran dipegang minimal 1 detik. [Disepakati]
 - **Di lorong sempit (mulai Normal):** lawan di depan didesak sambil ditembak, atau ditabrak jika menguntungkan. Lawan di belakang ditinggal dengan gas penuh ke ujung lorong. Bot yang HP-nya jauh lebih tipis mundur lewat ujung yang kosong. [Disepakati]
 
 - **Bertarung adalah satu keputusan:** dari lawan terlihat sampai benar-benar hilang. RAZE, SLICK, dan MAGPIE mengejar lawan yang menghilang. WARDEN menunggu sebentar sambil membidik tempat itu, lalu pindah. [Disepakati]
 - **Cara bertarung:** RAZE menuju titik temu kedua mobil. WARDEN berhenti di 28 sampai 75 m dan menembak, dan baru pergi jika lawan benar-benar mendekat. MAGPIE melambat dan menahan bidikannya, lalu datang dari sisi lain. SLICK datang dari belakang. [Disepakati]
 - **Ranjau:** bot mengingat ranjau yang dilihatnya dalam 45 m dan mengitarinya. Ranjau sendiri selalu diingat. Easy dan RAZE lebih sering tidak menyadari ranjau lawan. Di tempat sempit tanpa jalan lain, bot akhirnya mengambil risiko. [Disepakati]
+
+- **Ancaman dekat (WARDEN):** siapa pun yang datang dalam 45 m menjadi sasarannya, walaupun ada lawan jauh yang lebih mudah. Ia menjaga jarak sambil menembaki lawan itu. [Disepakati]
+- **Mencari lawan:** bagian map yang kosong di peta mini tidak dicari lagi untuk sementara. Bot pindah ke bagian yang paling lama tidak dilihatnya, atau ke tempat lawan terakhir terlihat. [Disepakati]
+- **Special skill:** bot membayangkan beberapa jalan yang mungkin diambil lawan, hanya dari posisi, arah, dan kecepatan yang juga dilihat pemain. Skill dipakai saat cukup banyak jalan itu kena. Semakin lama menunggu, semakin longgar syaratnya. MAGPIE memakai Bullet Storm dari dekat dan menempel, atau sebagai perisai. [Disepakati]
 
 Pilihan saat ini mendapat sedikit nilai tambahan. Kepribadian disimpan sebagai data, sehingga karakter baru tidak memerlukan AI baru dari nol.
 
@@ -252,16 +256,18 @@ Pilihan saat ini mendapat sedikit nilai tambahan. Kepribadian disimpan sebagai d
 
 | | Easy | Normal | Hard | Insane |
 |---|---|---|---|---|
-| Waktu reaksi | 2 kali lebih lambat | Sesuai karakter | 20% lebih cepat | 40% lebih cepat |
-| Akurasi | -15 poin | Sesuai karakter | +10 poin | +20 poin |
+| Waktu reaksi | 2 kali lebih lambat | Sesuai karakter | 20% lebih cepat | 50% lebih cepat |
+| Akurasi | -15 poin | Sesuai karakter | +10 poin | +25 poin |
+| Menebak gerak lawan untuk special skill | Tidak | 60% benar | 80% benar | 95% benar |
 | Menghindari rudal | Jarang | Kadang | Sering | Hampir selalu |
 | Menyadari ranjau lawan | 55% | 90% | 95% | Selalu |
 | Taktik | Dasar | Sesuai sifat | Mengincar item dan memakai map | Merencanakan beberapa langkah |
 | Item di tengah pertarungan | Tidak | Tidak | Sampai 24 m | Sampai 30 m |
 | Tahu kapan alas terisi lagi | Tidak | Tidak | Ya | Ya |
 | Saat HP menipis | Bertahan | Sesuai sifat | Mundur lebih awal, mencari Repair Kit | Lebih awal lagi, dan pergi saat ditembak dua mobil |
-| Berlindung dan berkelok | Tidak | Tidak | Ya | Ya, lebih lincah |
-| Menyetir | Biasa | Biasa | Mengatur kecepatan sebelum tikungan | Juga melihat lebih jauh |
+| Berkelok saat ditembak | Tidak | Sedikit | Ya | Ya, lebih lincah |
+| Berlindung | Tidak | Tidak | Ya | Ya |
+| Menyetir | Biasa | Mengatur kecepatan sebelum tikungan, dan drift | Sama, dengan garis yang lebih halus | Juga melihat lebih jauh |
 | Menebak rencana lawan | Tidak | Tidak | Tidak | Menunggu lawan yang terluka di Repair Kit, dan memasang Mine di alas yang berisi |
 
 HP dan kerusakan bot tidak pernah ditambah pada difficulty mana pun.

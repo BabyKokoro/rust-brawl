@@ -348,7 +348,10 @@ func _test_fight() -> void:
 	for i in 60 * 60:
 		await get_tree().physics_frame
 		for car in cars:
-			still[car] = still.get(car, 0.0) + 1.0 / 60.0 if car.linear_velocity.length() < 1.0 else 0.0
+			# WARDEN stands still on purpose while it shoots.
+			var moves := (car.driver as BotDriver).moves
+			var stands := car.linear_velocity.length() < 1.0 and not (moves and moves.is_sniping())
+			still[car] = still.get(car, 0.0) + 1.0 / 60.0 if stands else 0.0
 			longest = maxf(longest, still[car])
 			if (car.driver as BotDriver).brain:
 				actions[(car.driver as BotDriver).brain.action] = true

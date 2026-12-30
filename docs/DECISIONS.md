@@ -99,3 +99,7 @@
 | 95 | 2026-12-30 | MAGPIE memakai Bullet Storm dari dekat, menahan bidikan, dan menempel dalam 6 m | Disetujui pemilik. Sekarang hanya 8 dari 36 pelurunya yang kena |
 | 96 | 2026-12-30 | v0.7.2 dibagi: v0.7.2 cara bertarung, v0.7.3 special skill dan mengemudi, v0.7.4 perapian kode | Disetujui pemilik, supaya jelas perubahan mana yang memengaruhi keseimbangan. Menggantikan urutan nomor 86 |
 | 97 | 2026-12-30 | Akurasi bot WARDEN 70% dan MAGPIE 45% | Menyeimbangkan bot tanpa mengubah mobil, seperti nomor 68. Belum dinilai pemilik |
+| 98 | 2026-12-30 | WARDEN mendahulukan lawan yang mendekat daripada sasaran jauh yang lebih mudah | Permintaan pemilik setelah mencoba v0.7.2 |
+| 99 | 2026-12-30 | Bot memakai peta mini untuk mencari lawan, dan meninggalkan bagian map yang kosong | Permintaan pemilik |
+| 100 | 2026-12-30 | Insane lebih sulit: akurasi +25 poin dan reaksi 50% lebih cepat | Pemilik selalu bermain di Insane dan meminta lebih sulit. Angkanya belum dinilai pemilik |
+| 101 | 2026-12-30 | Akurasi bot WARDEN 66%, SLICK 46%, dan MAGPIE 39% | Menyeimbangkan bot tanpa mengubah mobil. Menggantikan nomor 97. Belum dinilai pemilik |

@@ -10,6 +10,7 @@ class Sighting:
 	var place := Vector3.ZERO  ## Where it was seen last.
 	var velocity := Vector3.ZERO
 	var ahead := Vector3.FORWARD
+	var turn: float = 0.0  ## Radians per second to the left, as it looks from outside.
 	var health: float = 1.0
 	var age: float = INF  ## Seconds since it was seen.
 	var seen_for: float = 0.0  ## Seconds without a break.
@@ -23,6 +24,7 @@ class Sighting:
 
 const WALLS := 1
 const MAP_AGE := 0.7  ## A dot on the minimap is known, but not seen, so nobody aims at it.
+const COMING := 6.0  ## Metres per second towards this car.
 const EYES := Vector3(0.0, 1.6, 0.0)
 
 var known: Dictionary = {}  ## Car to Sighting.
@@ -77,6 +79,15 @@ func visible_rivals() -> Array[Sighting]:
 	return rivals().filter(func(sighting: Sighting) -> bool: return sighting.age < Bots.rule("see_interval") * 1.5)
 
 
+## Somebody close who comes at this car or points at it. That one cannot wait. A dot on the minimap also counts.
+func is_pressing(one: Sighting, reach: float) -> bool:
+	var offset := _car.global_position - one.place
+	var distance := offset.length()
+	if one.age > 1.0 or distance > reach or one.car.health.protection > 0.5:
+		return false
+	return distance < reach * 0.5 or one.velocity.dot(offset.normalized()) > COMING or (one.age < 0.4 and one.ahead.angle_to(offset) < 0.4)
+
+
 ## A hit tells where the attacker is, like the direction of the shot tells a player.
 func feel(attacker: Car) -> void:
 	if attacker != _car and attacker.health.alive and not (known.has(attacker) and (known[attacker] as Sighting).age < 1.0):
@@ -123,6 +134,10 @@ func _note(other: Car, step: float) -> void:
 	var sighting: Sighting = known.get_or_add(other, Sighting.new())
 	sighting.car = other
 	sighting.seen_for = sighting.seen_for + step if sighting.age < 0.5 else 0.0
+	var before := sighting.velocity
+	var is_turning := sighting.age < 0.5 and sighting.age > 0.0 and minf(before.length(), other.linear_velocity.length()) > 4.0
+	var turned := before.signed_angle_to(other.linear_velocity, Vector3.UP) / sighting.age if is_turning else 0.0
+	sighting.turn = clampf(lerpf(sighting.turn, turned, 0.6), -2.0, 2.0)
 	sighting.place = other.global_position
 	sighting.velocity = other.linear_velocity
 	sighting.ahead = -other.global_transform.basis.z

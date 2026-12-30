@@ -2,6 +2,34 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.7.3: Special moves
+
+Special skill bot:
+
+- Bot menebak beberapa jalan yang mungkin diambil lawan: terus seperti sekarang, lurus, belok kiri atau kanan, mengerem, menuju Repair Kit, atau menuju bot itu sendiri. Dinding ikut diperhitungkan. Easy tidak menebak. Normal benar membaca lawan 60%, Hard 80%, dan Insane 95% dari waktu.
+- **WARDEN** menjatuhkan elang di tempat yang mencakup paling banyak jalan itu, dan menunggu saat lawan sulit lolos.
+- **RAZE** memilih arah Stampede dengan cara yang sama, dan membetulkan arahnya selama aba-aba. Ia tidak menyerbu ke arah laut yang hanya dibatasi pagar rendah.
+- **SLICK** menyemprot dari belakang, atau saat lawan menghadap kepadanya. Awannya jatuh sedikit di depan lawan.
+- **MAGPIE** mendekat dulu, memakai Bullet Storm dari sekitar 12 m, lalu menempel dalam 6 m dan menahan satu sasaran. Juga dipakai sebagai perisai saat ditembak dari dekat.
+
+Kesadaran:
+
+- **Ancaman dekat lebih dulu.** Semua bot menembak lawan dekat yang datang atau membidiknya sebelum memilih yang HP-nya kecil. WARDEN juga mengubah sasarannya, menjaga jarak, dan menembaki lawan itu.
+- **Mencari di seluruh map.** Bot mengingat bagian map yang baru saja kosong di peta mininya, dan pindah ke bagian yang paling lama tidak dilihat atau tempat lawan terakhir terlihat.
+
+Mengemudi:
+
+- Drift di tikungan tajam, mulai Normal. Normal juga mengatur kecepatan sebelum tikungan dan berkelok saat ditembak.
+
+Keseimbangan bot:
+
+- **Insane:** akurasi +25 poin (sebelumnya +20), dan reaksi 50% lebih cepat (sebelumnya 40%).
+- Akurasi WARDEN 66% (sebelumnya 70%), SLICK 46% (36%), dan MAGPIE 39% (45%).
+
+Diperbaiki:
+
+- Tombol R (juga dipakai bot) tidak lagi menaruh mobil kembali di atas pagar, tempat rodanya menggantung.
+
 ## v0.7.2: Smarter fights
 
 Bot:

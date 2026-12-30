@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "0.7.3", "title": "Special Moves", "date": "30 December 2026",
+      "new": ["Bots guess where you will be before they use a special move", "MAGPIE charges in close with Bullet Storm", "Bots drift through sharp bends"],
+      "improved": ["Insane is harder: quicker and more accurate bots", "WARDEN deals with whoever comes close first", "Bots search new parts of the map when their minimap is empty"],
+      "fixed": ["The unstick button no longer leaves you on top of a barrier"]
+    },
+    {
       "version": "0.7.2", "title": "Smarter Fights", "date": "30 December 2026",
       "new": ["WARDEN stands still like a sniper and waits for you", "RAZE cuts you off instead of following you", "Bots remember mines and drive around them"],
       "improved": ["IRONHORN: the Scattergun hits harder and farther", "EMBER: the Machine Gun deals 16% more damage", "MAGPIE keeps the gun on you for longer", "Bots pick the car with the smallest part of its HP left"],

@@ -25,22 +25,37 @@
   "too_close": 28.0,
   "mine_sight": 45.0,
   "mine_room": 3.5,
+  "clue_time": 30.0,
+  "search_new": 3.0,
+  "search_clue": 2.0,
+  "search_items": 0.8,
+  "threat_worth": 3.0,
+  "sure_first": 0.75,
+  "sure_later": 0.5,
+  "sure_time": 12.0,
+  "sting_time": 1.0,
+  "storm_range": 12.0,
+  "cling_from": 32.0,
+  "shield_range": 28.0,
+  "shield_danger": 0.25,
   "min_accuracy": 0.05,
   "max_accuracy": 0.95,
   "difficulties": {
-    "easy": {"title": "EASY", "reaction_multiplier": 2.0, "accuracy_bonus": -0.15, "dodge_chance": 0.10, "mine_memory": 0.55, "tactics_level": 0},
-    "normal": {"title": "NORMAL", "reaction_multiplier": 1.0, "accuracy_bonus": 0.0, "dodge_chance": 0.35, "mine_memory": 0.9, "tactics_level": 1},
-    "hard": {"title": "HARD", "reaction_multiplier": 0.8, "accuracy_bonus": 0.10, "dodge_chance": 0.65, "mine_memory": 0.95, "tactics_level": 2,
-      "driving": {"follow_time": 0.55, "plans_corners": true},
+    "easy": {"title": "EASY", "reaction_multiplier": 2.0, "accuracy_bonus": -0.15, "dodge_chance": 0.10, "mine_memory": 0.55, "guess_right": 0.0, "tactics_level": 0},
+    "normal": {"title": "NORMAL", "reaction_multiplier": 1.0, "accuracy_bonus": 0.0, "dodge_chance": 0.35, "mine_memory": 0.9, "guess_right": 0.6, "tactics_level": 1,
+      "driving": {"plans_corners": true, "uses_drift": true},
+      "wits": {"weave": 0.35}},
+    "hard": {"title": "HARD", "reaction_multiplier": 0.8, "accuracy_bonus": 0.10, "dodge_chance": 0.65, "mine_memory": 0.95, "guess_right": 0.8, "tactics_level": 2,
+      "driving": {"follow_time": 0.55, "plans_corners": true, "uses_drift": true},
       "wits": {"grab_range": 24.0, "retreat_will": 0.6, "retreat_bonus": 0.08, "weave": 0.5, "uses_cover": true, "times_pads": true}},
-    "insane": {"title": "INSANE", "reaction_multiplier": 0.6, "accuracy_bonus": 0.20, "dodge_chance": 0.90, "mine_memory": 1.0, "tactics_level": 3,
-      "driving": {"follow_time": 0.7, "plans_corners": true, "sense_interval": 0.06, "look_time": 1.4, "look_max": 28.0},
+    "insane": {"title": "INSANE", "reaction_multiplier": 0.5, "accuracy_bonus": 0.25, "dodge_chance": 0.90, "mine_memory": 1.0, "guess_right": 0.95, "tactics_level": 3,
+      "driving": {"follow_time": 0.7, "plans_corners": true, "uses_drift": true, "sense_interval": 0.06, "look_time": 1.4, "look_max": 28.0},
       "wits": {"grab_range": 30.0, "retreat_will": 0.75, "retreat_bonus": 0.12, "weave": 0.6, "uses_cover": true, "times_pads": true, "weighs_odds": true, "guesses_plans": true}}
   },
   "bots": {
     "raze": {
       "name": "RAZE", "car": "ironhorn", "trait": "Aggressive", "color": "ff5a36", "paint_hue": 0.0,
-      "reaction_time": 0.25, "accuracy": 0.32, "retreat_hp": 0.15, "range_min": 0.0, "range_max": 20.0,
+      "reaction_time": 0.25, "accuracy": 0.32, "retreat_hp": 0.15, "range_min": 0.0, "range_max": 20.0, "threat_range": 15.0,
       "grudge_time": 30.0, "item_grudge_time": 30.0, "target_rule": "nearest_or_attacker", "style": "ram", "mine_care": 0.6,
       "weight_chase": 1.0, "weight_attack": 1.0, "weight_item": 0.3, "weight_repair": 0.3, "weight_flee": 0.1, "weight_trap": 0.2,
       "lines": {
@@ -54,7 +69,7 @@
     },
     "slick": {
       "name": "SLICK", "car": "stinger", "trait": "Sneaky", "color": "a6e02e", "paint_hue": 0.0,
-      "reaction_time": 0.35, "accuracy": 0.36, "retreat_hp": 0.35, "range_min": 10.0, "range_max": 35.0,
+      "reaction_time": 0.35, "accuracy": 0.46, "retreat_hp": 0.35, "range_min": 10.0, "range_max": 35.0, "threat_range": 20.0,
       "grudge_time": 10.0, "item_grudge_time": 10.0, "target_rule": "weakest", "style": "backstab", "mine_care": 1.0,
       "weight_chase": 0.5, "weight_attack": 0.7, "weight_item": 0.5, "weight_repair": 0.6, "weight_flee": 0.7, "weight_trap": 1.0,
       "lines": {
@@ -68,7 +83,7 @@
     },
     "warden": {
       "name": "WARDEN", "car": "talon", "trait": "Careful", "color": "ffc23a", "paint_hue": 0.0,
-      "reaction_time": 0.45, "accuracy": 0.7, "retreat_hp": 0.50, "range_min": 40.0, "range_max": 75.0,
+      "reaction_time": 0.45, "accuracy": 0.66, "retreat_hp": 0.50, "range_min": 40.0, "range_max": 75.0, "threat_range": 45.0,
       "grudge_time": 15.0, "item_grudge_time": 15.0, "target_rule": "biggest_threat", "style": "snipe", "mine_care": 1.0,
       "weight_chase": 0.2, "weight_attack": 0.7, "weight_item": 0.5, "weight_repair": 1.0, "weight_flee": 0.8, "weight_trap": 0.4,
       "lines": {
@@ -82,7 +97,7 @@
     },
     "magpie": {
       "name": "MAGPIE", "car": "ember", "trait": "Collector", "color": "5cc4ff", "paint_hue": 0.0,
-      "reaction_time": 0.40, "accuracy": 0.45, "retreat_hp": 0.40, "range_min": 20.0, "range_max": 50.0,
+      "reaction_time": 0.40, "accuracy": 0.39, "retreat_hp": 0.40, "range_min": 20.0, "range_max": 50.0, "threat_range": 25.0,
       "grudge_time": 5.0, "item_grudge_time": 20.0, "target_rule": "item_thief", "style": "circle", "mine_care": 1.0,
       "weight_chase": 0.3, "weight_attack": 0.5, "weight_item": 1.0, "weight_repair": 0.7, "weight_flee": 0.6, "weight_trap": 0.5,
       "lines": {

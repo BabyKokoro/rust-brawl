@@ -6,11 +6,13 @@ extends RefCounted
 
 const FEELERS := [0.0, 14.0, -14.0, 28.0, -28.0, 45.0, -45.0, 65.0, -65.0, 88.0, -88.0]
 const FEELER_HEIGHT := 0.55
+const WALL_HEIGHT := 1.7
 const TURN_SPEED := 7.0  ## Below this speed, in m/s, the turning circle does not get any smaller.
 const BEND := 5  ## Route points on each side of a bend, about a car length.
 const DETOUR_COST := 0.55
 const COMMIT_BONUS := 0.4
 const TRIES_BEFORE_RISK := 3
+const RISK_TIME := 6.0  ## Seconds it dares to drive over a mine to get out of a dead end.
 
 enum Mode { DRIVE, BACK }
 
@@ -39,6 +41,8 @@ var _turn_limit: float = INF
 var _beside_time: float = 0.0
 var _still: float = 0.0
 var _hanging: float = 0.0
+var _drifting: bool = false
+var _risk: float = 0.0
 var _side: float = 1.0
 var _commit: float = 0.0
 var _backing: float = 0.0
@@ -55,6 +59,7 @@ func drive_to(car: Car, input: DriverInput, goal: Vector3, delta: float) -> void
 	_commit = maxf(_commit - delta, 0.0)
 	_route_wait -= delta
 	_sense_wait -= delta
+	_risk = RISK_TIME if tries > TRIES_BEFORE_RISK else _risk - delta
 	if _trouble_at != Vector3.INF and _flat(car.global_position).distance_to(_trouble_at) > _rules["new_place_distance"]:
 		tries = 0
 		_trouble_at = Vector3.INF
@@ -218,8 +223,28 @@ func _go(car: Car, input: DriverInput) -> void:
 		input.throttle = 0.0
 	else:
 		input.throttle = 1.0
+	_drift(car, input, limit)
 	input.turbo = not saves_turbo and speed_limit == INF and turn < (0.25 if is_fleeing else 0.12) \
 		and _room >= float(_rules["look_max"]) * (0.7 if is_fleeing else 1.0) and (car.turbo.charge > 0.5 or (is_fleeing and car.turbo.charge > 0.05))
+
+
+## Slides through a sharp bend with the gas held, which keeps more speed than braking and fills the turbo faster.
+## The car goes on in its old direction for a moment, so there must be room on that side.
+func _drift(car: Car, input: DriverInput, limit: float) -> void:
+	var turn := absf(_heading)
+	var is_going := _drifting
+	_drifting = false
+	if not _rules["uses_drift"] or is_exact or not _turn_open or car.grounded_wheels < 4:
+		return
+	var speed := car.forward_speed()
+	if turn < (_rules["drift_end"] if is_going else _rules["drift_turn"]) or speed * Car.KMH < _rules["drift_kmh"] or speed > maxf(limit, 1.0) * _rules["drift_over"]:
+		return
+	if not is_going and minf(_shore, _look(car, 0.0, speed * float(_rules["drift_room"]))) < speed * float(_rules["drift_room"]):
+		return
+	_drifting = true
+	input.drift = true
+	input.throttle = 1.0
+	input.steer = signf(_heading)
 
 
 ## In a narrow place it uses every bit of room.
@@ -278,7 +303,7 @@ func back_out(car: Car, input: DriverInput) -> void:
 
 ## The last word on the commands, whoever gave them. In a place without another way it takes the risk.
 func keep_off_dangers(car: Car, input: DriverInput) -> void:
-	if not dangers.is_empty() and tries <= TRIES_BEFORE_RISK and car.grounded_wheels > 1:
+	if not dangers.is_empty() and _risk <= 0.0 and car.grounded_wheels > 1:
 		DangerGuard.apply(car, input, dangers, _rules)
 
 
@@ -312,7 +337,7 @@ func _can_turn(car: Car, heading: float) -> bool:
 		var hit := space.intersect_ray(query)
 		if not hit.is_empty() and hit.normal.y < 0.7 or (routes and routes.is_void(corner)):
 			return false
-		if tries <= TRIES_BEFORE_RISK and _is_dangerous(at * center):
+		if _risk <= 0.0 and _is_dangerous(at * center):
 			return false
 		last = corner
 	return true
@@ -349,7 +374,7 @@ func _look(car: Car, angle: float, distance: float) -> float:
 
 ## Distance to the first mine in the way. After some tries in a place without another way it takes the risk.
 func _danger_ahead(car: Car, direction: Vector3, distance: float) -> float:
-	if tries > TRIES_BEFORE_RISK:
+	if _risk > 0.0:
 		return INF
 	var nearest := INF
 	for at in dangers:
@@ -381,21 +406,22 @@ func _angle_to(car: Car, place: Vector3) -> float:
 
 
 ## Free distance straight ahead. The other car does not count.
-func room_ahead(car: Car, distance: float, without: Car) -> float:
+func room_ahead(car: Car, distance: float, without: Car, angle := 0.0) -> float:
 	var before := prey
 	prey = without
-	var room := _look(car, 0.0, distance)
+	var room := _look(car, angle, distance)
 	prey = before
 	return room
 
 
 ## True when a car that cannot stop would end up in the water, with no wall before it.
-func leads_into_water(car: Car, distance: float) -> bool:
-	var forward := _flat(-car.global_transform.basis.z).normalized()
+## A low barrier does not count, because a charging car jumps over it.
+func leads_into_water(car: Car, distance: float, angle := 0.0) -> bool:
+	var forward := _flat(-car.global_transform.basis.z).normalized().rotated(Vector3.UP, -angle)
 	var edge := _floor_ahead(car.global_position, forward, distance)
 	if edge >= distance:
 		return false
-	var from := car.global_position + Vector3.UP * FEELER_HEIGHT
+	var from := car.global_position + Vector3.UP * WALL_HEIGHT
 	return car.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + forward * edge, 1)).is_empty()
 
 

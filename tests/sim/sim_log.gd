@@ -21,6 +21,9 @@ var _last_hurt: Array = [null, 0.0, -1]  ## Attacker, amount and frame.
 var _uses: Dictionary = {}
 var _hits: Dictionary = {}
 var _struck: Dictionary = {}  ## Cars whose running Stampede has hit somebody.
+var _lonely: Dictionary = {}  ## Driver to the seconds without anyone it knows of.
+var _searches: Dictionary = {}
+var _nobody: Dictionary = {}  ## Car to true while it knows of nobody.
 var _mines := {"laid": 0, "hit": 0, "own": 0, "seen": 0}
 var _mine_hits: Dictionary = {}
 var _sight: Dictionary = {}  ## Mine to {car: seconds in sight}.
@@ -35,7 +38,7 @@ func start_match(cars: Array[Car]) -> void:
 		car.gun.fired.connect(_on_fired.bind(car))
 		car.ability.started.connect(_on_started.bind(car))
 		if car.ability is SkyStrike:
-			(car.ability as SkyStrike).marked.connect(func(eagle: DivingEagle) -> void: eagle.landed.connect(_on_landed.bind(car, eagle.radius)))
+			(car.ability as SkyStrike).marked.connect(func(eagle: DivingEagle) -> void: eagle.landed.connect(_on_landed.bind(_id(car), car.get_instance_id(), eagle.radius)))
 		elif car.ability is VenomSting:
 			(car.ability as VenomSting).struck.connect(func(_from: Vector3, _to: Vector3, victim: Car) -> void: _add(_hits, car, int(victim != null)))
 		elif car.ability is Stampede:
@@ -55,6 +58,10 @@ func watch(delta: float) -> void:
 		if absf(car.speed_kmh()) < STANDING_KMH:
 			_add(_standing, car, delta)
 		_watch_decision(car)
+		var is_lonely := (car.driver as BotDriver).brain.target == null
+		_add(_lonely, car, delta * int(is_lonely))
+		_add(_searches, car, int(is_lonely and not _nobody.get(car, false)))
+		_nobody[car] = is_lonely
 	if _step % 6 == 0:
 		_watch_mines(delta * 6.0)
 
@@ -115,12 +122,11 @@ func _on_started(car: Car) -> void:
 	_add(_uses, car)
 
 
-func _on_landed(at: Vector3, car: Car, radius: float) -> void:
-	var reached := _cars.any(func(other: Car) -> bool:
-		return other != car and is_instance_valid(other) and other.health.alive \
+func _on_landed(at: Vector3, id: String, owner_id: int, radius: float) -> void:
+	var reached := _cars.any(func(other: Variant) -> bool:
+		return is_instance_valid(other) and other.get_instance_id() != owner_id and other.health.alive \
 			and Vector2(other.global_position.x - at.x, other.global_position.z - at.z).length() - other.data.hit_size.x * 0.5 <= radius)
-	if is_instance_valid(car):
-		_add(_hits, car, int(reached))
+	_hits[id] = _hits.get(id, 0.0) + int(reached)
 
 
 func _add_damage(car: Car, source: String, amount: float) -> void:
@@ -139,6 +145,7 @@ func _id(car: Car) -> String:
 func report() -> void:
 	print("mines: %d laid, %d hit somebody, %d of them the owner, %d had been in sight" % [_mines["laid"], _mines["hit"], _mines["own"], _mines["seen"]])
 	for id: String in Bots.ids():
+		print("%-7s knows of nobody %2.0f%% of the time, %.1f s each" % [id, 100.0 * _lonely.get(id, 0.0) / maxf(_alive_time.get(id, 0.0), 1.0), _lonely.get(id, 0.0) / maxf(_searches.get(id, 0.0), 1.0)])
 		var minutes: float = maxf(_alive_time.get(id, 0.0), 1.0) / 60.0
 		var all: float = maxf(_damage.get(id, {}).get("all", 0.0), 1.0)
 		print("%-7s %.1f decisions per minute, %2.0f%% of them short. Stands still %2.0f%%. Gun %2.0f%% of the damage. Move hits %2.0f%% of %d. Mines %d" % [
