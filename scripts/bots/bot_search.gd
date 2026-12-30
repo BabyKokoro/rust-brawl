@@ -35,7 +35,7 @@ func update(delta: float) -> void:
 		return
 	var step := Bots.rule("see_interval")
 	_wait += step
-	var here := BotMoves.flat(_car.global_position)
+	var here := RouteMap.flat(_car.global_position)
 	for i in _ages.size():
 		_ages[i] = 0.0 if _middle(i).distance_to(here) < _reach else minf(_ages[i] + step, OLDEST)
 
@@ -56,7 +56,7 @@ func clue_at(at: Vector3) -> float:
 	var best := 0.0
 	for one: BotSenses.Sighting in _senses.known.values():
 		var fresh := 1.0 - one.age / Bots.rule("clue_time")
-		best = maxf(best, fresh * clampf(1.5 - at.distance_to(BotMoves.flat(one.place)) / _reach, 0.0, 1.0))
+		best = maxf(best, fresh * clampf(1.5 - at.distance_to(RouteMap.flat(one.place)) / _reach, 0.0, 1.0))
 	return best
 
 

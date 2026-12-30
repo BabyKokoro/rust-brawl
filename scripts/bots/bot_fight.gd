@@ -94,7 +94,7 @@ func _keep_clear() -> bool:
 		return false
 	var room := maxf(float(_info["range_min"]) * 0.65, 23.0 if _uses_cover else 17.0)
 	for sighting in _senses.visible_rivals():
-		var offset := BotMoves.flat(_car.global_position - sighting.place)
+		var offset := RouteMap.flat(_car.global_position - sighting.place)
 		var closing := sighting.velocity.dot(offset.normalized())
 		if offset.length() < room and closing > 7.0:
 			_spots.go_around(sighting, maxf(float(_info["range_min"]) + 5.0, 30.0), maxf(_info["range_max"], 55.0), 4.0)
@@ -105,17 +105,17 @@ func _keep_clear() -> bool:
 ## RAZE: to the place where both cars meet, instead of after the tail of the other one.
 ## After a miss it drives on before it turns.
 func _ram(target: BotSenses.Sighting) -> Vector3:
-	if BotMoves.far(_car, target.place) < CLOSE_CALL and absf(BotMoves.angle_to(_car, target.place)) > 1.2:
+	if _car.gap_to(target.place) < CLOSE_CALL and absf(_car.angle_to(target.place)) > 1.2:
 		return _spots.go_around(target, 20.0, 34.0, 2.2)
-	_pilot.prey = target.car
+	_pilot.eyes.prey = target.car
 	return meeting_point(target)
 
 
 ## Where a car that drives on like now can be caught. Nobody drives through a wall, so the guess ends there.
 func meeting_point(target: BotSenses.Sighting) -> Vector3:
-	var offset := BotMoves.flat(target.place - _car.global_position)
+	var offset := RouteMap.flat(target.place - _car.global_position)
 	var speed := maxf(_car.linear_velocity.length(), _car.data.top_speed / Car.KMH * 0.8)
-	var move := BotMoves.flat(target.velocity)
+	var move := RouteMap.flat(target.velocity)
 	# |offset + move * time| = speed * time
 	var a := speed * speed - move.length_squared()
 	var b := offset.dot(move)
@@ -130,9 +130,9 @@ func meeting_point(target: BotSenses.Sighting) -> Vector3:
 
 ## SLICK: comes from behind and stays there. Face to face it swings out to the side.
 func _backstab(target: BotSenses.Sighting) -> Vector3:
-	var distance := BotMoves.far(_car, target.place)
-	var from_target := BotMoves.flat(_car.global_position - target.place).normalized()
-	var ahead := BotMoves.flat(target.ahead).normalized()
+	var distance := _car.gap_to(target.place)
+	var from_target := RouteMap.flat(_car.global_position - target.place).normalized()
+	var ahead := RouteMap.flat(target.ahead).normalized()
 	var side := ahead.cross(Vector3.UP)
 	if distance < float(_info["range_min"]):
 		return _spots.go_around(target, 18.0, 32.0, 2.6)
@@ -159,7 +159,7 @@ func _backstab(target: BotSenses.Sighting) -> Vector3:
 
 ## MAGPIE: slows down in front of the target and keeps its gun on it for a while. Then it comes from another side.
 func _press(target: BotSenses.Sighting, delta: float) -> Vector3:
-	var distance := BotMoves.far(_car, target.place)
+	var distance := _car.gap_to(target.place)
 	if _has_storm() and distance < Bots.rule("cling_from"):
 		return _cling(target, distance)
 	var least := float(_info["range_min"])
@@ -167,9 +167,9 @@ func _press(target: BotSenses.Sighting, delta: float) -> Vector3:
 		_pressing = 0.0
 		_swing = -_swing
 		return _spots.go_around(target, least, _info["range_max"], 2.6)
-	var way := BotMoves.flat(target.place - _car.global_position).normalized()
+	var way := RouteMap.flat(target.place - _car.global_position).normalized()
 	if distance < float(_info["range_max"]):
-		if absf(BotMoves.angle_to(_car, target.place)) < ALIGNED:
+		if absf(_car.angle_to(target.place)) < ALIGNED:
 			_pressing += delta * 1.5
 		# As fast as the target drives away, and a bit more while there is still room.
 		var leaving := maxf(target.velocity.dot(way), 0.0) * Car.KMH
@@ -185,11 +185,11 @@ func _has_storm() -> bool:
 ## MAGPIE with Bullet Storm: so close that the spinning brass cuts the target too.
 func _cling(target: BotSenses.Sighting, distance: float) -> Vector3:
 	_pressing = 0.0
-	var way := BotMoves.flat(target.place - _car.global_position).normalized()
+	var way := RouteMap.flat(target.place - _car.global_position).normalized()
 	var near := float(_car.ability.rules["whirl_radius"]) - 1.0
 	if distance < 16.0:
 		_pilot.speed_limit = maxf((maxf(target.velocity.dot(way), 0.0) + (distance - near) * 2.0) * Car.KMH, 8.0)
-	_pilot.prey = target.car
+	_pilot.eyes.prey = target.car
 	return target.guess(0.3)
 
 
@@ -202,17 +202,17 @@ func _snipe(target: BotSenses.Sighting, delta: float) -> Vector3:
 		_waiting += delta
 		if _waiting < Bots.rule("watch_time"):
 			# Somebody behind it is only a dot on the minimap, so it turns to that side first.
-			stands = absf(BotMoves.angle_to(_car, target.place)) < ALIGNED
+			stands = absf(_car.angle_to(target.place)) < ALIGNED
 			_pilot.speed_limit = 30.0
 			return target.place
 		_waiting = 0.0
 		return _perch.leave(target, null)
 	_waiting = 0.0
-	var distance := BotMoves.far(_car, target.place)
+	var distance := _car.gap_to(target.place)
 	if distance < Bots.rule("too_close"):
 		return _perch.leave(target, null)
 	if distance < float(_info["range_max"]):
-		stands = absf(BotMoves.angle_to(_car, target.place)) < ALIGNED
+		stands = absf(_car.angle_to(target.place)) < ALIGNED
 		_pilot.speed_limit = 30.0
 	# Whoever is hit here, or fires from one place for long, is easy to find. So it takes another place.
 	_stood = _stood + delta if stands else 0.0

@@ -98,7 +98,7 @@ func _watch_mines(delta: float) -> void:
 			mine.burst.connect(func(_at: Vector3) -> void: _on_mine_hit(mine))
 		for car in _cars:
 			var at := mine.global_position + Vector3.UP * 0.4
-			if car.health.alive and car.global_position.distance_to(at) < SIGHT and absf(BotMoves.angle_to(car, at)) < 0.9 and (car.driver as BotDriver).senses.can_see(at):
+			if car.health.alive and car.global_position.distance_to(at) < SIGHT and absf(car.angle_to(at)) < 0.9 and (car.driver as BotDriver).senses.can_see(at):
 				_sight[mine][car] = _sight[mine].get(car, 0.0) + delta
 
 

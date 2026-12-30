@@ -78,7 +78,7 @@ func drive(input: DriverInput, delta: float) -> void:
 		_spots.forget()
 	var is_free_sniper := _fight.is_sniper() and _tactics > 0 and _brain.action in [BotBrain.Action.FIGHT, BotBrain.Action.ROAM]
 	_pilot.speed_limit = INF
-	_pilot.prey = null
+	_pilot.eyes.prey = null
 	_pilot.saves_turbo = is_free_sniper
 	_pilot.is_fleeing = false
 	_pilot.is_exact = _brain.action in [BotBrain.Action.ITEM, BotBrain.Action.REPAIR]
@@ -140,25 +140,25 @@ func _may_use_lane() -> bool:
 	if not _pilot.is_exact:
 		return true
 	return _senses.visible_rivals().any(func(one: BotSenses.Sighting) -> bool:
-		return far(_car, one.place) < minf(far(_car, goal), 18.0) and absf(angle_to(_car, one.place)) < 0.6)
+		return _car.gap_to(one.place) < minf(_car.gap_to(goal), 18.0) and absf(_car.angle_to(one.place)) < 0.6)
 
 
 ## Drives in soft waves on a long way under fire, so it is harder to hit. Never close to its goal.
 func _swerve(input: DriverInput, delta: float) -> void:
-	if _weave == 0.0 or _pilot.mode == Pilot.Mode.BACK or _car.speed_kmh() < 45.0 or far(_car, goal) < 28.0 or absf(input.steer) > 0.4:
+	if _weave == 0.0 or _pilot.mode == Pilot.Mode.BACK or _car.speed_kmh() < 45.0 or _car.gap_to(goal) < 28.0 or absf(input.steer) > 0.4:
 		return
 	if _fight.hurt_wait <= 0.0 and not _is_aimed_at():
 		return
 	_weave_time += delta
 	var wave := sin(_weave_time * 3.4) * _weave
-	if _pilot.room_to_side(_car, wave * 0.8, 14.0) > 12.0:
+	if _pilot.eyes.look(_car, wave * 0.8, 14.0) > 12.0:
 		input.steer = clampf(input.steer + wave, -1.0, 1.0)
 
 
 ## Every player can see where the gun of another car points.
 func _is_aimed_at() -> bool:
 	for sighting in _senses.visible_rivals():
-		if is_instance_valid(sighting.car) and far(_car, sighting.place) < 70.0 and sighting.car.gun.direction().angle_to(_car.global_position + Vector3.UP - sighting.car.gun.pivot()) < 0.12:
+		if is_instance_valid(sighting.car) and _car.gap_to(sighting.place) < 70.0 and sighting.car.gun.direction().angle_to(_car.global_position + Vector3.UP - sighting.car.gun.pivot()) < 0.12:
 			return true
 	return false
 
@@ -166,7 +166,7 @@ func _is_aimed_at() -> bool:
 ## Hardly moved for a while, whatever the pilot tried: like a person it then just tries anything.
 func _shakes_loose(input: DriverInput, delta: float) -> bool:
 	_here_time += delta
-	if far(_car, _here) > SMALL_PLACE:
+	if _car.gap_to(_here) > SMALL_PLACE:
 		_here = _car.global_position
 		_here_time = 0.0
 	# The pilot is about to use the unstick button.
@@ -177,7 +177,7 @@ func _shakes_loose(input: DriverInput, delta: float) -> bool:
 		_spots.forget()
 		_roam.reset()
 	_shake_time -= delta
-	if _shake_time <= 0.0 or _car.recovery.progress > 0.0 or _pilot.room_to_side(_car, 0.0 if _shake.y > 0.0 else PI, 6.0) < 3.0:
+	if _shake_time <= 0.0 or _car.recovery.progress > 0.0 or _pilot.eyes.look(_car, 0.0 if _shake.y > 0.0 else PI, 6.0) < 3.0:
 		return false
 	input.steer = _shake.x
 	input.throttle = _shake.y
@@ -190,17 +190,4 @@ func _on_map(at: Vector3) -> Vector3:
 		return at
 	var edge := _pilot.routes.half_size() - 5.0
 	# Farther out it only drives straight at its goal, and that could be into the water.
-	return at if not _pilot.routes.covers(flat(_car.global_position)) else Vector3(clampf(at.x, -edge, edge), 0.0, clampf(at.z, -edge, edge))
-
-
-static func angle_to(car: Car, at: Vector3) -> float:
-	var local := car.global_transform.affine_inverse() * at
-	return atan2(local.x, -local.z)
-
-
-static func far(car: Car, at: Vector3) -> float:
-	return flat(car.global_position).distance_to(flat(at))
-
-
-static func flat(value: Vector3) -> Vector3:
-	return Vector3(value.x, 0.0, value.z)
+	return at if not _pilot.routes.covers(RouteMap.flat(_car.global_position)) else Vector3(clampf(at.x, -edge, edge), 0.0, clampf(at.z, -edge, edge))

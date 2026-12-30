@@ -122,6 +122,17 @@ func speed_kmh() -> float:
 	return forward_speed() * KMH
 
 
+## Radians from the nose to a place, positive to the right.
+func angle_to(at: Vector3) -> float:
+	var local := global_transform.affine_inverse() * at
+	return atan2(local.x, -local.z)
+
+
+## Metres to a place, without the height.
+func gap_to(at: Vector3) -> float:
+	return RouteMap.flat(global_position).distance_to(RouteMap.flat(at))
+
+
 func _physics_process(delta: float) -> void:
 	input.clear()
 	health.update(delta)

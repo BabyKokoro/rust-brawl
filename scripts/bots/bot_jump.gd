@@ -79,7 +79,7 @@ func run(input: DriverInput, delta: float) -> void:
 	if _car.grounded_wheels < 2:
 		return
 	var goal := _jump.start + _jump.way * (along + LOOK_AHEAD)
-	input.steer = clampf(BotMoves.angle_to(_car, Vector3(goal.x, _car.global_position.y, goal.z)) * 3.0, -1.0, 1.0)
+	input.steer = clampf(_car.angle_to(Vector3(goal.x, _car.global_position.y, goal.z)) * 3.0, -1.0, 1.0)
 	var missing := _speed - _car.speed_kmh()
 	input.throttle = 1.0 if missing > 0.0 else (0.0 if missing > -8.0 else -1.0)
 	input.turbo = missing > 25.0
@@ -87,4 +87,4 @@ func run(input: DriverInput, delta: float) -> void:
 
 ## Nobody stands on the run-up.
 func _is_free() -> bool:
-	return _pilot.room_ahead(_car, 14.0, null) > 9.0
+	return _pilot.eyes.room_ahead(_car, 14.0, null) > 9.0

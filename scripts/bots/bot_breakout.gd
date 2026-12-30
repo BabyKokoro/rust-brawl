@@ -57,7 +57,7 @@ func is_cornered() -> bool:
 ## Returns true while it drives.
 func drive(input: DriverInput, delta: float) -> bool:
 	var hunter := _senses.closest()
-	var gap := INF if hunter == null else BotMoves.far(_car, hunter.guess())
+	var gap := INF if hunter == null else _car.gap_to(hunter.guess())
 	_is_cornered = gap < (FREE if _is_cornered else NEAR)
 	if not _is_cornered or _car.grounded_wheels < 2:
 		_idle = 0.0
@@ -91,8 +91,8 @@ func drive(input: DriverInput, delta: float) -> bool:
 
 ## Whatever the plan was: with the shore this close in front of it, it brakes and turns to the longer way.
 func _brakes_at_shore(input: DriverInput) -> bool:
-	var at := BotMoves.flat(_car.global_position)
-	var move := BotMoves.flat(_car.linear_velocity)
+	var at := RouteMap.flat(_car.global_position)
+	var move := RouteMap.flat(_car.linear_velocity)
 	if _pilot.routes == null or not _pilot.routes.covers(at) or move.length() < 4.0 or not _ends_in_water(at, move.normalized(), move.length()):
 		return false
 	var forward := signf(_car.forward_speed())
@@ -132,17 +132,17 @@ func _best_command(hunter: BotSenses.Sighting) -> Vector2:
 ## How good things look after a moment of driving like that.
 func _try(command: Vector2, hunter: BotSenses.Sighting) -> float:
 	var routes := _pilot.routes
-	var at := BotMoves.flat(_car.global_position)
+	var at := RouteMap.flat(_car.global_position)
 	var knows_map := routes != null and routes.covers(at)
 	var is_on_road := knows_map and routes.is_free(at)
-	var nose := BotMoves.flat(-_car.global_transform.basis.z).normalized()
+	var nose := RouteMap.flat(-_car.global_transform.basis.z).normalized()
 	var speed := _car.forward_speed()
 	# The car still drifts in its old direction for a moment.
-	var slide := BotMoves.flat(_car.linear_velocity) - nose * speed
-	var other := BotMoves.flat(hunter.guess())
-	var hunt := BotMoves.flat(hunter.velocity)
+	var slide := RouteMap.flat(_car.linear_velocity) - nose * speed
+	var other := RouteMap.flat(hunter.guess())
+	var hunt := RouteMap.flat(hunter.velocity)
 	var hunt_speed := hunt.length()
-	var hunt_nose := hunt.normalized() if hunt_speed > 2.0 else BotMoves.flat(hunter.ahead).normalized()
+	var hunt_nose := hunt.normalized() if hunt_speed > 2.0 else RouteMap.flat(hunter.ahead).normalized()
 	var data := _car.data
 	var gain := data.turbo_acceleration if _car.turbo.charge > 0.2 else data.acceleration
 	var score := 0.0

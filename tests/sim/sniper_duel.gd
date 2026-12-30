@@ -50,7 +50,7 @@ func _run() -> void:
 
 
 func _enter(id: String, at: Vector3, towards: Vector3, damage: Array) -> Car:
-	var car := _make_car(Transform3D(Basis.looking_at(BotMoves.flat(towards - at)), at), BotDriver.new(id, "insane", null, _arena.routes), Bots.info(id)["car"])
+	var car := _make_car(Transform3D(Basis.looking_at(RouteMap.flat(towards - at)), at), BotDriver.new(id, "insane", null, _arena.routes), Bots.info(id)["car"])
 	car.health.immortal = true
 	car.health.damaged.connect(func(amount: float, _attacker: Car) -> void: damage[0] += amount)
 	return car

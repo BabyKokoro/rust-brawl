@@ -185,7 +185,7 @@ func _shooters() -> int:
 func _is_a_bargain(item: ItemField.Place) -> bool:
 	if item == null or action in [Action.ITEM, Action.REPAIR, Action.FLEE] or not _is_known(item) or item.height > 0.0:
 		return false
-	if absf(BotMoves.angle_to(_car, item.at)) > 1.2 or _worth(item) < 0.4:
+	if absf(_car.angle_to(item.at)) > 1.2 or _worth(item) < 0.4:
 		return false
 	var reach := _grab_range if action == Action.FIGHT else Bots.rule("easy_grab")
 	if _distance(item.at) > reach:
@@ -333,7 +333,7 @@ func _way_to(pad: ItemField.Place) -> float:
 		var jump := BotJump.best_for(_car, _routes, pad)
 		at = jump.start
 		more = jump.start.distance_to(pad.at)
-	return _distance(at) + absf(BotMoves.angle_to(_car, at)) * TURN_COST + more
+	return _distance(at) + absf(_car.angle_to(at)) * TURN_COST + more
 
 
 ## An item in the air needs a ramp that leads to it.

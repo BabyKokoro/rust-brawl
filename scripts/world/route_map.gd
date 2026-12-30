@@ -145,6 +145,11 @@ func _place(cell: Vector2i) -> Vector3:
 	return Vector3((cell.x + 0.5) * CELL - _half, 0.0, (cell.y + 0.5) * CELL - _half)
 
 
+## A place as it lies on the map, without its height.
+static func flat(at: Vector3) -> Vector3:
+	return Vector3(at.x, 0.0, at.z)
+
+
 func half_size() -> float:
 	return _half
 

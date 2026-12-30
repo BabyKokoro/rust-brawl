@@ -20,10 +20,10 @@ var moves: BotMoves
 var tricks: BotTricks
 var skills: BotSkills
 var dodge: BotDodge
-var pilot := Pilot.new()
+var pilot: Pilot
 
 var _car: Car
-var _think_wait: float = randf() * 0.25
+var _think_wait: float
 var _quiet: float = 0.0  ## Seconds until it may speak again.
 var _cried: bool = false
 
@@ -32,7 +32,8 @@ func _init(bot_id: String, difficulty: String, items: ItemField, routes: RouteMa
 	id = bot_id
 	info = Bots.info(id)
 	level = Bots.levels()[difficulty]
-	pilot.train(level.get("driving", {}))
+	pilot = Pilot.new(level.get("driving", {}))
+	_think_wait = randf() * Bots.rule("think_interval")
 	field = items
 	pilot.routes = routes
 
@@ -43,7 +44,7 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 	_quiet -= delta
 	memory.update(delta)
 	if senses.update(delta, field):
-		pilot.dangers = senses.mines
+		pilot.eyes.dangers = senses.mines
 	_think_wait -= delta
 	if _think_wait <= 0.0:
 		_think_wait += Bots.rule("think_interval")

@@ -87,7 +87,7 @@ func _wants_mine() -> bool:
 ## Aims ahead of the target for a moment before the rocket leaves.
 func _aim_rocket(target: BotSenses.Sighting, delta: float) -> bool:
 	var distance := _car.global_position.distance_to(target.place) if target else INF
-	if distance < ROCKET_RANGE.x or distance > ROCKET_RANGE.y or absf(BotMoves.angle_to(_car, target.place)) > 0.45:
+	if distance < ROCKET_RANGE.x or distance > ROCKET_RANGE.y or absf(_car.angle_to(target.place)) > 0.45:
 		_aimed = 0.0
 		return false
 	_aim.lead_speed = float(Items.info("heavy_rocket")["speed_kmh"]) / Car.KMH
@@ -98,7 +98,7 @@ func _aim_rocket(target: BotSenses.Sighting, delta: float) -> bool:
 ## Someone drives close behind.
 func _is_followed() -> bool:
 	for sighting in _senses.rivals():
-		if sighting.age < 0.6 and absf(BotMoves.angle_to(_car, sighting.place)) > 2.5:
+		if sighting.age < 0.6 and absf(_car.angle_to(sighting.place)) > 2.5:
 			var distance := _car.global_position.distance_to(sighting.place)
 			if distance > 7.0 and distance < 26.0 and _car.speed_kmh() > 20.0:
 				return true

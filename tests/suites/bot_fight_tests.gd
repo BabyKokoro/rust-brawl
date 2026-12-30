@@ -81,7 +81,7 @@ func _test_meeting_point() -> void:
 	seen.velocity = Vector3(12.0, 0.0, 0.0)
 	var at := fight.meeting_point(seen)
 	var speed := bot.data.top_speed / Car.KMH * 0.8
-	var mine := BotMoves.far(bot, at) / speed
+	var mine := bot.gap_to(at) / speed
 	var other := at.distance_to(seen.place) / 12.0
 	_check("RAZE drives to the place where both cars meet", at.x > seen.place.x + 10.0 and absf(mine - other) < 0.05, "%.1f s and %.1f s" % [mine, other])
 	seen.velocity = Vector3.ZERO
@@ -124,7 +124,7 @@ func _test_mines() -> void:
 	bot.linear_velocity = Vector3(0.0, 0.0, 6.0)
 	input.throttle = -1.0
 	await get_tree().physics_frame
-	driver.pilot.dangers = driver.senses.mines
+	driver.pilot.eyes.dangers = driver.senses.mines
 	driver.pilot.keep_off_dangers(bot, input)
 	_check("it does not roll back over its own mine", input.brake or absf(input.steer) > 0.1, "steer %.1f, brake %s" % [input.steer, input.brake])
 	own.free()
@@ -134,7 +134,7 @@ func _test_mines() -> void:
 	for id: String in ["ember", "ironhorn", "stinger", "talon"]:
 		var runner := MineDriver.new()
 		runner.goal = FLOOR + Vector3(0.0, 0.0, -90.0)
-		runner.pilot.dangers = PackedVector3Array([other.global_position])
+		runner.pilot.eyes.dangers = PackedVector3Array([other.global_position])
 		var car := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.5, 0.2, 80.0)), runner, id)
 		car.linear_velocity = Vector3(0.0, 0.0, -20.0)
 		for i in 60 * 4:
@@ -201,7 +201,7 @@ func _test_guess() -> void:
 	await _wait(0.1)
 	var guess := BotGuess.new(bot, (bot.driver as BotDriver).senses, null)
 	var still := guess.best_spot(_sighting(target), 1.6, 6.0)
-	_check("a car that stands still is a sure target", BotMoves.flat(still[0] - target.global_position).length() < 5.0 and still[1] > 0.6, "%.0f%%" % (still[1] * 100.0))
+	_check("a car that stands still is a sure target", RouteMap.flat(still[0] - target.global_position).length() < 5.0 and still[1] > 0.6, "%.0f%%" % (still[1] * 100.0))
 	var seen := _sighting(target, Vector3(20.0, 0.0, 0.0))
 	seen.turn = 1.2
 	var turning := guess.ways(seen, 1.6)[0].places[-1]
@@ -233,11 +233,11 @@ func _test_storm() -> void:
 	bot.ability.charge = 1.0
 	var started := [INF]
 	var nearest := [INF]
-	bot.ability.started.connect(func() -> void: started[0] = minf(started[0], BotMoves.far(bot, target.global_position)))
+	bot.ability.started.connect(func() -> void: started[0] = minf(started[0], bot.gap_to(target.global_position)))
 	for i in 60 * 9:
 		await get_tree().physics_frame
 		if bot.ability.is_active():
-			nearest[0] = minf(nearest[0], BotMoves.far(bot, target.global_position))
+			nearest[0] = minf(nearest[0], bot.gap_to(target.global_position))
 	_check("MAGPIE keeps Bullet Storm for close range and stays there", started[0] < 13.0 and nearest[0] < 7.0, "from %.0f m, down to %.1f m" % [started[0], nearest[0]])
 	bot.free()
 	target.free()
@@ -254,7 +254,7 @@ func _test_breakout() -> void:
 		hunter.global_transform.basis = Basis.looking_at(-from)
 		hunter.linear_velocity = -from * 20.0
 		await _wait(4.0)
-		var gap := BotMoves.far(bot, hunter.global_position)
+		var gap := bot.gap_to(hunter.global_position)
 		worst = minf(worst, gap)
 		gaps.append("%.0f" % gap)
 		bot.free()

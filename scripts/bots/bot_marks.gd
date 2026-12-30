@@ -52,4 +52,4 @@ func pick(delta: float) -> BotSenses.Sighting:
 func _can_shoot(sighting: BotSenses.Sighting) -> bool:
 	return sighting.age < 0.4 and sighting.car.health.alive and sighting.car.health.protection <= 0.0 \
 		and _car.global_position.distance_to(sighting.place) < _reach \
-		and absf(BotMoves.angle_to(_car, sighting.place)) < _limit
+		and absf(_car.angle_to(sighting.place)) < _limit

@@ -50,7 +50,7 @@ func drive(input: DriverInput, delta: float) -> bool:
 			_make_plan()
 	match plan:
 		Plan.RAM:
-			_pilot.prey = _rival.car
+			_pilot.eyes.prey = _rival.car
 			_pilot.drive_to(_car, input, _rival.guess(0.3), delta)
 		Plan.PUSH:
 			if _distance() < DUEL_RANGE:
@@ -69,15 +69,15 @@ func _is_over() -> bool:
 		return true
 	match plan:
 		Plan.RACE: return _car.global_position.distance_to(_exit) < 7.0
-		Plan.LEAVE: return _pilot.room_to_side(_car, PI, 9.0) < 6.0
-	return _rival.age > 1.5 or absf(BotMoves.angle_to(_car, _rival.place)) > 1.3
+		Plan.LEAVE: return _pilot.eyes.look(_car, PI, 9.0) < 6.0
+	return _rival.age > 1.5 or absf(_car.angle_to(_rival.place)) > 1.3
 
 
 func _make_plan() -> void:
 	_rival = _nearest()
 	if _rival == null or not _is_narrow():
 		return
-	var angle := absf(BotMoves.angle_to(_car, _rival.place))
+	var angle := absf(_car.angle_to(_rival.place))
 	if angle > 2.0:
 		_exit = _find_exit()
 		if _exit != Vector3.INF:
@@ -95,7 +95,7 @@ func _face_it() -> Plan:
 	var mine := _car.health.hp
 	# In a duel at arm's length the real HP decides. The bar above the car and its kind show it to everyone.
 	var other := _rival.health * _rival.car.health.max_hp
-	var is_open_behind := _pilot.room_to_side(_car, PI, 14.0) >= 13.0
+	var is_open_behind := _pilot.eyes.look(_car, PI, 14.0) >= 13.0
 	if _info["style"] == "ram" or (mine > other * 1.4 and _car.data.mass >= _rival.car.data.mass * 0.9):
 		return Plan.RAM
 	if is_open_behind and (mine < other * 0.6 or _car.shocked > 0.0 or (_info["style"] == "snipe" and _distance() < 22.0)):
@@ -114,14 +114,14 @@ func _nearest() -> BotSenses.Sighting:
 
 
 func _is_narrow() -> bool:
-	return _pilot.room_to_side(_car, PI / 2.0, 9.0) < WIDTH and _pilot.room_to_side(_car, -PI / 2.0, 9.0) < WIDTH
+	return _pilot.eyes.look(_car, PI / 2.0, 9.0) < WIDTH and _pilot.eyes.look(_car, -PI / 2.0, 9.0) < WIDTH
 
 
 ## The first place ahead where the walls end. INF when the lane is closed.
 func _find_exit() -> Vector3:
 	var ahead := -_car.global_transform.basis.z
 	ahead = Vector3(ahead.x, 0.0, ahead.z).normalized()
-	var room := _pilot.room_to_side(_car, 0.0, LONGEST)
+	var room := _pilot.eyes.look(_car, 0.0, LONGEST)
 	if room < 10.0:
 		return Vector3.INF
 	var side := ahead.cross(Vector3.UP)
