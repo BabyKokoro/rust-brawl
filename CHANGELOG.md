@@ -2,6 +2,22 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.7.2: Smarter fights
+
+Bot:
+
+- **WARDEN** berhenti di jarak yang pas dan menembak terus. Ia baru pergi jika lawan masuk 28 m atau melaju cepat ke arahnya. Jika lawan hilang di balik dinding, ia membidik tempat itu 1,5 detik lalu pindah. Akurasinya 70% (sebelumnya 60%).
+- **RAZE** memotong jalur lawan, bukan mengejar dari belakang.
+- **MAGPIE** melambat di depan lawan dan menahan bidikannya sampai sekitar 5 detik. Akurasinya 45% (sebelumnya 50%).
+- **Ranjau:** bot mengingat ranjau yang dilihatnya dan mengitarinya, juga saat mundur. Ranjau sendiri selalu diingat. Easy dan RAZE masih kadang tidak melihat ranjau lawan. Item yang ditempeli ranjau tidak diambil.
+- **Kejar dan serang** menjadi satu keputusan.
+- Semua bot memilih sasaran dari persen HP yang tersisa, sehingga TALON tidak lagi selalu diserang duluan.
+
+Mobil:
+
+- **IRONHORN:** Scattergun 1,8 per butir (sebelumnya 1,6) dan sebaran 3 derajat (sebelumnya 4,5).
+- **EMBER:** Machine Gun 1,45 per peluru (sebelumnya 1,25).
+
 ## v0.7.1: Two items
 
 Baru:

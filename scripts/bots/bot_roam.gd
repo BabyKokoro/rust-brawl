@@ -65,10 +65,10 @@ func _next_lookout() -> Vector3:
 	var best_score := -INF
 	var routes := _pilot.routes
 	for i in 14:
-		var at := BotMoves._flat(_car.global_position) + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(NEAREST, FARTHEST)
+		var at := BotMoves.flat(_car.global_position) + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(NEAREST, FARTHEST)
 		if routes and (not routes.covers(at) or not routes.is_free(at)):
 			continue
-		var score := _ease(at) - BotMoves._flat(at).length() / 90.0 + randf() * 0.6
+		var score := _ease(at) - BotMoves.flat(at).length() / 90.0 + randf() * 0.6
 		if _field and _field.places.any(func(pad: ItemField.Place) -> bool: return pad.at.distance_to(at) < PAD_ROOM):
 			score -= 1.0
 		if score > best_score:
@@ -95,4 +95,4 @@ func pick_pad(reach: float, wants_bait := false) -> Vector3:
 
 
 func _far(at: Vector3) -> float:
-	return BotMoves._flat(_car.global_position).distance_to(BotMoves._flat(at))
+	return BotMoves.flat(_car.global_position).distance_to(BotMoves.flat(at))

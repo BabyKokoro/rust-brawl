@@ -14,6 +14,7 @@ var _stuck: Array[String] = []
 var _falls: Array[String] = []
 var _by_level: Dictionary = {}  ## Difficulty to kills and deaths.
 var _trail: Dictionary = {}
+var _log := SimLog.new()
 
 
 func _ready() -> void:
@@ -70,13 +71,14 @@ func _play(index: int) -> void:
 		car.health.damaged.connect(func(amount: float, attacker: Car) -> void:
 			if attacker and attacker != car:
 				_add(attacker, "damage", amount))
+	_log.start_match(_main.session.rivals)
 	for second in int(_options["seconds"]):
 		for i in 60:
 			await get_tree().physics_frame
 			_watch(1.0 / 60.0)
 		for car: Car in _main.session.rivals:
 			var target := (car.driver as BotDriver).brain.target
-			if target and target.age < 0.3 and (car.driver as BotDriver).brain.action == BotBrain.Action.ATTACK:
+			if target and target.age < 0.3 and (car.driver as BotDriver).brain.action == BotBrain.Action.FIGHT:
 				_stats[_id(car)]["ranges"].append(car.global_position.distance_to(target.place))
 			var actions: Dictionary = _stats[_id(car)]["actions"]
 			var name: String = BotBrain.Action.keys()[(car.driver as BotDriver).brain.action]
@@ -124,8 +126,10 @@ func _give_view_to(car: Car, is_first: bool) -> void:
 
 
 func _watch(delta: float) -> void:
+	_log.watch(delta)
 	for car: Car in _main.session.rivals:
-		var stands := car.health.alive and car.linear_velocity.length() < STILL_SPEED
+		# WARDEN stands still on purpose while it shoots.
+		var stands := car.health.alive and car.linear_velocity.length() < STILL_SPEED and not (car.driver as BotDriver).moves.is_sniping()
 		_still[car] = _still.get(car, 0.0) + delta if stands else 0.0
 		if _still[car] > 5.0 and _still[car] - delta <= 5.0:
 			var brain: BotBrain = (car.driver as BotDriver).brain
@@ -171,6 +175,7 @@ func _report() -> void:
 	if _options["level"] == "mixed":
 		for level: String in _by_level:
 			print("%-7s kills %.2f  deaths %.2f" % [level, _by_level[level][0] / matches, _by_level[level][1] / matches])
+	_log.report()
 	print("longest stop %.1f s, stops over 5 s: %d" % [_longest_still, _stuck.size()])
 	for line in _stuck.slice(0, 25) + _falls.slice(0, 40):
 		print("   " + line)

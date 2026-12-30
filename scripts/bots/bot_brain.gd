@@ -3,7 +3,7 @@ extends RefCounted
 ## Decides what the bot does, and sticks to it. A decision holds until it is done, has become pointless,
 ## or something clearly more important happens. The character decides what counts most.
 
-enum Action { ROAM, CHASE, ATTACK, ITEM, REPAIR, FLEE, TRAP }
+enum Action { ROAM, FIGHT, ITEM, REPAIR, FLEE, TRAP }
 
 const NOISE := [0.35, 0.12, 0.05, 0.0]  ## How undecided it is, for each tactics level.
 const TRAVEL_SPEED := 16.0  ## Metres per second, about what a bot manages around corners.
@@ -11,7 +11,6 @@ const TURN_COST := 9.0  ## A place behind the car counts as this many metres far
 const NEAR := 20.0  ## So close to an item it does not turn away any more.
 const COWARD := 0.3  ## Whoever likes to flee less than this never hides, it only drives to a repair kit.
 const JUMP_TIME := 18.0  ## The longest it tries to reach an item in the air.
-const LOST := 2.5  ## Seconds without seeing its target until it stops attacking.
 
 var action := Action.ROAM
 var target: BotSenses.Sighting = null
@@ -88,8 +87,7 @@ func _is_busy() -> bool:
 		Action.REPAIR: return _hold > 0.0 and _has_kit(place) and _car.health.ratio() < 0.95
 		Action.FLEE: return _hold > 0.0 and target != null
 		Action.TRAP: return _hold > 0.0 and _car.slot.has("mine")
-		Action.ATTACK: return _hold > 0.0 and target != null and target.age < LOST
-		Action.CHASE: return _hold > 0.0 and target != null and target.age >= 0.6
+		Action.FIGHT: return _hold > 0.0 and target != null
 	return false
 
 
@@ -130,22 +128,22 @@ func _values(item: ItemField.Place) -> Dictionary:
 		return values
 	var distance := _distance(target.place)
 	var grudge := 0.25 if _memory.grudge_against(target.car) else 0.0
-	# A car that just went behind a corner is still the same fight.
-	if target.age >= (LOST if action == Action.ATTACK else 0.6):
-		values[Action.CHASE] = (float(_info["weight_chase"]) * 0.65 + grudge) * (1.0 - target.age / Bots.rule("forget_after"))
+	# Out of sight it is still the same fight, but it counts less and less.
+	if target.age >= (BotFight.LOST if action == Action.FIGHT else BotFight.HIDDEN):
+		values[Action.FIGHT] = (float(_info["weight_chase"]) * 0.65 + grudge) * (1.0 - target.age / Bots.rule("forget_after"))
 		return values
 	# With an enemy right there, only a collector still thinks of items.
 	if item and _info["weight_item"] < 1.0 and distance < float(_info["range_max"]):
 		values[Action.ITEM] *= 0.7
 	var fits := 1.0 if distance < float(_info["range_max"]) else 0.6
-	values[Action.ATTACK] = float(_info["weight_attack"]) * (0.35 + 0.45 * fits) + grudge + (0.12 if not _car.slot.is_empty() else 0.0)
+	values[Action.FIGHT] = float(_info["weight_attack"]) * (0.35 + 0.45 * fits) + grudge + (0.12 if not _car.slot.is_empty() else 0.0)
 	if _weighs_odds:
 		var hp := _car.health.ratio()
 		if _info["target_rule"] == "weakest" and not _faces_me(target) and hp > 0.4:
 			# Nobody is watching: the best moment for SLICK.
-			values[Action.ATTACK] += 0.25
+			values[Action.FIGHT] += 0.25
 		elif target.health < 0.35 and target.health < hp:
-			values[Action.ATTACK] += 0.3
+			values[Action.FIGHT] += 0.3
 	return values
 
 
@@ -189,7 +187,7 @@ func _is_a_bargain(item: ItemField.Place) -> bool:
 		return false
 	if absf(BotMoves.angle_to(_car, item.at)) > 1.2 or _worth(item) < 0.4:
 		return false
-	var reach := _grab_range if action == Action.ATTACK else Bots.rule("easy_grab")
+	var reach := _grab_range if action == Action.FIGHT else Bots.rule("easy_grab")
 	if _distance(item.at) > reach:
 		return false
 	return target == null or target.age > 0.6 or _distance(target.place) > 9.0
@@ -225,11 +223,11 @@ func _nearest_kit(field: ItemField) -> ItemField.Place:
 
 ## Something lies there that this car has room for.
 func _can_take(pad: ItemField.Place) -> bool:
-	return _is_known(pad) and _can_reach(pad) and not (_car.slot.is_full() and Items.is_weapon(_senses.items[pad]["kind"]))
+	return _is_known(pad) and _can_reach(pad) and not _is_mined(pad.at) and not (_car.slot.is_full() and Items.is_weapon(_senses.items[pad]["kind"]))
 
 
 func _has_kit(pad: ItemField.Place) -> bool:
-	return _is_known(pad) and _senses.items[pad]["kind"] == "repair_kit"
+	return _is_known(pad) and _senses.items[pad]["kind"] == "repair_kit" and not _is_mined(pad.at)
 
 
 ## MAGPIE sees who is driving to an item, and gets there first.
@@ -279,6 +277,9 @@ func _interest(sighting: BotSenses.Sighting) -> float:
 		score += 0.45
 	if _tactics >= 2:
 		score += (1.0 - sighting.health) * 0.3
+	if _info["style"] == "snipe" and sighting.age > BotFight.HIDDEN:
+		# It does not go after anyone, so it rather shoots at somebody it can see.
+		score -= 0.8
 	return score - sighting.age * 0.08
 
 
@@ -293,6 +294,8 @@ func _faces_me(sighting: BotSenses.Sighting) -> bool:
 
 ## What lies there, as far as the bot knows. It never sets out for a pad without knowing of an item.
 func _worth(pad: ItemField.Place) -> float:
+	if _is_mined(pad.at):
+		return 0.0
 	# A second weapon is worth less than the first one.
 	var room := 0.0 if _car.slot.is_full() else (1.0 if _car.slot.is_empty() else Bots.rule("second_item"))
 	if _times_pads and _senses.items.has(pad) and _senses.items[pad]["kind"] == "":
@@ -309,6 +312,14 @@ func _worth(pad: ItemField.Place) -> float:
 		"turbo_cell": return 0.5 * (1.0 - _car.turbo.charge)
 		"repair_kit": return (1.0 - _car.health.ratio()) * 0.9
 	return 0.0
+
+
+## A mine lies beside it, and the car would have to drive over it.
+func _is_mined(at: Vector3) -> bool:
+	for mine in _senses.mines:
+		if mine.distance_to(at) < Bots.rule("mine_room"):
+			return true
+	return false
 
 
 ## Metres to a pad, and a bit more when the car has to turn around first. An item in the air needs a run-up.

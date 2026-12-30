@@ -19,15 +19,21 @@
   "switch_time": 0.3,
   "rocket_near": 26.0,
   "rocket_slow": 9.0,
+  "intercept_time": 2.5,
+  "press_time": 5.0,
+  "watch_time": 1.5,
+  "too_close": 28.0,
+  "mine_sight": 45.0,
+  "mine_room": 3.5,
   "min_accuracy": 0.05,
   "max_accuracy": 0.95,
   "difficulties": {
-    "easy": {"title": "EASY", "reaction_multiplier": 2.0, "accuracy_bonus": -0.15, "dodge_chance": 0.10, "tactics_level": 0},
-    "normal": {"title": "NORMAL", "reaction_multiplier": 1.0, "accuracy_bonus": 0.0, "dodge_chance": 0.35, "tactics_level": 1},
-    "hard": {"title": "HARD", "reaction_multiplier": 0.8, "accuracy_bonus": 0.10, "dodge_chance": 0.65, "tactics_level": 2,
+    "easy": {"title": "EASY", "reaction_multiplier": 2.0, "accuracy_bonus": -0.15, "dodge_chance": 0.10, "mine_memory": 0.55, "tactics_level": 0},
+    "normal": {"title": "NORMAL", "reaction_multiplier": 1.0, "accuracy_bonus": 0.0, "dodge_chance": 0.35, "mine_memory": 0.9, "tactics_level": 1},
+    "hard": {"title": "HARD", "reaction_multiplier": 0.8, "accuracy_bonus": 0.10, "dodge_chance": 0.65, "mine_memory": 0.95, "tactics_level": 2,
       "driving": {"follow_time": 0.55, "plans_corners": true},
       "wits": {"grab_range": 24.0, "retreat_will": 0.6, "retreat_bonus": 0.08, "weave": 0.5, "uses_cover": true, "times_pads": true}},
-    "insane": {"title": "INSANE", "reaction_multiplier": 0.6, "accuracy_bonus": 0.20, "dodge_chance": 0.90, "tactics_level": 3,
+    "insane": {"title": "INSANE", "reaction_multiplier": 0.6, "accuracy_bonus": 0.20, "dodge_chance": 0.90, "mine_memory": 1.0, "tactics_level": 3,
       "driving": {"follow_time": 0.7, "plans_corners": true, "sense_interval": 0.06, "look_time": 1.4, "look_max": 28.0},
       "wits": {"grab_range": 30.0, "retreat_will": 0.75, "retreat_bonus": 0.12, "weave": 0.6, "uses_cover": true, "times_pads": true, "weighs_odds": true, "guesses_plans": true}}
   },
@@ -35,7 +41,7 @@
     "raze": {
       "name": "RAZE", "car": "ironhorn", "trait": "Aggressive", "color": "ff5a36", "paint_hue": 0.0,
       "reaction_time": 0.25, "accuracy": 0.32, "retreat_hp": 0.15, "range_min": 0.0, "range_max": 20.0,
-      "grudge_time": 30.0, "item_grudge_time": 30.0, "target_rule": "nearest_or_attacker", "style": "ram", "mine_care": 0.3,
+      "grudge_time": 30.0, "item_grudge_time": 30.0, "target_rule": "nearest_or_attacker", "style": "ram", "mine_care": 0.6,
       "weight_chase": 1.0, "weight_attack": 1.0, "weight_item": 0.3, "weight_repair": 0.3, "weight_flee": 0.1, "weight_trap": 0.2,
       "lines": {
         "win": ["I SAID COME HERE!", "NOTHING LEFT TO CRUSH!", "WHO'S NEXT?"],
@@ -62,7 +68,7 @@
     },
     "warden": {
       "name": "WARDEN", "car": "talon", "trait": "Careful", "color": "ffc23a", "paint_hue": 0.0,
-      "reaction_time": 0.45, "accuracy": 0.6, "retreat_hp": 0.50, "range_min": 40.0, "range_max": 75.0,
+      "reaction_time": 0.45, "accuracy": 0.7, "retreat_hp": 0.50, "range_min": 40.0, "range_max": 75.0,
       "grudge_time": 15.0, "item_grudge_time": 15.0, "target_rule": "biggest_threat", "style": "snipe", "mine_care": 1.0,
       "weight_chase": 0.2, "weight_attack": 0.7, "weight_item": 0.5, "weight_repair": 1.0, "weight_flee": 0.8, "weight_trap": 0.4,
       "lines": {
@@ -76,7 +82,7 @@
     },
     "magpie": {
       "name": "MAGPIE", "car": "ember", "trait": "Collector", "color": "5cc4ff", "paint_hue": 0.0,
-      "reaction_time": 0.40, "accuracy": 0.5, "retreat_hp": 0.40, "range_min": 20.0, "range_max": 50.0,
+      "reaction_time": 0.40, "accuracy": 0.45, "retreat_hp": 0.40, "range_min": 20.0, "range_max": 50.0,
       "grudge_time": 5.0, "item_grudge_time": 20.0, "target_rule": "item_thief", "style": "circle", "mine_care": 1.0,
       "weight_chase": 0.3, "weight_attack": 0.5, "weight_item": 1.0, "weight_repair": 0.7, "weight_flee": 0.6, "weight_trap": 0.5,
       "lines": {

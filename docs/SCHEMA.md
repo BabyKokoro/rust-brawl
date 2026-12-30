@@ -136,20 +136,20 @@ Berkas: `data/items.json`. Aturan umum (`respawn_time`, `pickup_radius`, `slots`
 
 ### 2.6 BotData
 
-Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, dan aturan bersama (jarak pandang, lama ingatan, jeda berpikir, lama memegang keputusan) di bagian atas. Aturan untuk dua item: `second_item` (nilai item kedua dibanding yang pertama), `switch_time` (jeda setelah mengganti item), `rocket_near` (meter), dan `rocket_slow` (meter per detik).
+Berkas: `data/bots.json`. Karakter ada di `bots`, difficulty di `difficulties`, dan aturan bersama (jarak pandang, lama ingatan, jeda berpikir, lama memegang keputusan) di bagian atas. Aturan untuk dua item: `second_item` (nilai item kedua dibanding yang pertama), `switch_time` (jeda setelah mengganti item), `rocket_near` (meter), dan `rocket_slow` (meter per detik). Aturan bertarung: `intercept_time` (sejauh apa RAZE menebak titik temu), `press_time` (lama MAGPIE menahan bidikan), `watch_time` (lama WARDEN menunggu lawan yang hilang), dan `too_close` (jarak saat WARDEN pergi). Aturan ranjau: `mine_sight` (jarak terlihat) dan `mine_room` (item sedekat ini dengan ranjau diabaikan). Peluang menyadari ranjau lawan adalah `mine_memory` dikali `mine_care`.
 
 | Kolom | Tipe | RAZE | SLICK | WARDEN | MAGPIE |
 |---|---|---|---|---|---|
 | `id` | String | `raze` | `slick` | `warden` | `magpie` |
 | `car` | String | `ironhorn` | `stinger` | `talon` | `ember` |
 | `reaction_time` | float | 0.25 | 0.35 | 0.45 | 0.40 |
-| `accuracy` | float | 0.32 | 0.36 | 0.60 | 0.50 |
+| `accuracy` | float | 0.32 | 0.36 | 0.70 | 0.45 |
 | `retreat_hp` | float | 0.15 | 0.35 | 0.50 | 0.40 |
 | `range_min`, `range_max` | float | 0, 20 | 10, 35 | 40, 75 | 20, 50 |
 | `grudge_time` | float | 30 | 10 | 15 | 5 |
 | `item_grudge_time` | float | 30 | 10 | 15 | 20 |
 | `style` | enum | `ram` | `backstab` | `snipe` | `circle` |
-| `mine_care` | float | 0.3 | 1.0 | 1.0 | 1.0 |
+| `mine_care` | float | 0.6 | 1.0 | 1.0 | 1.0 |
 | `color`, `paint_hue` | String, float | Warna nama, dan pergeseran warna cat | | | |
 | `target_rule` | enum | `nearest_or_attacker` | `weakest` | `biggest_threat` | `item_thief` |
 | `weight_chase` | float | 1.0 | 0.5 | 0.2 | 0.3 |
@@ -169,6 +169,7 @@ Kunci di `lines`: `grudge`, `kill`, `low_hp`, `rival`, `win`, dan `lose`. Kolom 
 | `reaction_multiplier` | 2.0 | 1.0 | 0.8 | 0.6 |
 | `accuracy_bonus` | -0.15 | 0 | 0.10 | 0.20 |
 | `dodge_chance` | 0.10 | 0.35 | 0.65 | 0.90 |
+| `mine_memory` | 0.55 | 0.9 | 0.95 | 1.0 |
 | `tactics_level` | 0 | 1 | 2 | 3 |
 | `driving` | | | `follow_time`, `plans_corners` | Juga `sense_interval`, `look_time`, `look_max` |
 | `wits` | | | `grab_range` 24, `retreat_will` 0.6, `retreat_bonus` 0.08, `weave` 0.5, `uses_cover`, `times_pads` | 30, 0.75, 0.12, 0.6, ditambah `weighs_odds` dan `guesses_plans` |
@@ -201,7 +202,7 @@ Setiap jenis objek di `data/props.json` memiliki `surface` (bahan). `data/impact
 
 Objek yang memiliki `loose` di `data/props.json` dapat terpental: `mass` (kilogram), `round` (tabung atau kotak), dan `bounce`. Objek tinggi seperti lampu jalan juga memiliki `topple_kmh` (kecepatan minimal untuk merobohkannya), `topple_blast` (kekuatan ledakan minimal, 0 sampai 1), dan `speed_kept` (bagian kecepatan mobil yang tersisa).
 
-Cara bot mengemudi diatur di `data/driving.json`: jarak pandang, kapan dianggap tersangkut, seberapa jauh mundur, jarak aman dari dinding, dan `jump_kmh` (kecepatan di ramp saat mengambil item yang melayang).
+Cara bot mengemudi diatur di `data/driving.json`: jarak pandang, kapan dianggap tersangkut, seberapa jauh mundur, jarak aman dari dinding, dan `jump_kmh` (kecepatan di ramp saat mengambil item yang melayang). Untuk ranjau: `danger_room` (jarak dari tengah mobil), `danger_time` (detik ke depan yang diperiksa), dan `danger_gap` (jarak tambahan dari sisi mobil).
 
 Kolom khusus map dengan tepi terbuka (Sunset Docks): `grounds` (lantai, dari x dan z sampai x dan z), `passes` (jembatan dan Crane Deck, dipakai bot), `avoid` (sudut buntu yang dihindari bot), `sea_level`, `boats` (model, jarak dari tengah, sudut awal, km/jam; minus berarti arah sebaliknya), `fall` (kedalaman dan kerusakan), `items` (x, z, tinggi lantai, dan tinggi tambahan untuk item di udara), serta `paint`, `words`, dan `skids` untuk gambar di lantai. Map tanpa `grounds` memakai seluruh persegi dan dikelilingi dinding.
 

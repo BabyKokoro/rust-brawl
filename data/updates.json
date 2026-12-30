@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "0.7.2", "title": "Smarter Fights", "date": "30 December 2026",
+      "new": ["WARDEN stands still like a sniper and waits for you", "RAZE cuts you off instead of following you", "Bots remember mines and drive around them"],
+      "improved": ["IRONHORN: the Scattergun hits harder and farther", "EMBER: the Machine Gun deals 16% more damage", "MAGPIE keeps the gun on you for longer", "Bots pick the car with the smallest part of its HP left"],
+      "fixed": ["Bots no longer drive over their own mines all the time"]
+    },
+    {
       "version": "0.7.1", "title": "Two Items", "date": "30 December 2026",
       "new": ["Carry two items and change with the mouse wheel", "Special move on the right mouse button, items on F", "Fullscreen", "See the items and the special move of every car while watching"],
       "improved": ["The mouse stays inside the game", "Bots carry two items too, and jump for the one in the air", "The picture finds its best size before a match starts"],

@@ -41,7 +41,8 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 		_take_seat(car)
 	_quiet -= delta
 	memory.update(delta)
-	senses.update(delta, field)
+	if senses.update(delta, field):
+		pilot.dangers = senses.mines
 	_think_wait -= delta
 	if _think_wait <= 0.0:
 		_think_wait += Bots.rule("think_interval")
@@ -51,6 +52,7 @@ func drive(car: Car, input: DriverInput, delta: float) -> void:
 	moves.drive(input, delta)
 	if not moves.is_jumping():
 		dodge.update(input, delta)
+		pilot.keep_off_dangers(car, input)
 	# It drives after one car, but the gun takes whoever is in front of it.
 	var mark := marks.pick(delta)
 	if mark == null and brain.action != BotBrain.Action.FLEE:
@@ -80,8 +82,10 @@ func intent() -> String:
 		return "Getting ready"
 	var name := brain.target.car.title if brain.target and is_instance_valid(brain.target.car) else ""
 	match brain.action:
-		BotBrain.Action.CHASE: return "Hunting %s" % name
-		BotBrain.Action.ATTACK: return "%s %s" % [STYLES[info["style"]], name]
+		BotBrain.Action.FIGHT:
+			if brain.target and brain.target.age >= BotFight.LOST:
+				return "%s %s" % ["Waiting for" if info["style"] == "snipe" else "Hunting", name]
+			return "%s %s" % [STYLES[info["style"]], name]
 		BotBrain.Action.ITEM: return "Stealing an item" if brain.is_stealing else "Going for an item"
 		BotBrain.Action.REPAIR: return "Looking for repairs"
 		BotBrain.Action.FLEE: return "Running from %s" % name
@@ -100,14 +104,14 @@ func start_over() -> void:
 
 func _take_seat(car: Car) -> void:
 	_car = car
-	senses = BotSenses.new(car)
+	senses = BotSenses.new(car, float(level["mine_memory"]) * float(info["mine_care"]))
 	memory = BotMemory.new(info)
 	brain = BotBrain.new(car, info, level, senses, memory, pilot.routes)
 	aim = BotAim.new(car, info, level)
 	marks = BotMarks.new(car, senses, aim.reach)
 	moves = BotMoves.new(car, info, level, brain, pilot, senses, field)
 	tricks = BotTricks.new(car, level, brain, aim, pilot, senses, field)
-	dodge = BotDodge.new(car, info, level, senses, pilot, aim.reaction)
+	dodge = BotDodge.new(car, level, senses, pilot, aim.reaction)
 	memory.angered.connect(func(_at: Car) -> void: say("grudge"))
 	car.health.damaged.connect(_on_damaged)
 	if field:

@@ -26,14 +26,18 @@ const MAP_AGE := 0.7  ## A dot on the minimap is known, but not seen, so nobody 
 const EYES := Vector3(0.0, 1.6, 0.0)
 
 var known: Dictionary = {}  ## Car to Sighting.
+var mines := PackedVector3Array()  ## Where the mines lie that it remembers. Its own are always among them.
 var items: Dictionary = {}  ## ItemField.Place to {"kind", "age", "empty_for"}, as last seen.
 
 var _car: Car
+var _met: Dictionary = {}  ## Every mine it has come across, to true when it remembers it.
+var _mine_care: float  ## How likely it notices the mine of somebody else, 0 to 1.
 var _wait: float = randf() * 0.2
 
 
-func _init(car: Car) -> void:
+func _init(car: Car, mine_care := 1.0) -> void:
 	_car = car
+	_mine_care = mine_care
 
 
 ## Returns true when it looked around.
@@ -49,6 +53,7 @@ func update(delta: float, field: ItemField) -> bool:
 	var step := Bots.rule("see_interval")
 	_wait += step
 	_look_for_cars(step)
+	_look_for_mines()
 	if field:
 		_look_for_items(field)
 	return true
@@ -123,6 +128,22 @@ func _note(other: Car, step: float) -> void:
 	sighting.ahead = -other.global_transform.basis.z
 	sighting.health = other.health.ratio()
 	sighting.age = 0.0
+
+
+## A mine blinks, so it is easy to see. Whoever overlooks it once does not think of it later.
+func _look_for_mines() -> void:
+	for mine: Variant in _met.keys():
+		if not is_instance_valid(mine):
+			_met.erase(mine)
+	mines.clear()
+	for mine: Mine in _car.get_tree().get_nodes_in_group(&"mines"):
+		if not _met.has(mine):
+			if mine.shooter == _car:
+				_met[mine] = true
+			elif _notices(mine.global_position + Vector3.UP * 0.4, Bots.rule("mine_sight")):
+				_met[mine] = randf() < _mine_care
+		if _met.get(mine, false):
+			mines.append(mine.global_position)
 
 
 func _look_for_items(field: ItemField) -> void:

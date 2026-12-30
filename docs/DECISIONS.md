@@ -92,3 +92,10 @@
 | 88 | 2026-12-30 | Di fullscreen, Esc hanya membuka pause, dan ditahan untuk keluar | Supaya pause tidak mengeluarkan pemain dari fullscreen. Berlaku di Chrome dan Edge, menggantikan catatan nomor 57 |
 | 89 | 2026-12-30 | Pelat senjata dan special skill di HUD dikecilkan | Permintaan pemilik |
 | 90 | 2026-12-30 | Resolusi otomatis langsung menuju ukuran yang pas dan mengingatnya | Turun bertahap membuat awal match paling berat |
+| 91 | 2026-12-30 | Kejar dan serang menjadi satu keputusan bot, kecuali WARDEN yang menunggu saat lawannya hilang | Disetujui pemilik, supaya WARDEN tetap bermain seperti penembak jitu |
+| 92 | 2026-12-30 | Bot mengingat ranjau. Easy dan RAZE masih kadang menabrak ranjau lawan | Pemilik melihat bot menabrak ranjau yang jelas terlihat |
+| 93 | 2026-12-30 | Machine Gun 1,45 per peluru, dan MAGPIE menahan bidikan lebih lama | Disetujui pemilik. Senjata EMBER paling lemah di atas kertas. Menggantikan keputusan bahwa EMBER dan MAGPIE tidak diubah |
+| 94 | 2026-12-30 | WARDEN, SLICK, dan RAZE menebak gerak lawan saat memakai special skill | Permintaan pemilik |
+| 95 | 2026-12-30 | MAGPIE memakai Bullet Storm dari dekat, menahan bidikan, dan menempel dalam 6 m | Disetujui pemilik. Sekarang hanya 8 dari 36 pelurunya yang kena |
+| 96 | 2026-12-30 | v0.7.2 dibagi: v0.7.2 cara bertarung, v0.7.3 special skill dan mengemudi, v0.7.4 perapian kode | Disetujui pemilik, supaya jelas perubahan mana yang memengaruhi keseimbangan. Menggantikan urutan nomor 86 |
+| 97 | 2026-12-30 | Akurasi bot WARDEN 70% dan MAGPIE 45% | Menyeimbangkan bot tanpa mengubah mobil, seperti nomor 68. Belum dinilai pemilik |

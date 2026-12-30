@@ -43,8 +43,8 @@ rust-brawl/
     core/          Main, Graphics, Music, Controls, Rules, FpsTest, WebPage, MouseLock
     match/         Session, Practice, Match, MatchSetup, Tally, Spectator
     car/           Car, CarMotion, CarVisual, WheelSet, Turbo, TurboFlame, Recovery, PropKicker
-    drivers/       Driver, DriverInput, PlayerDriver, Crosshair, LoopDriver, Pilot
-    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotRoam, BotJump, BotLane, BotPerch, BotMarks, BotAim, BotTricks, BotDodge
+    drivers/       Driver, DriverInput, PlayerDriver, Crosshair, LoopDriver, Pilot, DangerGuard
+    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotFight, BotSpots, BotRoam, BotJump, BotLane, BotPerch, BotMarks, BotAim, BotTricks, BotDodge
     combat/        Gun, CarHealth, Ability dan ketiga kemampuan, Blast, Poison
     items/         Items, ItemField, WeaponSlot, Missile, Mine
     world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, Effects, CombatView, ItemView
@@ -125,15 +125,18 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | `BotSenses` | Mendata mobil dan item yang benar-benar terlihat atau terdengar, dan posisi terakhirnya | 5 kali per detik |
 | `BotMemory` | Kerusakan yang diterima, dendam, siapa mengambil item | Saat ada kejadian |
 | `BotBrain` | Memilih satu aksi sesuai kepribadian, lalu memegangnya sampai selesai | 4 kali per detik |
-| `BotMoves` | Mengubah aksi menjadi tujuan. Setiap gaya bertarung punya cara sendiri | Setiap langkah fisika |
+| `BotMoves` | Mengubah aksi menjadi tujuan | Setiap langkah fisika |
+| `BotFight` | Satu pertarungan. Setiap gaya bertarung punya cara sendiri | Setiap langkah fisika |
+| `BotSpots` | Tempat sementara: memutari lawan atau berlindung | Saat dibutuhkan |
 | `BotLane` | Rencana di lorong sempit: mendesak, menabrak, kabur ke ujung, atau mundur | 5 kali per detik |
 | `BotRoam` | Tujuan saat tidak ada lawan: dari alas ke alas, atau tempat terbuka jika kedua slot terisi | Saat dibutuhkan |
 | `BotJump` | Mengambil item yang melayang: ancang-ancang, ramp, lompat. Ramp yang cocok dicari `RouteMap.jumps_to` | Setiap langkah fisika |
 | `BotPerch` | Tempat menembak dan jalan kabur WARDEN | Saat dibutuhkan |
-| `BotMarks` | Memilih mobil yang ditembak: terlihat di depan meriam, HP paling tipis dulu | Setiap langkah fisika |
+| `BotMarks` | Memilih mobil yang ditembak: terlihat di depan meriam, persen HP paling kecil dulu | Setiap langkah fisika |
 | `BotAim`, `BotTricks`, `BotDodge` | Membidik dengan jeda dan kesalahan, memakai kemampuan dan item, serta menghindar | Setiap langkah fisika |
 | `Pilot` | Mengubah tujuan menjadi `DriverInput`, mencari jalan memutar lewat `RouteMap`, mundur saat buntu | Setiap langkah fisika |
 
+- Ranjau yang diingat bot (`BotSenses.mines`) diperlakukan `Pilot` seperti dinding. `DangerGuard` memeriksa jalur seluruh badan mobil untuk 1,4 detik ke depan dan mengubah kemudi sesedikit mungkin.
 - Giliran berpikir setiap bot dibuat bergantian agar beban tidak menumpuk di satu frame.
 - `Match` menjalankan hitungan mundur, waktu, dan akhir match. `Tally` menghitung kill, assist, kerusakan, dan peringkat untuk semua mode. Pilihan sebelum match disimpan di `MatchSetup`. `Practice` mengatur mobil sasaran di Training.
 - `Showroom` adalah panggung menu, tinggi di atas map. Latarnya satu gambar yang dibuat `tools/blender/lobby_stage.py` untuk kamera yang sama persis, sehingga lobby hanya menggambar satu mobil. Map disembunyikan selama menu terbuka.
