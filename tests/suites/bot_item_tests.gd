@@ -114,9 +114,9 @@ func _test_full() -> void:
 		place.kind = "homing_missile"
 		driver.senses.items[place] = {"kind": place.kind, "age": 0.0, "empty_for": 0.0}
 	bot.slot.take("mine")
-	var one := driver.brain._best_item(field)
+	var one := driver.brain.items.best(field)
 	bot.slot.take("mine")
-	var two := driver.brain._best_item(field)
+	var two := driver.brain.items.best(field)
 	_check("a bot with one item still wants a second one, and with two it wants none", one != null and two == null)
 	var at_pads := 0
 	for i in 200:
@@ -126,6 +126,6 @@ func _test_full() -> void:
 	_check("it does not drive from pad to pad then", at_pads == 0, "%d of 200" % at_pads)
 	driver.senses.items[field.places[4]]["kind"] = "repair_kit"
 	bot.health.hp *= 0.5
-	_check("but a repair kit is still welcome", driver.brain._best_item(field) == field.places[4])
+	_check("but a repair kit is still welcome", driver.brain.items.best(field) == field.places[4])
 	bot.free()
 	field.free()

@@ -188,7 +188,7 @@ func _test_tactics() -> void:
 		await _wait(0.1)
 		var driver: BotDriver = bot.driver
 		driver.senses.items[pad] = {"kind": "", "age": 1.0, "empty_for": 24.0}
-		worth[level] = driver.brain._worth(pad)
+		worth[level] = driver.brain.items.worth(pad)
 		bot.free()
 	_check("a good bot knows when a pad is filled again", worth["normal"] == 0.0 and worth["hard"] > 0.3, str(worth))
 	# MAGPIE sees a car on its way to an item and wants it even more.
@@ -205,9 +205,9 @@ func _test_tactics() -> void:
 	seen.velocity = Vector3(-15.0, 0.0, 0.0)
 	seen.age = 0.0
 	eyes.known[other] = seen
-	var steals := brain._can_steal(pad)
+	var steals := brain.items.can_steal(pad)
 	seen.velocity = Vector3(15.0, 0.0, 0.0)
-	_check("MAGPIE steals an item from a car that drives to it", steals and not brain._can_steal(pad))
+	_check("MAGPIE steals an item from a car that drives to it", steals and not brain.items.can_steal(pad))
 	thief.free()
 	other.free()
 	field.free()

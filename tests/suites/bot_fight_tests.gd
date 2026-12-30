@@ -157,9 +157,9 @@ func _test_mined_item() -> void:
 	var bot := _make_car(Transform3D(Basis.IDENTITY, FLOOR + Vector3(0.0, 0.2, 40.0)), BotDriver.new("magpie", "hard", field, null))
 	await _wait(0.4)
 	var brain := (bot.driver as BotDriver).brain
-	var before := brain._worth(field.places[0])
+	var before := brain.items.worth(field.places[0])
 	(bot.driver as BotDriver).senses.mines = PackedVector3Array([FLOOR + Vector3(1.0, 0.3, 0.0)])
-	_check("an item with a mine beside it is not worth it", before > 0.0 and brain._worth(field.places[0]) == 0.0)
+	_check("an item with a mine beside it is not worth it", before > 0.0 and brain.items.worth(field.places[0]) == 0.0)
 	bot.free()
 	field.free()
 

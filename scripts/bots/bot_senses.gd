@@ -15,15 +15,13 @@ class Sighting:
 	var age: float = INF  ## Seconds since it was seen.
 	var seen_for: float = 0.0  ## Seconds without a break.
 
-	func is_visible() -> bool:
-		return age <= 0.0
-
 	## Where it should be by now. After a moment that is only a guess.
 	func guess(more := 0.0) -> Vector3:
 		return place + velocity * minf(age + more, 1.2)
 
 const WALLS := 1
 const MAP_AGE := 0.7  ## A dot on the minimap is known, but not seen, so nobody aims at it.
+const FACING := 0.6  ## Radians
 const COMING := 6.0  ## Metres per second towards this car.
 const EYES := Vector3(0.0, 1.6, 0.0)
 
@@ -86,6 +84,11 @@ func closest() -> Sighting:
 		if one.age < 1.0 and (best == null or _car.global_position.distance_to(one.place) < _car.global_position.distance_to(best.place)):
 			best = one
 	return best
+
+
+## The other car points at this one.
+func faces_me(one: Sighting) -> bool:
+	return one.ahead.angle_to(_car.global_position - one.place) < FACING
 
 
 ## Somebody close who comes at this car or points at it. That one cannot wait. A dot on the minimap also counts.
