@@ -16,6 +16,7 @@ var _car: Car
 var _tactics: int
 var _pilot: Pilot
 var _memory: BotMemory
+var _senses: BotSenses
 var _guess: BotGuess
 var _warning: float
 var _guess_right: float
@@ -35,6 +36,7 @@ func _init(car: Car, level: Dictionary, pilot: Pilot, senses: BotSenses, memory:
 	_guess_right = level["guess_right"]
 	_pilot = pilot
 	_memory = memory
+	_senses = senses
 	_guess = BotGuess.new(car, senses, pilot.routes)
 	_warning = Rules.read("abilities")["warning"]
 
@@ -60,6 +62,11 @@ func update(input: DriverInput, target: BotSenses.Sighting, delta: float) -> voi
 		_is_right = randf() < _guess_right
 		_luck = randf_range(0.2, 1.7)
 	_waited += delta
+	if ability is SkyStrike and _tactics > 0 and _aim_beside(ability):
+		input.has_skill_point = true
+		input.skill_point = _spot
+		input.ability = true
+		return
 	if target == null:
 		_wants = false
 		return
@@ -132,6 +139,19 @@ func _wants_strike(ability: Ability, target: BotSenses.Sighting, distance: float
 	var best := _guess.best_spot(target, time, float(ability.rules["radius"]))
 	_spot = best[0]
 	return best[1] >= _need()
+
+
+## WARDEN with somebody right beside it: the eagle comes down between them. Its wind throws every car but its own.
+func _aim_beside(ability: Ability) -> bool:
+	var hunter := _senses.closest()
+	if hunter == null or BotMoves.far(_car, hunter.guess()) > Bots.rule("corner_strike"):
+		return false
+	# Whoever hangs on stays about as far away as now, wherever this car is by then.
+	var here := _car.global_position + _car.linear_velocity * (_warning + float(ability.rules["delay"]))
+	_spot = here + hunter.guess() - _car.global_position
+	if absf(BotMoves.angle_to(_car, _spot)) > 0.6:
+		_spot = here
+	return true
 
 
 ## RAZE: a charge hardly turns, so its direction must be right from the start.

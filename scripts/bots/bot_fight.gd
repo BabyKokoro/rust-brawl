@@ -8,6 +8,7 @@ const HIDDEN := 0.6  ## Seconds without seeing the target until it counts as gon
 const LOST := 2.5  ## After so many seconds the attack is over and the search begins.
 const CLOSE_CALL := 11.0
 const GONE_BEFORE := 0.5
+const REPLAN := 0.8
 const ALIGNED := 0.45  ## Radians. The gun reaches the target without turning the car.
 
 var stands: bool = false  ## Stay right here, with the gun on the target.
@@ -27,6 +28,8 @@ var _hide_wait: float = 0.0
 var _swing: float = 1.0
 var _pressing: float = 0.0  ## Seconds MAGPIE has kept its gun on the target.
 var _waiting: float = 0.0  ## Seconds WARDEN has watched the corner.
+var _replan: float = 0.0  ## Seconds until it may choose another way out.
+var _stood: float = 0.0  ## Seconds it has been shooting from this place.
 
 
 func _init(car: Car, info: Dictionary, level: Dictionary, pilot: Pilot, senses: BotSenses, spots: BotSpots, perch: BotPerch) -> void:
@@ -211,12 +214,22 @@ func _snipe(target: BotSenses.Sighting, delta: float) -> Vector3:
 	if distance < float(_info["range_max"]):
 		stands = absf(BotMoves.angle_to(_car, target.place)) < ALIGNED
 		_pilot.speed_limit = 30.0
+	# Whoever is hit here, or fires from one place for long, is easy to find. So it takes another place.
+	_stood = _stood + delta if stands else 0.0
+	if _stood > Bots.rule("stay_time") or (_stood > Bots.rule("stay_under_fire") and hurt_wait > 0.0):
+		_stood = 0.0
+		stands = false
+		return _perch.leave(target, null)
 	return target.guess()
 
 
 ## Leaves with the turbo it saved. In front of its gun it first rolls back and keeps firing.
 ## Returns where to, or INF when nobody is too close.
 func escape(target: BotSenses.Sighting) -> Vector3:
+	_replan -= 1.0 / Engine.physics_ticks_per_second
+	if _perch.has_escaped() or (_perch.is_escaping() and _replan <= 0.0 and _perch.is_cut_off()):
+		# Far enough away, or somebody else stands in the way out.
+		_perch.reset()
 	if not _perch.is_escaping():
 		var threat := _perch.threat()
 		if threat == null:
@@ -226,6 +239,7 @@ func escape(target: BotSenses.Sighting) -> Vector3:
 			stands = false
 			return Vector3.INF
 		_perch.leave(target, threat)
+		_replan = REPLAN
 	stands = false
 	_pilot.saves_turbo = false
 	_pilot.is_fleeing = true

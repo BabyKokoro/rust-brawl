@@ -103,3 +103,6 @@
 | 99 | 2026-12-30 | Bot memakai peta mini untuk mencari lawan, dan meninggalkan bagian map yang kosong | Permintaan pemilik |
 | 100 | 2026-12-30 | Insane lebih sulit: akurasi +25 poin dan reaksi 50% lebih cepat | Pemilik selalu bermain di Insane dan meminta lebih sulit. Angkanya belum dinilai pemilik |
 | 101 | 2026-12-30 | Akurasi bot WARDEN 66%, SLICK 46%, dan MAGPIE 39% | Menyeimbangkan bot tanpa mengubah mobil. Menggantikan nomor 97. Belum dinilai pemilik |
+| 102 | 2026-12-30 | WARDEN mendapat logika untuk lolos saat terdesak, dan bot lain tidak dilemahkan | Permintaan pemilik |
+| 103 | 2026-12-30 | Drift bot dibatasi, dan perapian kode pindah ke v0.7.5 | STINGER terus mengepot. Perapian tidak boleh mengubah cara bermain, jadi rasanya dibereskan dulu |
+| 104 | 2026-12-30 | Akurasi bot WARDEN 72% dan SLICK 42% | Menyeimbangkan bot setelah WARDEN lebih sering bergerak. Menggantikan sebagian nomor 101. Belum dinilai pemilik |

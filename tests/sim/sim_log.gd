@@ -7,6 +7,7 @@ const SHORT := 2.0  ## Seconds. A decision that ends sooner looks undecided.
 const SEEN := 0.5  ## Seconds a driver had the mine in sight before it hit.
 const SIGHT := 45.0
 const STANDING_KMH := 6.0
+const CROWDED := 28.0  ## Metres. A sniper does not want anyone this close.
 
 var _cars: Array[Car] = []
 var _time: float = 0.0
@@ -24,6 +25,12 @@ var _struck: Dictionary = {}  ## Cars whose running Stampede has hit somebody.
 var _lonely: Dictionary = {}  ## Driver to the seconds without anyone it knows of.
 var _searches: Dictionary = {}
 var _nobody: Dictionary = {}  ## Car to true while it knows of nobody.
+var _drifting: Dictionary = {}
+var _drifts: Dictionary = {}
+var _was_drifting: Dictionary = {}
+var _crowded: Dictionary = {}
+var _visits: Dictionary = {}  ## How often somebody came close.
+var _was_crowded: Dictionary = {}
 var _mines := {"laid": 0, "hit": 0, "own": 0, "seen": 0}
 var _mine_hits: Dictionary = {}
 var _sight: Dictionary = {}  ## Mine to {car: seconds in sight}.
@@ -58,6 +65,13 @@ func watch(delta: float) -> void:
 		if absf(car.speed_kmh()) < STANDING_KMH:
 			_add(_standing, car, delta)
 		_watch_decision(car)
+		_add(_drifting, car, delta * int(car.drifting))
+		_add(_drifts, car, int(car.drifting and not _was_drifting.get(car, false)))
+		_was_drifting[car] = car.drifting
+		var is_crowded := _cars.any(func(other: Car) -> bool: return other != car and other.health.alive and other.global_position.distance_to(car.global_position) < CROWDED)
+		_add(_crowded, car, delta * int(is_crowded))
+		_add(_visits, car, int(is_crowded and not _was_crowded.get(car, false)))
+		_was_crowded[car] = is_crowded
 		var is_lonely := (car.driver as BotDriver).brain.target == null
 		_add(_lonely, car, delta * int(is_lonely))
 		_add(_searches, car, int(is_lonely and not _nobody.get(car, false)))
@@ -146,6 +160,8 @@ func report() -> void:
 	print("mines: %d laid, %d hit somebody, %d of them the owner, %d had been in sight" % [_mines["laid"], _mines["hit"], _mines["own"], _mines["seen"]])
 	for id: String in Bots.ids():
 		print("%-7s knows of nobody %2.0f%% of the time, %.1f s each" % [id, 100.0 * _lonely.get(id, 0.0) / maxf(_alive_time.get(id, 0.0), 1.0), _lonely.get(id, 0.0) / maxf(_searches.get(id, 0.0), 1.0)])
+		var alive: float = maxf(_alive_time.get(id, 0.0), 1.0)
+		print("%-7s drifts %.1f times per minute, %.1f%% of the time. Somebody within %d m %.0f%% of the time, %.1f s each" % [id, _drifts.get(id, 0.0) / alive * 60.0, 100.0 * _drifting.get(id, 0.0) / alive, CROWDED, 100.0 * _crowded.get(id, 0.0) / alive, _crowded.get(id, 0.0) / maxf(_visits.get(id, 0.0), 1.0)])
 		var minutes: float = maxf(_alive_time.get(id, 0.0), 1.0) / 60.0
 		var all: float = maxf(_damage.get(id, {}).get("all", 0.0), 1.0)
 		print("%-7s %.1f decisions per minute, %2.0f%% of them short. Stands still %2.0f%%. Gun %2.0f%% of the damage. Move hits %2.0f%% of %d. Mines %d" % [

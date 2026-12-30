@@ -12,6 +12,7 @@ func run() -> void:
 	await _test_guess()
 	await _test_search()
 	await _test_storm()
+	await _test_breakout()
 
 
 func _bot(id: String, at: Vector3, level := "normal") -> Car:
@@ -240,3 +241,31 @@ func _test_storm() -> void:
 	_check("MAGPIE keeps Bullet Storm for close range and stays there", started[0] < 13.0 and nearest[0] < 7.0, "from %.0f m, down to %.1f m" % [started[0], nearest[0]])
 	bot.free()
 	target.free()
+
+
+## Somebody storms at WARDEN from close by. Whatever it does next, it must end up away from there.
+func _test_breakout() -> void:
+	var gaps := PackedStringArray()
+	var worst := INF
+	for angle: float in [0.0, 0.8, PI, -2.0]:
+		var bot := _bot("warden", Vector3(0.0, 0.2, 0.0), "insane")
+		var from := Vector3.FORWARD.rotated(Vector3.UP, angle)
+		var hunter := _still_car(from * 13.0 + Vector3.UP * 0.2, "ironhorn")
+		hunter.global_transform.basis = Basis.looking_at(-from)
+		hunter.linear_velocity = -from * 20.0
+		await _wait(4.0)
+		var gap := BotMoves.far(bot, hunter.global_position)
+		worst = minf(worst, gap)
+		gaps.append("%.0f" % gap)
+		bot.free()
+		hunter.free()
+	_check("a cornered WARDEN gets away from every side", worst > 24.0, "metres: " + ", ".join(gaps))
+	var other := _bot("warden", Vector3(0.0, 0.2, 0.0), "insane")
+	var close := _still_car(Vector3(0.0, 0.2, 6.0), "ironhorn")
+	other.ability.charge = 1.0
+	var spots: Array[Vector3] = []
+	(other.ability as SkyStrike).marked.connect(func(eagle: DivingEagle) -> void: spots.append(eagle.global_position))
+	await _wait(1.5)
+	_check("it calls the eagle down when somebody is right behind it", spots.size() == 1)
+	other.free()
+	close.free()

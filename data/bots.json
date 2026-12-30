@@ -23,6 +23,9 @@
   "press_time": 5.0,
   "watch_time": 1.5,
   "too_close": 28.0,
+  "leave_time": 1.8,
+  "stay_time": 14.0,
+  "stay_under_fire": 6.0,
   "mine_sight": 45.0,
   "mine_room": 3.5,
   "clue_time": 30.0,
@@ -34,6 +37,7 @@
   "sure_later": 0.5,
   "sure_time": 12.0,
   "sting_time": 1.0,
+  "corner_strike": 11.0,
   "storm_range": 12.0,
   "cling_from": 32.0,
   "shield_range": 28.0,
@@ -69,7 +73,7 @@
     },
     "slick": {
       "name": "SLICK", "car": "stinger", "trait": "Sneaky", "color": "a6e02e", "paint_hue": 0.0,
-      "reaction_time": 0.35, "accuracy": 0.46, "retreat_hp": 0.35, "range_min": 10.0, "range_max": 35.0, "threat_range": 20.0,
+      "reaction_time": 0.35, "accuracy": 0.42, "retreat_hp": 0.35, "range_min": 10.0, "range_max": 35.0, "threat_range": 20.0,
       "grudge_time": 10.0, "item_grudge_time": 10.0, "target_rule": "weakest", "style": "backstab", "mine_care": 1.0,
       "weight_chase": 0.5, "weight_attack": 0.7, "weight_item": 0.5, "weight_repair": 0.6, "weight_flee": 0.7, "weight_trap": 1.0,
       "lines": {
@@ -83,7 +87,7 @@
     },
     "warden": {
       "name": "WARDEN", "car": "talon", "trait": "Careful", "color": "ffc23a", "paint_hue": 0.0,
-      "reaction_time": 0.45, "accuracy": 0.66, "retreat_hp": 0.50, "range_min": 40.0, "range_max": 75.0, "threat_range": 45.0,
+      "reaction_time": 0.45, "accuracy": 0.72, "retreat_hp": 0.50, "range_min": 40.0, "range_max": 75.0, "threat_range": 45.0,
       "grudge_time": 15.0, "item_grudge_time": 15.0, "target_rule": "biggest_threat", "style": "snipe", "mine_care": 1.0,
       "weight_chase": 0.2, "weight_attack": 0.7, "weight_item": 0.5, "weight_repair": 1.0, "weight_flee": 0.8, "weight_trap": 0.4,
       "lines": {
