@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.7.5 (perapian kode) sudah di-merge. **v0.8.0** (driver bergambar dan identitas mobil) masih tahap sketsa, dengan rencana di [NEXT.md](NEXT.md).
+v0.8.0 (driver bergambar dan identitas mobil) siap dicoba pemilik lewat pratinjau PR. Sesudahnya **v0.8.1** (settings, musik, dan suara), dengan rencana di [NEXT.md](NEXT.md).
 
 ## Selesai
 
@@ -460,6 +460,14 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 - Dicoba di Chrome tanpa error: lobi, garasi, pengaturan, berita, nama, pilihan mode, persiapan match, satu match, jeda, menonton, dan layar hasil. Menu dibandingkan dengan v0.7.4: yang berbeda hanya nomor versi, berita baru, gerak mobil, dan urutan bot yang memang acak.
 - FPS v0.7.5 di laptop pemilik **belum diuji**.
 
+## Hasil tes v0.8.0
+
+- Semua 323 tes otomatis lulus, 4 di antaranya baru: driver di lobby, bab cerita, pemenang di layar hasil, dan panel ucapan.
+- Cara bermain dan bot sama persis dengan v0.7.5 menurut `tests/sim/fingerprint.tscn`.
+- Diperiksa lewat gambar dari game yang berjalan: keempat driver di lobby dan garage, panel ucapan, menonton, dan layar hasil. Nama dan nomor keempat mobil terbaca di lobby dan dari kamera match pada 1280 x 720.
+- Build web: lobby dan garage versi akhir dibuka di Chrome tanpa error.
+- FPS v0.8.0 di laptop pemilik **belum diuji**.
+
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
@@ -469,5 +477,5 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 ## Menunggu pemilik
 
-- Memilih sketsa lobby dan match v0.8.0.
-- FPS v0.7.5 di laptop acuan, jika sempat.
+- Mencoba v0.8.0: lobby, cerita di garage, dan panel ucapan saat match.
+- FPS v0.8.0 di laptop acuan, jika sempat.
