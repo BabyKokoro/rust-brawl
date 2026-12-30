@@ -23,7 +23,7 @@ static func keep_inside(car: Car, at: Transform3D, camera: Camera3D, spot: Vecto
 
 
 ## Straight ahead, for driving without a mouse.
-static func forward_spot(car: Car, at: Transform3D, camera: Camera3D) -> Vector2:
+static func forward_spot(at: Transform3D, camera: Camera3D) -> Vector2:
 	var ahead := at * Vector3(0.0, Gun.BUMPER_HEIGHT, -DISTANCE)
 	return Vector2(-100.0, -100.0) if camera.is_position_behind(ahead) else camera.unproject_position(ahead)
 

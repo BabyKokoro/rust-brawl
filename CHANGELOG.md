@@ -2,6 +2,16 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.7.5: Behind the scenes
+
+Cara bermain tidak berubah.
+
+- Semua skrip game kini di bawah 300 baris. `Pilot`, `BotBrain`, dan `Main` dipecah menurut tugasnya, dan dua kumpulan tes terpanjang juga.
+- Setiap mobil punya skrip model sendiri di `tools/blender/`.
+- Kode yang berulang disatukan, dan yang tidak dipakai dihapus.
+- Alat baru `tests/sim/fingerprint.tscn` membuktikan bahwa perapian tidak mengubah cara bermain.
+- `docs/ARCHITECTURE.md` disamakan dengan kode yang sebenarnya.
+
 ## v0.7.4: Out of the corner
 
 WARDEN:

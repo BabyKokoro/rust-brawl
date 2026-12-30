@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "0.7.5", "title": "Behind the Scenes", "date": "30 December 2026",
+      "new": [],
+      "improved": ["The code behind the game is tidier. Nothing changes in how it plays"],
+      "fixed": []
+    },
+    {
       "version": "0.7.4", "title": "Out of the Corner", "date": "30 December 2026",
       "new": ["A cornered WARDEN breaks free before it shoots again", "WARDEN calls Sky Strike down beside itself to throw a chaser away"],
       "improved": ["WARDEN moves away sooner and picks better places to shoot from", "Bots only drift through sharp bends"],

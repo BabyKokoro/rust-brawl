@@ -1,7 +1,6 @@
 # Architecture: RUST BRAWL
 
-- **Versi dokumen:** 0.1 (draf)
-- **Acuan:** PRD.md v1.0, DESIGN.md v0.9, SCHEMA.md v0.2
+- **Diperbarui:** v0.7.5, disamakan dengan kode yang ada
 - **Engine:** Godot 4.8 stable, GDScript, renderer Compatibility (WebGL 2)
 
 Dokumen ini menjelaskan bagaimana kode disusun. Angka permainan ada di DESIGN.md, dan bentuk data ada di SCHEMA.md.
@@ -20,16 +19,17 @@ flowchart LR
     P["PlayerDriver"] --> I["DriverInput"]
     B["BotDriver"] --> I
     I --> C["Car"]
-    C --> D["DamageSystem"]
-    D --> E["Events"]
-    M["MatchDirector"] --> C
-    M --> E
-    E --> H["HUD"]
-    E --> A["Audio"]
-    E --> S["MatchStats"]
-    F["Data mobil, senjata, bot, map"] --> C
+    C --> D["CarHealth"]
+    D -- sinyal --> M["Match dan Tally"]
+    D -- sinyal --> V["CombatView: efek dan suara"]
+    M --> H["HUD"]
+    F["data/"] --> C
     F --> B
     F --> M
+    G["Main"] --> C
+    G --> M
+    G --> N["Menus"]
+    G --> H
 ```
 
 ## 3. Susunan folder
@@ -37,42 +37,39 @@ flowchart LR
 ```text
 rust-brawl/
   project.godot
-  data/            cars, weapons, maps, dan berkas angka (abilities, items, props, combat, driving, graphics)
+  data/            cars, weapons, maps, dan berkas angka (abilities, items, props, combat, driving, bots, graphics)
   scenes/          main.tscn. Isi lainnya dibuat lewat skrip
   scripts/
-    core/          Main, Graphics, Music, Controls, Rules, FpsTest, WebPage, MouseLock
-    match/         Session, Practice, Match, MatchSetup, Tally, Spectator
+    core/          Main (dunia dan mobil), Menus (semua layar), Graphics, AutoScale, Music, Controls, MouseLock, Rules, Save, FpsTest, WebPage
+    match/         Session, Practice, Match, MatchSetup, Tally, Spectator, Drivers
     car/           Car, CarMotion, CarVisual, WheelSet, Turbo, TurboFlame, Recovery, PropKicker
-    drivers/       Driver, DriverInput, PlayerDriver, Crosshair, LoopDriver, Pilot, DangerGuard
-    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotFight, BotSpots, BotRoam, BotSearch, BotJump, BotLane, BotPerch, BotWayOut, BotBreakout, BotMarks, BotAim, BotTricks, BotSkills, BotGuess, BotDodge
-    combat/        Gun, CarHealth, Ability dan ketiga kemampuan, Blast, Poison
+    drivers/       Driver, DriverInput, PlayerDriver, Crosshair, LoopDriver, Pilot, PilotEyes, PilotRoute, DangerGuard
+    bots/          lihat 4.5
+    combat/        Gun, CarHealth, Ability, AimedAbility, BulletStorm, Stampede, VenomSting, SkyStrike, VenomCloud, DivingEagle, Blast, Poison
     items/         Items, ItemField, WeaponSlot, Missile, Mine
-    world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, Effects, CombatView, ItemView
-    ui/            Hud (mobil sendiri), MatchHud (match), layar (LobbyScreen, ModeScreen, GarageScreen, SettingsScreen, NewsScreen, NameScreen, SetupScreen, PauseScreen, ResultScreen), UiStyle
-    data/ audio/   CarData, WeaponData, Maps, dan pemutar suara
+    world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, RouteMap, Showroom, ChaseCamera, FreeFlight, dan semua efek (CombatView, AbilityView, ItemView, Effects)
+    ui/            FightHud (Hud dan MatchHud), layar menu, bagian HUD, UiStyle, Shapes, Glyph
+    data/ audio/   CarData, WeaponData, Maps, CarAudio, CombatAudio
   shaders/         tampilan cat, garis tepi, tanah, laut, bayangan, api
   assets/          models, textures, audio, fonts, ui
-  tools/           blender (model), maps, audio, ui, web
-  tests/           suites (tes menurut topik), run_all.sh, art (pengambil gambar)
+  tools/           blender (satu skrip untuk setiap mobil), maps, audio, ui, web
+  tests/           suites (tes menurut topik), sim (simulasi dan pengukuran), art (pengambil gambar), run_all.sh
   docs/            semua dokumen proyek dan gambar acuan
   .github/workflows/
 ```
 
-Belum ada dan menyusul: `SaveStore` dan `SettingsStore` di v0.8.0.
-
 ## 4. Komponen inti
 
-### 4.1 Layanan global (autoload)
-
-Yang sudah ada: `Graphics` (tingkat grafis) dan `Music`. Tabel ini berisi rencana untuk versi berikutnya.
+### 4.1 Layanan global
 
 | Nama | Tugas |
 |---|---|
-| `Game` | Perpindahan layar dan konfigurasi match yang dipilih |
-| `Events` | Kumpulan sinyal bersama |
-| `Registry` | Memuat dan memeriksa semua file di `data/` |
-| `SaveStore` | Menyimpan nama pemain, pilihan terakhir, dan versi catatan update yang sudah dilihat |
-| `SettingsStore` | Menyimpan dan menerapkan pengaturan |
+| `Graphics` (autoload) | Tingkat grafis, batas FPS, dan resolusi otomatis |
+| `Music` (autoload) | Musik menu |
+| `Rules` | Membaca berkas angka di `data/` sekali, lalu menyimpannya |
+| `Save` | Nama pemain, pengaturan, dan versi terakhir yang dilihat |
+
+`Main` memuat map, membuat mobil, dan mengatur keadaan (menu, bertarung, pause, hasil). `Menus` memegang semua layar dan perpindahannya. `FightHud` memegang tampilan selama bertarung.
 
 ### 4.2 Mobil
 
@@ -94,29 +91,24 @@ Yang sudah ada: `Graphics` (tingkat grafis) dan `Music`. Tabel ini berisi rencan
 
 Semua kerusakan melewati satu jalur supaya aturannya konsisten:
 
-1. Sumber membuat `DamageInfo` (penyerang, senjata, nilai, arah).
-2. `DamageSystem` menerapkan bonus (dari belakang), pengurangan (Stampede, perlindungan respawn), lalu armor.
-3. `Health` mengurangi HP dan mencatat penyerang.
-4. `Events` memberi tahu HUD, suara, statistik, dan ingatan bot.
+1. Senjata memanggil `Car.deal_damage`. Bonus dari belakang ditambahkan di sana, dan meteran penyerang terisi.
+2. `CarHealth.take` menerapkan perlindungan respawn, pengurangan Stampede, lalu armor.
+3. `CarHealth` mengirim sinyal `damaged` dan `destroyed`. HUD, suara, `Tally`, dan ingatan bot mendengarkannya.
 
 ### 4.4 Pertandingan
 
-`MatchDirector` memegang tahapan match:
+`Session` memegang siapa saja yang ada di map dan kembalinya mobil yang hancur. `Practice` dipakai di Training, dan `Match` di mode lainnya.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Loading
-    Loading --> Countdown
-    Countdown --> Playing
-    Playing --> Paused
-    Paused --> Playing
-    Playing --> Finished
-    Finished --> [*]
+    [*] --> Hitungan_mundur
+    Hitungan_mundur --> Bertarung
+    Bertarung --> Selesai: tersisa satu mobil, atau waktu habis
+    Selesai --> Hasil
+    Hasil --> [*]
 ```
 
-Pada tahap `Loading`, map dan mobil dimuat bertahap di latar belakang. Kemajuannya dikirim ke loading screen, lalu `Spawner` mengundi posisi awal memakai `random_seed`.
-
-Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, dan nanti `TeamDeathmatchRule`. Aturan hanya menjawab tiga hal: apa yang terjadi saat mobil hancur, kapan match selesai, dan siapa pemenangnya.
+`Tally` menghitung kill, assist, kerusakan, dan peringkat untuk semua mode. Beda aturan antarmode (jumlah nyawa, kapan selesai, mobil kembar) ada di `data/modes.json`.
 
 ### 4.5 Bot
 
@@ -125,6 +117,8 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | `BotSenses` | Mendata mobil dan item yang benar-benar terlihat atau terdengar, dan posisi terakhirnya | 5 kali per detik |
 | `BotMemory` | Kerusakan yang diterima, dendam, siapa mengambil item | Saat ada kejadian |
 | `BotBrain` | Memilih satu aksi sesuai kepribadian, lalu memegangnya sampai selesai | 4 kali per detik |
+| `BotItems` | Nilai setiap alas dari apa yang pernah dilihat | 4 kali per detik |
+| `BotTargets` | Siapa yang diincar, menurut sifat dan dendam | 4 kali per detik |
 | `BotMoves` | Mengubah aksi menjadi tujuan | Setiap langkah fisika |
 | `BotFight` | Satu pertarungan. Setiap gaya bertarung punya cara sendiri | Setiap langkah fisika |
 | `BotSpots` | Tempat sementara: memutari lawan atau berlindung | Saat dibutuhkan |
@@ -139,9 +133,11 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | `BotAim`, `BotTricks`, `BotDodge` | Membidik dengan jeda dan kesalahan, memakai item, serta menghindar | Setiap langkah fisika |
 | `BotSkills` | Memilih saat dan arah special skill | Sekitar 7 kali per detik saat siap |
 | `BotGuess` | Membayangkan beberapa jalan yang mungkin diambil mobil lain | Saat `BotSkills` membutuhkannya |
-| `Pilot` | Mengubah tujuan menjadi `DriverInput`, mencari jalan memutar lewat `RouteMap`, mundur saat buntu | Setiap langkah fisika |
+| `Pilot` | Mengubah tujuan menjadi `DriverInput`, mengerem, drift, dan mundur saat buntu | Setiap langkah fisika |
+| `PilotEyes` | Jarak kosong di sekitar mobil: dinding, mobil lain, tepi air, dan ranjau | 10 sampai 17 kali per detik |
+| `PilotRoute` | Jalan memutar lewat `RouteMap`, dan kecepatan untuk tikungan berikutnya | 2 sampai 3 kali per detik |
 
-- Ranjau yang diingat bot (`BotSenses.mines`) diperlakukan `Pilot` seperti dinding. `DangerGuard` memeriksa jalur seluruh badan mobil untuk 1,4 detik ke depan dan mengubah kemudi sesedikit mungkin.
+- Ranjau yang diingat bot (`BotSenses.mines`) diperlakukan `PilotEyes` seperti dinding. `DangerGuard` memeriksa jalur seluruh badan mobil untuk 1,4 detik ke depan dan mengubah kemudi sesedikit mungkin.
 - Giliran berpikir setiap bot dibuat bergantian agar beban tidak menumpuk di satu frame.
 - `Match` menjalankan hitungan mundur, waktu, dan akhir match. `Tally` menghitung kill, assist, kerusakan, dan peringkat untuk semua mode. Pilihan sebelum match disimpan di `MatchSetup`. `Practice` mengatur mobil sasaran di Training.
 - `Showroom` adalah panggung menu, tinggi di atas map. Latarnya satu gambar yang dibuat `tools/blender/lobby_stage.py` untuk kamera yang sama persis, sehingga lobby hanya menggambar satu mobil. Map disembunyikan selama menu terbuka.
@@ -150,16 +146,16 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 - Kemampuan yang diarahkan memakai `AimedAbility`: titik di `DriverInput.skill_point` diubah menjadi titik di tanah yang terjangkau. `SkillGhost` menggambar hologramnya, hanya untuk mobil pemain.
 - Waktu reaksi dan akurasi diterapkan sebelum `DriverInput` dikirim.
 - Aksi yang dipilih juga menghasilkan teks niat untuk mode menonton, misalnya "Hunting WARDEN".
-- Jalur dicari dengan peta navigasi bawaan Godot. Bot yang tersangkut lebih dari 2 detik akan mundur dan mencari jalur baru.
+- Jalur dicari di petak 1 meter dengan `AStarGrid2D`. Bot yang tidak bergerak selama 0,45 detik mundur dan mencoba arah lain.
 
 ### 4.6 Tampilan dan suara
 
-- Setiap layar adalah satu scene di `scenes/ui/`, dengan satu berkas tema Neon bersama.
+- Setiap layar adalah satu skrip turunan `Screen` di `scripts/ui/`, dengan gaya bersama di `UiStyle`.
 - Bentuk di HUD dikumpulkan oleh `Shapes` dan dikirim sekaligus. Jangan memakai `draw_colored_polygon`, `draw_circle`, atau `draw_polyline` untuk HUD, karena setiap panggilan menjadi satu draw call.
 - `AutoScale` mengatur resolusi otomatis di Medium. Setiap perubahan membuat browser menyusun ulang penampung gambarnya, jadi perubahannya dibuat sesedikit mungkin. Ukuran terakhir disimpan lewat `Save`.
 - `MouseLock` mengunci kursor, dan `Crosshair` menyimpan posisi crosshair. Kunci kursor dan fullscreen diminta lewat halaman web (`tools/web/shell.html`), karena browser dapat menolak sesaat setelah Esc.
 - `Hud` menampilkan mobil sendiri dan hanya ada saat bermain. `MatchHud` menampilkan match, dan sama untuk bermain dan menonton.
-- `AudioDirector` mengatur prioritas suara, variasi, dan jumlah suara yang berbunyi bersamaan.
+- `CombatAudio` memutar suara tembakan dan ledakan, dengan variasi, jarak, dan paling banyak 14 suara bersamaan. `CarAudio` memutar mesin, ban, dan benturan satu mobil.
 
 ## 5. Batasan web
 
@@ -196,11 +192,10 @@ Garis tepi gelap dibuat dengan lapisan luar pada model (seperti di pratinjau). C
 
 ## 7. Tes dan pengiriman
 
-1. **Pemeriksaan gaya kode** dengan gdtoolkit.
-2. **Tes unit** untuk kerusakan, armor, meteran, slot, undian item, dan aturan mode.
-3. **Tes data**: semua file di `data/` sah menurut SCHEMA.md.
-4. **Tes simulasi**: match bot tanpa gambar, dipercepat.
-5. **Tes build web**: game terbuka di browser tanpa error, disertai screenshot.
+1. **Tes otomatis** (`tests/run_all.sh`): data, mobil, senjata, kemampuan, item, bot, menu, dan match.
+2. **Simulasi** (`tests/sim/`): match bot tanpa gambar, uji menyetir, dan duel WARDEN melawan RAZE.
+3. **Sidik jari** (`tests/sim/fingerprint.tscn`): empat bot bertarung, dan semua posisinya menjadi satu angka. Perapian kode tidak boleh mengubah angka itu.
+4. **Build web**: game dibuka di browser tanpa error, disertai screenshot.
 
 GitHub Actions menjalankan semua tes di setiap PR. Setelah merge ke `main`, build web diterbitkan otomatis.
 

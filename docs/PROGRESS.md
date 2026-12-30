@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.7.4 siap dicoba pemilik lewat pratinjau PR. Sesudahnya **v0.7.5** (perapian kode), dengan rencana di [NEXT.md](NEXT.md).
+v0.7.5 (perapian kode) siap di-merge. Sesudahnya **v0.8.0** (driver 3D), dengan rencana di [NEXT.md](NEXT.md).
 
 ## Selesai
 
@@ -393,7 +393,6 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 - Program Godot desktop tiga kali berhenti sendiri saat simulasi panjang, dengan pesan kesalahan di dalam mesin Godot, bukan di kode game. Seed yang sama yang diulang berjalan sampai selesai. Penyebabnya belum pasti.
 - Dicoba di Chrome: menonton satu match, WARDEN yang berhenti dan menembak ([gambar](images/game-v0-7-2-sniper.jpg)), dan menyetir sendiri, tanpa error. Dua belas match campuran keempat difficulty juga tanpa error.
 - FPS v0.7.2 di laptop pemilik **belum diuji**.
-
 - Dinilai pemilik: WARDEN dan ranjau sudah oke, tetapi WARDEN mengabaikan RAZE yang mendekat, bot mencari di tempat yang kosong, dan Insane boleh lebih sulit.
 
 ## Hasil tes v0.7.3
@@ -450,6 +449,16 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 - **Uji menyetir:** Normal 1.222 detik (v0.7.3: 1.262), Hard 1.236 (1.221), dan Insane 1.231 (1.134). Tanpa banyak drift, bot Insane sedikit lebih lambat di tikungan.
 - Dicoba di Chrome: menonton WARDEN dan mulai menyetir, tanpa error.
 - FPS v0.7.4 di laptop pemilik **belum diuji**.
+- Dinilai pemilik: WARDEN dan drift bot sudah oke.
+
+## Hasil tes v0.7.5
+
+- Semua 319 tes otomatis lulus.
+- **Cara bermain sama persis:** `tests/sim/fingerprint.tscn` memainkan 8 pertarungan empat bot, dua di setiap tingkat, masing-masing 120 detik. Hasilnya sama dengan v0.7.4.
+- Bentuk ke-44 model sama sebelum dan sesudah skripnya dipecah. Berkas model di game tidak dibuat ulang.
+- Berkas terpanjang di `scripts/` turun dari 470 menjadi 294 baris.
+- Dicoba di Chrome tanpa error: lobi, garasi, pengaturan, berita, nama, pilihan mode, persiapan match, satu match, jeda, menonton, dan layar hasil. Menu dibandingkan dengan v0.7.4: yang berbeda hanya nomor versi, berita baru, gerak mobil, dan urutan bot yang memang acak.
+- FPS v0.7.5 di laptop pemilik **belum diuji**.
 
 ## Diketahui belum sempurna
 
@@ -459,5 +468,5 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 ## Menunggu pemilik
 
-- Mencoba v0.7.4 di Insane: WARDEN saat ditempel, dan STINGER di tikungan.
-- FPS v0.7.4 di laptop acuan, jika sempat.
+- Merge v0.7.5.
+- FPS v0.7.5 di laptop acuan, jika sempat.
