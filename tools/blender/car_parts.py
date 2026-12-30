@@ -6,11 +6,30 @@ from types import SimpleNamespace
 import bpy
 from mathutils import Vector
 
-from kit import BONE, CAR, DARK, METAL, RIM, TIRE, add_mesh, box, collection, cylinder, lathe
+from kit import BONE, CAR, DARK, METAL, RIM, TIRE, add_mesh, block, box, collection, cylinder, lathe, plain, text
+
+SIGN = plain("sign", "fbf6ea", 0.5)  # Cleaner than the rest of the car, so it can be read.
+PLATE = plain("plate", "cfc4ab", 0.6)  # Darker than the numbers, or the sun eats the letters.
+LETTERS = plain("letters", "17112c", 0.6)
 
 
 def set_wheels(r, tw, tr, rim):
     WHEELS.radius, WHEELS.width, WHEELS.track, WHEELS.rim = r, tw, tr, rim
+
+
+def name_plate(parent, name, x, z, width, size):
+    """The licence plate behind the car, with its name."""
+    block(parent, (x, 0, z), (0.05, width + 0.10, size * 1.38), METAL, ol=0.012)
+    block(parent, (x - 0.028, 0, z), (0.012, width, size * 1.08), PLATE, bev=0, ol=0)
+    for y in (-width / 2 - 0.025, width / 2 + 0.025):
+        cylinder((x - 0.02, y, z), (x - 0.045, y, z), 0.014, BONE, n=10, ol=0, parent=parent)
+    text(name, (x - 0.038, 0, z), size, LETTERS, (math.pi / 2, 0, -math.pi / 2), parent)
+
+
+def side_number(parent, number, x, y, z, size, lean=0.0):
+    """The number on both sides, white on steel. y is the distance to the middle of the car."""
+    for s in (1, -1):
+        text(number, (x, s * y, z), size, SIGN, (math.pi / 2 + lean, 0, 0 if s < 0 else math.pi), parent)
 
 
 def plate(pts, th, mat, ol=0.014, bev=0.01):

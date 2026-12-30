@@ -4,7 +4,7 @@ import math
 
 import bpy
 
-from car_parts import WHEELS, add_flares, cut_wheel_arches, wheel
+from car_parts import WHEELS, add_flares, cut_wheel_arches, name_plate, side_number, wheel
 from kit import (
     BLACK,
     BONE,
@@ -17,7 +17,6 @@ from kit import (
     NEON,
     RUBBER,
     TAIL,
-    WHITE,
     add_mesh,
     add_panel,
     block,
@@ -31,7 +30,6 @@ from kit import (
     pack,
     paint,
     rod,
-    text,
     tube,
 )
 
@@ -161,15 +159,6 @@ def ironhorn():
         block(p, (1.245, s * 1.22, 1.92), (0.012, 0.19, 0.28), GLASS, bev=0, ol=0)
         rod(p, (1.30, s * 0.92, 1.86), (1.30, s * 1.14, 1.90), 0.022, METAL, n=8)
         rod(p, (1.30, s * 0.95, 2.05), (1.30, s * 1.14, 2.0), 0.018, METAL, n=8)
-        text(
-            "02",
-            (-1.20, s * 1.150, 1.86),
-            0.42,
-            WHITE,
-            (math.pi / 2 - 0.20 if s < 0 else math.pi / 2 - 0.20, 0, 0 if s < 0 else math.pi),
-            p,
-        )
-        text("IRONHORN", (-1.28, s * 1.188, 1.33), 0.20, WHITE, r_, p)
         block(p, (-1.2, s * 1.17, 1.47), (2.1, 0.02, 0.014), BLACK, bev=0, ol=0)
         for i in range(8):
             rod(p, (-2.05 + i * 0.26, s * 1.165, 1.42), (-2.05 + i * 0.26, s * 1.195, 1.42), 0.022, METAL, n=8, ol=0)
@@ -243,4 +232,6 @@ def ironhorn():
     block(p, (2.345, 0, 1.41), (0.012, 0.44, 0.10), BLACK, bev=0, ol=0)
     for i in range(3):
         block(p, (1.50 - 0.0, -0.5 + i * 0.5, 1.665), (0.012, 0.36, 0.02), BLACK, (0, -0.3, -0.35), 0, 0)
+    side_number(p, "02", -1.20, 1.150, 1.86, 0.52, -0.20)
+    name_plate(p, "IRONHORN", -2.49, 0.86, 1.14, 0.23)
     return p

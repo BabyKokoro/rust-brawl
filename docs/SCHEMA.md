@@ -356,7 +356,7 @@ Pop-up muncul jika `version` terbaru berbeda dari `last_seen_version`.
 
 ## Driver dan catatan update (v0.7.0)
 
-`data/drivers.json`, satu untuk setiap bot: `real_name`, `age`, `country`, `job`, `story`, dan `reason`. Gambar wajahnya `assets/ui/driver_<id>.webp`.
+`data/drivers.json`, satu untuk setiap bot: `real_name`, `age`, `country`, `job`, dan `chapters` (daftar `title` dan `text`, paling panjang 175 huruf). Gambarnya di `assets/ui/`: `driver_<id>.webp` untuk garage, `stand_<id>.webp` untuk lobby dan layar hasil, dan `face_<id>.webp` untuk panel ucapan.
 
 `data/updates.json`: daftar `versions`, yang terbaru di atas. Setiap versi berisi `version`, `title`, `date`, `new`, `improved`, dan `fixed`. Nomor paling atas harus sama dengan versi game.
 

@@ -248,7 +248,7 @@ Pilihan saat ini mendapat sedikit nilai tambahan. Kepribadian disimpan sebagai d
 - **Dendam:** setelah diserang beruntun, RAZE meninggalkan target lamanya dan mengejar penyerangnya.
 - **Oportunis:** SLICK masuk ketika dua mobil lain sedang bertarung.
 - **Salah:** bot dapat meleset, terlambat mengerem, atau terpancing.
-- **Ekspresi:** klakson dan balon ucapan seperti "You again!" saat melihat musuh yang diingatnya. Lampu berkedip belum dibuat.
+- **Ekspresi:** klakson, dan ucapan seperti "You again!" di panel bawah peta saat melihat musuh yang diingatnya. Ucapan yang membocorkan siapa yang dekat hanya tampil jika mobilnya terlihat. [Disepakati untuk panelnya] Lampu berkedip belum dibuat.
 - **Menghindar:** semua bot selain RAZE menjauh dari mobil yang melaju ke arahnya. Bot juga menghindari misil, Mine, racun, lingkaran Sky Strike, dan Stampede.
 
 - **Menyebalkan:** SLICK menghilang begitu ketahuan lalu kembali dari belakang. Setelah racunnya mengenai lawan, ia langsung menyerang dari belakang dan pergi sebelum senjata lawan pulih. WARDEN menembak dari jauh tanpa bergerak, dan pergi ke samping sebelum lawan dekat (mulai Normal). MAGPIE merebut item yang sedang dituju mobil lain (mulai Normal).
@@ -349,14 +349,14 @@ Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari de
 
 | Urutan | Tampilan | Status |
 |---|---|---|
-| 1 | Lobby (menu utama) | Selesai di v0.7.0: [`game-v0-7-0-lobby.jpg`](images/game-v0-7-0-lobby.jpg) |
+| 1 | Lobby (menu utama) | Selesai di v0.8.0: [`game-v0-8-0-lobby.jpg`](images/game-v0-8-0-lobby.jpg) |
 | 1b | Pilihan mode | Selesai di v0.7.0: [`game-v0-7-0-modes.jpg`](images/game-v0-7-0-modes.jpg) |
 | 2 | Casual: pra-match | Selesai di v0.6.0: [`game-v0-6-0-setup.jpg`](images/game-v0-6-0-setup.jpg), acuan [`prematch-3-map.jpg`](images/prematch-3-map.jpg) |
 | 2b | Loading screen | Selesai: acuan [`loading.jpg`](images/loading.jpg) |
-| 3 | Garage (mobil dan class) | Selesai di v0.7.0: [`game-v0-7-0-garage.jpg`](images/game-v0-7-0-garage.jpg) |
+| 3 | Garage (mobil dan class) | Selesai di v0.8.0: [`game-v0-8-0-garage.jpg`](images/game-v0-8-0-garage.jpg) |
 | 4 | HUD | Tata letak Corners dengan gaya Steel Plates: [`game-v0-4-2-hud.jpg`](images/game-v0-4-2-hud.jpg) |
 | 4b | Mode menonton | Selesai di v0.6.0: [`game-v0-6-0-watching.jpg`](images/game-v0-6-0-watching.jpg) |
-| 5 | Pause dan layar hasil | Selesai di v0.6.0: [`game-v0-6-0-pause.jpg`](images/game-v0-6-0-pause.jpg) dan [`game-v0-6-0-result.jpg`](images/game-v0-6-0-result.jpg) |
+| 5 | Pause dan layar hasil | Selesai di v0.6.0: [`game-v0-6-0-pause.jpg`](images/game-v0-6-0-pause.jpg) dan [`game-v0-8-0-result.jpg`](images/game-v0-8-0-result.jpg) |
 | 6 | Settings | Selesai: acuan [`settings-graphics.jpg`](images/settings-graphics.jpg) dan [`settings-controls.jpg`](images/settings-controls.jpg) |
 | - | Pop-up update dan riwayat patch | Selesai: acuan [`update-popup.jpg`](images/update-popup.jpg) dan [`update-history.jpg`](images/update-history.jpg) |
 | 7 | Tournament, Campaign, Shop | Setelah versi pertama |
@@ -366,7 +366,8 @@ Meriam mengikuti mouse, tetapi hanya sampai 30 derajat ke kiri dan kanan dari de
 - Konsep: Showroom gaya Neon. Mobil pilihan tampil besar di panggung putar. Acuan: [`lobby-2-neon.jpg`](images/lobby-2-neon.jpg). [Disepakati]
 - Tombol utama: GARAGE, PLAY, dan SHOP. Di atas: nama, NEWS, dan SETTINGS. [Disepakati]
 - PLAY membuka pilihan mode. Mode baru mendapat kartu di sana, sehingga lobby tidak berubah. [Disepakati]
-- Di v0.8.0 driver tampil sebagai gambar di lobby, bukan model 3D. Tata letaknya menunggu pilihan pemilik. [Disepakati]
+- Driver berdiri di samping mobil sebagai gambar, utuh sampai kaki, bukan model 3D. Pemenang juga berdiri di layar hasil. [Disepakati]
+- Setiap mobil punya pelat nama di belakang dan nomor di samping bergaya angka EMBER. [Disepakati]
 - CAMPAIGN, TOURNAMENT, dan SHOP tampil terkunci dengan tulisan "Coming Soon". [Disepakati]
 - Pemain membuat nama sendiri. Nama tampil di kiri atas lobby, dapat diubah, dan tampil saat match. [Disepakati]
 - Judul game: RUST BRAWL. [Disepakati, cek merek dagang belum dilakukan]

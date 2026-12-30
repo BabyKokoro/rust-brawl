@@ -2,6 +2,17 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.8.0: Faces behind the wheel
+
+- Driver berdiri di samping mobilnya di lobby, dari kepala sampai sepatu. Namanya ada di atas kepalanya.
+- Pemenang berdiri di layar hasil.
+- Cerita setiap driver di garage kini tiga bab pendek.
+- Ucapan bot tampil di panel di bawah peta, lengkap dengan wajahnya. Balon putih di atas mobil dihapus.
+- Ucapan yang membocorkan siapa yang dekat, misalnya "BEHIND YOU.", hanya tampil jika mobilnya terlihat. Ucapan setelah kill, saat dendam, dan saat menang terdengar dari mana saja.
+- IRONHORN dan STINGER mendapat pelat nama di belakang. Pelat TALON kini tergantung di bawah bumper, karena dulu tertutup knalpot dan bulu ekor. Huruf di pelat lebih besar.
+- Nomor semua mobil bergaya sama: putih di atas pelat baja. EMBER 07, IRONHORN 02, STINGER 09, TALON 21.
+- Diperbaiki: satu error yang muncul sekejap saat memulai lagi setelah menonton.
+
 ## v0.7.5: Behind the scenes
 
 Cara bermain tidak berubah.

@@ -14,6 +14,7 @@ var _place: Label
 var _table := Screen.column(7)
 var _rival_box: PanelContainer
 var _rival := Screen.row(18)
+var _figure := DriverFigure.new(472.0)
 
 
 func _ready() -> void:
@@ -23,6 +24,9 @@ func _ready() -> void:
 	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	shade.stretch_mode = TextureRect.STRETCH_SCALE
 	add_child(shade)
+	_figure.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE)
+	_figure.position += Vector2(52.0, -18.0)
+	add_child(_figure)
 	var line := Screen.row(20)
 	add_page(38).add_child(line)
 	var left := Screen.column(0)
@@ -78,6 +82,8 @@ func fill(fight: Match, player: Car) -> void:
 	else:
 		_title.text = "VICTORY" if best == player else "DEFEAT"
 	_title.add_theme_color_override(&"font_color", UiStyle.YELLOW if best == player or is_draw else UiStyle.PINK)
+	_figure.show_driver("")
+	_figure.show_driver(Drivers.in_car(best) if best else "")
 	_place.text = "%s, %s" % [String(fight.mode["title"]).capitalize(), Maps.title(Maps.chosen).capitalize()]
 	for child in _table.get_children() + _rival.get_children():
 		child.queue_free()

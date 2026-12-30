@@ -37,6 +37,7 @@ Semua tes dijalankan dengan `tests/run_all.sh`. Isinya dibagi menurut topik di `
 | v0.7.3 | Sama seperti v0.7.2, ditambah skill yang kena, lama bot mencari lawan, `level=mixed`, dan `driving_course` |
 | v0.7.4 | Bot dibandingkan dengan v0.7.3, ditambah duel WARDEN melawan RAZE `tests/sim/sniper_duel.tscn` |
 | v0.7.5 | Sidik jari `tests/sim/fingerprint.tscn` sama dengan v0.7.4, dan bentuk semua model sama |
+| v0.8.0 | Setiap driver punya tiga gambar dan cerita yang muat, panel ucapan tidak membocorkan lawan yang dekat, dan nama serta nomor mobil terbaca di dalam game |
 | v0.8.1 | Setiap pengaturan berfungsi dan tersimpan |
 | v0.9.0 | Target FPS di PRD.md tercapai |
 

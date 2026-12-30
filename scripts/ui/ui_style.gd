@@ -20,7 +20,7 @@ static var _icons: Dictionary = {}
 ## A picture from assets/ui. They are kept, because a canvas does not hold on to what it draws.
 static func icon(name: String) -> Texture2D:
 	if not _icons.has(name):
-		_icons[name] = load("res://assets/ui/%s.%s" % [name, "webp" if name.get_slice("_", 0) in ["map", "driver", "mode"] else "png"])
+		_icons[name] = load("res://assets/ui/%s.%s" % [name, "webp" if name.get_slice("_", 0) in ["map", "driver", "stand", "face", "mode"] else "png"])
 	return _icons[name]
 
 
@@ -32,6 +32,7 @@ static func load_match_pictures(cars: Array[CarData]) -> void:
 	for car in cars:
 		icon("weapon_%s" % car.weapon.id)
 		icon("ability_%s" % car.ability_id)
+		Drivers.face(Drivers.of_car(car))
 
 
 ## The picture of a car in its own paint.

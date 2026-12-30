@@ -5,7 +5,7 @@ import math
 import bpy
 from mathutils import Vector
 
-from car_parts import WHEELS, plate, wheel
+from car_parts import LETTERS, PLATE, WHEELS, plate, side_number, wheel
 from kit import (
     ACCENT,
     BLACK,
@@ -15,7 +15,6 @@ from kit import (
     GLASS,
     HEAD,
     HOT,
-    INK,
     LAMP,
     METAL,
     NEON,
@@ -277,8 +276,9 @@ def ember(num="07", plate="EMBER"):
     cylinder((-2.26, -1.0, 0.70), (-2.26, 1.0, 0.70), 0.075, METAL, parent=P0)
     for i_ in range(5):
         cylinder((-2.30, -0.8 + i_ * 0.4, 0.70), (-2.62, -0.8 + i_ * 0.4, 0.70), 0.07, BONE, 0.004, parent=P0, n=14)
-    block(P0, (-2.08, 0, 0.98), (0.012, 0.60, 0.17), WHITE, bev=0, ol=0)
-    text(plate, (-2.092, 0, 0.98), 0.15, INK, (math.pi / 2, 0, -math.pi / 2), P0)
+    block(P0, (-2.08, 0, 0.98), (0.012, 0.66, 0.20), PLATE, bev=0, ol=0)
+    text(plate, (-2.092, 0, 0.98), 0.205, LETTERS, (math.pi / 2, 0, -math.pi / 2), P0)
+    side_number(P0, num, -0.02, 1.112, 0.90, 0.40)
     for s_ in (1, -1):  # More detail at the back.
         for i_ in range(3):
             (
@@ -286,7 +286,6 @@ def ember(num="07", plate="EMBER"):
                 if s_ > 0
                 else None
             )
-        text(num, (-0.02, s_ * 1.10, 0.90), 0.34, WHITE, (math.pi / 2, 0, 0 if s_ < 0 else math.pi), P0)
     for s_ in (1, -1):  # Pod, panel seams, bolts, jerry can.
         for a_ in (-0.085, 0.085):
             for d_ in (-0.075, 0.075):

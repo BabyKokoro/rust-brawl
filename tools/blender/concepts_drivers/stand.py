@@ -1,3 +1,6 @@
+"""A driver from head to boots, for the lobby and the result: python3 stand.py raze 640 64
+
+The garage and the radio use the portraits of cast.py. tools/ui/prepare_people.py cuts all of them for the game."""
 import sys; who, W, S = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 from cast import *
 P_ = dict(
@@ -14,8 +17,8 @@ P_ = dict(
    "upperleg01.L": (.12, .16, -1), "lowerleg01.L": (-.05, .02, -1), "upperleg01.R": (0, -.10, -1), "lowerleg01.R": (-.02, 0, -1)}, look=(0, 0)))[who]
 h = CAST[who](P_["pose"], P_["look"])
 if h.size != 1: CAR.scale = (h.size,)*3; bpy.context.view_layer.update()
-kit.PICTURE.width, kit.PICTURE.height, kit.PICTURE.samples, kit.PICTURE.path = W, W*3//2, S, f"/tmp/drv/half_{who}.png"
+kit.PICTURE.width, kit.PICTURE.height, kit.PICTURE.samples, kit.PICTURE.path = W, W*2, S, f"/tmp/drv/stand_{who}.png"
 evening_sky(.6, [(0, "6a4a9c"), (.4, "4a3a8a"), (1, "2a2460")]); scene.render.film_transparent = True; t = h.eye[2]*h.size
-aim_camera((6, -1.7, 1.45), (0, 0, t-.50), 122); scene.render.image_settings.color_mode = "RGBA"; f = (0, 0, t-.3)
-add_light("AREA", (2.2, -2.2, t+1.3), 130, "fff0dc", .9, f); add_light("AREA", (-1.5, 1.9, t+.7), 130, RIMC[who], .8, f); add_light("AREA", (-1.4, -2.0, t+.3), 40, "ff4fa8", .8, f); add_light("AREA", (2.6, 1.4, t-.2), 28, "7fb0ff", 1.4, f)
+aim_camera((6, -1.7, 1.45), (0, 0, .97), 105); scene.render.image_settings.color_mode = "RGBA"; f = (0, 0, t-.45)
+add_light("AREA", (2.2, -2.2, t+1.3), 150, "fff0dc", .9, f); add_light("AREA", (-1.5, 1.9, t+.7), 130, RIMC[who], .8, f); add_light("AREA", (-1.4, -2.0, t+.3), 40, "ff4fa8", .8, f); add_light("AREA", (2.6, 1.4, t-.2), 34, "7fb0ff", 1.4, f); add_light("AREA", (2.4, -1.0, .5), 26, "c9b8ff", 1.2, (0, 0, .4))
 bpy.ops.render.render(write_still=True)

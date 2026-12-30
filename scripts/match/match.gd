@@ -2,7 +2,7 @@ class_name Match
 extends Session
 ## A match against bots, from the countdown to the winner. The mode and the drivers come from MatchSetup.
 
-signal spoke(car: Car, text: String)
+signal spoke(car: Car, text: String, kind: String)
 signal counted(number: int)  ## 3, 2, 1 and then 0 for the start.
 signal ended
 signal finished  ## The end has been shown for a moment, so the result can come.
@@ -101,7 +101,7 @@ func listen_to(car: Car) -> void:
 	var driver := car.driver as BotDriver
 	if driver and not car.is_mine:
 		driver.spoke.connect(func(text: String, kind: String) -> void:
-			spoke.emit(car, text)
+			spoke.emit(car, text, kind)
 			if kind == "grudge":
 				_main.honk(car))
 

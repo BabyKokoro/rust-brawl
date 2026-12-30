@@ -5,7 +5,7 @@ import math
 import bpy
 from mathutils import Vector
 
-from car_parts import add_flares, cut_wheel_arches, plate, set_wheels, wheel
+from car_parts import add_flares, cut_wheel_arches, name_plate, plate, set_wheels, side_number, wheel
 from kit import (
     BLACK,
     BONE,
@@ -18,7 +18,6 @@ from kit import (
     RED,
     RED_LAMP,
     TAIL,
-    WHITE,
     YELLOW,
     add_mesh,
     add_panel,
@@ -215,11 +214,8 @@ def talon():
                 n=10,
                 ol=0,
             )
-        # Intakes and side numbers.
-        box((-0.30, s * 0.985, 0.80), (0.80, 0.05, 0.24), navy, bevel=0.012)
-        for i in range(4):
-            box((-0.56 + i * 0.17, s * 1.015, 0.80), (0.05, 0.03, 0.17), DARK, (0, 0.4, 0), 0.004, ol=0)
-        text("21", (0.52, s * 0.955, 0.80), 0.30, INK, (P / 2 + 0.05, 0, 0 if s < 0 else P), CAR)
+        # The panel for the number.
+        box((-0.30, s * 0.985, 0.80), (0.86, 0.05, 0.36), navy, bevel=0.012)
         box((-2.12, s * 0.60, 0.92), (0.06, 0.34, 0.09), TAIL, (0, 0, 0), 0.01, ol=0.01)
     # Tail feathers.
     for i in range(5):
@@ -438,8 +434,8 @@ def add_details(body, navy, gold, feath):
         cylinder((0.60, s * 0.42, 0.36), (-1.20, s * 0.42, 0.36), 0.05, METAL, n=12, ol=0.006)
     cylinder((-2.21, -1.02, 0.47), (-2.21, 1.02, 0.47), 0.062, METAL, n=20)
     block(CAR, (-2.125, 0, 0.92), (0.03, 0.46, 0.17), navy, ol=0.008)
-    block(CAR, (-2.145, 0, 0.92), (0.012, 0.42, 0.13), WHITE, bev=0, ol=0)
-    text("TALON", (-2.155, 0, 0.92), 0.115, INK, (P / 2, 0, -P / 2), CAR)
+    name_plate(CAR, "TALON", -2.29, 0.33, 0.68, 0.205)
+    side_number(CAR, "21", -0.20, 1.016, 0.80, 0.34)
     text("TALON", (1.10, 0.0, hood_at(1.10)[0] + 0.028), 0.055, INK, (0, slope, P / 2), CAR)
     # Between the turbines: an engine block with fins, and a range finder on a short mast.
     block(CAR, (-1.48, 0, 1.18), (0.62, 0.26, 0.20), METAL, ol=0.012)

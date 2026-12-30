@@ -5,7 +5,7 @@ import math
 import bpy
 from mathutils import Vector
 
-from car_parts import WHEELS, add_flares, wheel
+from car_parts import WHEELS, add_flares, name_plate, side_number, wheel
 from kit import (
     BLACK,
     BONE,
@@ -17,8 +17,8 @@ from kit import (
     METAL,
     RED,
     RUBBER,
+    STEEL,
     TAIL,
-    WHITE,
     YELLOW,
     add_panel,
     block,
@@ -32,7 +32,6 @@ from kit import (
     pack,
     paint,
     rod,
-    text,
     tube,
 )
 
@@ -162,7 +161,10 @@ def stinger():
     for s in (1, -1):
         coil((1.18, s * 0.40, 1.02), (1.36, s * 0.74, 0.62), 0.062)
         coil((-0.92, s * 0.52, 1.18), (-1.14, s * 0.76, 0.78), 0.078)
-        text("09", (-0.30, s * 0.614, 0.92), 0.26, WHITE, (math.pi / 2 + (0.12), 0, 0 if s < 0 else math.pi), p)
+        block(p, (-0.12, s * 0.645, 0.885), (0.60, 0.03, 0.31), STEEL, bev=0.01, ol=0.01)
+        for x_ in (-0.38, 0.14):
+            for z_ in (0.77, 1.00):
+                cylinder((x_, s * 0.65, z_), (x_, s * 0.672, z_), 0.014, METAL, n=8, ol=0, parent=p)
         for x_, y_, z_ in (
             (0.30, 0.60, 1.16),
             (-0.05, 0.44, 1.56),
@@ -296,6 +298,9 @@ def stinger():
             True,
         )
     TAIL_PARTS.update(set(bpy.data.objects) - _tail)
+    side_number(p, "09", -0.12, 0.665, 0.885, 0.30)
+    block(p, (-1.92, 0, 1.17), (0.24, 0.10, 0.06), METAL, ol=0.01)
+    name_plate(p, "STINGER", -2.06, 1.17, 0.66, 0.155)
     for o in list(bpy.data.objects):
         if o.parent is CAR:
             o.parent = p
