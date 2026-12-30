@@ -44,7 +44,7 @@ rust-brawl/
     match/         Session, Practice, Match, MatchSetup, Tally, Spectator
     car/           Car, CarMotion, CarVisual, WheelSet, Turbo, TurboFlame, Recovery, PropKicker
     drivers/       Driver, DriverInput, PlayerDriver, Crosshair, LoopDriver, Pilot, DangerGuard
-    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotFight, BotSpots, BotRoam, BotSearch, BotJump, BotLane, BotPerch, BotMarks, BotAim, BotTricks, BotSkills, BotGuess, BotDodge
+    bots/          Bots, BotDriver, BotSenses, BotMemory, BotBrain, BotMoves, BotFight, BotSpots, BotRoam, BotSearch, BotJump, BotLane, BotPerch, BotWayOut, BotBreakout, BotMarks, BotAim, BotTricks, BotSkills, BotGuess, BotDodge
     combat/        Gun, CarHealth, Ability dan ketiga kemampuan, Blast, Poison
     items/         Items, ItemField, WeaponSlot, Missile, Mine
     world/         Arena, ArenaProps, Ground, Scenery, Boats, DeepWater, LooseProps, Effects, CombatView, ItemView
@@ -133,6 +133,8 @@ Setiap mode memiliki aturan sendiri: `LastCarStandingRule`, `DeathmatchRule`, da
 | `BotSearch` | Mengingat bagian map yang baru saja kosong di peta mini | 5 kali per detik |
 | `BotJump` | Mengambil item yang melayang: ancang-ancang, ramp, lompat. Ramp yang cocok dicari `RouteMap.jumps_to` | Setiap langkah fisika |
 | `BotPerch` | Tempat menembak dan jalan kabur WARDEN | Saat dibutuhkan |
+| `BotWayOut` | Membandingkan lima tempat terbaik lewat jalan yang sebenarnya, sedikit demi sedikit supaya tidak ada sendatan | Setiap langkah fisika, selama sekitar 0,25 detik |
+| `BotBreakout` | Meloloskan WARDEN saat lawan menempel | 4 kali per detik saat terdesak |
 | `BotMarks` | Memilih mobil yang ditembak: terlihat di depan meriam, ancaman dekat dulu, lalu persen HP paling kecil | Setiap langkah fisika |
 | `BotAim`, `BotTricks`, `BotDodge` | Membidik dengan jeda dan kesalahan, memakai item, serta menghindar | Setiap langkah fisika |
 | `BotSkills` | Memilih saat dan arah special skill | Sekitar 7 kali per detik saat siap |

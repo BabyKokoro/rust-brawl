@@ -26,6 +26,7 @@ var _lane: BotLane
 var _perch: BotPerch
 var _jump: BotJump
 var _roam: BotRoam
+var _breakout: BotBreakout
 
 
 func _init(car: Car, info: Dictionary, level: Dictionary, brain: BotBrain, pilot: Pilot, senses: BotSenses, field: ItemField) -> void:
@@ -39,6 +40,7 @@ func _init(car: Car, info: Dictionary, level: Dictionary, brain: BotBrain, pilot
 	_perch = BotPerch.new(car, info, pilot, senses)
 	_fight = BotFight.new(car, info, level, pilot, senses, _spots, _perch)
 	_jump = BotJump.new(car, pilot)
+	_breakout = BotBreakout.new(car, pilot, senses)
 	_roam = BotRoam.new(car, info, pilot, senses, field, _perch)
 	_guesses_plans = Bots.wit(level, "guesses_plans", false)
 	_weave = Bots.wit(level, "weave", 0.0)
@@ -50,6 +52,7 @@ func reset() -> void:
 	_lane.reset()
 	_perch.reset()
 	_jump.reset()
+	_breakout.reset()
 
 
 ## In the middle of a jump nothing else counts.
@@ -92,6 +95,13 @@ func drive(input: DriverInput, delta: float) -> void:
 		var way_out := _fight.escape(_brain.target)
 		if way_out != Vector3.INF:
 			goal = way_out
+	if _fight.is_sniper() and _tactics > 0:
+		var was_cornered := _breakout.is_cornered()
+		if _breakout.drive(input, delta):
+			return
+		if was_cornered:
+			# Out of there. From here it plans a new way.
+			_perch.reset()
 	if _fight.stands:
 		input.brake = true
 		_here_time = 0.0

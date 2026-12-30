@@ -79,6 +79,15 @@ func visible_rivals() -> Array[Sighting]:
 	return rivals().filter(func(sighting: Sighting) -> bool: return sighting.age < Bots.rule("see_interval") * 1.5)
 
 
+## The nearest car it knows of right now, or null. The minimap also shows the ones behind it.
+func closest() -> Sighting:
+	var best: Sighting = null
+	for one in rivals():
+		if one.age < 1.0 and (best == null or _car.global_position.distance_to(one.place) < _car.global_position.distance_to(best.place)):
+			best = one
+	return best
+
+
 ## Somebody close who comes at this car or points at it. That one cannot wait. A dot on the minimap also counts.
 func is_pressing(one: Sighting, reach: float) -> bool:
 	var offset := _car.global_position - one.place

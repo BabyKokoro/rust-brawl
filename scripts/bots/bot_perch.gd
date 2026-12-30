@@ -1,16 +1,26 @@
 class_name BotPerch
 extends RefCounted
-## How WARDEN keeps its distance: it picks places with more than one way out, and leaves before anyone is close.
+## How WARDEN keeps its distance: it leaves before anyone is close, and picks places with a free view, more than
+## one way out and a long way for the others, for example across the canal.
 
-const TRIES := 16
-const TURN_COST := 0.75  ## Turning around takes seconds that it does not have, so it leaves to the side.
-const WAYS := 8
-const WAY_LENGTH := 16.0  ## So much free road counts as a way out.
+const TRIES := 24
+const FINALISTS := 5  ## Only for these it works out the real ways, because that takes long.
+const TURN_COST := 0.6  ## Turning around takes seconds that it does not have, so it leaves to the side.
+const TOWARDS := 1.6  ## No way out leads closer to the danger, not even at first.
 const DANGER := 42.0  ## For places to go to.
-const RUSH := 1.4  ## Somebody at full speed is close sooner than it looks.
+const HUNTING := 0.45  ## Radians. Whoever drives so straight at it is after it, and will get faster.
+const RISING := 10.0  ## Metres per second such a car gains before it arrives.
+const EARLY := 75.0  ## Farther away nobody is a danger yet.
 const WARNING_TIME := 4.0  ## It leaves when a car could be here in so many seconds.
+const ANOTHER := 18.0  ## Metres. Closer than this it is still the same place.
+const NEXT_TIME := 0.9  ## Seconds before the end of a way out.
+const SAFE := 48.0  ## Metres. From here it can turn around and shoot again.
+const CLEAR := 54.0
+const FAST := 20.0
+const SHORTEST := 40.0  ## Metres. A way out that ends sooner is none.
 const KITE_FROM := 20.0
 const KITE_TO := 55.0
+const KITE_SPEED := 11.0  ## Metres per second. From a faster car it cannot roll away backwards.
 
 var spot := Vector3.INF
 
@@ -20,6 +30,7 @@ var _pilot: Pilot
 var _senses: BotSenses
 var _left: float = 0.0
 var _is_escape: bool = false
+var _way_out: BotWayOut
 
 
 func _init(car: Car, info: Dictionary, pilot: Pilot, senses: BotSenses) -> void:
@@ -27,15 +38,21 @@ func _init(car: Car, info: Dictionary, pilot: Pilot, senses: BotSenses) -> void:
 	_info = info
 	_pilot = pilot
 	_senses = senses
+	_way_out = BotWayOut.new(pilot.routes, senses)
 
 
 func reset() -> void:
+	_way_out.stop()
 	spot = Vector3.INF
 	_left = 0.0
 
 
 func update(delta: float) -> void:
 	_left -= delta
+	if _way_out.is_busy():
+		var better := _way_out.step()
+		if better != Vector3.INF and spot != Vector3.INF:
+			spot = better
 
 
 ## It is on its way to a place and has not arrived yet.
@@ -44,7 +61,33 @@ func is_moving() -> bool:
 
 
 func is_escaping() -> bool:
-	return _is_escape and is_moving()
+	if not _is_escape or not is_moving():
+		return false
+	# Still hunted: it chooses the next way before it has to brake for the end of this one.
+	return _car.global_position.distance_to(spot) > _car.linear_velocity.length() * NEXT_TIME or _hunter_gap() > SAFE
+
+
+## Nobody is near any more, so there is no reason to drive on. It turns around and shoots.
+func has_escaped() -> bool:
+	return _is_escape and is_moving() and _hunter_gap() > CLEAR
+
+
+func _hunter_gap() -> float:
+	var least := INF
+	for one in _senses.rivals():
+		if one.age < 1.0:
+			least = minf(least, _flat(_car.global_position).distance_to(_flat(one.place)))
+	return least
+
+
+## It drives towards somebody who is close.
+func is_cut_off() -> bool:
+	var move := _flat(_car.linear_velocity)
+	if move.length() < 5.0:
+		return false
+	return _senses.rivals().any(func(one: BotSenses.Sighting) -> bool:
+		var offset := _flat(one.place - _car.global_position)
+		return one.age < 1.0 and offset.length() < 32.0 and offset.angle_to(move) < 0.4)
 
 
 ## The car that comes too close, or null. The minimap also warns of cars behind a corner.
@@ -57,8 +100,10 @@ func threat() -> BotSenses.Sighting:
 		var offset := _flat(_car.global_position - one.place)
 		var distance := offset.length()
 		var closing := one.velocity.dot(offset.normalized())
+		if closing > 4.0 and one.velocity.angle_to(offset) < HUNTING:
+			closing += RISING
 		var time := (distance - 8.0) / maxf(closing, 0.1)
-		if distance > Bots.rule("too_close") and time > RUSH:
+		if distance > Bots.rule("too_close") and (time > Bots.rule("leave_time") or distance > EARLY):
 			# Far enough away. It goes on shooting.
 			continue
 		if distance < Bots.rule("too_close"):
@@ -71,15 +116,16 @@ func threat() -> BotSenses.Sighting:
 
 func leave(target: BotSenses.Sighting, from: BotSenses.Sighting) -> Vector3:
 	_is_escape = from != null
-	spot = _pick(target.place if target else from.place)
-	_left = 5.0 if _is_escape else 3.5
+	spot = _pick(target.place if target else from.place, from.place if from else Vector3.INF)
+	_left = 6.0 if _is_escape else 3.5
 	return spot
 
 
 ## Someone comes straight at it, and there is free road behind: it rolls back and keeps firing.
 func wants_to_back_up(one: BotSenses.Sighting) -> bool:
 	var distance := _car.global_position.distance_to(one.place)
-	return distance > KITE_FROM and distance < KITE_TO and one.age < 0.3 \
+	var closing := one.velocity.dot(_flat(_car.global_position - one.place).normalized())
+	return closing < KITE_SPEED and distance > KITE_FROM and distance < KITE_TO and one.age < 0.3 \
 		and absf(BotMoves.angle_to(_car, one.place)) < 0.4 and _car.speed_kmh() < 30.0 \
 		and _pilot.room_to_side(_car, PI, 14.0) >= 13.0
 
@@ -92,59 +138,54 @@ func crowd_at(at: Vector3) -> float:
 	return crowd
 
 
-## Far from everyone, in sight of the target, with ways out, and not past an enemy.
-func _pick(around: Vector3) -> Vector3:
+## Far from everyone, in sight of the target, and not past an enemy. BotWayOut makes the final choice.
+func _pick(around: Vector3, danger: Vector3) -> Vector3:
 	var routes := _pilot.routes
 	var here := _flat(_car.global_position)
 	var near := float(_info["range_min"]) + 6.0
 	var far := float(_info["range_max"]) - 5.0
 	var space := _car.get_world_3d().direct_space_state
-	var best := here - _car.global_transform.basis.z * 20.0
-	var best_score := -INF
+	var turn_cost := TURN_COST * lerpf(1.0, 3.0, clampf(_car.forward_speed() / FAST, 0.0, 1.0)) if _is_escape else 0.22
+	var found: Array[BotWayOut.Option] = []
 	for i in TRIES:
 		var at := _flat(around) + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(near, far)
 		if _is_escape and i % 2 == 0:
 			# Also places that lie to its left and right.
-			var side := -_car.global_transform.basis.z.rotated(Vector3.UP, randf_range(-1.5, 1.5))
-			at = here + _flat(side).normalized() * randf_range(30.0, 60.0)
+			var side := -_car.global_transform.basis.z.rotated(Vector3.UP, randf_range(-PI, PI))
+			at = here + _flat(side).normalized() * randf_range(45.0, 100.0)
 		if routes and (not routes.covers(at) or not routes.is_free(at)):
 			continue
 		var way := at - here
-		var score := (0.0 if _is_escape else -way.length() / 70.0) - absf(BotMoves.angle_to(_car, at)) * (TURN_COST if _is_escape else 0.22)
+		if way.length() < (SHORTEST if _is_escape else ANOTHER):
+			continue
+		var score := (0.0 if _is_escape else -way.length() / 70.0) - absf(BotMoves.angle_to(_car, at)) * turn_cost
+		if _is_escape:
+			# Turning right around is a stop.
+			score -= maxf(absf(BotMoves.angle_to(_car, at)) - 1.6, 0.0) * TURN_COST * 2.0
 		score -= crowd_at(at) * 1.4
-		if _is_escape and routes and routes.is_open(here, at):
-			# A straight road is the fastest.
-			score += 0.7
 		for one in _senses.rivals():
 			var place := _flat(one.place)
 			# The way there must not lead past somebody.
 			var to_car := place - here
 			if to_car.length() < way.length() + 8.0 and to_car.angle_to(way) < 0.5:
 				score -= 1.0
-		score += minf(_ways_out(at, around), 3.0) * 0.35
 		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.6, around + Vector3.UP * 1.4, BotSenses.WALLS)
 		if space.intersect_ray(ray).is_empty():
 			score += 0.2 if _is_escape else 0.8
-		if score > best_score:
-			best_score = score
-			best = at
-	return best
-
-
-## Counts the free directions that do not lead to the target. Two of them side by side are one way.
-func _ways_out(at: Vector3, enemy: Vector3) -> int:
-	var routes := _pilot.routes
-	if routes == null:
-		return 2
-	var count := 0
-	var last_open := false
-	for i in WAYS:
-		var direction := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / WAYS)
-		var is_open := direction.angle_to(_flat(enemy) - at) > 0.9 and routes.is_open(at, at + direction * WAY_LENGTH)
-		if is_open and not last_open:
-			count += 1
-		last_open = is_open
-	return count
+		if danger != Vector3.INF:
+			score += minf(_flat(danger).distance_to(at) / 50.0, 1.4)
+			score -= clampf(1.4 - (_flat(danger) - here).angle_to(way), 0.0, 1.0) * TOWARDS
+		var option := BotWayOut.Option.new()
+		option.at = at
+		option.score = score
+		found.append(option)
+	if found.is_empty():
+		return here - _car.global_transform.basis.z * 20.0
+	found.sort_custom(func(a: BotWayOut.Option, b: BotWayOut.Option) -> bool: return a.score > b.score)
+	found.resize(mini(found.size(), FINALISTS))
+	# It sets off to the first one now, and may change its mind in the next tenth of a second.
+	_way_out.begin(found, _car, around if danger == Vector3.INF else danger, 0.5 if _is_escape else 0.35)
+	return found[0].at
 
 
 static func _flat(value: Vector3) -> Vector3:

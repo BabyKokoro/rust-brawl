@@ -205,7 +205,7 @@ Setiap karakter wajib memiliki kelebihan dan kekurangan yang sepadan. Pemain yan
 | Mulai mundur | HP di bawah 15% | HP di bawah 35% | HP di bawah 50% | HP di bawah 40% |
 | Senjata favorit | Tabrakan, Heavy Rocket | Mine, serangan belakang | Homing Missile | Semua item |
 | Waktu reaksi | 0,25 detik | 0,35 detik | 0,45 detik | 0,40 detik |
-| Akurasi | 32% | 46% | 66% | 39% |
+| Akurasi | 32% | 42% | 72% | 39% |
 | Lama dendam | 30 detik | 10 detik | 15 detik | 5 detik, 20 detik jika itemnya direbut |
 
 ### 7.2 Empat karakter berikutnya [Usulan, belum didiskusikan]
@@ -237,6 +237,7 @@ Setelah selesai, bot memberi nilai pada setiap pilihan: bertarung, ambil item, p
 - **Ranjau:** bot mengingat ranjau yang dilihatnya dalam 45 m dan mengitarinya. Ranjau sendiri selalu diingat. Easy dan RAZE lebih sering tidak menyadari ranjau lawan. Di tempat sempit tanpa jalan lain, bot akhirnya mengambil risiko. [Disepakati]
 
 - **Ancaman dekat (WARDEN):** siapa pun yang datang dalam 45 m menjadi sasarannya, walaupun ada lawan jauh yang lebih mudah. Ia menjaga jarak sambil menembaki lawan itu. [Disepakati]
+- **Terdesak (WARDEN, mulai Normal):** saat lawan sudah menempel, WARDEN lolos dulu dengan gerakan yang paling menjauhkan, dan boleh memakai Sky Strike di dekatnya sendiri untuk melempar lawan. Sesudah itu baru mencari tempat menembak yang baru. Bot lain tetap boleh terus menekannya. [Disepakati]
 - **Mencari lawan:** bagian map yang kosong di peta mini tidak dicari lagi untuk sementara. Bot pindah ke bagian yang paling lama tidak dilihatnya, atau ke tempat lawan terakhir terlihat. [Disepakati]
 - **Special skill:** bot membayangkan beberapa jalan yang mungkin diambil lawan, hanya dari posisi, arah, dan kecepatan yang juga dilihat pemain. Skill dipakai saat cukup banyak jalan itu kena. Semakin lama menunggu, semakin longgar syaratnya. MAGPIE memakai Bullet Storm dari dekat dan menempel, atau sebagai perisai. [Disepakati]
 

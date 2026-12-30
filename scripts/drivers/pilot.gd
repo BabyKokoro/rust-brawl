@@ -42,6 +42,7 @@ var _beside_time: float = 0.0
 var _still: float = 0.0
 var _hanging: float = 0.0
 var _drifting: bool = false
+var _drift_rest: float = 0.0  ## Seconds until it may slide again.
 var _risk: float = 0.0
 var _side: float = 1.0
 var _commit: float = 0.0
@@ -174,7 +175,7 @@ func _distance_to_route(here: Vector3) -> float:
 
 ## Looks ahead with feelers and takes the open direction that is closest to the wanted one.
 func _choose_heading(car: Car, wanted: float) -> void:
-	var need := clampf(absf(car.forward_speed()) * float(_rules["look_time"]), _rules["look_min"], _rules["look_max"])
+	var need := clampf(absf(car.forward_speed()) * float(_rules["look_time"]), _rules["look_min"], _rules["look_max"] if not is_fleeing else maxf(_rules["look_flee"], _rules["look_max"]))
 	var base := clampf(wanted, -1.75, 1.75)
 	var best_score := -INF
 	for degrees: float in FEELERS:
@@ -208,7 +209,7 @@ func _go(car: Car, input: DriverInput) -> void:
 	var limit := minf(minf(speed_limit / Car.KMH, _corner_limit), _turn_limit)
 	if turn > 0.3:
 		# The faster the car, the wider its turn.
-		var reach := clampf(_room, 6.0, 14.0)
+		var reach := clampf(_room, 6.0, 26.0 if is_fleeing else 14.0)
 		limit = minf(limit, maxf(car.data.turn_rate * 0.8 * reach / (2.0 * sin(minf(turn, PI / 2.0))), float(_rules["slowest_turn_kmh"]) / Car.KMH))
 	var space_left := maxf(_room - float(_rules["nose_length"]) - 1.0, 0.0)
 	if not _turn_open:
@@ -234,13 +235,15 @@ func _drift(car: Car, input: DriverInput, limit: float) -> void:
 	var turn := absf(_heading)
 	var is_going := _drifting
 	_drifting = false
+	_drift_rest -= 1.0 / Engine.physics_ticks_per_second
 	if not _rules["uses_drift"] or is_exact or not _turn_open or car.grounded_wheels < 4:
 		return
 	var speed := car.forward_speed()
-	if turn < (_rules["drift_end"] if is_going else _rules["drift_turn"]) or speed * Car.KMH < _rules["drift_kmh"] or speed > maxf(limit, 1.0) * _rules["drift_over"]:
+	if turn < (_rules["drift_end"] if is_going else _rules["drift_turn"]) or speed * Car.KMH < car.data.top_speed * float(_rules["drift_speed"]) or speed > maxf(limit, 1.0) * _rules["drift_over"]:
 		return
-	if not is_going and minf(_shore, _look(car, 0.0, speed * float(_rules["drift_room"]))) < speed * float(_rules["drift_room"]):
+	if not is_going and (_drift_rest > 0.0 or minf(_shore, _look(car, 0.0, speed * float(_rules["drift_room"]))) < speed * float(_rules["drift_room"])):
 		return
+	_drift_rest = _rules["drift_rest"]
 	_drifting = true
 	input.drift = true
 	input.throttle = 1.0

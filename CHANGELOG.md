@@ -2,6 +2,23 @@
 
 Catatan perubahan setiap versi. Aturan nomor versi ada di [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## v0.7.4: Out of the corner
+
+WARDEN:
+
+- **Terdesak:** jika lawan masuk 18 m, WARDEN membayangkan sembilan gerakan sederhana untuk 1,8 detik ke depan (maju, mundur, belok, rem) dan memilih yang paling menjauhkan. Tepi air, dinding, dan badan mobil lawan ikut dihitung. Setelah berjarak 30 m, ia kembali memakai jalan kabur biasa.
+- **Sky Strike sebagai pelindung:** jika lawan menempel dalam 11 m, elangnya dijatuhkan di antara mereka. Anginnya melempar semua mobil kecuali TALON.
+- **Pergi lebih awal** dari lawan yang jelas menuju kepadanya, karena mobil itu masih akan bertambah cepat.
+- **Tempat menembak** dipilih dari jalan yang sebenarnya: siapa yang lebih dulu sampai, lewat dekat siapa, dan ada berapa jalan keluar. Tempat di seberang kanal menjadi lebih berharga.
+- Ia pindah tempat setelah 14 detik, atau setelah 6 detik jika sedang ditembak. Jika sudah berjarak 54 m, ia langsung berbalik dan menembak.
+- Akurasinya 72% (sebelumnya 66%), karena sekarang ia lebih sering bergerak.
+
+Drift bot:
+
+- Hanya di tikungan yang lebih tajam, di atas 45% kecepatan tertinggi mobilnya, dan paling cepat setiap 3 detik.
+
+RAZE dan bot lain tetap menekan seperti sebelumnya. Akurasi SLICK 42% (sebelumnya 46%), karena ia paling sering menang selama penyetelan.
+
 ## v0.7.3: Special moves
 
 Special skill bot:

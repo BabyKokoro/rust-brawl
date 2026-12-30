@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.7.3 siap dicoba pemilik lewat pratinjau PR. Sesudahnya **v0.7.4** (perapian kode), dengan rencana di [NEXT.md](NEXT.md).
+v0.7.4 siap dicoba pemilik lewat pratinjau PR. Sesudahnya **v0.7.5** (perapian kode), dengan rencana di [NEXT.md](NEXT.md).
 
 ## Selesai
 
@@ -419,6 +419,38 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 - Dicoba di Chrome: menonton satu match dan mulai menyetir, tanpa error ([gambar](images/game-v0-7-3-venom.jpg)).
 - FPS v0.7.3 di laptop pemilik **belum diuji**.
 
+- Dinilai pemilik: Insane sudah pas, dan MAGPIE masih oke. WARDEN kurang cepat mencari posisi, dan STINGER terus mengepot.
+
+## Hasil tes v0.7.4
+
+- 319 tes otomatis lulus. Yang baru: WARDEN yang terdesak lolos dari empat arah, dan Sky Strike sebagai pelindung.
+- **Duel WARDEN melawan RAZE** (Insane, 80 duel masing-masing 20 detik, Sky Strike siap sejak awal):
+
+| | v0.7.3 | v0.7.4 |
+|---|---|---|
+| Jarak terdekat pada serbuan pertama, nilai tengah | 5 m | 15 m |
+| RAZE berada dalam 28 m | 46% | 38% |
+| Kerusakan yang diterima WARDEN | 72 | 51 |
+| Kerusakan yang diberikan WARDEN | 62 | 55 |
+
+- **80 match** (Normal dan Insane, masing-masing dua seed) tanpa error skrip:
+
+| | RAZE | SLICK | WARDEN | MAGPIE |
+|---|---|---|---|---|
+| Menang, v0.7.3 | 20% | 28% | 26% | 27% |
+| Menang, v0.7.4 | 20% | 20% | 24% | 36% |
+| Kerusakan per match, v0.7.3 | 303 | 270 | 369 | 322 |
+| Kerusakan per match, v0.7.4 | 288 | 269 | 345 | 309 |
+| Drift per menit, v0.7.3 | 8 | 34 | 19 | 14 |
+| Drift per menit, v0.7.4 | 3 | 3 | 2 | 2 |
+
+- Di match berempat, bedanya lebih kecil daripada di duel: lawan berada dalam 28 m dari WARDEN 21% dari waktu (sebelumnya 23%), dan setiap kali selama 2,6 detik (sebelumnya 3,1).
+- **WARDEN lebih sering jatuh ke air:** 0,26 kali per match (sebelumnya 0,10), karena ia kabur dengan kecepatan penuh di tepi kanal.
+- Dalam 80 match itu WARDEN sempat berhenti 12 detik di sudut buntu. Sesudah diperbaiki, 40 match Insane tidak menunjukkannya lagi. Tabel di atas diukur sebelum perbaikan ini.
+- **Uji menyetir:** Normal 1.222 detik (v0.7.3: 1.262), Hard 1.236 (1.221), dan Insane 1.231 (1.134). Tanpa banyak drift, bot Insane sedikit lebih lambat di tikungan.
+- Dicoba di Chrome: menonton WARDEN dan mulai menyetir, tanpa error.
+- FPS v0.7.4 di laptop pemilik **belum diuji**.
+
 ## Diketahui belum sempurna
 
 - Bendera antena EMBER terlihat hitam dari beberapa arah.
@@ -427,5 +459,5 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 ## Menunggu pemilik
 
-- Mencoba v0.7.3 di Insane, terutama WARDEN saat didekati RAZE.
-- FPS v0.7.3 di laptop acuan, jika sempat.
+- Mencoba v0.7.4 di Insane: WARDEN saat ditempel, dan STINGER di tikungan.
+- FPS v0.7.4 di laptop acuan, jika sempat.

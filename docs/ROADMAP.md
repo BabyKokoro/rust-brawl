@@ -38,7 +38,8 @@ Format: `vBESAR.FITUR.PERBAIKAN`
 | v0.7.1 | Kursor terkunci, fullscreen, tombol baru, dua slot item, info menonton | Crosshair tidak tersangkut, dan bot memakai dua item dengan benar |
 | v0.7.2 | Cara bertarung WARDEN dan RAZE, sasaran dari persen HP, ranjau, keputusan bot, Scattergun, dan Machine Gun | Tidak ada bot yang menang lebih dari 50% dalam simulasi |
 | v0.7.3 | Special skill semua bot dan cara bot mengemudi | Skill bot lebih sering kena, dan tidak ada bot yang menang lebih dari 50% dalam simulasi |
-| v0.7.4 | Perapian kode | Semua tes lulus dan cara bermain tidak berubah |
+| v0.7.4 | WARDEN yang terdesak, dan drift bot | WARDEN lebih jarang ditempel lawan, dan bot jauh lebih jarang drift |
+| v0.7.5 | Perapian kode | Semua tes lulus dan cara bermain tidak berubah |
 | v0.8.0 | Driver 3D di lobby, kokpit, dan HUD | Pemilik menyetujui driver, dan FPS di Medium tidak turun |
 | v0.8.1 | Settings lengkap, musik, dan suara final | Semua pengaturan berfungsi dan tersimpan |
 | v0.9.0 | Penyeimbangan, performa, perbaikan bug | Memenuhi target FPS |

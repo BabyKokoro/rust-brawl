@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.7.4**, setelah v0.7.3 dicoba pemilik. Rinciannya ada di [NEXT.md](NEXT.md).
+Versi aktif: **v0.7.5** (perapian kode), setelah v0.7.4 dicoba pemilik. Rinciannya ada di [NEXT.md](NEXT.md).
 
 ## Selesai di v0.1.0
 
@@ -77,6 +77,13 @@ Versi aktif: **v0.7.4**, setelah v0.7.3 dicoba pemilik. Rinciannya ada di [NEXT.
 
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
+
+## Selesai di v0.7.4
+
+- [x] WARDEN lolos dulu saat terdesak, dan pergi lebih awal
+- [x] Tempat menembak dipilih dari jalan yang sebenarnya
+- [x] Bot jauh lebih jarang drift
+- [x] Duel WARDEN melawan RAZE sebagai alat ukur
 
 ## Selesai di v0.7.3
 
@@ -197,8 +204,9 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 - [x] Pemilik mencoba v0.7.0
 - [x] Pemilik mencoba v0.7.1
 - [x] Pemilik mencoba v0.7.2
-- [ ] Pemilik mencoba v0.7.3
-- [ ] v0.7.4: perapian kode
+- [x] Pemilik mencoba v0.7.3
+- [ ] Pemilik mencoba v0.7.4
+- [ ] v0.7.5: perapian kode
 - [ ] v0.8.0: driver 3D dengan tiga tingkat model, pose di lobby, di kokpit, dan wajahnya di HUD
 - [ ] Hanya memuat mobil yang ikut match, sebelum mobil kelima ditambahkan
 
