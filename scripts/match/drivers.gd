@@ -19,6 +19,21 @@ static func portrait(id: String) -> Texture2D:
 	return UiStyle.icon("driver_%s" % id)
 
 
+## From head to boots, for the lobby and the result.
+static func stand(id: String) -> Texture2D:
+	return UiStyle.icon("stand_%s" % id)
+
+
+## A small square one, for what they say in a match.
+static func face(id: String) -> Texture2D:
+	return UiStyle.icon("face_%s" % id)
+
+
+## Who sits in a car, also when that is the player.
+static func in_car(car: Car) -> String:
+	return (car.driver as BotDriver).id if car.driver is BotDriver and not car.is_mine else of_car(car.data)
+
+
 ## The name that everybody sees in a match.
 static func player_name() -> String:
 	return Save.read("name", PLAYER)

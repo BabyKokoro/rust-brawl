@@ -1,20 +1,18 @@
 class_name NameTags
 extends Control
-## The name and HP above other cars, and what bots say. Spectators also read what each bot is up to.
+## The name and HP above other cars. Spectators also read what each bot is up to.
 
 const WALLS := 1
 const RANGE := 75.0
 const RANGE_WATCHING := 130.0
 const HEIGHT := 3.0
 const BAR := Vector2(96.0, 9.0)
-const TALK_TIME := 2.4
 
 var car: Car
 var shows_intent: bool = false
 var is_flying: bool = false  ## Then the car that was followed gets its name too.
 var _seen: Dictionary = {}
 var _look_wait: float = 0.0
-var _talk: Dictionary = {}  ## Car to {"text", "left"}.
 
 
 func _init(own_car: Car) -> void:
@@ -23,18 +21,14 @@ func _init(own_car: Car) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## A short remark beside the name of a bot.
-func say(speaker: Car, text: String) -> void:
-	_talk[speaker] = {"text": text, "left": TALK_TIME}
+## Whether the name of this car can be seen now.
+func shows(other: Car) -> bool:
+	return _seen.has(other)
 
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
-	for speaker: Variant in _talk.keys():
-		_talk[speaker]["left"] -= delta
-		if not is_instance_valid(speaker) or _talk[speaker]["left"] <= 0.0:
-			_talk.erase(speaker)
 	_look_wait -= delta
 	if _look_wait <= 0.0:
 		_look_wait = 0.15
@@ -84,8 +78,6 @@ func _draw_tag(camera: Camera3D, other: Car) -> void:
 		_write(Vector2(spot.x, line), (other.driver as BotDriver).intent(), small, Color.WHITE, UiStyle.MEDIUM)
 		line -= small + 3.0
 		font_size = maxi(font_size, 15)
-	if _talk.has(other):
-		_draw_talk(Vector2(corner.x, line), _talk[other]["text"], maxi(font_size, 15))
 	if font_size >= 12:
 		_write(Vector2(spot.x, line), other.title, font_size, KillFeed.color_of(other))
 
@@ -94,14 +86,3 @@ func _write(at: Vector2, text: String, font_size: int, color: Color, font: Font 
 	at.x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * 0.5
 	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, UiStyle.INK)
 	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
-
-
-## A white bubble to the left of the name.
-func _draw_talk(at: Vector2, text: String, font_size: int) -> void:
-	var width := UiStyle.BOLD.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var box := Rect2(at.x - width - 30.0, at.y - font_size - 6.0, width + 20.0, font_size + 12.0)
-	draw_rect(box.grow(3.0), UiStyle.INK)
-	draw_rect(box, Color.WHITE)
-	var tip := Vector2(box.end.x, box.position.y + box.size.y * 0.5)
-	draw_colored_polygon(PackedVector2Array([tip + Vector2(-1.0, -6.0), tip + Vector2(10.0, 2.0), tip + Vector2(-1.0, 7.0)]), Color.WHITE)
-	draw_string(UiStyle.BOLD, Vector2(box.position.x + 10.0, box.end.y - 0.32 * font_size), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UiStyle.INK)

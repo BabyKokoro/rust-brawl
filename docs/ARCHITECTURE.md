@@ -1,6 +1,6 @@
 # Architecture: RUST BRAWL
 
-- **Diperbarui:** v0.7.5, disamakan dengan kode yang ada
+- **Diperbarui:** v0.8.0
 - **Engine:** Godot 4.8 stable, GDScript, renderer Compatibility (WebGL 2)
 
 Dokumen ini menjelaskan bagaimana kode disusun. Angka permainan ada di DESIGN.md, dan bentuk data ada di SCHEMA.md.

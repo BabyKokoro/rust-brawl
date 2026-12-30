@@ -1,6 +1,12 @@
 {
   "versions": [
     {
+      "version": "0.8.0", "title": "Faces Behind the Wheel", "date": "30 December 2026",
+      "new": ["Every driver stands beside the car in the lobby, and the winner on the result screen", "The stories of all four drivers in three chapters each, in the garage", "Drivers talk to you over the radio during a match, with their face below the map", "Every car has a name plate that can be read from behind"],
+      "improved": ["All cars wear their number in the same clear style, and the name plates are easier to read"],
+      "fixed": []
+    },
+    {
       "version": "0.7.5", "title": "Behind the Scenes", "date": "30 December 2026",
       "new": [],
       "improved": ["The code behind the game is tidier. Nothing changes in how it plays"],

@@ -9,6 +9,7 @@ signal dragged(pixels: float)
 
 const STORY_WIDTH := 404.0
 const FACE_HEIGHT := 262.0
+const CHAPTER_HEIGHT := 128.0  ## Room for the longest one, so nothing jumps.
 const NOTE_WIDTH := 212.0
 
 var _cars: Array[CarData]
@@ -18,7 +19,10 @@ var _face := TextureRect.new()
 var _driver: Label
 var _person: Label
 var _text: Label
-var _reason: Label
+var _chapter: Label
+var _pages: Label
+var _chapters: Array = []
+var _page: int = 0
 var _car_name: Label
 var _class: Label
 var _notes: Dictionary = {}
@@ -77,11 +81,41 @@ func _make_story() -> Control:
 	words.add_child(_driver)
 	_person = UiStyle.label("", 17, UiStyle.MUTED)
 	words.add_child(_person)
+	words.add_child(_make_chapter_line())
 	_text = UiStyle.paragraph("", 17, STORY_WIDTH - 40.0)
+	_text.custom_minimum_size.y = CHAPTER_HEIGHT
 	words.add_child(_text)
-	_reason = UiStyle.paragraph("", 17, STORY_WIDTH - 40.0)
-	words.add_child(_reason)
 	return _story
+
+
+## The title of the chapter, with a way to the next one and the one before.
+func _make_chapter_line() -> Control:
+	var line := Screen.row(8)
+	_chapter = UiStyle.label("", 21)
+	_chapter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(_chapter)
+	line.add_child(_make_turn(-1))
+	_pages = UiStyle.label("", 18, UiStyle.MUTED)
+	line.add_child(_pages)
+	line.add_child(_make_turn(1))
+	return line
+
+
+func _make_turn(step: int) -> Button:
+	var button := UiStyle.button("", 18)
+	button.custom_minimum_size = Vector2(40, 36)
+	var sign := Glyph.new(Glyph.Kind.LEFT if step < 0 else Glyph.Kind.RIGHT, 20.0, UiStyle.CYAN)
+	button.add_child(sign)
+	sign.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	button.pressed.connect(func() -> void: _show_chapter(_page + step))
+	return button
+
+
+func _show_chapter(page: int) -> void:
+	_page = posmod(page, _chapters.size())
+	_chapter.text = _chapters[_page]["title"]
+	_text.text = _chapters[_page]["text"]
+	_pages.text = "%d/%d" % [_page + 1, _chapters.size()]
 
 
 ## The car stands in the middle, with a note in every corner.
@@ -188,9 +222,8 @@ func show_car(data: CarData) -> void:
 	_driver.text = Bots.info(id)["name"]
 	_driver.add_theme_color_override(&"font_color", color)
 	_person.text = "%s, %d, %s" % [person["real_name"], person["age"], person["country"]]
-	_text.text = person["story"]
-	_reason.text = person["reason"]
-	_reason.add_theme_color_override(&"font_color", color)
+	_chapters = person["chapters"]
+	_show_chapter(0)
 	_car_name.text = data.display_name
 	_class.text = data.class_id.to_upper()
 	var gun := data.weapon

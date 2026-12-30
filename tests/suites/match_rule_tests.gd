@@ -56,12 +56,16 @@ func _test_setup() -> void:
 func _test_people() -> void:
 	var missing := PackedStringArray()
 	for id: String in Bots.ids():
-		for key: String in ["real_name", "age", "country", "job", "story", "reason"]:
+		for key: String in ["real_name", "age", "country", "job", "chapters"]:
 			if not Drivers.info(id).has(key):
 				missing.append("%s %s" % [id, key])
-		if not ResourceLoader.exists("res://assets/ui/driver_%s.webp" % id):
-			missing.append("face of %s" % id)
-	_check("every driver has a face, a country and a story", missing.is_empty(), ", ".join(missing))
+		for picture: String in ["driver", "stand", "face"]:
+			if not ResourceLoader.exists("res://assets/ui/%s_%s.webp" % [picture, id]):
+				missing.append("%s of %s" % [picture, id])
+		for chapter: Dictionary in Drivers.info(id).get("chapters", []):
+			if chapter["title"] == "" or (chapter["text"] as String).length() > 175:
+				missing.append("%s: %s" % [id, chapter["title"]])
+	_check("every driver has all pictures, a country and a story that fits", missing.is_empty(), ", ".join(missing))
 	Save.forget_all()
 	var names := [Drivers.player_name(), Drivers.clean_name("  baby <b>Kokoro!  "), Drivers.clean_name("A very long name indeed"), Drivers.clean_name("???")]
 	_check("a name only has signs the game can draw, and is never empty", names == ["PLAYER", "BABY BKOKORO", "A VERY LONG", "PLAYER"], str(names))

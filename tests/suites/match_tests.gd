@@ -60,12 +60,15 @@ func _test_screens() -> void:
 	_game.menus._lobby.garage_pressed.emit()
 	_game.menus._garage.car_picked.emit(_game.CARS[3])
 	var shown: bool = _game.menus._garage._driver.text == "WARDEN" and _game.player.data.id == "talon" and _game.showroom.car == _game.player
+	_game.menus._garage._show_chapter(-1)
+	_check("the story in the garage goes around from the first chapter to the last", _game.menus._garage._pages.text == "3/3" and _game.menus._garage._chapter.text == "THE WATCH")
 	_game.menus._garage.back_pressed.emit()
 	var kept: bool = _game.player.data.id == "ember" and _open_screens() == [_game.menus._lobby]
 	_game.menus._lobby.garage_pressed.emit()
 	_game.menus._garage.car_picked.emit(_game.CARS[3])
 	_game.menus._garage.select_pressed.emit()
 	_check("the garage shows the driver, SELECT takes the car and BACK keeps the old one", shown and kept and _game.player.data.id == "talon")
+	_check("the driver of the chosen car stands in the lobby", _game.menus._lobby._figure._id == "warden" and _game.menus._lobby._driver.text == "WARDEN")
 	_game.change_car(_game.CARS[0])
 	_game.menus._lobby.name_pressed.emit()
 	_game.menus._name._field.text = "sari w"
@@ -125,6 +128,14 @@ func _test_start() -> void:
 	Input.action_release(&"scoreboard")
 	await _wait(0.1)
 	_check("the table shows while Tab is held", opened and not hud._table.visible)
+	hud._tags._seen.clear()
+	hud._on_spoke(_fight.rivals[0], "HELLO THERE.", "rival")
+	var is_quiet := not hud._radio.is_talking()
+	hud._tags._seen[_fight.rivals[1]] = true
+	hud._on_spoke(_fight.rivals[1], "BEHIND YOU.", "rival")
+	var is_heard := hud._radio.is_talking() and hud._radio._text == "BEHIND YOU."
+	hud._on_spoke(_fight.rivals[2], "NEXT!", "kill")
+	_check("the radio does not give away who is near, but a kill is heard by everyone", is_quiet and is_heard and hud._radio._text == "NEXT!")
 	var map := hud._map
 	var at: Vector3 = _game.player.get_global_transform_interpolated().origin
 	var spot := map.spot_of(at)
@@ -161,6 +172,7 @@ func _test_last_car() -> void:
 	_check("nothing hurts after the end", player.health.alive)
 	await _wait(3.0)
 	_check("the result opens by itself", _open_screens() == [_game.menus._result] and _game.menus._result._title.text == "VICTORY" and get_tree().paused)
+	_check("the winner stands beside the result", _game.menus._result._figure._id == Drivers.of_car(player.data))
 
 
 func _test_time_out() -> void:

@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.8.0** (driver 3D). Rinciannya ada di [NEXT.md](NEXT.md).
+Versi aktif: **v0.8.1** (settings, musik, dan suara), setelah v0.8.0 dicoba pemilik. Rinciannya ada di [NEXT.md](NEXT.md).
 
 ## Selesai di v0.1.0
 
@@ -77,6 +77,14 @@ Versi aktif: **v0.8.0** (driver 3D). Rinciannya ada di [NEXT.md](NEXT.md).
 
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
+
+## Selesai di v0.8.0
+
+- [x] Gambar keempat driver dari kepala sampai sepatu
+- [x] Driver di samping mobil di lobby, dan pemenang di layar hasil
+- [x] Cerita driver dalam tiga bab di garage
+- [x] Panel ucapan dengan wajah di bawah peta
+- [x] Pelat nama dan nomor yang seragam di setiap mobil
 
 ## Selesai di v0.7.5
 
@@ -213,8 +221,10 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 - [x] Pemilik mencoba v0.7.2
 - [x] Pemilik mencoba v0.7.3
 - [x] Pemilik mencoba v0.7.4
-- [ ] Pemilik merge v0.7.5
-- [ ] v0.8.0: driver 3D dengan tiga tingkat model, pose di lobby, di kokpit, dan wajahnya di HUD
+- [x] Pemilik merge v0.7.5
+- [x] Pemilik memilih sketsa lobby dan match v0.8.0
+- [ ] Pemilik mencoba v0.8.0
+- [ ] v0.8.1: settings, musik, dan suara
 - [ ] Hanya memuat mobil yang ikut match, sebelum mobil kelima ditambahkan
 
 ## Perapian sebelum v1.0.0
@@ -226,7 +236,7 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
 - Bot yang gagal melompat ke item melayang sebaiknya mundur dan mengambil ancang-ancang lagi, bukan berputar di dekat ramp.
-- Suara driver (voice over), misalnya dengan ElevenLabs. Untuk game yang menghasilkan uang diperlukan paket berbayar.
+- Suara driver (voice over) untuk panel ucapan, misalnya dengan ElevenLabs. Pemilik menginginkannya. Untuk game yang menghasilkan uang diperlukan paket berbayar.
 - WARDEN paling jarang menang dalam simulasi v0.6.1 (sekitar 12%). TALON sendiri dinilai pemilik sudah pas, jadi yang disetel cara bermain botnya.
 - Kecerdasan dan kemampuan bot ditingkatkan lagi di versi-versi mendatang (permintaan pemilik).
 - Satu bot baru untuk setiap mobil baru.
@@ -235,4 +245,5 @@ Ide baru dicatat di sini dan tidak langsung dikerjakan.
 - Mobil bos dengan HP sampai 1000, dan kemungkinan mendapatkannya dengan angka yang disesuaikan.
 - VOLTFIN (belut listrik) dan MIRAGE (bunglon) sebagai mobil berikutnya.
 - Ban, drum, dan peti memakai sekitar sepertiga dari semua segitiga yang digambar, karena setiap jenis digambar penuh di seluruh map. Versi ringannya untuk jarak jauh dapat dibuat jika FPS masih kurang.
-- Mengatur volume musik dan suara, bersama Settings di v0.8.0.
+- Ekspresi wajah driver yang berbeda saat menang, marah, atau terdesak.
+- Mengatur volume musik dan suara, bersama Settings di v0.8.1.

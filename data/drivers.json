@@ -1,22 +1,34 @@
 {
   "raze": {
     "real_name": "Kobus Venter", "age": 44, "country": "South Africa", "job": "Ex mine hauler",
-    "story": "Kobus drove the biggest trucks in the gold mines outside Johannesburg. When the mine closed, two hundred friends lost their work overnight. He took the last truck home and welded it into IRONHORN.",
-    "reason": "The prize money can buy the mine back."
+    "chapters": [
+      {"title": "THE NIGHT SHIFT", "text": "Kobus drove the biggest trucks in the gold mines outside Johannesburg. He knew every friend on the night shift by name, and every rock on the way down."},
+      {"title": "THE LAST TRUCK", "text": "Then the mine closed. Two hundred friends lost their work overnight, and nobody came to say sorry. Kobus took the last truck home and welded it into IRONHORN."},
+      {"title": "THE WAY BACK", "text": "He goes straight at everything, because that is how you move a mountain. The prize money can buy the mine back, and two hundred friends are waiting for his call."}
+    ]
   },
   "slick": {
     "real_name": "Dex Calloway", "age": 29, "country": "United States", "job": "Ex stunt driver",
-    "story": "Dex crashed cars for the movies in the Nevada desert. One day somebody cut his brakes, a whole film set burned down, and he got the blame. On that day he stopped playing fair.",
-    "reason": "Whoever did it drives in this league."
+    "chapters": [
+      {"title": "FORTY CRASHES", "text": "Dex crashed cars for the movies in the Nevada desert. Forty films, and not one broken bone. He could jump through a burning barn and park beside the coffee."},
+      {"title": "NO BRAKES", "text": "One day somebody cut his brakes. A whole film set burned down, and Dex got the blame. No studio ever called again. On that day he stopped playing fair."},
+      {"title": "ONE OF THEM", "text": "Whoever did it drives in this league. So he stays behind the others, quiet and close, and watches how each of them brakes."}
+    ]
   },
   "warden": {
     "real_name": "Aibek Nurlan", "age": 57, "country": "Kazakhstan", "job": "Ex mountain ranger",
-    "story": "Aibek guarded the high borders and hunted with eagles, like his father before him. He saw everything from far away, except the night when his younger sister disappeared.",
-    "reason": "His sister was last seen in a RUST BRAWL arena."
+    "chapters": [
+      {"title": "THE HIGH BORDER", "text": "Aibek guarded the high borders of Kazakhstan and hunted with eagles, like his father before him. He saw everything from far away, long before it saw him."},
+      {"title": "ONE NIGHT", "text": "Everything, except the night when his younger sister disappeared. He searched every valley for years. All he ever found was an old ticket to a car fight."},
+      {"title": "THE WATCH", "text": "She was last seen in a RUST BRAWL arena. So Aibek keeps his distance, sits still, and looks at every face in the crowd between two shots."}
+    ]
   },
   "magpie": {
     "real_name": "Sari Wulandari", "age": 27, "country": "Indonesia", "job": "Harbor mechanic",
-    "story": "Sari grew up in her father's workshop near the port of Surabaya. He drew EMBER, but never got to finish her. Sari built the car from harbor scrap, one night shift at a time.",
-    "reason": "Every beaten rival owes her a part. One is still missing."
+    "chapters": [
+      {"title": "THE DRAWING", "text": "Sari grew up in her father's workshop near the port of Surabaya. On the wall hung his drawing of a car named EMBER. He never got to finish her."},
+      {"title": "HARBOR SCRAP", "text": "So Sari did. She built EMBER from harbor scrap, one night shift at a time: a door from a ferry, a wheel from a crane, and a horn from who knows where."},
+      {"title": "THE LAST PART", "text": "The drawing shows one part that no scrapyard sells. That is why every beaten rival owes her a piece of their car. One is still missing."}
+    ]
   }
 }

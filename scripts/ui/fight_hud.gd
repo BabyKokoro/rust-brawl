@@ -57,6 +57,7 @@ func show_all(on: bool) -> void:
 func clear() -> void:
 	for node: Node in [own, shared, spectator]:
 		if node:
+			node.process_mode = Node.PROCESS_MODE_DISABLED  # It must not look at the next match in its last frame.
 			node.queue_free()
 	if spectator:
 		_camera.flight = null

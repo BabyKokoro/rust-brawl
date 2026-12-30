@@ -11,6 +11,9 @@ signal car_picked(data: CarData)
 signal dragged(pixels: float)
 
 const EDGE := 28
+const FIGURE := 404.0
+const FIGURE_FEET := 126.0  ## Above the lower edge of the screen, on the stage.
+const FIGURE_SIDE := 452.0  ## To the left of the middle, beside the car.
 
 var _cars: Array[CarData]
 var _car: CarData
@@ -19,7 +22,8 @@ var _driver: Label
 var _car_name: Label
 var _class: Label
 var _about: Label
-var _driver_box: PanelContainer
+var _driver_box := PanelContainer.new()
+var _figure := DriverFigure.new(FIGURE)
 var _stats := CarStats.new()
 var _last: Label
 
@@ -33,6 +37,7 @@ func _init(cars: Array[CarData]) -> void:
 func _ready() -> void:
 	_add_shades()
 	add_child(_make_drag_area())
+	_add_driver()
 	var page := add_page(EDGE)
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rows := Screen.column(0)
@@ -42,6 +47,7 @@ func _ready() -> void:
 	rows.add_child(_make_middle())
 	rows.add_child(_make_bottom())
 	_add_title()
+	_add_version()
 	show_car(_car)
 
 
@@ -84,14 +90,17 @@ func _add_title() -> void:
 	title.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 8)
 
 
+func _add_version() -> void:
+	var version := UiStyle.label("v%s" % ProjectSettings.get_setting("application/config/version"), 16, UiStyle.MUTED, false)
+	add_child(version)
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, EDGE)
+
+
 func _make_top() -> Control:
 	var line := Screen.row(12)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var left := Screen.column(4)
-	line.add_child(left)
 	_name_button = _small_button("", Glyph.Kind.PEN, name_pressed.emit)
-	left.add_child(_name_button)
-	left.add_child(UiStyle.label("v%s" % ProjectSettings.get_setting("application/config/version"), 16, UiStyle.MUTED, false))
+	line.add_child(_name_button)
 	line.add_child(Screen.spacer())
 	var fullscreen := UiStyle.button("FULLSCREEN", 20)
 	fullscreen.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -123,21 +132,10 @@ func _make_middle() -> Control:
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(left)
-	_driver_box = PanelContainer.new()
-	left.add_child(_driver_box)
-	var words := Screen.column(-4)
-	words.custom_minimum_size.x = 236
-	_driver_box.add_child(words)
-	_driver = UiStyle.label("", 40)
-	words.add_child(_driver)
-	var names := Screen.row(8)
-	words.add_child(names)
-	_car_name = UiStyle.label("", 22)
-	names.add_child(_car_name)
-	_class = UiStyle.label("", 20, UiStyle.MUTED, false)
-	names.add_child(_class)
-	_about = UiStyle.label("", 17, Color.WHITE, false)
-	words.add_child(_about)
+	var room := Control.new()  # As high as the numbers on the right, so both arrows are level.
+	room.custom_minimum_size.y = 172.0
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.add_child(room)
 	left.add_child(_make_arrow(-1))
 	line.add_child(Screen.spacer())
 	var right := Screen.column(18)
@@ -152,6 +150,37 @@ func _make_middle() -> Control:
 	right.add_child(frame)
 	right.add_child(_make_arrow(1))
 	return line
+
+
+## The driver stands beside the car, with the name above the head.
+func _add_driver() -> void:
+	var stack := Screen.column(4)
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(stack)
+	stack.add_child(_driver_box)
+	_driver_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var words := Screen.column(-5)
+	words.custom_minimum_size.x = 248
+	_driver_box.add_child(words)
+	_driver = UiStyle.label("", 34)
+	words.add_child(_driver)
+	var names := Screen.row(8)
+	words.add_child(names)
+	_car_name = UiStyle.label("", 19)
+	names.add_child(_car_name)
+	_class = UiStyle.label("", 18, UiStyle.MUTED, false)
+	names.add_child(_class)
+	_about = UiStyle.label("", 16, Color.WHITE, false)
+	words.add_child(_about)
+	_figure.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.add_child(_figure)
+	stack.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	stack.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	stack.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	stack.offset_left = -FIGURE_SIDE
+	stack.offset_right = -FIGURE_SIDE
+	stack.offset_top = -FIGURE_FEET
+	stack.offset_bottom = -FIGURE_FEET
 
 
 func _make_arrow(step: int) -> Button:
@@ -216,10 +245,11 @@ func show_car(data: CarData) -> void:
 	_car_name.text = data.display_name
 	_class.text = data.class_id.capitalize()
 	_about.text = "%s. %s." % [Drivers.info(id)["country"], Drivers.info(id)["job"]]
-	var style := UiStyle.box(Color(UiStyle.INK, 0.80), color, 0, 14)
+	var style := UiStyle.box(Color(UiStyle.INK, 0.80), color, 0, 8)
 	style.border_width_left = 5
 	_driver_box.add_theme_stylebox_override(&"panel", style)
 	_stats.show_car(data)
+	_figure.show_driver(id)
 
 
 func open() -> void:

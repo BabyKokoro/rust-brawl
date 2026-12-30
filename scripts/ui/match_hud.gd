@@ -4,6 +4,7 @@ extends CanvasLayer
 ## FPS and minimap on the left, clock in the middle, wrecks on the right, and the table behind Tab.
 
 const MARGIN := 12.0
+const LOUD: Array[String] = ["kill", "grudge", "win"]  ## Heard from anywhere. The rest would give away who is near.
 
 var session: Session
 var car: Car:
@@ -15,6 +16,7 @@ var car: Car:
 var _root := Control.new()
 var _tags: NameTags
 var _map: Minimap
+var _radio := Radio.new(Vector2(MARGIN, 190.0))
 var _feed := KillFeed.new()
 var _fps: Label
 var _table: MatchTable
@@ -45,6 +47,7 @@ func _ready() -> void:
 	_root.add_child(_fps)
 	_map.position = Vector2(MARGIN, 28.0)
 	_root.add_child(_map)
+	_root.add_child(_radio)
 	_feed.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 	_feed.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_root.add_child(_feed)
@@ -65,7 +68,7 @@ func _add_match(fight: Match) -> void:
 	_table.offset_top = 104.0
 	_table.visible = false
 	_root.add_child(_table)
-	fight.spoke.connect(_tags.say)
+	fight.spoke.connect(_on_spoke)
 	fight.counted.connect(_on_counted)
 	fight.ended.connect(_on_ended.bind(fight))
 	_small.text = fight.mode["title"]
@@ -84,6 +87,11 @@ func _make_announcement() -> void:
 		label.add_theme_constant_override(&"outline_size", 12)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		stack.add_child(label)
+
+
+func _on_spoke(speaker: Car, text: String, kind: String) -> void:
+	if kind in LOUD or _spectator or _tags.shows(speaker):
+		_radio.say(speaker, text)
 
 
 func _on_counted(number: int) -> void:

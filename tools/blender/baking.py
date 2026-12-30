@@ -13,6 +13,7 @@ from kit import collection, scene
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SAMPLES = 16
+SIGN_COLOR = (0.984, 0.965, 0.918)  # SIGN in car_parts.py.
 
 
 def save_image(pixels, path):
@@ -141,6 +142,11 @@ def outline_normals(me):
     me.color_attributes.active_color = at
 
 
+def near(c, wanted):
+    """1 where the paint has this colour, and 0 elsewhere."""
+    return np.clip(2 - np.abs(c - np.array(wanted)).max(axis=2, keepdims=True) * 60, 0, 1)
+
+
 def even_out(c):
     """The quick bake leaves dark bars across the large curved walls of the tank. This lifts them to the tone beside them."""
     import cv2
@@ -172,6 +178,9 @@ def export_asset(parts, name, size, source=None, ao=0.62, margin=0.0015):
         # Lettering floats just above the wall, so its own shading is noise. Give it one even tone.
         letters = np.clip(1.4 - np.abs(srgb(c) - np.array([0.953, 0.925, 0.863])).max(axis=2, keepdims=True) * 5, 0, 1)
         a = a * (1 - letters) + 0.72 * letters
+    # Names and numbers stay bright, also in the shade of a wheel arch.
+    signs = near(srgb(c), SIGN_COLOR)
+    a = a * (1 - signs) + signs
     c = srgb(c) * (1 - ao + ao * np.clip(a, 0, 1) ** 0.9)
     if name == "tank":
         c = even_out(c)

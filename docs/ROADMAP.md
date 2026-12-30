@@ -40,7 +40,7 @@ Format: `vBESAR.FITUR.PERBAIKAN`
 | v0.7.3 | Special skill semua bot dan cara bot mengemudi | Skill bot lebih sering kena, dan tidak ada bot yang menang lebih dari 50% dalam simulasi |
 | v0.7.4 | WARDEN yang terdesak, dan drift bot | WARDEN lebih jarang ditempel lawan, dan bot jauh lebih jarang drift |
 | v0.7.5 | Perapian kode | Semua tes lulus dan cara bermain tidak berubah |
-| v0.8.0 | Driver 3D di lobby, kokpit, dan HUD | Pemilik menyetujui driver, dan FPS di Medium tidak turun |
+| v0.8.0 | Driver bergambar di lobby, match, dan layar hasil, serta nama dan nomor di setiap mobil | Pemilik menyetujui driver, dan FPS di Medium tidak turun |
 | v0.8.1 | Settings lengkap, musik, dan suara final | Semua pengaturan berfungsi dan tersimpan |
 | v0.9.0 | Penyeimbangan, performa, perbaikan bug | Memenuhi target FPS |
 | **v1.0.0** | Perapian kode besar dan rilis pertama | Semua tes lulus, tidak ada bug berat |

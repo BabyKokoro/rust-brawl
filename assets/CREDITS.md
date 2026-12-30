@@ -11,6 +11,7 @@
 | ENGINE.WAV (`engine_loop.wav`) | MarlonHJ | CC0 | https://freesound.org/people/MarlonHJ/sounds/242740/ |
 | Tires squeaking (`skid_loop.wav`) | RutgerMuller | CC0 | https://freesound.org/people/RutgerMuller/sounds/104026/ |
 | Logo War Face di `ui/` | Buatan sendiri | Milik proyek | `tools/blender/logo.py` |
+| Gambar driver `driver_*`, `stand_*`, dan `face_*` di `ui/` | Buatan sendiri di atas tubuh dasar MakeHuman | CC0 untuk tubuh dasarnya | https://github.com/makehumancommunity/makehuman |
 | Font Chakra Petch | The Chakra Petch Project Authors | SIL Open Font License 1.1 | https://github.com/m4rc1e/Chakra-Petch |
 
 Semua rekaman diunduh pemilik pada 2026-12-25. Berkas aslinya ada di `tools/audio/sources/`, lalu dipotong dan dicampur oleh `tools/audio/make_sounds.py`.
