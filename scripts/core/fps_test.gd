@@ -16,7 +16,8 @@ const BLAST_EVERY := 2.0
 
 var running: bool = false
 
-var _main: Node3D
+var _main: Main
+var _cars: Array[Car] = []  ## The first one is always the player's.
 var _run: int = 0
 var _time: float = 0.0
 var _last_tick: int = 0
@@ -29,7 +30,7 @@ var _level_before: String = ""
 var _label: Label
 
 
-func _init(main: Node3D) -> void:
+func _init(main: Main) -> void:
 	_main = main
 	layer = 5
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 
 func start() -> void:
 	_level_before = Graphics.level
+	_cars = [_main.player]
 	Graphics.is_measuring = true
 	_rows.clear()
 	_pauses.clear()
@@ -69,8 +71,8 @@ func _process(_delta: float) -> void:
 	_blast_wait -= delta
 	if RUNS[_run][2] == "firing" and _blast_wait <= 0.0:
 		_blast_wait = BLAST_EVERY
-		_main.show_blast(_main.cars[randi() % _main.cars.size()])
-		_use_ability(_main.cars[randi() % _main.cars.size()])
+		_main.show_blast(_cars[randi() % _cars.size()])
+		_use_ability(_cars[randi() % _cars.size()])
 	if _time > WARM_UP:
 		_frames.append(delta)
 	var info: Array = RUNS[_run]
@@ -86,6 +88,7 @@ func _process(_delta: float) -> void:
 		return
 	running = false
 	visible = false
+	_set_car_count(1)
 	Graphics.is_measuring = false
 	Graphics.apply(_level_before)
 	finished.emit("\n".join(_rows))
@@ -93,7 +96,7 @@ func _process(_delta: float) -> void:
 
 ## The special moves are the heaviest effects, so the test includes them.
 func _use_ability(chosen: Car) -> void:
-	for car: Car in _main.cars:
+	for car in _cars:
 		(car.driver as LoopDriver).use_ability = car == chosen
 	chosen.ability.charge = 1.0
 
@@ -101,12 +104,12 @@ func _use_ability(chosen: Car) -> void:
 func _begin_run() -> void:
 	var info: Array = RUNS[_run]
 	Graphics.apply(info[0])
-	_main.set_car_count(info[1])
-	var path: PackedVector3Array = _main.arena.loop_path
-	for i in _main.cars.size():
-		var car: Car = _main.cars[i]
-		car.place(_start_on_path(path, i, _main.cars.size()))
-		var driver := LoopDriver.new(path, int(float(i) / _main.cars.size() * path.size()), _main.arena.routes)
+	_set_car_count(info[1])
+	var path := _main.arena.loop_path
+	for i in _cars.size():
+		var car := _cars[i]
+		car.place(_start_on_path(path, i, _cars.size()))
+		var driver := LoopDriver.new(path, int(float(i) / _cars.size() * path.size()), _main.arena.routes)
 		driver.fire = info[2] == "firing"
 		car.driver = driver
 		if info[2] == "bots":
@@ -115,6 +118,15 @@ func _begin_run() -> void:
 	_time = 0.0
 	_last_tick = Time.get_ticks_usec()
 	_frames.clear()
+
+
+func _set_car_count(count: int) -> void:
+	while _cars.size() > count:
+		_main.remove_car(_cars.pop_back())
+	while _cars.size() < count:
+		var index := _cars.size()
+		var spawns := _main.arena.spawns
+		_cars.append(_main.make_car(spawns[index % spawns.size()], null, "CAR %d" % (index + 1), fmod(index * 0.17, 1.0), true, Main.CARS[index % Main.CARS.size()]))
 
 
 func _start_on_path(path: PackedVector3Array, index: int, total: int) -> Transform3D:

@@ -7,16 +7,16 @@ signal car_destroyed(car: Car, attacker: Car)
 var player_respawn: float = 0.0
 var rivals: Array[Car] = []
 
-var _main: Node3D
+var _main: Main
 var _places: Dictionary = {}  ## Cars that always come back to the same place.
 var _waiting: Dictionary = {}
 
 
-static func create(main: Node3D) -> Session:
+static func create(main: Main) -> Session:
 	return Practice.new(main) if Practice.has_targets(main.arena.map["id"]) else Match.new(main)
 
 
-func _init(main: Node3D) -> void:
+func _init(main: Main) -> void:
 	_main = main
 
 

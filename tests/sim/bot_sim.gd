@@ -32,7 +32,7 @@ func _ready() -> void:
 	for id: String in Bots.ids():
 		_stats[id] = {"wins": 0.0, "kills": 0, "deaths": 0, "damage": 0.0, "shots": 0, "hits": 0, "moves": 0, "items": 0, "falls": 0, "full": 0, "useless": 0, "jumps": 0, "used": {}, "ranges": PackedFloat32Array(), "actions": {}}
 	get_tree().paused = false
-	_main._hide_screens()
+	_main.menus.hide_all()
 	MatchSetup.mode = "deathmatch"
 	MatchSetup.duration = int(_options["seconds"]) + 60
 	_main.items.taken.connect(func(place: ItemField.Place, car: Car, _kind: String) -> void:

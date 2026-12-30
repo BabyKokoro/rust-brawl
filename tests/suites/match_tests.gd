@@ -197,41 +197,41 @@ func _press(action: StringName) -> void:
 
 
 func _open_screens() -> Array:
-	return [_game._lobby, _game._modes, _game._garage, _game._settings, _game._news, _game._name, _game._setup, _game._pause, _game._result].filter(func(screen: CanvasLayer) -> bool: return screen.visible)
+	return [_game.menus._lobby, _game.menus._modes, _game.menus._garage, _game.menus._settings, _game.menus._news, _game.menus._name, _game.menus._setup, _game.menus._pause, _game.menus._result].filter(func(screen: CanvasLayer) -> bool: return screen.visible)
 
 
 func _test_screens() -> void:
-	_check("the game waits in the menu without bots", get_tree().paused and _open_screens() == [_game._lobby] and _fight.rivals.is_empty())
-	_game._lobby.play_pressed.emit()
-	_check("PLAY opens the modes, and two of them wait for later", _open_screens() == [_game._modes] and _game._modes.buttons["campaign"].disabled and _game._modes.buttons["tournament"].disabled)
-	_game._modes.buttons["casual"].pressed.emit()
-	_check("CASUAL opens the match setup", _open_screens() == [_game._setup] and get_tree().paused)
-	_game._setup._swap(0)
-	_check("the first card changes your own car", _game.player.data.id == "ironhorn" and _game._lobby._car_name.text == "IRONHORN")
+	_check("the game waits in the menu without bots", get_tree().paused and _open_screens() == [_game.menus._lobby] and _fight.rivals.is_empty())
+	_game.menus._lobby.play_pressed.emit()
+	_check("PLAY opens the modes, and two of them wait for later", _open_screens() == [_game.menus._modes] and _game.menus._modes.buttons["campaign"].disabled and _game.menus._modes.buttons["tournament"].disabled)
+	_game.menus._modes.buttons["casual"].pressed.emit()
+	_check("CASUAL opens the match setup", _open_screens() == [_game.menus._setup] and get_tree().paused)
+	_game.menus._setup._swap(0)
+	_check("the first card changes your own car", _game.player.data.id == "ironhorn" and _game.menus._lobby._car_name.text == "IRONHORN")
 	_check("the driver of your own car is no rival", not MatchSetup.opponents().has("raze") and MatchSetup.opponents().size() == 3)
 	for i in 3:
-		_game._setup._swap(0)
-	_check("a mode that is not ready cannot be chosen", _game._setup._modes.button_of("team_deathmatch").disabled)
+		_game.menus._setup._swap(0)
+	_check("a mode that is not ready cannot be chosen", _game.menus._setup._modes.button_of("team_deathmatch").disabled)
 	var p_key := InputEventKey.new()
 	p_key.physical_keycode = KEY_P
 	var escape := InputEventKey.new()
 	escape.physical_keycode = KEY_ESCAPE
-	_game._show_lobby()
-	_game._lobby.garage_pressed.emit()
-	_game._garage.car_picked.emit(_game.CARS[3])
-	var shown: bool = _game._garage._driver.text == "WARDEN" and _game.player.data.id == "talon" and _game._showroom.car == _game.player
-	_game._garage.back_pressed.emit()
-	var kept: bool = _game.player.data.id == "ember" and _open_screens() == [_game._lobby]
-	_game._lobby.garage_pressed.emit()
-	_game._garage.car_picked.emit(_game.CARS[3])
-	_game._garage.select_pressed.emit()
+	_game.menus.show_lobby()
+	_game.menus._lobby.garage_pressed.emit()
+	_game.menus._garage.car_picked.emit(_game.CARS[3])
+	var shown: bool = _game.menus._garage._driver.text == "WARDEN" and _game.player.data.id == "talon" and _game.showroom.car == _game.player
+	_game.menus._garage.back_pressed.emit()
+	var kept: bool = _game.player.data.id == "ember" and _open_screens() == [_game.menus._lobby]
+	_game.menus._lobby.garage_pressed.emit()
+	_game.menus._garage.car_picked.emit(_game.CARS[3])
+	_game.menus._garage.select_pressed.emit()
 	_check("the garage shows the driver, SELECT takes the car and BACK keeps the old one", shown and kept and _game.player.data.id == "talon")
-	_game._change_car(_game.CARS[0])
-	_game._lobby.name_pressed.emit()
-	_game._name._field.text = "sari w"
-	_game._name._finish()
-	_game._show_modes()
-	_check("a new name is on the car at once", _game.player.title == "SARI W" and _game._lobby._name_button.text == "SARI W")
+	_game.change_car(_game.CARS[0])
+	_game.menus._lobby.name_pressed.emit()
+	_game.menus._name._field.text = "sari w"
+	_game.menus._name._finish()
+	_game.menus._show_modes()
+	_check("a new name is on the car at once", _game.player.title == "SARI W" and _game.menus._lobby._name_button.text == "SARI W")
 	_check("only Esc pauses", InputMap.event_is_action(escape, &"pause") and not InputMap.event_is_action(p_key, &"pause"))
 
 
@@ -278,7 +278,7 @@ func _test_start() -> void:
 	var more: bool = _fight.cars().all(func(car: Car) -> bool: return is_equal_approx(car.health.max_hp, car.data.max_hp * 1.5) and car.health.hp == car.health.max_hp)
 	_check("one life comes with half as much HP again", more)
 	_check("everyone starts far apart", gap >= 55.0, "%.0f m" % gap)
-	var hud: MatchHud = _game._match_hud
+	var hud: MatchHud = _game.hud.shared
 	Input.action_press(&"scoreboard")
 	await _wait(0.1)
 	var opened := hud._table.visible and hud._table._rows.size() == 4
@@ -297,7 +297,7 @@ func _test_start() -> void:
 	_check("the minimap only shows cars within 50 metres", is_shown and not map.shows(near) and not map.shows_all)
 	_check("the FPS text stands alone in the corner", hud._fps.text.ends_with("FPS") and not hud._fps.text.contains("v0"), hud._fps.text)
 	await _press(&"pause")
-	_check("Esc pauses the match", get_tree().paused and _open_screens() == [_game._pause] and not hud.visible)
+	_check("Esc pauses the match", get_tree().paused and _open_screens() == [_game.menus._pause] and not hud.visible)
 	var left := _fight.time_left
 	await _wait(0.5)
 	await _press(&"pause")
@@ -316,11 +316,11 @@ func _test_last_car() -> void:
 	_wreck(_fight.rivals[1], player)
 	_wreck(_fight.rivals[2], player)
 	await _wait(0.1)
-	_check("the last car wins", _fight.is_over() and _fight.tally.winner() == player and _fight.tally.of(player).kills == 3 and _game._match_hud._big.text == "YOU WIN")
+	_check("the last car wins", _fight.is_over() and _fight.tally.winner() == player and _fight.tally.of(player).kills == 3 and _game.hud.shared._big.text == "YOU WIN")
 	player.health.take(500.0, null)
 	_check("nothing hurts after the end", player.health.alive)
 	await _wait(3.0)
-	_check("the result opens by itself", _open_screens() == [_game._result] and _game._result._title.text == "VICTORY" and get_tree().paused)
+	_check("the result opens by itself", _open_screens() == [_game.menus._result] and _game.menus._result._title.text == "VICTORY" and get_tree().paused)
 
 
 func _test_time_out() -> void:
@@ -336,7 +336,7 @@ func _test_time_out() -> void:
 	await _wait(0.2)
 	_check("when the time is up the most HP wins", _fight.is_over() and _fight.tally.winner() == _fight.rivals[1] and _fight.tally.place_of(_game.player) == 3)
 	await _wait(3.0)
-	_check("the loser reads DEFEAT", _game._result._title.text == "DEFEAT")
+	_check("the loser reads DEFEAT", _game.menus._result._title.text == "DEFEAT")
 
 
 func _test_deathmatch() -> void:
@@ -362,7 +362,7 @@ func _test_deathmatch() -> void:
 	shooter.fire = false
 	_wreck(player, victim)
 	await _wait(0.2)
-	_check("the player comes back too", _fight.player_respawn > 2.0 and _fight.tally.of(player).deaths == 1 and _game._spectator == null, "%.1f s" % _fight.player_respawn)
+	_check("the player comes back too", _fight.player_respawn > 2.0 and _fight.tally.of(player).deaths == 1 and _game.hud.spectator == null, "%.1f s" % _fight.player_respawn)
 	await _wait(3.2)
 	_wreck(_fight.rivals[1], player)
 	_fight.time_left = 0.05
@@ -379,7 +379,7 @@ func _test_restart() -> void:
 	var lamp: LooseBody = lamps[0]._bodies[0]
 	var drum_home := drum.global_position
 	var lamp_home := lamp.global_transform
-	_game._result.again_pressed.emit()
+	_game.menus._result.again_pressed.emit()
 	await _run_countdown()
 	drum.explode(null)
 	lamp.topple(Vector3.RIGHT * 20.0)
@@ -393,30 +393,30 @@ func _test_restart() -> void:
 	_check("a mine lies on the ground", get_tree().get_nodes_in_group(&"mines").size() >= 1)
 	var broken := drum.gone and not lamp.standing
 	var bots := _fight.rivals.duplicate()
-	_game._pause.restart_pressed.emit()
+	_game.menus._pause.restart_pressed.emit()
 	await _wait(0.5)
 	_check("a new match repairs the map", broken and not drum.gone and lamp.standing and drum.global_position.distance_to(drum_home) < 0.3 and lamp.global_transform.is_equal_approx(lamp_home) and lamp.collision_layer == LooseBody.WALL_LAYER, "%s %s" % [drum.gone, drum.global_position.distance_to(drum_home)])
 	_check("no mines and no old cars stay", get_tree().get_nodes_in_group(&"mines").is_empty() and get_tree().get_nodes_in_group(&"cars").size() == 4 and bots.all(func(car: Variant) -> bool: return not is_instance_valid(car)))
 	_check("the count starts from zero", _fight.tally.lines().all(func(line: Tally.Line) -> bool: return line.kills == 0 and line.deaths == 0) and _fight.stage == Match.Stage.COUNTDOWN and _game.player.slot.kind.is_empty())
 	drum.explode(null)
 	_check("a repaired drum explodes again", drum.gone)
-	_game._pause.quit_pressed.emit()
+	_game.menus._pause.quit_pressed.emit()
 	await _wait(0.1)
-	_check("quitting goes back to the menu", _open_screens() == [_game._lobby] and get_tree().get_nodes_in_group(&"cars").size() == 1 and _game._match_hud == null)
+	_check("quitting goes back to the menu", _open_screens() == [_game.menus._lobby] and get_tree().get_nodes_in_group(&"cars").size() == 1 and _game.hud.shared == null)
 
 
 ## Bots drive everything, and the person only looks.
 func _test_watching() -> void:
 	_start("last_car_standing", true)
 	var player: Car = _game.player
-	_check("a bot can drive your car", player.title == Drivers.player_name() and player.driver is BotDriver and Bots.info((player.driver as BotDriver).id)["car"] == player.data.id and _game._hud == null and _game._spectator != null)
+	_check("a bot can drive your car", player.title == Drivers.player_name() and player.driver is BotDriver and Bots.info((player.driver as BotDriver).id)["car"] == player.data.id and _game.hud.own == null and _game.hud.spectator != null)
 	await _run_countdown()
 	var from := player.global_position
 	await _wait(4.0)
 	_check("it drives by itself", player.global_position.distance_to(from) > 8.0, "%.0f m" % player.global_position.distance_to(from))
 	var intents := _fight.cars().map(func(car: Car) -> String: return (car.driver as BotDriver).intent())
 	_check("every bot tells what it is up to", intents.all(func(text: String) -> bool: return text.length() > 5 and not text.ends_with(" ")), ", ".join(intents))
-	var spectator: Spectator = _game._spectator
+	var spectator: Spectator = _game.hud.spectator
 	_check("time always runs at normal speed while watching", not InputMap.has_action(&"watch_speed") and Engine.time_scale == 1.0)
 	await _press(&"watch_3")
 	_check("the keys 1 to 4 choose a car", spectator.watched == _fight.rivals[1] and _game.camera.target == _fight.rivals[1] and _game._view.player == _fight.rivals[1])
@@ -431,10 +431,10 @@ func _test_watching() -> void:
 	_wreck(spectator.watched, player)
 	await _wait(2.6)
 	_check("the camera leaves a car that is out", spectator.watched == player)
-	_game._show_lobby()
+	_game.menus.show_lobby()
 	_start("last_car_standing")
 	await _run_countdown()
 	_wreck(_game.player, _fight.rivals[0])
 	await _wait(5.0)
-	_check("after the only life you watch the one that wrecked you", _game._spectator != null and (_game._spectator.watched == _fight.rivals[0] or _fight.is_over()) and _game._hud == null)
-	_game._show_lobby()
+	_check("after the only life you watch the one that wrecked you", _game.hud.spectator != null and (_game.hud.spectator.watched == _fight.rivals[0] or _fight.is_over()) and _game.hud.own == null)
+	_game.menus.show_lobby()
