@@ -25,6 +25,7 @@ const PAUSE := 2.5
 const STUCK := 0.6  ## Seconds
 const HUNTER_TURN := 1.5  ## Radians per second. So quickly the other car follows.
 const HUNTER_GAIN := 6.0  ## Metres per second squared
+const HUNTER_TOP := 32.0  ## Metres per second
 const COMMANDS := [Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(1.0, -1.0), Vector2(1.0, 0.5), Vector2(1.0, -0.5), Vector2(-1.0, 0.0), Vector2(-1.0, 1.0), Vector2(-1.0, -1.0), Vector2.ZERO]  ## Throttle and steer. Zero is the brake.
 
 var _car: Car
@@ -132,54 +133,33 @@ func _best_command(hunter: BotSenses.Sighting) -> Vector2:
 ## How good things look after a moment of driving like that.
 func _try(command: Vector2, hunter: BotSenses.Sighting) -> float:
 	var routes := _pilot.routes
-	var at := RouteMap.flat(_car.global_position)
-	var knows_map := routes != null and routes.covers(at)
-	var is_on_road := knows_map and routes.is_free(at)
-	var nose := RouteMap.flat(-_car.global_transform.basis.z).normalized()
-	var speed := _car.forward_speed()
-	# The car still drifts in its old direction for a moment.
-	var slide := RouteMap.flat(_car.linear_velocity) - nose * speed
-	var other := RouteMap.flat(hunter.guess())
-	var hunt := RouteMap.flat(hunter.velocity)
-	var hunt_speed := hunt.length()
-	var hunt_nose := hunt.normalized() if hunt_speed > 2.0 else RouteMap.flat(hunter.ahead).normalized()
-	var data := _car.data
-	var gain := data.turbo_acceleration if _car.turbo.charge > 0.2 else data.acceleration
+	var me := OwnGhost.new(_car, command)
+	var other := HunterGhost.new(hunter)
+	var knows_map := routes != null and routes.covers(me.at)
+	var is_on_road := knows_map and routes.is_free(me.at)
 	var score := 0.0
 	for i in roundi(LOOK_AHEAD / STEP):
-		if command.x > 0.0:
-			speed += (data.brake_deceleration if speed < 0.0 else gain * clampf(1.0 - speed * Car.KMH / data.turbo_speed, 0.0, 1.0)) * STEP
-		elif command == Vector2.ZERO:
-			speed = move_toward(speed, 0.0, data.brake_deceleration * STEP)
-		else:
-			speed = maxf(speed - (data.brake_deceleration if speed > 0.0 else data.acceleration * 0.7) * STEP, -data.reverse_speed / Car.KMH)
-		var grip := clampf(absf(speed) / 7.0, 0.0, 1.0) * lerpf(1.0, 0.62, clampf(absf(speed) / 40.0, 0.0, 1.0))
-		var before := nose * speed + slide
-		nose = nose.rotated(Vector3.UP, -command.y * data.turn_rate * TURNING * grip * signf(speed) * STEP)
-		slide = (before - nose * before.dot(nose)) * exp(-data.grip * STEP)
-		var move := nose * speed + slide
-		var next := at + move * STEP
-		if knows_map and (routes.is_void(next + move.normalized() * NOSE) or routes.is_void(next + nose * NOSE * signf(speed))):
+		var move := me.step()
+		var next := me.at + move * STEP
+		if knows_map and (routes.is_void(next + move.normalized() * NOSE) or routes.is_void(next + me.nose * NOSE * signf(me.speed))):
 			# When every way ends in the water, the slowest one is still the best.
-			return score - WET - absf(speed)
+			return score - WET - absf(me.speed)
 		if is_on_road and not routes.is_free(next):
 			score -= BLOCKED * (1.0 - i * STEP / LOOK_AHEAD)
-			speed = 0.0
+			me.speed = 0.0
 			break
-		at = next
-		hunt_speed = minf(hunt_speed + HUNTER_GAIN * STEP, 32.0)
-		hunt_nose = hunt_nose.rotated(Vector3.UP, clampf(hunt_nose.signed_angle_to(at - other, Vector3.UP), -HUNTER_TURN * STEP, HUNTER_TURN * STEP))
-		other += hunt_nose * hunt_speed * STEP
-		if at.distance_to(other) < TOUCH:
-			if (nose * speed).dot(other - at) > 0.0:
+		me.at = next
+		other.step(me.at)
+		if me.at.distance_to(other.at) < TOUCH:
+			if (me.nose * me.speed).dot(other.at - me.at) > 0.0:
 				# It cannot drive through the other car.
 				return score - BLOCKED
 			# Neither can the other one, so waiting for it to pass is no way out.
-			hunt_speed = minf(hunt_speed, speed)
+			other.speed = minf(other.speed, me.speed)
 			score -= HELD * STEP
-	if knows_map and absf(speed) > 3.0 and _ends_in_water(at, nose, speed):
-		return score - WET - absf(speed)
-	return score + minf(at.distance_to(other), 40.0) + maxf(speed, 0.0) * FASTER
+	if knows_map and absf(me.speed) > 3.0 and _ends_in_water(me.at, me.nose, me.speed):
+		return score - WET - absf(me.speed)
+	return score + minf(me.at.distance_to(other.at), 40.0) + maxf(me.speed, 0.0) * FASTER
 
 
 ## So fast towards the shore that it could not stop any more.
@@ -192,3 +172,55 @@ func _ends_in_water(at: Vector3, nose: Vector3, speed: float) -> bool:
 			return true
 		far += 2.0
 	return false
+
+
+## This car, driving with one command in its imagination.
+class OwnGhost:
+	var at: Vector3
+	var nose: Vector3
+	var speed: float
+	var _slide: Vector3  ## The car still drifts in its old direction for a moment.
+	var _command: Vector2
+	var _data: CarData
+	var _gain: float
+
+	func _init(car: Car, command: Vector2) -> void:
+		_command = command
+		_data = car.data
+		_gain = _data.turbo_acceleration if car.turbo.charge > 0.2 else _data.acceleration
+		at = RouteMap.flat(car.global_position)
+		nose = RouteMap.flat(-car.global_transform.basis.z).normalized()
+		speed = car.forward_speed()
+		_slide = RouteMap.flat(car.linear_velocity) - nose * speed
+
+	## Changes its speed and direction, and returns how it moves now.
+	func step() -> Vector3:
+		if _command.x > 0.0:
+			speed += (_data.brake_deceleration if speed < 0.0 else _gain * clampf(1.0 - speed * Car.KMH / _data.turbo_speed, 0.0, 1.0)) * STEP
+		elif _command == Vector2.ZERO:
+			speed = move_toward(speed, 0.0, _data.brake_deceleration * STEP)
+		else:
+			speed = maxf(speed - (_data.brake_deceleration if speed > 0.0 else _data.acceleration * 0.7) * STEP, -_data.reverse_speed / Car.KMH)
+		var grip := clampf(absf(speed) / 7.0, 0.0, 1.0) * lerpf(1.0, 0.62, clampf(absf(speed) / 40.0, 0.0, 1.0))
+		var before := nose * speed + _slide
+		nose = nose.rotated(Vector3.UP, -_command.y * _data.turn_rate * TURNING * grip * signf(speed) * STEP)
+		_slide = (before - nose * before.dot(nose)) * exp(-_data.grip * STEP)
+		return nose * speed + _slide
+
+
+## The other car, coming after it as fast as it can.
+class HunterGhost:
+	var at: Vector3
+	var speed: float
+	var _nose: Vector3
+
+	func _init(hunter: BotSenses.Sighting) -> void:
+		at = RouteMap.flat(hunter.guess())
+		var move := RouteMap.flat(hunter.velocity)
+		speed = move.length()
+		_nose = move.normalized() if speed > 2.0 else RouteMap.flat(hunter.ahead).normalized()
+
+	func step(prey: Vector3) -> void:
+		speed = minf(speed + HUNTER_GAIN * STEP, HUNTER_TOP)
+		_nose = _nose.rotated(Vector3.UP, clampf(_nose.signed_angle_to(prey - at, Vector3.UP), -HUNTER_TURN * STEP, HUNTER_TURN * STEP))
+		at += _nose * speed * STEP

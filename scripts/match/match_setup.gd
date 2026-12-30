@@ -35,11 +35,6 @@ static func rivals_free() -> Array:
 	return rivals.filter(func(id: String) -> bool: return info()["same_cars"] or Bots.info(id)["car"] != car_id)
 
 
-## The most cars that find a driver.
-static func most_cars() -> int:
-	return rivals_free().size() + 1
-
-
 static func shuffle() -> void:
 	rivals = Bots.ids()
 	rivals.shuffle()

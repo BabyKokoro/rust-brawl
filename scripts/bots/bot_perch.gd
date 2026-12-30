@@ -144,8 +144,6 @@ func _pick(around: Vector3, danger: Vector3) -> Vector3:
 	var here := RouteMap.flat(_car.global_position)
 	var near := float(_info["range_min"]) + 6.0
 	var far := float(_info["range_max"]) - 5.0
-	var space := _car.get_world_3d().direct_space_state
-	var turn_cost := TURN_COST * lerpf(1.0, 3.0, clampf(_car.forward_speed() / FAST, 0.0, 1.0)) if _is_escape else 0.22
 	var found: Array[BotWayOut.Option] = []
 	for i in TRIES:
 		var at := RouteMap.flat(around) + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(near, far)
@@ -155,29 +153,11 @@ func _pick(around: Vector3, danger: Vector3) -> Vector3:
 			at = here + RouteMap.flat(side).normalized() * randf_range(45.0, 100.0)
 		if routes and (not routes.covers(at) or not routes.is_free(at)):
 			continue
-		var way := at - here
-		if way.length() < (SHORTEST if _is_escape else ANOTHER):
+		if at.distance_to(here) < (SHORTEST if _is_escape else ANOTHER):
 			continue
-		var score := (0.0 if _is_escape else -way.length() / 70.0) - absf(_car.angle_to(at)) * turn_cost
-		if _is_escape:
-			# Turning right around is a stop.
-			score -= maxf(absf(_car.angle_to(at)) - 1.6, 0.0) * TURN_COST * 2.0
-		score -= crowd_at(at) * 1.4
-		for one in _senses.rivals():
-			var place := RouteMap.flat(one.place)
-			# The way there must not lead past somebody.
-			var to_car := place - here
-			if to_car.length() < way.length() + 8.0 and to_car.angle_to(way) < 0.5:
-				score -= 1.0
-		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.6, around + Vector3.UP * 1.4, BotSenses.WALLS)
-		if space.intersect_ray(ray).is_empty():
-			score += 0.2 if _is_escape else 0.8
-		if danger != Vector3.INF:
-			score += minf(RouteMap.flat(danger).distance_to(at) / 50.0, 1.4)
-			score -= clampf(1.4 - (RouteMap.flat(danger) - here).angle_to(way), 0.0, 1.0) * TOWARDS
 		var option := BotWayOut.Option.new()
 		option.at = at
-		option.score = score
+		option.score = _judge(at, here, around, danger)
 		found.append(option)
 	if found.is_empty():
 		return here - _car.global_transform.basis.z * 20.0
@@ -186,3 +166,27 @@ func _pick(around: Vector3, danger: Vector3) -> Vector3:
 	# It sets off to the first one now, and may change its mind in the next tenth of a second.
 	_way_out.begin(found, _car, around if danger == Vector3.INF else danger, 0.5 if _is_escape else 0.35)
 	return found[0].at
+
+
+## A first guess, without looking at the roads.
+func _judge(at: Vector3, here: Vector3, around: Vector3, danger: Vector3) -> float:
+	var way := at - here
+	var turn_cost := TURN_COST * lerpf(1.0, 3.0, clampf(_car.forward_speed() / FAST, 0.0, 1.0)) if _is_escape else 0.22
+	var score := (0.0 if _is_escape else -way.length() / 70.0) - absf(_car.angle_to(at)) * turn_cost
+	if _is_escape:
+		# Turning right around is a stop.
+		score -= maxf(absf(_car.angle_to(at)) - 1.6, 0.0) * TURN_COST * 2.0
+	score -= crowd_at(at) * 1.4
+	for one in _senses.rivals():
+		var place := RouteMap.flat(one.place)
+		# The way there must not lead past somebody.
+		var to_car := place - here
+		if to_car.length() < way.length() + 8.0 and to_car.angle_to(way) < 0.5:
+			score -= 1.0
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.6, around + Vector3.UP * 1.4, BotSenses.WALLS)
+	if _car.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		score += 0.2 if _is_escape else 0.8
+	if danger != Vector3.INF:
+		score += minf(RouteMap.flat(danger).distance_to(at) / 50.0, 1.4)
+		score -= clampf(1.4 - (RouteMap.flat(danger) - here).angle_to(way), 0.0, 1.0) * TOWARDS
+	return score

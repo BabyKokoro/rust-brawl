@@ -46,15 +46,6 @@ func outline(points: PackedVector2Array, color: Color, width: float) -> void:
 	_stroke(points, color, width, true)
 
 
-## Part of a circle, starting at the top.
-func arc(middle: Vector2, radius: float, part: float, color: Color, width: float) -> void:
-	var points := PackedVector2Array()
-	var steps := maxi(int(48.0 * part), 1)
-	for i in steps + 1:
-		points.append(middle + Vector2.from_angle(-PI / 2.0 + TAU * part * i / steps) * radius)
-	_stroke(points, color, width, false)
-
-
 func draw_on(item: CanvasItem) -> void:
 	if not _order.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(item.get_canvas_item(), _order, _points, _colors)
