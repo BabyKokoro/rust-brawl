@@ -106,3 +106,5 @@
 | 102 | 2026-12-30 | WARDEN mendapat logika untuk lolos saat terdesak, dan bot lain tidak dilemahkan | Permintaan pemilik |
 | 103 | 2026-12-30 | Drift bot dibatasi, dan perapian kode pindah ke v0.7.5 | STINGER terus mengepot. Perapian tidak boleh mengubah cara bermain, jadi rasanya dibereskan dulu |
 | 104 | 2026-12-30 | Akurasi bot WARDEN 72% dan SLICK 42% | Menyeimbangkan bot setelah WARDEN lebih sering bergerak. Menggantikan sebagian nomor 101. Belum dinilai pemilik |
+| 105 | 2026-12-30 | Driver di v0.8.0 berupa gambar, bukan model 3D. Gambar dirender dari model yang ada, dan bisa diganti ilustrasi nanti | Pilihan pemilik, dan game tetap ringan. Menggantikan nomor 75, 79, dan bagian driver 3D di nomor 86 |
+| 106 | 2026-12-30 | Setiap mobil punya pelat nama di belakang dan nomor di samping dengan gaya angka EMBER | Permintaan pemilik. Coretan kuas dicoba dan ditolak |

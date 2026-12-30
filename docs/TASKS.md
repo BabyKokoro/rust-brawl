@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.8.0** (driver 3D). Rinciannya ada di [NEXT.md](NEXT.md).
+Versi aktif: **v0.8.0** (driver bergambar dan identitas mobil). Rinciannya ada di [NEXT.md](NEXT.md).
 
 ## Selesai di v0.1.0
 
@@ -213,8 +213,10 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 - [x] Pemilik mencoba v0.7.2
 - [x] Pemilik mencoba v0.7.3
 - [x] Pemilik mencoba v0.7.4
-- [ ] Pemilik merge v0.7.5
-- [ ] v0.8.0: driver 3D dengan tiga tingkat model, pose di lobby, di kokpit, dan wajahnya di HUD
+- [x] Pemilik merge v0.7.5
+- [ ] Pemilik memilih sketsa lobby dan match v0.8.0
+- [ ] v0.8.0: driver bergambar di lobby, garage, match, dan layar hasil
+- [ ] v0.8.0: pelat nama dan nomor di setiap mobil
 - [ ] Hanya memuat mobil yang ikut match, sebelum mobil kelima ditambahkan
 
 ## Perapian sebelum v1.0.0

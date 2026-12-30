@@ -4,7 +4,7 @@
 
 ## Status
 
-v0.7.5 (perapian kode) siap di-merge. Sesudahnya **v0.8.0** (driver 3D), dengan rencana di [NEXT.md](NEXT.md).
+v0.7.5 (perapian kode) sudah di-merge. **v0.8.0** (driver bergambar dan identitas mobil) masih tahap sketsa, dengan rencana di [NEXT.md](NEXT.md).
 
 ## Selesai
 
@@ -469,5 +469,5 @@ Diukur di Chrome pada komputer uji tanpa kartu grafis:
 
 ## Menunggu pemilik
 
-- Merge v0.7.5.
+- Memilih sketsa lobby dan match v0.8.0.
 - FPS v0.7.5 di laptop acuan, jika sempat.
