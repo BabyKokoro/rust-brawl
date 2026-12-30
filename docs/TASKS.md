@@ -1,6 +1,6 @@
 # TASKS: RUST BRAWL
 
-Versi aktif: **v0.7.5** (perapian kode), setelah v0.7.4 dicoba pemilik. Rinciannya ada di [NEXT.md](NEXT.md).
+Versi aktif: **v0.8.0** (driver 3D). Rinciannya ada di [NEXT.md](NEXT.md).
 
 ## Selesai di v0.1.0
 
@@ -77,6 +77,13 @@ Versi aktif: **v0.7.5** (perapian kode), setelah v0.7.4 dicoba pemilik. Rinciann
 
 - [x] Pemilik mencoba v0.3.0, menyetujui suara baru, dan menjalankan FPS TEST
 - [x] Knalpot di setiap mobil, dan api turbo keluar dari sana
+
+## Selesai di v0.7.5
+
+- [x] Skrip game di atas 300 baris dipecah
+- [x] Satu skrip model untuk setiap mobil
+- [x] Kode berulang disatukan, dan kode mati dihapus
+- [x] Dokumen arsitektur disamakan dengan kode
 
 ## Selesai di v0.7.4
 
@@ -205,8 +212,8 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 - [x] Pemilik mencoba v0.7.1
 - [x] Pemilik mencoba v0.7.2
 - [x] Pemilik mencoba v0.7.3
-- [ ] Pemilik mencoba v0.7.4
-- [ ] v0.7.5: perapian kode
+- [x] Pemilik mencoba v0.7.4
+- [ ] Pemilik merge v0.7.5
 - [ ] v0.8.0: driver 3D dengan tiga tingkat model, pose di lobby, di kokpit, dan wajahnya di HUD
 - [ ] Hanya memuat mobil yang ikut match, sebelum mobil kelima ditambahkan
 
@@ -218,6 +225,7 @@ Isi permainan tidak berubah, dan semua tes lama tetap lulus.
 
 Ide baru dicatat di sini dan tidak langsung dikerjakan.
 
+- Bot yang gagal melompat ke item melayang sebaiknya mundur dan mengambil ancang-ancang lagi, bukan berputar di dekat ramp.
 - Suara driver (voice over), misalnya dengan ElevenLabs. Untuk game yang menghasilkan uang diperlukan paket berbayar.
 - WARDEN paling jarang menang dalam simulasi v0.6.1 (sekitar 12%). TALON sendiri dinilai pemilik sudah pas, jadi yang disetel cara bermain botnya.
 - Kecerdasan dan kemampuan bot ditingkatkan lagi di versi-versi mendatang (permintaan pemilik).

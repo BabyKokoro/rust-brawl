@@ -58,7 +58,7 @@ func update(input: DriverInput, delta: float) -> void:
 		return
 	_left -= delta
 	# Never into a wall or the water.
-	if _pilot.mode == Pilot.Mode.BACK or _pilot.room_to_side(_car, _side * 0.7, 12.0) < 9.0:
+	if _pilot.mode == Pilot.Mode.BACK or _pilot.eyes.look(_car, _side * 0.7, 12.0) < 9.0:
 		return
 	input.throttle = 1.0
 	input.steer = _side
@@ -92,8 +92,8 @@ func _reacts_to(danger: Node3D, chance: float) -> bool:
 
 ## The side with more room. A little away from the danger.
 func _free_side(from: Vector3) -> float:
-	var left := _pilot.room_to_side(_car, -0.8, 16.0)
-	var right := _pilot.room_to_side(_car, 0.8, 16.0)
+	var left := _pilot.eyes.look(_car, -0.8, 16.0)
+	var right := _pilot.eyes.look(_car, 0.8, 16.0)
 	if absf(left - right) < 3.0:
-		return -signf(BotMoves.angle_to(_car, from) + 0.001)
+		return -signf(_car.angle_to(from) + 0.001)
 	return -1.0 if left > right else 1.0

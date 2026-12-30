@@ -31,7 +31,7 @@ func _init(car: Car, senses: BotSenses, routes: RouteMap) -> void:
 
 func ways(target: BotSenses.Sighting, time: float) -> Array[Way]:
 	var list: Array[Way] = []
-	if BotMoves.flat(target.velocity).length() < STANDING:
+	if RouteMap.flat(target.velocity).length() < STANDING:
 		# A car that stands still mostly stays there for a moment.
 		list.append(_drive(target, time, 0.0, 0.0, 5.0))
 		list.append(_drive(target, time, 0.0, 9.0, 1.5))
@@ -92,10 +92,10 @@ func _wish(target: BotSenses.Sighting) -> Vector3:
 func _drive(target: BotSenses.Sighting, time: float, turn: float, gas: float, weight: float, goal := Vector3.INF) -> Way:
 	var way := Way.new()
 	way.weight = weight
-	var at := BotMoves.flat(target.place)
-	var move := BotMoves.flat(target.velocity)
+	var at := RouteMap.flat(target.place)
+	var move := RouteMap.flat(target.velocity)
 	var speed := move.length()
-	var ahead := move.normalized() if speed >= STANDING else BotMoves.flat(target.ahead).normalized()
+	var ahead := move.normalized() if speed >= STANDING else RouteMap.flat(target.ahead).normalized()
 	if speed < STANDING and gas == 0.0:
 		speed = 0.0
 	var knows_road := _routes != null and _routes.covers(at) and _routes.is_free(at)

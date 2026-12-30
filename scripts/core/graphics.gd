@@ -5,7 +5,6 @@ signal changed
 
 const LEVELS_FILE := "res://data/graphics.json"
 const SCALE := "medium_scale"  ## The name in the saved data.
-const LEVELS: Array[String] = ["low", "medium", "high"]
 
 var level: String = "low"
 var levels: Dictionary = {}

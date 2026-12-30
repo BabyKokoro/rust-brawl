@@ -238,7 +238,7 @@ Berkas: `data/modes.json`
 
 ### 2.10 TipData
 
-Berkas: `data/tips.json`
+Berkas: `data/tips.json`. Belum dibuat.
 
 | Kolom | Tipe | Keterangan |
 |---|---|---|
@@ -329,22 +329,22 @@ Layar penuh tidak menyala sendiri, karena browser hanya mengizinkannya setelah p
 
 ## 6. Catatan update
 
-Berkas: `data/patch_notes.json`, terbaru di urutan pertama.
+Berkas: `data/updates.json`, terbaru di urutan pertama.
 
 ```json
-[
-  {
-    "version": "0.1.0",
-    "date": "2026-12-31",
-    "title": "First drive",
-    "new": ["Drive EMBER in a test arena"],
-    "improved": [],
-    "fixed": []
-  }
-]
+{
+  "versions": [
+    {
+      "version": "0.7.5", "title": "Behind the Scenes", "date": "30 December 2026",
+      "new": [],
+      "improved": ["The code behind the game is tidier. Nothing changes in how it plays"],
+      "fixed": []
+    }
+  ]
+}
 ```
 
-Pop-up muncul jika `version` terbaru berbeda dari `last_seen_version`. Tanggal di contoh hanya ilustrasi.
+Pop-up muncul jika `version` terbaru berbeda dari `last_seen_version`.
 
 ## 7. Pemeriksaan otomatis
 

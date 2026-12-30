@@ -122,6 +122,17 @@ func speed_kmh() -> float:
 	return forward_speed() * KMH
 
 
+## Radians from the nose to a place, positive to the right.
+func angle_to(at: Vector3) -> float:
+	var local := global_transform.affine_inverse() * at
+	return atan2(local.x, -local.z)
+
+
+## Metres to a place, without the height.
+func gap_to(at: Vector3) -> float:
+	return RouteMap.flat(global_position).distance_to(RouteMap.flat(at))
+
+
 func _physics_process(delta: float) -> void:
 	input.clear()
 	health.update(delta)
@@ -149,26 +160,32 @@ func _physics_process(delta: float) -> void:
 	_motion.apply_suspension()
 	drifting = input.drift and grounded_wheels > 1 and absf(speed_kmh()) > 12.0
 	turbo.update(data, input.turbo and input.throttle > 0.0 and not input.drift and not input.brake, drifting and absf(input.steer) > 0.2, delta)
+	_move(delta)
+	recovery.update(delta)
+	gun.update(delta)
+	slot.update(delta)
+	_kicker.update()
+	_last_velocity = linear_velocity
+
+
+func _move(delta: float) -> void:
+	var charge := ability as Stampede if ability is Stampede and ability.is_active() else null
 	if grounded_wheels > 0:
-		if ability is Stampede and ability.is_active():
-			(ability as Stampede).drive(delta)
+		if charge:
+			charge.drive(delta)
 		else:
 			_motion.apply_engine(delta)
 		_motion.apply_grip(delta)
 		_motion.apply_steering(delta)
 	else:
 		_motion.apply_air_control(delta)
-	if ability is Stampede and ability.is_active():
+	if charge:
 		# Heavy and low: the charging car does not climb over what it hits.
 		angular_velocity.x *= 0.8
 		angular_velocity.z *= 0.8
+		# Only when needed: setting the speed takes back the push of this step.
 		if linear_velocity.y > 1.5:
 			linear_velocity.y = 1.5
-	recovery.update(delta)
-	gun.update(delta)
-	slot.update(delta)
-	_kicker.update()
-	_last_velocity = linear_velocity
 
 
 ## Brings a destroyed car back with full HP.

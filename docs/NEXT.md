@@ -1,10 +1,6 @@
-# Rencana v0.7.5 sampai v0.8.0
+# Rencana v0.8.0
 
 Semua yang bertanda [Disepakati] sudah disetujui pemilik pada 29 dan 30 Desember 2026. Setiap versi dikerjakan di chat baru dan PR sendiri. Hapus bagian versi yang sudah selesai.
-
-## v0.7.5: perapian kode
-
-Merapikan kode game, tes, dan skrip tanpa mengubah cara bermain. [Disepakati]
 
 ## v0.8.0: driver 3D
 
@@ -16,6 +12,8 @@ Pemilik setuju lama match diatur lewat HP per mode. Angkanya (1,25 atau 1,5 kali
 
 ## Catatan kerja
 
+- Setelah merapikan kode, jalankan `tests/sim/fingerprint.tscn -- seconds=120 fights=8` sebelum dan sesudah. Angkanya harus sama persis. Perubahan cara bermain memang mengubahnya.
+- `bot_sim` tidak bisa diulang persis walau seed sama, karena suara memakai waktu nyata. Untuk membuktikan "tidak berubah", pakai sidik jari di atas.
 - Simulasi bot: `godot --headless --path . --fixed-fps 60 res://tests/sim/bot_sim.tscn -- matches=20 seconds=180 level=insane seed=1`. Dengan 20 match hasil kemenangan masih goyang sekitar 10%, jadi pakai minimal dua seed.
 - `bot_sim` juga mencatat ranjau, keputusan, asal kerusakan, dan skill yang kena (`tests/sim/sim_log.gd`). Angka WARDEN goyang paling besar, jadi bandingkan juga kerusakan dan kill, bukan hanya kemenangan.
 - `tests/sim/sniper_duel.tscn` mengukur WARDEN melawan RAZE saja. Itu jauh lebih cepat dan lebih jelas daripada match penuh saat menyetel cara WARDEN menjaga jarak.

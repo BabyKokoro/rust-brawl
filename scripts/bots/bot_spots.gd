@@ -27,7 +27,7 @@ func forget() -> void:
 
 
 func is_going() -> bool:
-	return at != Vector3.INF and _left > 0.0 and BotMoves.far(_car, at) > ARRIVED
+	return at != Vector3.INF and _left > 0.0 and _car.gap_to(at) > ARRIVED
 
 
 func go_to(place: Vector3, time: float) -> Vector3:
@@ -53,13 +53,13 @@ func _pick(around: Vector3, near: float, reach: float, wants_sight: bool, watche
 	var routes := _pilot.routes
 	var space := _car.get_world_3d().direct_space_state
 	for i in TRIES:
-		var place := BotMoves.flat(around) + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(near, reach)
+		var place := RouteMap.flat(around) + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(near, reach)
 		if routes and (not routes.covers(place) or not routes.is_free(place)):
 			continue
-		var way := BotMoves.flat(place - _car.global_position)
-		var score := -way.length() / 60.0 - absf(BotMoves.angle_to(_car, place)) * 0.25
+		var way := RouteMap.flat(place - _car.global_position)
+		var score := -way.length() / 60.0 - absf(_car.angle_to(place)) * 0.25
 		# Not past the other car.
-		var past := BotMoves.flat(watcher - _car.global_position)
+		var past := RouteMap.flat(watcher - _car.global_position)
 		if past.length() < way.length() and past.angle_to(way) < 0.35:
 			score -= 0.8
 		var query := PhysicsRayQueryParameters3D.create(place + Vector3.UP * 1.6, watcher + Vector3.UP * 1.4, BotSenses.WALLS)

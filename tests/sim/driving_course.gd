@@ -7,7 +7,7 @@ const LIMIT := 45.0  ## Seconds for one stop.
 
 ## Drives to one place after another.
 class Tourist extends Driver:
-	var pilot := Pilot.new()
+	var pilot: Pilot
 	var goal := Vector3.ZERO
 	func drive(car: Car, input: DriverInput, delta: float) -> void:
 		pilot.drive_to(car, input, goal, delta)
@@ -38,8 +38,8 @@ func _drive(id: String, level: String, stops: int, lap: int, total: Dictionary) 
 	var pads: Array = _arena.map["items"].filter(func(pad: Array) -> bool: return pad.size() < 4)
 	pads.shuffle()
 	var driver := Tourist.new()
+	driver.pilot = Pilot.new(Bots.levels()[level].get("driving", {}))
 	driver.pilot.routes = _arena.routes
-	driver.pilot.train(Bots.levels()[level].get("driving", {}))
 	var car := _make_car(_arena.spawns[lap % _arena.spawns.size()].translated(Vector3.UP * 0.4), driver, id)
 	car.health.immortal = true
 	for i in stops:

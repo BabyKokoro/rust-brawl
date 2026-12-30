@@ -5,7 +5,7 @@ import math
 import bpy
 from mathutils import Vector
 
-from cars import add_flares, cut_wheel_arches, plate, set_wheels, wheel
+from car_parts import add_flares, cut_wheel_arches, plate, set_wheels, wheel
 from kit import (
     BLACK,
     BONE,

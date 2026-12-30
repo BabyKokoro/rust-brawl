@@ -13,8 +13,9 @@ Isi `tools/blender/`:
 | Berkas | Isi |
 |---|---|
 | `kit.py` | Alat bersama: warna, cat, dan pembuat bentuk |
-| `cars.py`, `talon.py`, `guns.py` | Mobil, knalpot, dan meriam |
-| `props.py`, `docks.py` | Benda umum, serta isi Sunset Docks dan item |
+| `ember.py`, `ironhorn.py`, `stinger.py`, `talon.py` | Satu mobil per berkas |
+| `car_parts.py`, `exhausts.py`, `guns.py` | Bagian yang dipakai setiap mobil, knalpot, dan meriam |
+| `props.py`, `docks.py`, `harbour.py`, `items.py` | Benda umum, tanah dan bangunan Sunset Docks, isi pelabuhan, dan item |
 | `baking.py`, `bake.py` | Membakar tekstur dan menyimpan model: `python3 tools/blender/bake.py ember_gun 512` |
 | `bake_all.sh` | Membuat ulang semua model, sekitar satu jam |
 | `skyline.py`, `logo.py`, `icons.py` | Kota di latar belakang dan logo |

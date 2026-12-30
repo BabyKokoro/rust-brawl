@@ -37,9 +37,9 @@ func _init(routes: RouteMap, senses: BotSenses) -> void:
 func begin(options: Array[Option], car: Car, enemy: Vector3, way_worth: float) -> void:
 	_options = options
 	_part = 0
-	_here = BotMoves.flat(car.global_position)
-	_nose = BotMoves.flat(-car.global_transform.basis.z)
-	_enemy = BotMoves.flat(enemy)
+	_here = RouteMap.flat(car.global_position)
+	_nose = RouteMap.flat(-car.global_transform.basis.z)
+	_enemy = RouteMap.flat(enemy)
 	_way_worth = way_worth
 
 
@@ -80,7 +80,7 @@ func _find(from: Vector3, to: Vector3) -> PackedVector3Array:
 func _passes() -> float:
 	var worst := 0.0
 	for one in _senses.rivals():
-		var place := BotMoves.flat(one.guess(0.7))
+		var place := RouteMap.flat(one.guess(0.7))
 		var now := _here.distance_to(place)
 		for i in range(0, _way.size(), STRIDE):
 			var gap := _way[i].distance_to(place)

@@ -93,13 +93,13 @@ func _pick_goal() -> Vector3:
 
 
 func _worth(at: Vector3) -> float:
-	var flat := BotMoves.flat(at)
+	var flat := RouteMap.flat(at)
 	return _search.staleness(flat) * Bots.rule("search_new") + _search.clue_at(flat) * Bots.rule("search_clue") - _far(at) / 90.0 - flat.length() / MIDDLE + _ease(at) + randf() * 0.3
 
 
 ## Better straight ahead, and for WARDEN away from the crowd.
 func _ease(at: Vector3) -> float:
-	return -absf(BotMoves.angle_to(_car, at)) * 0.3 - (_perch.crowd_at(at) if _info["style"] == "snipe" else 0.0)
+	return -absf(_car.angle_to(at)) * 0.3 - (_perch.crowd_at(at) if _info["style"] == "snipe" else 0.0)
 
 
 ## Any pad within reach. With a bait it takes one where an item lies, because someone will come for it.
@@ -115,4 +115,4 @@ func pick_pad(reach: float, wants_bait := false) -> Vector3:
 
 
 func _far(at: Vector3) -> float:
-	return BotMoves.flat(_car.global_position).distance_to(BotMoves.flat(at))
+	return RouteMap.flat(_car.global_position).distance_to(RouteMap.flat(at))

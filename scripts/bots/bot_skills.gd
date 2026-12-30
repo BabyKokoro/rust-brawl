@@ -84,7 +84,7 @@ func update(input: DriverInput, target: BotSenses.Sighting, delta: float) -> voi
 
 func _is_good_moment(ability: Ability, target: BotSenses.Sighting) -> bool:
 	var distance := _car.global_position.distance_to(target.place)
-	var angle := absf(BotMoves.angle_to(_car, target.place))
+	var angle := absf(_car.angle_to(target.place))
 	if ability is BulletStorm:
 		return _wants_storm(ability, target, distance, angle)
 	if ability is Stampede:
@@ -144,26 +144,26 @@ func _wants_strike(ability: Ability, target: BotSenses.Sighting, distance: float
 ## WARDEN with somebody right beside it: the eagle comes down between them. Its wind throws every car but its own.
 func _aim_beside(ability: Ability) -> bool:
 	var hunter := _senses.closest()
-	if hunter == null or BotMoves.far(_car, hunter.guess()) > Bots.rule("corner_strike"):
+	if hunter == null or _car.gap_to(hunter.guess()) > Bots.rule("corner_strike"):
 		return false
 	# Whoever hangs on stays about as far away as now, wherever this car is by then.
 	var here := _car.global_position + _car.linear_velocity * (_warning + float(ability.rules["delay"]))
 	_spot = here + hunter.guess() - _car.global_position
-	if absf(BotMoves.angle_to(_car, _spot)) > 0.6:
+	if absf(_car.angle_to(_spot)) > 0.6:
 		_spot = here
 	return true
 
 
 ## RAZE: a charge hardly turns, so its direction must be right from the start.
 func _wants_charge(target: BotSenses.Sighting, distance: float) -> bool:
-	if distance < CHARGE_RANGE.x or distance > CHARGE_RANGE.y or absf(BotMoves.angle_to(_car, target.place)) > 0.7:
+	if distance < CHARGE_RANGE.x or distance > CHARGE_RANGE.y or absf(_car.angle_to(target.place)) > 0.7:
 		return false
 	var best := _best_charge(target, _warning)
 	if best[1] < _need():
 		return false
 	var angle := _angle_of(best[0])
 	var reach := minf(distance, 30.0)
-	if _pilot.room_ahead(_car, reach, target.car, angle) < reach - 1.0 or _pilot.leads_into_water(_car, WATER_RANGE, angle):
+	if _pilot.eyes.room_ahead(_car, reach, target.car, angle) < reach - 1.0 or _pilot.eyes.leads_into_water(_car, WATER_RANGE, angle):
 		return false
 	_way = best[0]
 	_victim = target
@@ -174,7 +174,7 @@ func _wants_charge(target: BotSenses.Sighting, distance: float) -> bool:
 func _best_charge(target: BotSenses.Sighting, warning: float) -> Array:
 	var rules := _car.ability.rules
 	var time := warning + float(rules["duration"]) * 0.8
-	var ahead := BotMoves.flat(-_car.global_transform.basis.z).normalized()
+	var ahead := RouteMap.flat(-_car.global_transform.basis.z).normalized()
 	var ways: Array[BotGuess.Way] = []
 	if _tactics > 0 and _is_right:
 		ways = _guess.ways(target, time)
@@ -184,7 +184,7 @@ func _best_charge(target: BotSenses.Sighting, warning: float) -> Array:
 	for way in ways:
 		all += way.weight
 	# Straight at the first way is a good start, the others lie around it.
-	var middle := clampf(ahead.signed_angle_to(_meet(ways[0], warning) - BotMoves.flat(_car.global_position), Vector3.UP), -0.45, 0.45)
+	var middle := clampf(ahead.signed_angle_to(_meet(ways[0], warning) - RouteMap.flat(_car.global_position), Vector3.UP), -0.45, 0.45)
 	var best := ahead
 	var most := -1.0
 	for change: float in CHARGE_ANGLES:
@@ -203,13 +203,13 @@ func _straight(target: BotSenses.Sighting, time: float) -> BotGuess.Way:
 	var way := BotGuess.Way.new()
 	way.weight = 1.0
 	for i in roundi(time / BotGuess.STEP):
-		way.places.append(BotMoves.flat(target.place + target.velocity * (i + 1) * BotGuess.STEP * (_luck if _tactics > 0 else 0.0)))
+		way.places.append(RouteMap.flat(target.place + target.velocity * (i + 1) * BotGuess.STEP * (_luck if _tactics > 0 else 0.0)))
 	return way
 
 
 ## Where it would run into a car on that way.
 func _meet(way: BotGuess.Way, warning: float) -> Vector3:
-	var here := BotMoves.flat(_car.global_position)
+	var here := RouteMap.flat(_car.global_position)
 	for i in way.places.size():
 		if here.distance_to(way.places[i]) <= _charge_way((i + 1) * BotGuess.STEP, warning):
 			return way.places[i]
@@ -217,7 +217,7 @@ func _meet(way: BotGuess.Way, warning: float) -> Vector3:
 
 
 func _crosses(way: BotGuess.Way, direction: Vector3, warning: float) -> bool:
-	var here := BotMoves.flat(_car.global_position)
+	var here := RouteMap.flat(_car.global_position)
 	var side := direction.cross(Vector3.UP)
 	for i in way.places.size():
 		var offset := way.places[i] - here
@@ -241,15 +241,15 @@ func _charge_way(time: float, warning: float) -> float:
 ## Turns to its direction during the warning, and keeps correcting a little while it charges.
 func _steer_charge(input: DriverInput) -> void:
 	var is_active := _car.ability.is_active()
-	if is_active and _pilot.leads_into_water(_car, 45.0):
-		input.steer = 1.0 if _pilot.room_to_side(_car, 0.5, 45.0) > _pilot.room_to_side(_car, -0.5, 45.0) else -1.0
+	if is_active and _pilot.eyes.leads_into_water(_car, 45.0):
+		input.steer = 1.0 if _pilot.eyes.look(_car, 0.5, 45.0) > _pilot.eyes.look(_car, -0.5, 45.0) else -1.0
 		return
 	if _victim == null or not is_instance_valid(_victim.car) or not _victim.car.health.alive:
 		return
 	if _look_wait <= 0.0 and _victim.age < 0.4:
 		_look_wait = LOOK
 		var next: Vector3 = _best_charge(_victim, 0.0 if is_active else maxf(_warning - _car.ability.time, 0.0))[0]
-		if is_active or not _pilot.leads_into_water(_car, WATER_RANGE, _angle_of(next)):
+		if is_active or not _pilot.eyes.leads_into_water(_car, WATER_RANGE, _angle_of(next)):
 			_way = next
 	input.steer = clampf(_angle_of(_way) * 4.0, -1.0, 1.0)
 	input.throttle = 1.0
@@ -259,4 +259,4 @@ func _steer_charge(input: DriverInput) -> void:
 
 ## In radians to the right of the nose.
 func _angle_of(way: Vector3) -> float:
-	return -BotMoves.flat(-_car.global_transform.basis.z).signed_angle_to(way, Vector3.UP)
+	return -RouteMap.flat(-_car.global_transform.basis.z).signed_angle_to(way, Vector3.UP)

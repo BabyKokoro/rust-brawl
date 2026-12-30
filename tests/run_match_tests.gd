@@ -3,6 +3,7 @@ extends TestBase
 ## Usage: godot --headless --path . --fixed-fps 60 res://tests/run_match_tests.tscn
 
 const SUITES := [
+	preload("res://tests/suites/match_rule_tests.gd"),
 	preload("res://tests/suites/match_tests.gd"),
 ]
 

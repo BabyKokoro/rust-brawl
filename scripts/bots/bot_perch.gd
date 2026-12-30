@@ -76,17 +76,17 @@ func _hunter_gap() -> float:
 	var least := INF
 	for one in _senses.rivals():
 		if one.age < 1.0:
-			least = minf(least, _flat(_car.global_position).distance_to(_flat(one.place)))
+			least = minf(least, RouteMap.flat(_car.global_position).distance_to(RouteMap.flat(one.place)))
 	return least
 
 
 ## It drives towards somebody who is close.
 func is_cut_off() -> bool:
-	var move := _flat(_car.linear_velocity)
+	var move := RouteMap.flat(_car.linear_velocity)
 	if move.length() < 5.0:
 		return false
 	return _senses.rivals().any(func(one: BotSenses.Sighting) -> bool:
-		var offset := _flat(one.place - _car.global_position)
+		var offset := RouteMap.flat(one.place - _car.global_position)
 		return one.age < 1.0 and offset.length() < 32.0 and offset.angle_to(move) < 0.4)
 
 
@@ -97,7 +97,7 @@ func threat() -> BotSenses.Sighting:
 	for one in _senses.rivals():
 		if one.age > 1.0:
 			continue
-		var offset := _flat(_car.global_position - one.place)
+		var offset := RouteMap.flat(_car.global_position - one.place)
 		var distance := offset.length()
 		var closing := one.velocity.dot(offset.normalized())
 		if closing > 4.0 and one.velocity.angle_to(offset) < HUNTING:
@@ -124,60 +124,40 @@ func leave(target: BotSenses.Sighting, from: BotSenses.Sighting) -> Vector3:
 ## Someone comes straight at it, and there is free road behind: it rolls back and keeps firing.
 func wants_to_back_up(one: BotSenses.Sighting) -> bool:
 	var distance := _car.global_position.distance_to(one.place)
-	var closing := one.velocity.dot(_flat(_car.global_position - one.place).normalized())
+	var closing := one.velocity.dot(RouteMap.flat(_car.global_position - one.place).normalized())
 	return closing < KITE_SPEED and distance > KITE_FROM and distance < KITE_TO and one.age < 0.3 \
-		and absf(BotMoves.angle_to(_car, one.place)) < 0.4 and _car.speed_kmh() < 30.0 \
-		and _pilot.room_to_side(_car, PI, 14.0) >= 13.0
+		and absf(_car.angle_to(one.place)) < 0.4 and _car.speed_kmh() < 30.0 \
+		and _pilot.eyes.look(_car, PI, 14.0) >= 13.0
 
 
 ## How close the others are to a place, from 0 upwards.
 func crowd_at(at: Vector3) -> float:
 	var crowd := 0.0
 	for one in _senses.rivals():
-		crowd += clampf(1.0 - _flat(at).distance_to(_flat(one.place)) / 45.0, 0.0, 1.0)
+		crowd += clampf(1.0 - RouteMap.flat(at).distance_to(RouteMap.flat(one.place)) / 45.0, 0.0, 1.0)
 	return crowd
 
 
 ## Far from everyone, in sight of the target, and not past an enemy. BotWayOut makes the final choice.
 func _pick(around: Vector3, danger: Vector3) -> Vector3:
 	var routes := _pilot.routes
-	var here := _flat(_car.global_position)
+	var here := RouteMap.flat(_car.global_position)
 	var near := float(_info["range_min"]) + 6.0
 	var far := float(_info["range_max"]) - 5.0
-	var space := _car.get_world_3d().direct_space_state
-	var turn_cost := TURN_COST * lerpf(1.0, 3.0, clampf(_car.forward_speed() / FAST, 0.0, 1.0)) if _is_escape else 0.22
 	var found: Array[BotWayOut.Option] = []
 	for i in TRIES:
-		var at := _flat(around) + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(near, far)
+		var at := RouteMap.flat(around) + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(near, far)
 		if _is_escape and i % 2 == 0:
 			# Also places that lie to its left and right.
 			var side := -_car.global_transform.basis.z.rotated(Vector3.UP, randf_range(-PI, PI))
-			at = here + _flat(side).normalized() * randf_range(45.0, 100.0)
+			at = here + RouteMap.flat(side).normalized() * randf_range(45.0, 100.0)
 		if routes and (not routes.covers(at) or not routes.is_free(at)):
 			continue
-		var way := at - here
-		if way.length() < (SHORTEST if _is_escape else ANOTHER):
+		if at.distance_to(here) < (SHORTEST if _is_escape else ANOTHER):
 			continue
-		var score := (0.0 if _is_escape else -way.length() / 70.0) - absf(BotMoves.angle_to(_car, at)) * turn_cost
-		if _is_escape:
-			# Turning right around is a stop.
-			score -= maxf(absf(BotMoves.angle_to(_car, at)) - 1.6, 0.0) * TURN_COST * 2.0
-		score -= crowd_at(at) * 1.4
-		for one in _senses.rivals():
-			var place := _flat(one.place)
-			# The way there must not lead past somebody.
-			var to_car := place - here
-			if to_car.length() < way.length() + 8.0 and to_car.angle_to(way) < 0.5:
-				score -= 1.0
-		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.6, around + Vector3.UP * 1.4, BotSenses.WALLS)
-		if space.intersect_ray(ray).is_empty():
-			score += 0.2 if _is_escape else 0.8
-		if danger != Vector3.INF:
-			score += minf(_flat(danger).distance_to(at) / 50.0, 1.4)
-			score -= clampf(1.4 - (_flat(danger) - here).angle_to(way), 0.0, 1.0) * TOWARDS
 		var option := BotWayOut.Option.new()
 		option.at = at
-		option.score = score
+		option.score = _judge(at, here, around, danger)
 		found.append(option)
 	if found.is_empty():
 		return here - _car.global_transform.basis.z * 20.0
@@ -188,5 +168,25 @@ func _pick(around: Vector3, danger: Vector3) -> Vector3:
 	return found[0].at
 
 
-static func _flat(value: Vector3) -> Vector3:
-	return Vector3(value.x, 0.0, value.z)
+## A first guess, without looking at the roads.
+func _judge(at: Vector3, here: Vector3, around: Vector3, danger: Vector3) -> float:
+	var way := at - here
+	var turn_cost := TURN_COST * lerpf(1.0, 3.0, clampf(_car.forward_speed() / FAST, 0.0, 1.0)) if _is_escape else 0.22
+	var score := (0.0 if _is_escape else -way.length() / 70.0) - absf(_car.angle_to(at)) * turn_cost
+	if _is_escape:
+		# Turning right around is a stop.
+		score -= maxf(absf(_car.angle_to(at)) - 1.6, 0.0) * TURN_COST * 2.0
+	score -= crowd_at(at) * 1.4
+	for one in _senses.rivals():
+		var place := RouteMap.flat(one.place)
+		# The way there must not lead past somebody.
+		var to_car := place - here
+		if to_car.length() < way.length() + 8.0 and to_car.angle_to(way) < 0.5:
+			score -= 1.0
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.6, around + Vector3.UP * 1.4, BotSenses.WALLS)
+	if _car.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+		score += 0.2 if _is_escape else 0.8
+	if danger != Vector3.INF:
+		score += minf(RouteMap.flat(danger).distance_to(at) / 50.0, 1.4)
+		score -= clampf(1.4 - (RouteMap.flat(danger) - here).angle_to(way), 0.0, 1.0) * TOWARDS
+	return score

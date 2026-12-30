@@ -68,4 +68,4 @@ func _keep_inside() -> void:
 	if camera == null or not is_instance_valid(car):
 		return
 	var at := car.get_global_transform_interpolated()
-	spot = AimView.keep_inside(car, at, camera, spot if is_used else AimView.forward_spot(car, at, camera))
+	spot = AimView.keep_inside(car, at, camera, spot if is_used else AimView.forward_spot(at, camera))

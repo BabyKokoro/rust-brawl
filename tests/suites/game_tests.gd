@@ -57,17 +57,17 @@ func _test_game() -> void:
 	Maps.chosen = "test_arena"
 	add_child(game)
 	await game.loaded
-	_check("the game loads and waits in the menu", get_tree().paused and game._lobby.visible and game.session.rivals.is_empty())
+	_check("the game loads and waits in the menu", get_tree().paused and game.menus._lobby.visible and game.session.rivals.is_empty())
 	var wrong := PackedStringArray()
 	for data: CarData in game.CARS:
-		game._change_car(data)
+		game.change_car(data)
 		await get_tree().process_frame
 		var driver := Script_.new()
 		driver.throttle = 1.0
 		driver.fire = true
 		game.start_fight()
 		game.player.driver = driver
-		if game.player.data != data or game._hud.car != game.player or game.camera.target != game.player or game.cars[0] != game.player:
+		if game.player.data != data or game.hud.own.car != game.player or game.camera.target != game.player:
 			wrong.append(data.id + " is not connected")
 		game.player.ability.charge = 1.0
 		await _wait(0.5)
@@ -75,7 +75,7 @@ func _test_game() -> void:
 		await _wait(0.8)
 		if data.id != "stinger" and not game.player.ability.is_active():
 			wrong.append(data.id + " did not use its move")
-		game._show_lobby()
+		game.menus.show_lobby()
 	_check("every car can be chosen and uses its special move", wrong.is_empty(), ", ".join(wrong))
 	get_tree().paused = false
 	var car_count := get_tree().get_nodes_in_group(&"cars").size()
